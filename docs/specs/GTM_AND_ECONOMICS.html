@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muejam Studio — Commercial Brief, Unit Economics &amp; GTM Playbook (MJS-GTM-001 v1.0.1)</title>
+<style>
+  :root {
+    --ink: #141413;
+    --ink-soft: #3B3A36;
+    --ink-muted: #66645C;
+    --paper: #FFFFFF;
+    --canvas: #F8F7F3;
+    --surface: #F3F1EB;
+    --surface-alt: #FAF9F5;
+    --rule: #DDD9CE;
+    --rule-strong: #B8B2A4;
+    --accent: #B84A27;
+    --accent-soft: #FDF3EF;
+    --cobalt: #1B5270;
+    --cobalt-soft: #EEF5F9;
+    --sage: #246646;
+    --sage-soft: #EEF7F2;
+    --amber: #8A5A0A;
+    --amber-soft: #FDF6E7;
+    --danger: #9B2C2C;
+    --danger-soft: #FDF0F0;
+    --sans: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --serif: Georgia, Cambria, "Times New Roman", serif;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 9.4pt;
+    line-height: 1.46;
+    scroll-behavior: smooth;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    max-width: 9.3in;
+    margin: 22px auto 40px auto;
+    background: var(--paper);
+    padding: 0.45in 0.52in;
+    box-shadow: 0 8px 36px rgba(20,20,19,0.08);
+    border-radius: 4px;
+  }
+
+  /* Sticky Screen Navigation */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 249, 245, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+    padding: 8px 18px;
+    margin: -0.45in -0.52in 16px -0.52in;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 8.1pt;
+    border-radius: 4px 4px 0 0;
+  }
+  .top-nav .brand { font-weight: 800; color: var(--ink); letter-spacing: -0.01em; white-space: nowrap; }
+  .top-nav .brand span { color: var(--sage); font-family: var(--mono); font-weight: 700; margin-left: 5px; font-size: 7.3pt; }
+  .top-nav .links { display: flex; flex-wrap: wrap; gap: 9px; }
+  .top-nav .links a { color: var(--ink-soft); font-weight: 600; text-decoration: none; }
+  .top-nav .links a:hover { color: var(--accent); }
+  .top-nav .companion { font-family: var(--mono); font-size: 7.3pt; background: var(--accent-soft); color: var(--accent); border: 1px solid #E8C0B2; padding: 3px 8px; border-radius: 3px; font-weight: 700; white-space: nowrap; text-decoration: none; }
+
+  @media print {
+    .top-nav { display: none !important; }
+    html { background: #FFF; font-size: 8pt; line-height: 1.36; }
+    body { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  }
+
+  /* Masthead */
+  .masthead {
+    border-top: 3pt solid var(--ink);
+    border-bottom: 1pt solid var(--rule-strong);
+    padding: 8pt 0 7pt 0;
+    margin-bottom: 8pt;
+  }
+  .masthead-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4pt; }
+  .doc-kicker { font-size: 7.4pt; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: var(--sage); }
+  .doc-badge { font-family: var(--mono); font-size: 7.2pt; font-weight: 700; color: var(--sage); background: var(--sage-soft); border: 0.6pt solid #A7D0BA; padding: 1.5pt 6pt; border-radius: 2pt; }
+  h1.title { font-size: 20pt; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; color: var(--ink); margin-bottom: 3pt; }
+  .subtitle { font-size: 9.4pt; color: var(--ink-soft); margin-bottom: 7pt; }
+  .axiom-bar { background: var(--surface); border-left: 3pt solid var(--sage); padding: 6pt 10pt; font-family: var(--serif); font-style: italic; font-size: 10pt; color: var(--ink); }
+
+  /* KPI Strip */
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin-top: 8pt; }
+  .kpi-card { background: var(--surface-alt); border: 0.7pt solid var(--rule); border-radius: 3pt; padding: 6.5pt 8pt; }
+  .kpi-card .k { font-size: 6.6pt; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 700; display: block; margin-bottom: 2pt; }
+  .kpi-card .v { font-size: 12.5pt; font-weight: 800; color: var(--ink); font-family: var(--mono); letter-spacing: -0.02em; }
+  .kpi-card .v.good { color: var(--sage); }
+  .kpi-card .v.blue { color: var(--cobalt); }
+  .kpi-card .v.clay { color: var(--accent); }
+  .kpi-card .sub { font-size: 6.9pt; color: var(--ink-muted); margin-top: 1.5pt; display: block; }
+
+  /* Headings */
+  h2 {
+    font-size: 11.5pt;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 14pt 0 5pt 0;
+    padding-bottom: 2.5pt;
+    border-bottom: 1.2pt solid var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 6pt;
+    scroll-margin-top: 52px;
+  }
+  h2 .sec-num { font-family: var(--mono); font-size: 9.2pt; color: var(--sage); font-weight: 700; }
+  h3 { font-size: 9.1pt; font-weight: 700; color: var(--cobalt); margin: 8pt 0 3.5pt 0; }
+  h4 { font-size: 8.2pt; font-weight: 700; color: var(--ink); margin: 6pt 0 2.5pt 0; }
+
+  p { margin-bottom: 5pt; color: var(--ink-soft); }
+  strong { color: var(--ink); }
+  a { color: var(--cobalt); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ul, ol { margin: 2.5pt 0 6pt 15pt; color: var(--ink-soft); }
+  li { margin-bottom: 2.5pt; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 7.5pt;
+    background: var(--surface);
+    border: 0.4pt solid var(--rule);
+    padding: 0.4pt 2.8pt;
+    border-radius: 2pt;
+    color: var(--ink);
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 5pt 0 8pt 0; font-size: 7.7pt; line-height: 1.34; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    text-align: left;
+    padding: 3.6pt 5pt;
+    border-top: 1pt solid var(--ink);
+    border-bottom: 0.8pt solid var(--rule-strong);
+    font-size: 6.9pt;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  td { padding: 3pt 5pt; border-bottom: 0.5pt solid var(--rule); vertical-align: top; color: var(--ink-soft); }
+  tbody tr:nth-child(even) td { background: var(--surface-alt); }
+  tr.highlight td { background: var(--sage-soft) !important; color: var(--ink); font-weight: 600; border-top: 0.8pt solid #96C8AF; border-bottom: 0.8pt solid #96C8AF; }
+  tr.stress td { background: var(--amber-soft) !important; color: var(--ink); }
+  tr.bench td { background: var(--danger-soft) !important; color: var(--ink-soft); font-style: italic; }
+  .ctr { text-align: center; white-space: nowrap; }
+  .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  .pos { color: var(--sage); font-weight: 700; }
+  .neg { color: var(--danger); }
+
+  /* Pills */
+  .pill { display: inline-block; font-family: var(--mono); font-size: 6.7pt; font-weight: 700; padding: 0.6pt 4.5pt; border-radius: 2pt; }
+  .p0 { background: var(--accent-soft); color: var(--accent); border: 0.5pt solid #E8C0B2; }
+  .p1 { background: var(--cobalt-soft); color: var(--cobalt); border: 0.5pt solid #BDD4E2; }
+  .p2 { background: var(--sage-soft); color: var(--sage); border: 0.5pt solid #B3D8C4; }
+
+  /* Figure Cards */
+  .fig-card {
+    background: var(--paper);
+    border: 0.75pt solid var(--rule);
+    border-radius: 3.5pt;
+    padding: 8pt 9pt 6pt 9pt;
+    margin: 7pt 0 9pt 0;
+    break-inside: avoid;
+  }
+  .fig-card svg.diagram { width: 100%; height: auto; display: block; }
+  .fig-cap {
+    margin-top: 5pt;
+    padding-top: 4pt;
+    border-top: 0.5pt solid var(--rule);
+    font-size: 7.4pt;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+  .fig-cap strong { color: var(--ink); }
+
+  /* Callouts & Grids */
+  .callout {
+    background: var(--sage-soft);
+    border: 0.7pt solid #A7D0BA;
+    border-left: 3pt solid var(--sage);
+    border-radius: 2.5pt;
+    padding: 7pt 10pt;
+    margin: 7pt 0 9pt 0;
+    font-size: 8pt;
+    color: var(--ink-soft);
+  }
+  .callout.clay {
+    background: var(--accent-soft);
+    border-color: #E8C0B2;
+    border-left-color: var(--accent);
+  }
+  .callout-title {
+    font-weight: 700;
+    font-size: 7.3pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sage);
+    margin-bottom: 2.5pt;
+  }
+  .callout.clay .callout-title { color: var(--accent); }
+  .footnote { font-size: 7.3pt; color: var(--ink-muted); line-height: 1.38; margin: -3pt 0 7pt 0; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; margin: 6pt 0 8pt 0; }
+  .mini-card { background: var(--surface-alt); border: 0.65pt solid var(--rule); border-radius: 3pt; padding: 7pt 9pt; font-size: 7.8pt; }
+  .mini-card h4 { margin-top: 0; color: var(--cobalt); border-bottom: 0.5pt solid var(--rule); padding-bottom: 2.5pt; margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="brand">Muejam Studio <span>GTM v1.0.1</span></div>
+  <div class="links">
+    <a href="#g1">01 Brief</a>
+    <a href="#g2">02 Market</a>
+    <a href="#g3">03 Rivals</a>
+    <a href="#g4">04 Pricing</a>
+    <a href="#g5">05 Unit Econ</a>
+    <a href="#g6">06 Marketing</a>
+    <a href="#g7">07 Pre-Sell</a>
+  </div>
+  <a class="companion" href="./SRS.html">&larr; Engineering SRS v1.2.2</a>
+</nav>
+
+<!-- ==================== MASTHEAD ==================== -->
+<header class="masthead">
+  <div class="masthead-top">
+    <span class="doc-kicker">Commercial Brief, Unit Economics &amp; Go-To-Market Playbook · Sell On Paper First</span>
+    <span class="doc-badge">MJS-GTM-001 · v1.0.1 INVESTOR-READY FREEZE</span>
+  </div>
+  <h1 class="title">Muejam Studio</h1>
+  <div class="subtitle">Reconciled 100% with Engineering Baseline <a href="./SRS.html"><code>MJS-SRS-001 v1.2.2</code></a> · Strictly Outcome-First Product Positioning</div>
+  <div class="axiom-bar">“Drop raw footage. Publish in 10 minutes. Zero watermark, zero upload wait, and your client files stay yours.”</div>
+
+  <div class="kpi-strip">
+    <div class="kpi-card">
+      <span class="k">Rollover-Adjusted GM</span>
+      <span class="v good">76.0%</span>
+      <span class="sub">+12.9 pts vs. cloud rivals (66.9% @ 100% burn)</span>
+    </div>
+    <div class="kpi-card">
+      <span class="k">Base LTV : CAC</span>
+      <span class="v blue">11.3&times;</span>
+      <span class="sub">1.97 mo payback · 4.4&times; Bear · $45 loaded CAC</span>
+    </div>
+    <div class="kpi-card">
+      <span class="k">Peak Funding Trough</span>
+      <span class="v clay">&minus;$427k</span>
+      <span class="sub">M12 trough · 1st Pos M13 · Sustained M16</span>
+    </div>
+    <div class="kpi-card">
+      <span class="k">Month-24 Target Scale</span>
+      <span class="v">$5.15M ARR</span>
+      <span class="sub">14,316 paid · +$157k/mo EBITDA (36.6%)</span>
+    </div>
+  </div>
+</header>
+
+<h4>Document Index</h4>
+<table>
+  <thead>
+    <tr><th style="width:6%;" class="ctr">&sect;</th><th style="width:32%;">Section</th><th style="width:62%;">Commercial &amp; Investor Decision Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="ctr"><strong>01</strong></td><td><a href="#g1">Executive Project Brief (Product-First)</a></td><td>4 creator pains killed · Outcome vs. Tech table · 3 Target ICPs · Fig. 1 Consolidation Wedge</td></tr>
+    <tr><td class="ctr"><strong>02</strong></td><td><a href="#g2">Market Size &amp; Market Share Landscape</a></td><td>Verified 2025–2026 TAM/SAM/SOM · Audited scale of CapCut, Veed (£31.1M), Submagic ($8M ARR)</td></tr>
+    <tr><td class="ctr"><strong>03</strong></td><td><a href="#g3">Rival Study &amp; Funnel Reverse Engineering</a></td><td>Exact 6-stage teardown of 5 rivals · 3 actionable PLG insights · Fig. 2 Funnel Comparison</td></tr>
+    <tr><td class="ctr"><strong>04</strong></td><td><a href="#g4">Monetization &amp; SRS-Aligned Launch Tiers</a></td><td>Strict <code>P0</code> (M4) vs. <code>P1</code> (M6) tier sync · Transparent credit-burn table · Paid-only top-ups</td></tr>
+    <tr><td class="ctr"><strong>05</strong></td><td><a href="#g5">Verified Unit Economics &amp; Profit Structure</a></td><td>68% rollover COGS · 2.5% conv stress test · Unified OpEx Break-Even · 24-mo P&amp;L · Fig. 3 &amp; 4</td></tr>
+    <tr><td class="ctr"><strong>06</strong></td><td><a href="#g6">Marketing Strategy &amp; Distribution Engine</a></td><td>4 phased engines · Fully loaded $85 affiliate math inside $45 CAC · Mobile SEO capture</td></tr>
+    <tr><td class="ctr"><strong>07</strong></td><td><a href="#g7">30-Day Pre-Code Selling Plan</a></td><td>Stripe-compliant Concierge Sprint + Founding Pass · Capped rolling fulfillment · Kill/Go gates</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 1 ==================== -->
+<h2 id="g1"><span class="sec-num">01</span> Executive Project Brief (Product-First)</h2>
+
+<p>Solo YouTubers, podcasters, and short-form agencies shipping 3–5 videos per week pay <strong>$80–$120/month across four disconnected subscriptions</strong> — fighting mid-edit CapCut paywalls, 20-minute cloud upload bars, NDA client privacy bans, and black-box AI clippers that spit out uneditable MP4s. <strong>Muejam Studio replaces that entire broken stack with one instant browser workspace: zero watermark on Free, zero upload wait, full timeline control, and raw client files that stay on the editor's computer.</strong></p>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="g-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#246646"/>
+      </marker>
+    </defs>
+
+    <!-- Left: Broken 4-Tool Stack -->
+    <rect x="6" y="6" width="336" height="178" rx="4" fill="#FDF8F6" stroke="#D9B6AA"/>
+    <rect x="6" y="6" width="336" height="22" rx="3" fill="#F6E5DF"/>
+    <text x="15" y="20" font-family="Segoe UI,sans-serif" font-size="8.3" font-weight="700" fill="#9B2C2C">STATUS QUO · 4 FRAGMENTED TOOLS ($80–$120/mo)</text>
+
+    <rect x="16" y="36" width="152" height="44" rx="2.5" fill="#FFF" stroke="#D9B6AA"/>
+    <text x="24" y="49" font-family="Segoe UI,sans-serif" font-size="7.8" font-weight="700" fill="#141413">1. CapCut / Premiere</text>
+    <text x="24" y="61" font-family="Consolas,monospace" font-size="7" fill="#9B2C2C">$19.99–$22.99/mo</text>
+    <text x="24" y="72" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#66645C">Paywall traps · Cloud NDA risk</text>
+
+    <rect x="180" y="36" width="152" height="44" rx="2.5" fill="#FFF" stroke="#D9B6AA"/>
+    <text x="188" y="49" font-family="Segoe UI,sans-serif" font-size="7.8" font-weight="700" fill="#141413">2. Descript</text>
+    <text x="188" y="61" font-family="Consolas,monospace" font-size="7" fill="#9B2C2C">$24–$35/mo</text>
+    <text x="188" y="72" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#66645C">Weak visuals · Media-hour caps</text>
+
+    <rect x="16" y="88" width="152" height="44" rx="2.5" fill="#FFF" stroke="#D9B6AA"/>
+    <text x="24" y="101" font-family="Segoe UI,sans-serif" font-size="7.8" font-weight="700" fill="#141413">3. OpusClip</text>
+    <text x="24" y="113" font-family="Consolas,monospace" font-size="7" fill="#9B2C2C">$15–$29/mo</text>
+    <text x="24" y="124" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#66645C">Black-box cuts · 3-day expiry</text>
+
+    <rect x="180" y="88" width="152" height="44" rx="2.5" fill="#FFF" stroke="#D9B6AA"/>
+    <text x="188" y="101" font-family="Segoe UI,sans-serif" font-size="7.8" font-weight="700" fill="#141413">4. Submagic</text>
+    <text x="188" y="113" font-family="Consolas,monospace" font-size="7" fill="#9B2C2C">$19–$39/mo</text>
+    <text x="188" y="124" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#66645C">2–5 min limit · Single-trick tool</text>
+
+    <rect x="16" y="141" width="316" height="33" rx="2.5" fill="#FDF0F0" stroke="#E6B9B9"/>
+    <text x="25" y="154" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#9B2C2C">HIDDEN TAX: 20–40 min wasted uploading &amp; re-exporting GBs</text>
+    <text x="25" y="166" font-family="Segoe UI,sans-serif" font-size="6.9" fill="#3B3A36">Hostage watermarks on Free · Uneditable AI clips · Client NDA violations</text>
+
+    <!-- Arrow -->
+    <line x1="346" y1="95" x2="392" y2="95" stroke="#246646" stroke-width="2" marker-end="url(#g-arr)"/>
+    <rect x="348" y="75" width="44" height="14" rx="2" fill="#EEF7F2" stroke="#A7D0BA"/>
+    <text x="353" y="84.5" font-family="Consolas,monospace" font-size="6.6" font-weight="700" fill="#246646">1 APP</text>
+
+    <!-- Right: Muejam Unified Offer -->
+    <rect x="398" y="6" width="356" height="178" rx="4" fill="#F2F8F5" stroke="#246646" stroke-width="1.4"/>
+    <rect x="398" y="6" width="356" height="22" rx="3" fill="#246646"/>
+    <text x="408" y="20" font-family="Segoe UI,sans-serif" font-size="8.3" font-weight="700" fill="#FFF">MUEJAM STUDIO · ONE HONEST WORKSPACE ($0 / $15–$29/mo)</text>
+
+    <rect x="408" y="36" width="336" height="29" rx="2.5" fill="#FFF" stroke="#96C8AF"/>
+    <text x="417" y="48.5" font-family="Segoe UI,sans-serif" font-size="7.8" font-weight="700" fill="#141413">1-Second 4K Open &amp; Clean 1080p Free Export (ZERO Watermark)</text>
+    <text x="417" y="59.5" font-family="Segoe UI,sans-serif" font-size="6.9" fill="#246646">Zero cloud upload wait · Raw client footage never leaves your laptop</text>
+
+    <rect x="408" y="71" width="336" height="29" rx="2.5" fill="#FFF" stroke="#96C8AF"/>
+    <text x="417" y="83.5" font-family="Segoe UI,sans-serif" font-size="7.8" font-weight="700" fill="#141413">Text Rough-Cut + Inspectable AI Co-Director (1-Click Undo Diff)</text>
+    <text x="417" y="94.5" font-family="Segoe UI,sans-serif" font-size="6.9" fill="#3B3A36">Delete words/silences like a doc · Preview every AI edit directly on timeline</text>
+
+    <rect x="408" y="106" width="336" height="29" rx="2.5" fill="#FFF" stroke="#96C8AF"/>
+    <text x="417" y="118.5" font-family="Segoe UI,sans-serif" font-size="7.8" font-weight="700" fill="#141413">One-Click Shareable Editing Recipes + Brand Kits (Day 1 P0)</text>
+    <text x="417" y="129.5" font-family="Segoe UI,sans-serif" font-size="6.9" fill="#1B5270">Save exact pacing, captions &amp; audio ducking · Share via muejam.com/r/slug</text>
+
+    <rect x="408" y="141" width="336" height="33" rx="2.5" fill="#EEF5F9" stroke="#BDD4E2"/>
+    <text x="417" y="154" font-family="Segoe UI,sans-serif" font-size="7.5" font-weight="700" fill="#1B5270">BUILT-IN P1 EXPANSION (M6): Auto-Reframe · Cloud 4K · Agency Seats</text>
+    <text x="417" y="166" font-family="Segoe UI,sans-serif" font-size="6.9" fill="#3B3A36">Consolidates $100/mo of subscriptions into $15–$29/mo with 76.0% Gross Margin</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 1 — The Consolidation &amp; Relief Wedge.</strong> Muejam Studio sells creator relief (1-second open, zero watermark, NDA safety, inspectable AI) rather than underlying technology, converting a $80–$120/mo 4-tool tax into one honest subscription.</div>
+</div>
+
+<h3>1.1 Outcome Messaging Rule (Never Sell Technology to Creators)</h3>
+<table>
+  <thead>
+    <tr><th style="width:42%;">What We NEVER Say to Customers (Tech Jargon)</th><th style="width:58%;">What We Sell to Creators (Outcome &amp; Relief)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><em>"WebGPU zero-copy <code>importExternalTexture</code> + WebCodecs"</em></td><td><strong>"Open a 4 GB video in 1 second. Zero upload wait. Exports 6&times; faster than waiting on cloud servers."</strong></td></tr>
+    <tr><td><em>"Cloudflare Code Mode in <code>@jitl/quickjs-ng</code> isolates"</em></td><td><strong>"Type 'cut dead air, add clean captions, tighten the hook' — preview the exact timeline changes before accepting, undo in 1 click."</strong></td></tr>
+    <tr><td><em>"OPFS local-first storage with <code>CORP</code> direct R2"</em></td><td><strong>"Your client's raw footage stays strictly on your computer until you choose to share a review link. Structurally NDA-safe."</strong></td></tr>
+    <tr><td><em>"Declarative JSON presets + <code>@muejam/sdk</code> scripts"</em></td><td><strong>"One-Click Editing Recipes: save your channel's exact pacing, captions, and ducking — or apply your favorite creator's look via one link."</strong></td></tr>
+  </tbody>
+</table>
+
+<h3>1.2 Target Customer Profiles (ICPs)</h3>
+<table>
+  <thead>
+    <tr><th style="width:22%;">Segment</th><th style="width:27%;">Who They Are</th><th style="width:31%;">Weekly Job-to-Be-Done</th><th style="width:10%;" class="ctr">WTP</th><th style="width:10%;" class="ctr">Launch</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1. Consistent Solo Creators</strong></td><td>YouTubers, educators, founders (1k–250k subs): 1–3 long-form + 5–15 Shorts/wk.</td><td>Cut 6 hours of repetitive rough-cuts down to 45 minutes without losing personal craft or paying 4 apps.</td><td class="ctr"><strong>$15–$29/mo</strong></td><td class="ctr"><span class="pill p0">M4 Primary</span></td></tr>
+    <tr><td><strong>2. Freelance Editors &amp; Agencies</strong></td><td>Solo editors &amp; 2–10 person agencies managing 3–15 client channels under NDAs.</td><td>Deliver repeatable branded client cuts 3&times; faster, keep raw files locally NDA-private, share review links.</td><td class="ctr"><strong>$39–$79+/mo</strong></td><td class="ctr"><span class="pill p1">M6 Anchor</span></td></tr>
+    <tr><td><strong>3. Growth &amp; Product Marketers</strong></td><td>Startup/SaaS teams producing product demos, launch clips, UGC ads, LinkedIn reels.</td><td>Ship 10 hook/caption ad variants in one afternoon without waiting on external video agencies.</td><td class="ctr"><strong>$29–$79/mo</strong></td><td class="ctr"><span class="pill p1">M6+ Expand</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 2 ==================== -->
+<h2 id="g2"><span class="sec-num">02</span> Market Size &amp; Market Share Landscape</h2>
+
+<div class="two-col">
+  <div class="mini-card">
+    <h4>Verified Macro Market Sizing (2025–2026)</h4>
+    <ul>
+      <li><strong>Creator Economy:</strong> <strong>$250B–$262B</strong> (2025) &rarr; <strong>$313B–$387B</strong> (2026) (Goldman Sachs / Fortune Business Insights).</li>
+      <li><strong>TAM (AI Video &amp; Editing):</strong> Broader AI video <strong>$4.6B (2025) &rarr; $5.5B (2026)</strong> (&gt;33% CAGR, Grand View Research); specialized AI editing software <strong>$0.95B–$3.67B</strong>.</li>
+      <li><strong>SAM (English Prosumer &amp; Small-Agency Web Editing):</strong> ~<strong>12M</strong> active weekly editors spending $180–$480/yr = <strong>~$2.8B/yr</strong> addressable spend.</li>
+      <li><strong>SOM (24-Month Target):</strong> <strong>14,316 paid subscribers</strong> (~0.12% SAM) = <strong>$5.15M ARR</strong> via PLG &amp; partners without paid-ad burn.</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>Why This Wedge Is Open Right Now</h4>
+    <ul>
+      <li><strong>CapCut's Trust &amp; Paywall Shock:</strong> Moving basics behind $19.99/mo + agency NDA resistance opened the first mass switcher wave since 2022.</li>
+      <li><strong>Cloud Rivals Are Margin-Trapped:</strong> Veed, OpusClip, and Submagic pay cloud GPU/egress bills on free users — forcing hated watermarks and 2–5 min caps.</li>
+      <li><strong>Muejam's Structural Advantage:</strong> Client-side processing cuts Free MAU COGS <strong>11&times;</strong> ($0.035 vs ~$0.40), letting Muejam offer clean 1080p Free <em>and</em> earn +12.9 pts higher Gross Margin.</li>
+    </ul>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr><th style="width:15%;">Player</th><th style="width:17%;">Primary Wedge</th><th style="width:20%;">Verified Scale (2025–2026)</th><th style="width:21%;">Pricing (Mo / Annual)</th><th style="width:27%;">Structural Vulnerability We Exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>CapCut</strong> (ByteDance)</td><td>Mass social editor</td><td>100M+ MAU via TikTok funnel</td><td>Std $9.99 · Pro $19.99 ($179.99/yr)</td><td>Mid-edit paywalls on free basics + agency NDA/cloud friction + geopolitical risk.</td></tr>
+    <tr><td><strong>Premiere / Resolve</strong></td><td>Pro cinema NLEs</td><td>Pro desktop standard</td><td>Premiere $22.99 · Resolve Free/$295</td><td>Steep learning curve, heavy installs, slow manual rough-cuts for daily Shorts.</td></tr>
+    <tr><td><strong>Veed.io</strong></td><td>Browser editor + subs</td><td><strong>~$45M–$50M ARR</strong> (Sacra); <strong>&pound;31.1M (~$41.7M)</strong> FY26 UK filing; 10M+ MAU</td><td>Creator $25 ($12 yr) · Pro $45 ($22 yr) · Studio $79 ($39 yr)</td><td>Slow cloud uploads, high free-user server COGS, hated 720p watermark on Free.</td></tr>
+    <tr><td><strong>Descript</strong></td><td>Podcast text editor</td><td>Millions reg.; B2B podcasters</td><td>Hobby $24 ($16 yr) · Creator $35 ($24 yr) · Biz $65 ($50 yr)</td><td>Weak CapCut-style visuals; rigid media-hour caps (10–40 hr/mo); heavy sync lag.</td></tr>
+    <tr><td><strong>OpusClip</strong></td><td>1-click AI clipper</td><td>Millions sign-ups; rapid viral growth</td><td>Starter $15 · Pro $29 ($14.50 yr)</td><td>Single-trick black box; poor timeline polish; wasted credits; 3-day free expiry.</td></tr>
+    <tr><td><strong>Submagic</strong></td><td>Short-form captions</td><td><strong>$8M ARR bootstrapped</strong> (~13 staff, 129% YoY, GetLatka)</td><td>Starter $19 ($12 yr, <strong>2m</strong>) · Pro $39 ($23 yr, <strong>5m</strong>) · Biz $69 ($41 yr)</td><td>Extreme 2–5 min duration limits; useless for YouTube long-form; forces 2nd editor.</td></tr>
+    <tr class="highlight"><td><strong>Muejam Studio</strong></td><td><strong>All-in-One Studio + Co-Director</strong></td><td><strong>Greenfield Wedge</strong></td><td>Free ($0, <strong>0 watermark</strong>) · $19 ($15) · $39 ($29) · $79 ($59)</td><td><strong>Unifies 4 tools in 1 honest price; 0 upload wait; NDA-local files; inspectable AI.</strong></td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 3 ==================== -->
+<h2 id="g3"><span class="sec-num">03</span> Rival Study &amp; Marketing Funnel Reverse Engineering</h2>
+
+<table>
+  <thead>
+    <tr><th style="width:13%;">Funnel Stage</th><th style="width:17%;">CapCut</th><th style="width:18%;">Veed.io</th><th style="width:17%;">Descript</th><th style="width:17%;">OpusClip</th><th style="width:18%;">Submagic</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1. Traffic (ToFU)</strong></td><td>Native TikTok "Try template" button + App Store + YouTube guides.</td><td><strong>1,000+ Utility SEO pages</strong> (<code>/tools/auto-subtitle</code>).</td><td>Podcast sponsorships + "Edit like a doc" viral demos.</td><td>Before/after TikTok ads + "Paste YT link" affiliates + SEO.</td><td>Short-form influencer demos + <strong>30% recurring affiliates</strong>.</td></tr>
+    <tr><td><strong>2. Activation Hook</strong></td><td>Drop clips into template &rarr; instant preview &lt;60s.</td><td><strong>Zero-login mini-tool</strong> right on SEO landing page.</td><td>Delete "ums" in transcript &rarr; instant magic cut.</td><td>Paste YouTube URL &rarr; wait 3 min &rarr; 10 scored clips.</td><td>Upload 60s clip &rarr; pick preset &rarr; animated captions + emojis.</td></tr>
+    <tr><td><strong>3. Paywall Trigger</strong></td><td><strong>Sunk-cost export trap</strong> after 40 min of editing.</td><td><strong>Watermark + 720p cap</strong> at export time.</td><td><strong>1 media-hour wall</strong> + 720p watermark + AI cap.</td><td><strong>60-credit wall</strong> + watermark + 3-day project deletion.</td><td><strong>3-video wall</strong> + watermark + strict 2-min clip cap.</td></tr>
+    <tr><td><strong>4. Organic Loop</strong></td><td>TikTok template tag + default CapCut outro card.</td><td>Corner <code>VEED.IO</code> watermark on millions of clips.</td><td><strong>Collaborative workspace links</strong> &rarr; B2B team seats.</td><td>Creator affiliate links in YouTube descriptions.</td><td>Signature caption style + affiliate tutorial videos.</td></tr>
+    <tr><td><strong>5. Retention Lever</strong></td><td>Template habit + cross-device sync (high casual churn).</td><td>50% annual push + team Brand Kits.</td><td><strong>Corporate cards &amp; agency seats</strong> (3–4% churn).</td><td>50% annual push + Pro brand templates.</td><td>Monthly posting habit + Storyblocks B-roll bundle.</td></tr>
+  </tbody>
+</table>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 198" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="f2-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#3B3A36"/>
+      </marker>
+    </defs>
+
+    <!-- Top Strip: Phased Engine Architecture -->
+    <text x="8" y="13" font-family="Segoe UI,sans-serif" font-size="8" font-weight="700" fill="#141413">MUEJAM 4-ENGINE ACQUISITION SYSTEM (PHASED M4&rarr;M24 · EXACT $45.00 LOADED BLENDED CAC)</text>
+
+    <rect x="6" y="21" width="180" height="74" rx="3" fill="#EEF7F2" stroke="#246646"/>
+    <rect x="6" y="21" width="180" height="17" rx="2.5" fill="#246646"/>
+    <text x="13" y="32.5" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#FFF">1. Shareable Recipes · 30%</text>
+    <text x="13" y="49" font-family="Consolas,monospace" font-size="6.8" font-weight="700" fill="#246646">CAC: $12 · Live M4 (Day 1)</text>
+    <text x="13" y="61" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">muejam.com/r/alex-shorts</text>
+    <text x="13" y="72" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">High-status utility link replaces</text>
+    <text x="13" y="83" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">ugly watermarks in YT bios</text>
+
+    <rect x="196" y="21" width="180" height="74" rx="3" fill="#EEF5F9" stroke="#1B5270"/>
+    <rect x="196" y="21" width="180" height="17" rx="2.5" fill="#1B5270"/>
+    <text x="203" y="32.5" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#FFF">2. Free Micro-Tools SEO · 25%</text>
+    <text x="203" y="49" font-family="Consolas,monospace" font-size="6.8" font-weight="700" fill="#1B5270">CAC: $22 · Scales M10–M24</text>
+    <text x="203" y="61" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">Zero-upload local utilities ($0 GPU)</text>
+    <text x="203" y="72" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">Mobile traffic (&gt;50%) &rarr; 1-click</text>
+    <text x="203" y="83" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">"Email myself desktop link"</text>
+
+    <rect x="386" y="21" width="182" height="74" rx="3" fill="#FDF3EF" stroke="#B84A27"/>
+    <rect x="386" y="21" width="182" height="17" rx="2.5" fill="#B84A27"/>
+    <text x="393" y="32.5" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#FFF">3. Creator Partners (30%) · 25%</text>
+    <text x="393" y="49" font-family="Consolas,monospace" font-size="6.8" font-weight="700" fill="#B84A27">CAC: $85 Loaded · Live M4</text>
+    <text x="393" y="61" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">100 mid-tier educators (15k–250k)</text>
+    <text x="393" y="72" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">Full 12-mo 30% payout ($84.88)</text>
+    <text x="393" y="83" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">explicitly baked into CAC</text>
+
+    <rect x="578" y="21" width="176" height="74" rx="3" fill="#FAF9F5" stroke="#3B3A36"/>
+    <rect x="578" y="21" width="176" height="17" rx="2.5" fill="#3B3A36"/>
+    <text x="585" y="32.5" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#FFF">4. Switcher Capture · 20%</text>
+    <text x="585" y="49" font-family="Consolas,monospace" font-size="6.8" font-weight="700" fill="#141413">CAC: $52 · Live M4 (Day 1)</text>
+    <text x="585" y="61" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">/vs/capcut-pro · /for/agencies</text>
+    <text x="585" y="72" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">Direct 30-sec interactive sandbox</text>
+    <text x="585" y="83" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#3B3A36">for Reddit/YT paywall threads</text>
+
+    <!-- Bottom Conversion Pipeline (Month 12 Exact Gross vs Net) -->
+    <text x="8" y="114" font-family="Segoe UI,sans-serif" font-size="8" font-weight="700" fill="#1B5270">MONTH-12 CONVERSION ENGINE (EXPLICIT GROSS VS. NET SUBSCRIBER RECONCILIATION)</text>
+
+    <rect x="6" y="122" width="142" height="66" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <text x="14" y="136" font-family="Segoe UI,sans-serif" font-size="7.4" font-weight="700" fill="#141413">Desktop-Eff. Visitors</text>
+    <text x="14" y="153" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1B5270">165,000/mo</text>
+    <text x="14" y="167" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#66645C">Post mobile email-link capture</text>
+    <text x="14" y="178" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#66645C">Overhead +$4.25 &rarr; $45 CAC</text>
+
+    <line x1="148" y1="155" x2="170" y2="155" stroke="#3B3A36" stroke-width="1.2" marker-end="url(#f2-a)"/>
+
+    <rect x="174" y="122" width="150" height="66" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <text x="182" y="136" font-family="Segoe UI,sans-serif" font-size="7.4" font-weight="700" fill="#141413">Activated Free (10%)</text>
+    <text x="182" y="153" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#141413">16,500/mo</text>
+    <text x="182" y="167" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#246646">Zero-login 1-sec file drop</text>
+    <text x="182" y="178" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#66645C">Starts 14-day Pro Reverse Trial</text>
+
+    <line x1="324" y1="155" x2="346" y2="155" stroke="#3B3A36" stroke-width="1.2" marker-end="url(#f2-a)"/>
+
+    <rect x="350" y="122" width="174" height="66" rx="3" fill="#EEF5F9" stroke="#1B5270"/>
+    <text x="358" y="136" font-family="Segoe UI,sans-serif" font-size="7.4" font-weight="700" fill="#1B5270">Gross New Paid (4.55%)</text>
+    <text x="358" y="153" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1B5270">750 gross/mo</text>
+    <text x="358" y="167" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#9B2C2C">Less ~132 churned (4.5% of 2,941)</text>
+    <text x="358" y="178" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#3B3A36">Mkt Spend = 750 &times; $45 = $33,750</text>
+
+    <line x1="524" y1="155" x2="546" y2="155" stroke="#3B3A36" stroke-width="1.2" marker-end="url(#f2-a)"/>
+
+    <rect x="550" y="122" width="204" height="66" rx="3" fill="#EEF7F2" stroke="#246646" stroke-width="1.2"/>
+    <text x="558" y="136" font-family="Segoe UI,sans-serif" font-size="7.4" font-weight="700" fill="#246646">Net New Paid &amp; M12 Exit</text>
+    <text x="558" y="153" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#246646">+618 net/mo</text>
+    <text x="558" y="167" font-family="Consolas,monospace" font-size="6.8" fill="#141413">M12 Active: 3,559 paid subs</text>
+    <text x="558" y="178" font-family="Consolas,monospace" font-size="6.8" font-weight="700" fill="#246646">M12 ARR: $1.28M (1st Pos M13)</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 2 — Reverse-Engineered PLG Acquisition &amp; Month-12 Conversion Funnel.</strong> Explicitly prices the 30% 12-month affiliate payout ($85) into our $45.00 blended CAC, addresses mobile SEO bounce via email capture, and separates Gross (750) from Net (+618) adds.</div>
+</div>
+
+<!-- ==================== SECTION 4 ==================== -->
+<h2 id="g4"><span class="sec-num">04</span> Monetization Strategy &amp; SRS-Aligned Launch Tiers</h2>
+
+<p>Every plan bullet below matches <a href="./SRS.html"><code>SRS v1.2.2</code></a> release gates so <strong>zero deferred <code>P1</code>/<code>P2</code> capabilities are promised at M4 launch</strong>. Basic manual editing and clean 1080p export stay free forever; subscriptions monetize AI speed, saved Brand Kits &amp; Recipes, 4K/cloud batch scale, and agency review workflows.</p>
+
+<table>
+  <thead>
+    <tr><th style="width:13%;">Plan</th><th style="width:13%;" class="ctr">Mo / Annual</th><th style="width:39%;">Included at <strong>M4 <code>P0</code> Launch</strong> (100% Built Wks 1–12)</th><th style="width:35%;">Automatic <strong><code>P1</code> (M6) &amp; <code>P2</code> (M8+)</strong> Unlocks</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Free</strong></td><td class="ctr"><strong>$0</strong><br/>($0/yr)</td><td>Full timeline · <strong>Clean 1080p export (ZERO watermark)</strong> · 100% local private editing · 30 min/mo transcript rough-cut · <strong>5 AI runs/mo</strong> (Haiku/Flash-class) · <strong>1-click apply public JSON Recipes</strong> (<code>muejam.com/r/slug</code>).</td><td>14-day Pro reverse trial on sign-up; <code>P2</code> community plugins.</td></tr>
+    <tr><td><strong>Creator</strong></td><td class="ctr"><strong>$19/mo</strong><br/>$15/mo yr ($180)</td><td><strong>Unlimited</strong> local transcript cutting &amp; silence removal · <strong>250 AI Credits/mo</strong> (~40–60 AI rough-cut passes OR ~20 min AI voiceover + stock B-roll) · <strong>4K local export</strong> · <strong>3 Brand Kits &amp; custom saved JSON Recipes</strong> · 50 GB private cloud sync.</td><td><code>P1</code> (M6): Verbatim filler removal ("um"/"uh"), curved WSOLA speed ramps, <code>COLRv1</code> emoji, Scripting Tab, <code>.otio</code> export.</td></tr>
+    <tr><td><strong>Pro</strong></td><td class="ctr"><strong>$39/mo</strong><br/>$29/mo yr ($348)</td><td>Everything in Creator + <strong>750 AI Credits/mo</strong> · Priority frontier Co-Director reasoning · Unlimited Brand Kits · 250 GB cloud sync · <strong>Rate-locked early access to all M6 <code>P1</code> unlocks</strong>.</td><td><code>P1</code> (M6): <strong>Auto-Reframe (16:9&rarr;9:16)</strong>, <strong>Viral Highlight Clipper</strong>, <strong>20 Cloud 4K Headless Exports/mo</strong>, <strong>Script-to-Timeline Director</strong> · <code>P2</code> (M8+): YouTube retention leak insights.</td></tr>
+    <tr><td><strong>Studio / Agency</strong><br/><span class="pill p1">Full M6 · Pilot M4</span></td><td class="ctr"><strong>$79/mo</strong><br/>$59/mo yr ($708)</td><td><strong>M4–M5 Pilot:</strong> 1,800 pooled credits + 1 TB cloud sync + custom Client Recipes + founder onboarding &amp; NDA local-first SLA.</td><td><code>P1</code> (M6): <strong>3 RBAC Team Seats</strong> (+$22/seat), <strong>Shared Client Workspaces &amp; Timestamped Review Links</strong> · <code>P2</code>: Batch Variant Runner.</td></tr>
+  </tbody>
+</table>
+
+<div class="two-col">
+  <div class="mini-card">
+    <h4>Transparent Credit-Burn Schedule ($0.010 Max Wholesale Cap)</h4>
+    <table style="margin:3pt 0 0 0; font-size:7.3pt;">
+      <thead><tr><th>AI Action</th><th class="ctr">Credits</th><th class="num">Wholesale</th></tr></thead>
+      <tbody>
+        <tr><td>Local Transcript Cut / Silence / 4K Export</td><td class="ctr"><strong>0</strong></td><td class="num">$0.000</td></tr>
+        <tr><td>1 AI Co-Director Edit Pass (Sonnet 5.5 cached)</td><td class="ctr"><strong>2</strong></td><td class="num">$0.016</td></tr>
+        <tr><td>1 Min AI Voiceover (ElevenLabs) + Stock B-Roll</td><td class="ctr"><strong>10</strong></td><td class="num">$0.075</td></tr>
+        <tr><td>1&times; 5-Sec Generative AI Video B-Roll Clip</td><td class="ctr"><strong>40</strong></td><td class="num">$0.380</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:4pt 0 0 0; font-size:7pt;"><strong>Anti-Arbitrage Rule:</strong> Top-up packs (<strong>$12 / 200 credits</strong> = $0.06/cr retail) are <strong>restricted strictly to active paid subscribers</strong> so Free users cannot bypass the $19/mo Creator tier.</p>
+  </div>
+  <div class="mini-card">
+    <h4>Conversion &amp; Anti-Churn Revenue Mechanics</h4>
+    <ul>
+      <li><strong>14-Day Pro Reverse Trial:</strong> Every new sign-up experiences AI rough-cuts &amp; Recipes immediately, reverting cleanly to zero-watermark Free afterward — bridging generous Free toward 4.5% conversion.</li>
+      <li><strong>40% Annual Checkout Anchor:</strong> $15/mo billed annually ($180/yr — matching CapCut Pro's $179.99/yr while replacing 3 extra subscriptions).</li>
+      <li><strong>$5/mo Archive Pause Mode:</strong> Recovers ~25% of seasonal solo churn while keeping Brand Kits, Recipes &amp; cloud files safe.</li>
+      <li><strong>2&times; Credit Rollover (Active Subscribers):</strong> Eliminates expiration anxiety; <strong>explicitly modeled at 68% realized utilization</strong> below.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== SECTION 5 ==================== -->
+<h2 id="g5"><span class="sec-num">05</span> Verified Unit Economics &amp; Profit Structure</h2>
+
+<p>All unit economics and 24-month P&amp;L numbers are verified in Python using published 2026 rates (Cloudflare R2 $0.015/GB-mo &amp; $0 egress; Claude Sonnet 5.5 $2/$10 MTok with $0.10–$0.20 cache reads; ElevenLabs $0.06–$0.09/min; Stripe 2.9% + $0.30 weighted 60% mo / 40% yr; <strong>1.0% refund/chargeback reserve</strong>). Free-tier COGS of <strong>$0.035/MAU</strong> assumes Free's 5 AI trials route on Haiku/Flash-class models (~25% Free MAU AI usage) while all video playback, ASR, and export run locally.</p>
+
+<h3>5.1 Structural Gross Margin Moat (Rollover-Adjusted 68% Burn + Full Stripe &amp; Refunds)</h3>
+<table>
+  <thead>
+    <tr><th style="width:23%;">Tier (Mix · Eff. Price @ 40% Yr)</th><th class="num">Direct COGS</th><th class="num">Free Sub.</th><th class="num">Stripe</th><th class="num">1% Ref.</th><th class="num">Total COGS</th><th class="num">Gross Profit</th><th class="num">Base GM</th><th class="num">100% Burn GM</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Creator</strong> (58% · $17.40)</td><td class="num">$2.00</td><td class="num">$0.70</td><td class="num">$0.69</td><td class="num">$0.17</td><td class="num"><strong>$3.57</strong></td><td class="num pos">$13.83</td><td class="num pos">79.5%</td><td class="num">73.7%</td></tr>
+    <tr><td><strong>Pro</strong> (32% · $35.00)</td><td class="num">$6.45</td><td class="num">$0.70</td><td class="num">$1.21</td><td class="num">$0.35</td><td class="num"><strong>$8.71</strong></td><td class="num pos">$26.30</td><td class="num pos">75.1%</td><td class="num">63.6%</td></tr>
+    <tr><td><strong>Studio</strong> (10% · $71.00)</td><td class="num">$16.04</td><td class="num">$0.70</td><td class="num">$2.25</td><td class="num">$0.71</td><td class="num"><strong>$19.70</strong></td><td class="num pos">$51.30</td><td class="num pos">72.3%</td><td class="num">60.3%</td></tr>
+    <tr><td><strong>Add-On Packs</strong> (+$1.60 ARPU, paid-only)</td><td class="num">$0.27</td><td class="num">—</td><td class="num">$0.09</td><td class="num">$0.02</td><td class="num"><strong>$0.37</strong></td><td class="num pos">$1.23</td><td class="num pos">76.9%</td><td class="num">76.9%</td></tr>
+    <tr class="highlight"><td><strong>MUEJAM BLENDED ($29.99 ARPU)</strong></td><td class="num">$5.09</td><td class="num">$0.70</td><td class="num">$1.10</td><td class="num">$0.30</td><td class="num">$7.19</td><td class="num pos">$22.80</td><td class="num pos">76.0%</td><td class="num">66.9%</td></tr>
+    <tr class="stress"><td><em>Muejam Stress: 2.5% Conv (40:1 Free)</em></td><td class="num">$5.09</td><td class="num">$1.40</td><td class="num">$1.10</td><td class="num">$0.30</td><td class="num">$7.89</td><td class="num">$22.10</td><td class="num"><strong>73.7%</strong></td><td class="num">64.6%</td></tr>
+    <tr class="bench"><td>Cloud-Bound Rival Benchmark ($29.99)</td><td class="num">$6.85</td><td class="num">$2.80</td><td class="num">$1.10</td><td class="num">$0.30</td><td class="num">$11.05</td><td class="num">$18.94</td><td class="num">63.2%</td><td class="num">~46%</td></tr>
+  </tbody>
+</table>
+<p class="footnote"><em>Direct COGS Disclosure:</em> Direct COGS blends AI credits (68% rollover-adjusted utilization in Base; 100% in Burn Floor), Cloud 4K Headless renders (Pro/Studio), and R2 sync storage — all scaling upward together in the 100% Burn Floor stress column.</p>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 166" xmlns="http://www.w3.org/2000/svg">
+    <!-- Left Panel: Gross Margin Moat -->
+    <text x="8" y="13" font-family="Segoe UI,sans-serif" font-size="8" font-weight="700" fill="#246646">A. GROSS MARGIN MOAT AT $29.99 ARPU (ROLLOVER-ADJUSTED)</text>
+    <rect x="6" y="20" width="372" height="140" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+
+    <text x="16" y="42" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#141413">Muejam Base (20:1 Free)</text>
+    <rect x="148" y="32" width="166" height="15" rx="2" fill="#246646"/>
+    <rect x="314" y="32" width="52" height="15" rx="2" fill="#E6B9B9"/>
+    <text x="155" y="42.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#FFF">76.0% GM ($22.80)</text>
+    <text x="320" y="42.5" font-family="Consolas,monospace" font-size="6.4" fill="#9B2C2C">$7.19</text>
+
+    <text x="16" y="72" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#141413">Muejam 2.5% Conv (40:1)</text>
+    <rect x="148" y="62" width="161" height="15" rx="2" fill="#2E7D56"/>
+    <rect x="309" y="62" width="57" height="15" rx="2" fill="#E6B9B9"/>
+    <text x="155" y="72.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#FFF">73.7% GM ($22.10)</text>
+    <text x="315" y="72.5" font-family="Consolas,monospace" font-size="6.4" fill="#9B2C2C">$7.89</text>
+
+    <text x="16" y="102" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#141413">Muejam 100% Burn Floor</text>
+    <rect x="148" y="92" width="146" height="15" rx="2" fill="#1B5270"/>
+    <rect x="294" y="92" width="72" height="15" rx="2" fill="#E6B9B9"/>
+    <text x="155" y="102.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#FFF">66.9% GM ($20.06)</text>
+    <text x="304" y="102.5" font-family="Consolas,monospace" font-size="6.4" fill="#9B2C2C">$9.93</text>
+
+    <text x="16" y="132" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#9B2C2C">Cloud Rival Benchmark</text>
+    <rect x="148" y="122" width="138" height="15" rx="2" fill="#B8B2A4"/>
+    <rect x="286" y="122" width="80" height="15" rx="2" fill="#C97A7A"/>
+    <text x="155" y="132.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#141413">63.2% GM ($18.94)</text>
+    <text x="296" y="132.5" font-family="Consolas,monospace" font-size="6.4" fill="#FFF">$11.05</text>
+
+    <text x="16" y="153" font-family="Segoe UI,sans-serif" font-size="6.8" font-weight="700" fill="#246646">Moat: +$3.86/sub/mo (+12.9 pts GM) · Free MAU COGS 11&times; lower ($0.035 vs $0.40)</text>
+
+    <!-- Right Panel: LTV:CAC Sensitivity -->
+    <text x="394" y="13" font-family="Segoe UI,sans-serif" font-size="8" font-weight="700" fill="#1B5270">B. LTV : CAC SENSITIVITY &amp; PAYBACK (3&times; SAAS BENCHMARK)</text>
+    <rect x="392" y="20" width="362" height="140" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+
+    <!-- 3x reference line -->
+    <line x1="538" y1="28" x2="538" y2="142" stroke="#B84A27" stroke-width="0.9" stroke-dasharray="3,2"/>
+    <text x="530" y="153" font-family="Consolas,monospace" font-size="6.4" fill="#B84A27" font-weight="700">3.0&times; Min</text>
+
+    <text x="402" y="43" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#8A5A0A">Bear (6.5% · $78 CAC)</text>
+    <rect x="514" y="33" width="37" height="15" rx="2" fill="#D99B26"/>
+    <text x="556" y="43.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#8A5A0A">4.4&times; ($340 · 3.53m)</text>
+
+    <text x="402" y="73" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#1B5270">Base 2.5% Stress</text>
+    <rect x="514" y="63" width="91" height="15" rx="2" fill="#3B7EA1"/>
+    <text x="610" y="73.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#1B5270">10.9&times; ($491 · 2.04m)</text>
+
+    <text x="402" y="103" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#246646">Base Case ($45 CAC)</text>
+    <rect x="514" y="93" width="95" height="15" rx="2" fill="#246646"/>
+    <text x="614" y="103.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#246646">11.3&times; ($507 · 1.97m)</text>
+
+    <text x="402" y="133" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#141413">Bull (3.2% · $30 CAC)</text>
+    <rect x="514" y="123" width="150" height="15" rx="2" fill="#141413"/>
+    <text x="668" y="133.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#141413">23.7&times; (1.32m)</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 3 — Structural Gross Margin Moat &amp; LTV:CAC Sensitivity.</strong> Even under a harsh Bear case (6.5% churn, $78 CAC, 2.5% Free conversion), Muejam clears 4.4&times; LTV:CAC with a 3.53-month payback.</div>
+</div>
+
+<h3>5.2 LTV, CAC &amp; Payback Sensitivity Matrix</h3>
+<table>
+  <thead>
+    <tr><th style="width:31%;">Scenario</th><th class="ctr">Churn</th><th class="ctr">Life</th><th class="num">Contrib.</th><th class="num">LTV</th><th class="num">CAC</th><th class="ctr">LTV:CAC</th><th class="ctr">Payback</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Bear Case</strong> (High solo churn, paid heavy, 2.5% conv)</td><td class="ctr">6.5%</td><td class="ctr">15.4 mo</td><td class="num">$22.10</td><td class="num"><strong>$339.96</strong></td><td class="num">$78.00</td><td class="ctr"><strong>4.4&times;</strong></td><td class="ctr">3.53 mo</td></tr>
+    <tr class="stress"><td><strong>Base — 2.5% Conv Stress</strong> (40:1 Free ratio)</td><td class="ctr">4.5%</td><td class="ctr">22.2 mo</td><td class="num">$22.10</td><td class="num"><strong>$491.06</strong></td><td class="num">$45.00</td><td class="ctr"><strong>10.9&times;</strong></td><td class="ctr">2.04 mo</td></tr>
+    <tr class="highlight"><td><strong>Base Case</strong> (Reverse trial 4.8% conv + 40% annual)</td><td class="ctr">4.5%</td><td class="ctr">22.2 mo</td><td class="num">$22.80</td><td class="num">$506.61</td><td class="num">$45.00</td><td class="ctr"><strong>11.3&times;</strong></td><td class="ctr"><strong>1.97 mo</strong></td></tr>
+    <tr><td><strong>Bull Case</strong> (Viral Recipes + Agency seats)</td><td class="ctr">3.2%</td><td class="ctr">31.3 mo</td><td class="num">$22.80</td><td class="num"><strong>$712.43</strong></td><td class="num">$30.00</td><td class="ctr"><strong>23.7&times;</strong></td><td class="ctr">1.32 mo</td></tr>
+  </tbody>
+</table>
+
+<h3>5.3 Unified Break-Even &amp; 24-Month Operating P&amp;L (Exact $45.00 CAC · Unified OpEx)</h3>
+<table>
+  <thead>
+    <tr><th style="width:28%;">Team Stage (Unified Fixed OpEx)</th><th style="width:36%;">Zero-Growth Fixed-OpEx Break-Even</th><th style="width:36%;">Steady-State Break-Even (Incl. Replacement CAC)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Lean Seed</strong> (4 people · $36,000/mo)</td><td><strong>1,579 paid subs</strong> ($47.4k MRR)</td><td><strong>1,733 paid subs</strong> ($52.0k MRR)</td></tr>
+    <tr><td><strong>Post-PMF</strong> (6 people · $58,000/mo)</td><td><strong>2,544 paid subs</strong> ($76.3k MRR)</td><td><strong>2,792 paid subs</strong> ($83.7k MRR)</td></tr>
+    <tr><td><strong>Scale</strong> (10 people · $95,000/mo)</td><td><strong>4,167 paid subs</strong> ($125.0k MRR)</td><td><strong>4,573 paid subs</strong> ($137.2k MRR)</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th style="width:23%;">Milestone (SRS-Aligned)</th><th class="num">Adds</th><th class="num">Active</th><th class="num">MRR</th><th class="num">ARR</th><th class="num">GP (76%)</th><th class="num">OpEx</th><th class="num">Mkt ($45)</th><th class="num">EBITDA</th><th class="num">Cum. Cash</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>M03</strong> (<code>P0</code> Build + Pre-Sale)</td><td class="num">0</td><td class="num">0</td><td class="num">$0</td><td class="num">$0</td><td class="num">$0</td><td class="num">$36,000</td><td class="num">$2,000</td><td class="num neg">&minus;$38,000</td><td class="num neg">&minus;$114,000</td></tr>
+    <tr><td><strong>M06</strong> (<code>P1</code> Ship: Cloud/Teams)</td><td class="num">280</td><td class="num">636</td><td class="num">$19,074</td><td class="num">$228,892</td><td class="num">$14,501</td><td class="num">$36,000</td><td class="num">$12,600</td><td class="num neg">&minus;$34,099</td><td class="num neg">&minus;$225,051</td></tr>
+    <tr><td><strong>M09</strong> (<code>P2</code> Ship + SEO Ramp)</td><td class="num">520</td><td class="num">1,841</td><td class="num">$55,204</td><td class="num">$662,444</td><td class="num">$41,969</td><td class="num">$58,000</td><td class="num">$23,400</td><td class="num neg">&minus;$39,431</td><td class="num neg">&minus;$363,338</td></tr>
+    <tr class="stress"><td><strong>M12</strong> (Year 1 · <strong>Peak Trough</strong>)</td><td class="num">750</td><td class="num">3,559</td><td class="num">$106,734</td><td class="num"><strong>$1,280,808</strong></td><td class="num">$81,145</td><td class="num">$58,000</td><td class="num">$33,750</td><td class="num neg">&minus;$10,605</td><td class="num neg"><strong>&minus;$426,942</strong></td></tr>
+    <tr><td><strong>M13</strong> (<strong>1st Positive Month</strong>)</td><td class="num">830</td><td class="num">4,229</td><td class="num">$126,823</td><td class="num">$1,521,872</td><td class="num">$96,417</td><td class="num">$58,000</td><td class="num">$37,350</td><td class="num pos">+$1,067</td><td class="num neg">&minus;$425,874</td></tr>
+    <tr><td><strong>M15</strong> (Scale Hire +$37k)*</td><td class="num">990</td><td class="num">5,716</td><td class="num">$171,418</td><td class="num"><strong>$2,057,020</strong></td><td class="num">$130,321</td><td class="num">$95,000</td><td class="num">$44,550</td><td class="num neg">&minus;$9,229</td><td class="num neg">&minus;$421,226</td></tr>
+    <tr><td><strong>M16</strong> (<strong>Sustained Positive</strong>)</td><td class="num">1,070</td><td class="num">6,529</td><td class="num">$195,794</td><td class="num">$2,349,526</td><td class="num">$148,853</td><td class="num">$95,000</td><td class="num">$48,150</td><td class="num pos">+$5,703</td><td class="num neg">&minus;$415,523</td></tr>
+    <tr><td><strong>M18</strong> (Agency Seat Scale)</td><td class="num">1,230</td><td class="num">8,283</td><td class="num">$248,393</td><td class="num"><strong>$2,980,717</strong></td><td class="num">$188,842</td><td class="num">$95,000</td><td class="num">$55,350</td><td class="num pos">+$38,492</td><td class="num neg">&minus;$355,407</td></tr>
+    <tr class="highlight"><td><strong>M24</strong> (Year 2 Scale)</td><td class="num">1,650</td><td class="num">14,316</td><td class="num">$429,322</td><td class="num">$5,151,868</td><td class="num">$326,394</td><td class="num">$95,000</td><td class="num">$74,250</td><td class="num pos">+$157,144</td><td class="num pos">+$278,115</td></tr>
+  </tbody>
+</table>
+<p class="footnote"><em>*Model Disclosures:</em> (1) M14 hits +$13,877 EBITDA before OpEx steps +$37k ($58k&rarr;$95k) in M15 for the 10-person Scale team, causing one dip (&minus;$9.2k) before permanent profitability from M16 onward. (2) Early-mix disclosure: M4–M5 realized ARPU tracks ~$20–$23 before M6 <code>P1</code> Pro/Studio unlocks, and M4–M9 loaded CAC leans toward ~$52–$58 while SEO ramps (partially cash-offset because 30% affiliate payouts disburse monthly over 12 months rather than upfront on Day 1); given small M4–M6 cohorts, neither alters the <strong>$750k–$1.0M Pre-Seed/Seed</strong> cushion (~2&times; peak trough). (3) MRR-as-cash omits upfront annual working-capital float (conservative upside); EBITDA is pre-corporate-income-tax.</p>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 174" xmlns="http://www.w3.org/2000/svg">
+    <!-- Left: ARR Growth Curve -->
+    <text x="8" y="13" font-family="Segoe UI,sans-serif" font-size="8" font-weight="700" fill="#1B5270">A. 24-MONTH CONSERVATIVE ARR TRAJECTORY ($0 &rarr; $5.15M ARR)</text>
+    <rect x="6" y="20" width="368" height="148" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <line x1="46" y1="34" x2="46" y2="142" stroke="#66645C" stroke-width="0.9"/>
+    <line x1="46" y1="142" x2="360" y2="142" stroke="#66645C" stroke-width="0.9"/>
+    <!-- Gridlines -->
+    <line x1="46" y1="115" x2="360" y2="115" stroke="#E8E4DA" stroke-dasharray="2,2"/>
+    <line x1="46" y1="88" x2="360" y2="88" stroke="#E8E4DA" stroke-dasharray="2,2"/>
+    <line x1="46" y1="61" x2="360" y2="61" stroke="#E8E4DA" stroke-dasharray="2,2"/>
+    <text x="12" y="144" font-family="Consolas,monospace" font-size="6.4" fill="#66645C">$0</text>
+    <text x="12" y="117" font-family="Consolas,monospace" font-size="6.4" fill="#66645C">$1.3M</text>
+    <text x="12" y="90" font-family="Consolas,monospace" font-size="6.4" fill="#66645C">$2.6M</text>
+    <text x="12" y="63" font-family="Consolas,monospace" font-size="6.4" fill="#66645C">$3.9M</text>
+    <text x="12" y="38" font-family="Consolas,monospace" font-size="6.4" fill="#1B5270" font-weight="700">$5.2M</text>
+    <!-- X labels: M03=60, M06=105, M09=150, M12=195, M15=240, M18=285, M24=350 -->
+    <text x="53" y="154" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">M03</text>
+    <text x="98" y="154" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">M06</text>
+    <text x="143" y="154" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">M09</text>
+    <text x="188" y="154" font-family="Consolas,monospace" font-size="6.3" fill="#141413" font-weight="700">M12</text>
+    <text x="233" y="154" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">M15</text>
+    <text x="278" y="154" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">M18</text>
+    <text x="342" y="154" font-family="Consolas,monospace" font-size="6.3" fill="#246646" font-weight="700">M24</text>
+    <!-- Area + Line (y = 142 - ARR/5.2M * 106) -->
+    <polygon points="60,142 105,137 150,128 195,116 240,100 285,81 350,37 350,142" fill="#EEF5F9"/>
+    <polyline points="60,142 105,137 150,128 195,116 240,100 285,81 350,37" fill="none" stroke="#1B5270" stroke-width="2.2"/>
+    <circle cx="195" cy="116" r="2.8" fill="#B84A27"/>
+    <circle cx="240" cy="100" r="2.8" fill="#1B5270"/>
+    <circle cx="350" cy="37" r="3.4" fill="#246646"/>
+    <text x="168" y="108" font-family="Consolas,monospace" font-size="6.6" font-weight="700" fill="#B84A27">$1.28M</text>
+    <text x="208" y="92" font-family="Consolas,monospace" font-size="6.6" fill="#1B5270">$2.06M</text>
+    <rect x="272" y="28" width="70" height="22" rx="2" fill="#EEF7F2" stroke="#246646"/>
+    <text x="278" y="37.5" font-family="Consolas,monospace" font-size="6.8" font-weight="700" fill="#246646">$5.15M ARR</text>
+    <text x="278" y="46.5" font-family="Consolas,monospace" font-size="6.1" fill="#141413">+$157k EBITDA</text>
+
+    <!-- Right: Cumulative Cash & Peak Trough -->
+    <text x="392" y="13" font-family="Segoe UI,sans-serif" font-size="8" font-weight="700" fill="#B84A27">B. CUMULATIVE CASH FLOW &amp; PEAK TROUGH (&minus;$427K AT M12)</text>
+    <rect x="390" y="20" width="364" height="148" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <!-- Zero line at y=78; -$500k at y=140; +$350k at y=34 -->
+    <line x1="436" y1="34" x2="436" y2="142" stroke="#66645C" stroke-width="0.9"/>
+    <line x1="436" y1="78" x2="742" y2="78" stroke="#141413" stroke-width="1"/>
+    <text x="396" y="80" font-family="Consolas,monospace" font-size="6.4" font-weight="700" fill="#141413">$0</text>
+    <text x="394" y="42" font-family="Consolas,monospace" font-size="6.4" fill="#246646">+$300k</text>
+    <text x="394" y="110" font-family="Consolas,monospace" font-size="6.4" fill="#9B2C2C">&minus;$250k</text>
+    <text x="394" y="140" font-family="Consolas,monospace" font-size="6.4" fill="#9B2C2C">&minus;$500k</text>
+
+    <!-- Cumulative cash points: M03=-114k(92), M06=-225k(106), M09=-363k(123), M12=-427k(131), M14=-412k(129), M15=-421k(130), M18=-355k(122), M24=+278k(44) -->
+    <polyline points="450,92 492,106 535,123 578,131 606,129 620,130 662,122 732,44" fill="none" stroke="#B84A27" stroke-width="2.1"/>
+    <polyline points="698,78 732,44" fill="none" stroke="#246646" stroke-width="2.4"/>
+    <circle cx="578" cy="131" r="3.2" fill="#9B2C2C"/>
+    <circle cx="732" cy="44" r="3.4" fill="#246646"/>
+
+    <rect x="492" y="136" width="128" height="14" rx="2" fill="#FDF0F0" stroke="#E6B9B9"/>
+    <text x="498" y="145.5" font-family="Consolas,monospace" font-size="6.4" font-weight="700" fill="#9B2C2C">Peak Trough: &minus;$427k (M12)</text>
+    <rect x="540" y="44" width="118" height="24" rx="2" fill="#EEF7F2" stroke="#A7D0BA"/>
+    <text x="546" y="54.5" font-family="Consolas,monospace" font-size="6.3" font-weight="700" fill="#246646">1st Pos M13 (+$1k)</text>
+    <text x="546" y="64" font-family="Consolas,monospace" font-size="6.1" fill="#141413">Sustained Pos M16+</text>
+    <text x="678" y="42" font-family="Consolas,monospace" font-size="6.8" font-weight="700" fill="#246646">+$278k Cash</text>
+    <text x="444" y="160" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#66645C">Funded cleanly by $750k–$1.0M Pre-Seed/Seed (~2&times; trough cushion) · Zero Series A dependency</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 4 — 24-Month ARR &amp; Cash-Flow Trajectory (Exact $45.00 Base CAC · Unified OpEx).</strong> Reaches monthly EBITDA positivity in Month 13, absorbs the M15 10-person Scale hiring step cleanly, and finishes Month 24 at $5.15M ARR with +$278k net cumulative cash.</div>
+</div>
+
+<!-- ==================== SECTION 6 ==================== -->
+<h2 id="g6"><span class="sec-num">06</span> Marketing Strategy &amp; Distribution Engine</h2>
+
+<p><strong>Category Frame:</strong> <em>"The 10-Minute Creator Studio — CapCut's speed, Descript's text editing, and an AI editor that respects your timeline."</em><br/>
+<strong>Headline Hook:</strong> <em>"Stop paying 4 apps — and stop uploading client footage to edit a video."</em></p>
+
+<table>
+  <thead>
+    <tr><th style="width:21%;">Acquisition Engine</th><th style="width:45%;">Exact SRS-Synced Mechanism</th><th style="width:13%;" class="ctr">Ramp Timing</th><th style="width:9%;" class="ctr">Share</th><th style="width:12%;" class="num">Loaded CAC</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1. Shareable Editing Recipes</strong></td><td><code>P0</code> Day-1 JSON Recipe links (<code>muejam.com/r/alex-shorts</code>) save pacing, caption look, ducking &amp; silence params. Creators share links in YouTube descriptions instead of fighting ugly watermarks.</td><td class="ctr"><strong>M4 (Day 1)</strong></td><td class="ctr">30%</td><td class="num">$12.00</td></tr>
+    <tr><td><strong>2. Zero-Upload Micro-Tools</strong></td><td><strong>M4 (<code>P0</code>):</strong> <code>/tools/remove-video-silence</code>, <code>/tools/free-auto-captions-no-watermark</code>, <code>/tools/trim-4k-video-no-upload</code>. <strong>M6 (<code>P1</code>):</strong> <code>/tools/video-to-shorts-reframe</code>, <code>/tools/podcast-filler-remover</code>. Mobile visitors (&gt;50%) hit 1-click email-myself-desktop capture.</td><td class="ctr">M4 live;<br/><strong>M10–M24 SEO</strong></td><td class="ctr">25%</td><td class="num">$22.00</td></tr>
+    <tr><td><strong>3. Creator Partners (30% Rec.)</strong></td><td>100 YouTube/TikTok editing educators &amp; agency owners (15k–250k subs) publishing timed before/after workflow demos + co-branded Recipe packs. <strong>Full 12-mo recurring commission (30% &times; $29.99 &times; 9.43 active mo = $84.88) charged directly to CAC.</strong></td><td class="ctr"><strong>M4 (Day 1)</strong></td><td class="ctr">25%</td><td class="num"><strong>$85.00</strong></td></tr>
+    <tr><td><strong>4. CapCut Switcher &amp; Agencies</strong></td><td>Comparison hubs (<code>/vs/capcut-pro</code>, <code>/vs/descript</code>, <code>/for/video-agencies</code>) + Reddit/YouTube threads linking directly to a 30-second zero-login interactive browser sandbox.</td><td class="ctr"><strong>M4 (Day 1)</strong></td><td class="ctr">20%</td><td class="num">$52.00</td></tr>
+    <tr class="highlight"><td><strong>Blended CAC (+$4.25 Overhead)</strong></td><td><code>0.30($12) + 0.25($22) + 0.25($85) + 0.20($52) + $4.25</code> tracking &amp; creative tooling</td><td class="ctr"><strong>M4–M24</strong></td><td class="ctr"><strong>100%</strong></td><td class="num"><strong>$45.00</strong></td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 7 ==================== -->
+<h2 id="g7"><span class="sec-num">07</span> Pre-Code Selling Plan (How to Sell Muejam on Paper in 30 Days)</h2>
+
+<p>Before writing line #1 of production Rust or WebGPU code, validate demand, willingness-to-pay, and winning copy through <strong>four hard Go/No-Go gates</strong> costing <strong>&lt; $2,000</strong> — structured for 100% Stripe fulfillment compliance and realistic concierge capacity:</p>
+
+<table>
+  <thead>
+    <tr><th style="width:10%;" class="ctr">Window</th><th style="width:24%;">Action (Zero Product Code)</th><th style="width:41%;">What You Show / Deliver to the Customer</th><th style="width:25%;">Hard Go / Pivot Gate</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="ctr"><strong>Wk 1</strong></td><td><strong>Switcher &amp; Agency Discovery (30 Interviews)</strong></td><td>Show 15 solo YouTubers + 15 agency editors a 90-sec clickable prototype: (1) 1-sec local 4K open + zero-watermark export, (2) 1-prompt rough-cut with visual timeline diff, (3) 1-click Recipe link.</td><td><strong>&ge; 65%</strong> commit to canceling &ge; 1 existing $19–$39/mo subscription upon launch.</td></tr>
+    <tr><td class="ctr"><strong>Wk 2</strong></td><td><strong>Outcome-Only Landing Page + Smoke Tests</strong></td><td>Launch <code>muejam.com</code> selling outcomes only (zero tech words) + 3 creatives testing CapCut paywall relief, NDA privacy, and "Replace 4 Tools" ($600 test budget + organic Reddit/X/YouTube).</td><td><strong>&ge; 12%</strong> visitor-to-waitlist conversion; clear winning hook (CTR &ge; 2.5%).</td></tr>
+    <tr><td class="ctr"><strong>Wk 3</strong></td><td><strong>Stripe-Safe Concierge Sprint + Founding Pass</strong></td><td>Sell <strong>Batch 1 (capped at 25 slots)</strong> + Batch 2 waitlist of <strong>"Done-With-You Rough-Cut Sprint + Founding Creator Year-1 Annual Pass" at $99</strong> (price-locked $99/yr thereafter) + <strong>10 Agency Pilot Sprints at $299</strong>. Payment buys immediate concierge delivery (avoiding Stripe's 12-week software pre-order freeze risk).</td><td><strong>&ge; 40 paid customers ($4,000+ real cash collected)</strong> across Batches 1–2 before writing code.</td></tr>
+    <tr><td class="ctr"><strong>Wks 4–5</strong></td><td><strong>Rolling Concierge Rough-Cut Delivery (Capped Batches)</strong></td><td>Deliver Batch 1 (20–25 customers) across a realistic <strong>2-week rolling window</strong> (~2 edits/day; Batch 2 in Wks 6–7): turn raw footage into 10-min rough cuts + Shorts + saved Brand Recipes, recording exact revision friction.</td><td>Locks real <code>P0</code> acceptance tests &amp; agent prompts without missing Founding SLAs.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout clay">
+  <div class="callout-title">Paper-Validation Decision Gate (Pre-Code Freeze)</div>
+  If 40+ creators and agencies pay <strong>$99–$299 upfront</strong> for Concierge Rough-Cut Sprints + Founding Passes — backed by a verified <strong>76.0% rollover-adjusted Gross Margin</strong> (+12.9 pts over cloud rivals), <strong>11.3&times; Base LTV:CAC</strong> (with 30% recurring affiliate payouts fully loaded into $45 CAC), and the frozen ISO 29148 engineering blueprint (<a href="./SRS.html"><code>MJS-SRS-001 v1.2.2</code></a>) — Muejam Studio is commercially derisked before engineering Day 1.
+</div>
+
+</body>
+</html>

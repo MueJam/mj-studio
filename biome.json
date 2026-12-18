@@ -1,0 +1,110 @@
+{
+  "files": {
+    "includes": [
+      "apps/**",
+      "packages/**",
+      "scripts/**",
+      ".agents/hooks/**",
+      "biome.json",
+      "package.json",
+      "turbo.json",
+      "tsconfig.base.json",
+      "!**/dist",
+      "!**/pkg",
+      "!**/generated",
+      "!**/drizzle",
+      "!**/node_modules",
+      "!**/*.md"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 10
+          }
+        }
+      },
+      "style": {
+        "useConst": "error",
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "eval": "Banned for security and Code Mode sandbox hygiene."
+            }
+          }
+        }
+      },
+      "suspicious": {
+        "noVar": "error"
+      },
+      "security": {
+        "noGlobalEval": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@muejam/db": "apps/web must never import @muejam/db or server secrets (SRS Section 5.2)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@muejam/web": "packages/* must never import apps/* (acyclic DAG, SRS Section 5.2).",
+                  "@muejam/edge-api": "packages/* must never import apps/* (acyclic DAG, SRS Section 5.2)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/storage/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@muejam/media-engine": "packages/storage must never import @muejam/media-engine; media writes through IBlobStore."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,620 @@
+{
+  "schema_version": 1,
+  "srs_baseline": "MJS-SRS-001 v1.2.2",
+  "gtm_baseline": "MJS-GTM-001 v1.0.1",
+  "tracks": {
+    "core-rust": "Dev A — Rust WASM Kernel, Text Engine & OPFS Storage (rolls to T-031/T-032)",
+    "media-gpu": "Dev B — Media Worker, WebCodecs/WebGPU, AudioWorklet & Local ASR (rolls to T-031/T-032)",
+    "app-edge": "Dev C — @muejam/sdk, Code Mode Sandbox, Edge API, Postgres/R2/Stripe & Thin React UI"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Flicks i64/int53 timebase & overflow guards",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "1",
+      "status": "FAIL",
+      "depends_on": [],
+      "req_ids": ["REQ-TIM-01"],
+      "owned_paths": ["crates/muejam-kernel/src/time.rs"],
+      "acceptance": [
+        "Phi = 705_600_000 i64 exact integer conversions for 24/25/30/60/120, 23.976/29.97/59.94, 44.1/48/96/192 kHz, and 90 kHz PTS",
+        "JS int53 wire bounds (+/- 2^53 - 1 = 147.75 days) enforced with explicit Result errors",
+        "Unit + proptest round-trip tests pass with 0 clippy warnings"
+      ],
+      "verify_cmd": "cargo test -p muejam-kernel time && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-002",
+      "title": "Discriminated media enums & immutable track store",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "1",
+      "status": "FAIL",
+      "depends_on": ["T-001"],
+      "req_ids": ["REQ-TIM-02", "REQ-TIM-06"],
+      "owned_paths": ["crates/muejam-kernel/src/model.rs", "crates/muejam-kernel/src/store.rs"],
+      "acceptance": [
+        "Discriminated MediaKind enum (Video|Image|Audio|Vector|Caption|Generator) rejects invalid track bindings",
+        "Structurally-shared immutable tracks (overlay, main, audio, caption) with explicit Gap items and MAX_CLIPS bounds",
+        "Zero unsafe, zero unwrap in lib code, <= 60 LOC per fn"
+      ],
+      "verify_cmd": "cargo test -p muejam-kernel store && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-003",
+      "title": "O(1) 200-step snapshot undo & canonical BLAKE3 CBOR commit hash",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "2",
+      "status": "FAIL",
+      "depends_on": ["T-002"],
+      "req_ids": ["REQ-TIM-02", "REQ-TIM-03", "REQ-DATA-05", "REQ-PERF-03"],
+      "owned_paths": ["crates/muejam-kernel/src/history.rs", "crates/muejam-kernel/src/hash.rs"],
+      "acceptance": [
+        "Local undo/redo restores prior immutable snapshot pointer in O(1) <= 0.2 ms @ N=10,000 (200-step ring)",
+        "Canonical CBOR (with schema_ver envelope) sorted by (track_id, t_start, clip_uuid) yields identical BLAKE3 hash on apply(apply(S, d), d^-1)",
+        "Transient live-drag mutations skip hashing/WAL until commit"
+      ],
+      "verify_cmd": "cargo test -p muejam-kernel history && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-004",
+      "title": "Dirty-track flat sorted interval index & criterion benchmark",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "2",
+      "status": "FAIL",
+      "depends_on": ["T-002"],
+      "req_ids": ["REQ-TIM-02", "REQ-PERF-03"],
+      "owned_paths": ["crates/muejam-kernel/src/index.rs", "crates/muejam-kernel/benches/**"],
+      "acceptance": [
+        "Contiguous SoA prefix-max flat array rebuilt only on modified tracks (< 0.2 ms @ N=10,000)",
+        "Playhead interval query runs in O(log N + k) <= 0.05 ms with zero heap allocations in FramePlan query",
+        "Criterion benchmark passes SLA target"
+      ],
+      "verify_cmd": "cargo test -p muejam-kernel index && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-005",
+      "title": "Ordered magnetic-sequence ripple with Gap items & delete base case",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "3",
+      "status": "FAIL",
+      "depends_on": ["T-003"],
+      "req_ids": ["REQ-TIM-04"],
+      "owned_paths": ["crates/muejam-kernel/src/ripple.rs"],
+      "acceptance": [
+        "Magnetic tracks pack ordered clip sequences preserving clip durations across deletes, trims, extends, and inserts",
+        "Deleting c_i repacks from t_{i-1}^end,post (or 0 if i=0); non-magnetic overlays remain untouched unless anchored",
+        "Explicit Gap items supported with zero implicit gap ambiguity"
+      ],
+      "verify_cmd": "cargo test -p muejam-kernel ripple && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-006",
+      "title": "Speed-exact content-locked anchors (Eq. 3) & orphan policy",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "3",
+      "status": "FAIL",
+      "depends_on": ["T-005"],
+      "req_ids": ["REQ-TIM-04", "REQ-TIM-07"],
+      "owned_paths": ["crates/muejam-kernel/src/anchor.rs"],
+      "acceptance": [
+        "Evaluates t_o = t_k^start + (s_pts - t_k^in) / v_k for constant speed v_k > 0",
+        "Preserves exact content sync across moves, ripples, and left-edge head trims",
+        "Parent deletion or out-of-range trim applies explicit detach (default) or cascade_delete orphan policy"
+      ],
+      "verify_cmd": "cargo test -p muejam-kernel anchor && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-007",
+      "title": "Proxy-invariant affine matrix (Eq. 2), tkhd/PAR bake & FitMode",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "3",
+      "status": "FAIL",
+      "depends_on": ["T-002"],
+      "req_ids": ["REQ-TIM-05"],
+      "owned_paths": ["crates/muejam-kernel/src/spatial.rs"],
+      "acceptance": [
+        "Evaluates 3x3 M with +x right, +y down, CW +theta and off-canvas normalized coordinates",
+        "Bakes orthogonal tkhd (90/180/270) + PAR into master dimensions; Contain/Cover/Native yield 0.0 px drift on 720p<->4K swap",
+        "Verified against analytical reference matrices"
+      ],
+      "verify_cmd": "cargo test -p muejam-kernel spatial && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-008",
+      "title": "Stage 1 deterministic Rust verifier (<10 ms) & 100k proptest + WASM cap",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "4",
+      "status": "FAIL",
+      "depends_on": ["T-004", "T-006", "T-007"],
+      "req_ids": ["REQ-AGT-04", "REQ-TIM-03"],
+      "owned_paths": ["crates/muejam-kernel/src/verifier.rs", "crates/muejam-kernel/src/wasm.rs", "crates/muejam-kernel/tests/**"],
+      "acceptance": [
+        "Stage 1 verifier checks 0-flick AV sync, media types, safe-zone & loudness bounds in < 10 ms",
+        "100k proptest sequences (incl. deletes, head trims, speed-exact anchors) preserve canonical BLAKE3 undo equality",
+        "Compiled wasm-pack release gzip size <= 250 KB"
+      ],
+      "verify_cmd": "cargo test -p muejam-kernel && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-009",
+      "title": "Lazy crates/muejam-text WASM (HarfRust + Swash/MSDF + RGBA bitmap emoji)",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "5",
+      "status": "FAIL",
+      "depends_on": ["T-001"],
+      "req_ids": ["REQ-MED-05"],
+      "owned_paths": ["crates/muejam-text/**"],
+      "acceptance": [
+        "Shapes and rasterizes bundled fonts via HarfRust + Swash/MSDF + static RGBA bitmap emoji atlas (zero OS Canvas 2D)",
+        "Safe-zone clamping verified deterministically across runs",
+        "Compiled lazy WASM gzip size <= 500 KB with 0 clippy warnings"
+      ],
+      "verify_cmd": "cargo test -p muejam-text && cargo clippy -p muejam-text --all-targets -- -D warnings",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-010",
+      "title": "Storage Worker OPFS WAL, LRU quota, IBlobStore & clip_id 409 rebase",
+      "track": "core-rust",
+      "tier": "P0",
+      "week": "6",
+      "status": "FAIL",
+      "depends_on": ["T-008"],
+      "req_ids": ["REQ-DATA-01", "REQ-DATA-04", "REQ-DATA-05", "REQ-PERF-08"],
+      "owned_paths": ["packages/storage/**"],
+      "acceptance": [
+        "Dedicated Storage Worker owns OPFS SyncAccessHandle locks (strata.wal, snapshot.bin, IBlobStore media/proxy/peaks)",
+        "Cold local OPFS project hydration <= 250 ms; LRU evicts regenerable proxies/peaks when < 2 GiB free",
+        "HTTP 409 Conflict operational rebase replays ops by clip_id and re-evaluates Eq. 3 ripple (zero media-engine import)"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/storage",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-011",
+      "title": "Startup browser capability probe & Section 7.2 fallback router",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "1",
+      "status": "FAIL",
+      "depends_on": [],
+      "req_ids": ["REQ-INT-03"],
+      "owned_paths": ["packages/media-engine/src/capabilities/**"],
+      "acceptance": [
+        "Probes WebGPU, WebCodecs VideoEncoder/AudioEncoder isConfigSupported, AudioWorklet, crossOriginIsolated SAB, and OPFS",
+        "Selects deterministic tier texture cap (128/256/512 MiB) and fallback paths (WebM export, MessagePort audio)",
+        "Unit tests cover Chrome, Firefox, Safari edge matrices and non-isolated embed mode"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/capabilities",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-012",
+      "title": "Mediabunny VFR demuxer + throttled short-GOP proxy & peak mipmap writer",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "2",
+      "status": "FAIL",
+      "depends_on": ["T-011"],
+      "req_ids": ["REQ-TIM-07", "REQ-MED-06", "REQ-MED-07", "REQ-PERF-02"],
+      "owned_paths": ["packages/media-engine/src/ingest/**"],
+      "acceptance": [
+        "PTS-indexed VFR sample lookup via Mediabunny (never frame_idx / fps); metadata probe verifies container dims/tkhd/PAR",
+        "Long-GOP (>60) or 4K+ imports build throttled GOP-yield 720p H.264 GOP=15-30 proxies and peak mipmaps via IBlobStore",
+        "Gracefully skips local H.264 proxy encode when VideoEncoder lacks H.264"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/ingest",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-013",
+      "title": "DPB-safe WebCodecs video decode & tiered GPUTexture cache",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "3",
+      "status": "FAIL",
+      "depends_on": ["T-012"],
+      "req_ids": ["REQ-MED-03", "REQ-PERF-02", "REQ-PERF-05"],
+      "owned_paths": ["packages/media-engine/src/decode/**"],
+      "acceptance": [
+        "Every VideoFrame runs importExternalTexture() -> encode -> device.queue.submit() strictly before frame.close() in try/finally",
+        "0 open cached VideoFrame handles; managed GPUTexture LRU strictly respects 128/256/512 MiB tier caps",
+        "1,000-seek handle auditor confirms 0 leaked handles and <= 45 ms random proxy seek"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/decode",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-014",
+      "title": "WebGPU WGSL compositor (Eq. 2 affine, optional HDR toggle, JFA+1, device.lost)",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "5",
+      "status": "FAIL",
+      "depends_on": ["T-013", "T-007", "T-009"],
+      "req_ids": ["REQ-MED-04", "REQ-MED-05", "REQ-MED-08", "REQ-PERF-01"],
+      "owned_paths": ["packages/media-engine/src/gpu/**"],
+      "acceptance": [
+        "Evaluates Eq. 2 3x3 affine matrices, optional 10-bit HLG/PQ BT.2100 tone-map toggle, JFA+1 feathering, and lazy muejam-text captions",
+        "Reuses staging/uniform buffers (zero per-frame GPU/TypedArray allocs); rebuilds cleanly on WebGPU device.lost",
+        "Golden-frame compositor unit tests pass"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/gpu",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-015",
+      "title": "Chunked 2-4s audio decode (AudioData.close) & Eq. 4 soft-knee ducking",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "5",
+      "status": "FAIL",
+      "depends_on": ["T-012"],
+      "req_ids": ["REQ-MED-03", "REQ-MED-06", "REQ-PERF-05"],
+      "owned_paths": ["packages/media-engine/src/audio/dsp/**"],
+      "acceptance": [
+        "Rolling 2-4 s chunk decode closes every AudioData immediately after copyTo() in try/finally (0 leaked AudioData)",
+        "Eq. 4 branching 1-pole linear peak envelope + Giannoulis C^1 quadratic soft-knee ducking runs in Media Worker before stereo SAB ring",
+        "Zero silent dummy packets on decode error; numerical C^1 continuity tests pass"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/audio/dsp",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-016",
+      "title": "Main-thread AudioContext + zero-alloc AudioWorklet stereo SAB ring & master clock",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "6",
+      "status": "FAIL",
+      "depends_on": ["T-015"],
+      "req_ids": ["REQ-MED-01", "REQ-MED-02"],
+      "owned_paths": ["packages/media-engine/src/audio/worklet/**"],
+      "acceptance": [
+        "AudioContext instantiated strictly on Main Window Thread; AudioWorkletProcessor.process() performs 0 heap allocations",
+        "Publishes monotonic atomic sample counter to SAB (with baseLatency + outputLatency compensation) and lightweight sample-peak preview limiter",
+        "Graceful MessagePort chunk fallback when !crossOriginIsolated"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/audio/worklet",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-017",
+      "title": "Audio-master video PTS slaving (+-15 ms) & constant-speed pitch-preserving playback",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "7",
+      "status": "FAIL",
+      "depends_on": ["T-014", "T-016"],
+      "req_ids": ["REQ-MED-02", "REQ-TIM-07", "REQ-PERF-01"],
+      "owned_paths": ["packages/media-engine/src/playback/**"],
+      "acceptance": [
+        "Media Worker slaves video frame presentation to SAB atomic audio PTS within +-15 ms",
+        "Supports P0 constant clip speed multipliers with pitch preservation",
+        "Maintains >= 60 fps p99 <= 16.6 ms with 0 React root re-renders/s"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/playback",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-018",
+      "title": "Hardware export (encodeQueueSize backpressure, 2-pass BS.1770-4, OPFS stream)",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "8",
+      "status": "FAIL",
+      "depends_on": ["T-017", "T-010"],
+      "req_ids": ["REQ-MED-06", "REQ-MED-07", "REQ-PERF-04"],
+      "owned_paths": ["packages/media-engine/src/export/**"],
+      "acceptance": [
+        "Enforces encodeQueueSize backpressure (VideoEncoder > 6 / AudioEncoder > 8 awaits dequeue)",
+        "Runs 2-pass Eq. 5 ITU-R BS.1770-4 (-14 +- 0.5 LUFS, |M|=0 silence guard) + 4x oversampled -1.0 dBTP limiter",
+        "Streams directly to OPFS/WritableStream with post-mux luma/container validation (<= 5.0 s for 30s 1080p30 target)"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/export",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-019",
+      "title": "Isolated Parakeet TDT 0.6B WebGPU ASR Worker (<=2s teardown, <=1.5 GiB cache)",
+      "track": "media-gpu",
+      "tier": "P0",
+      "week": "9",
+      "status": "FAIL",
+      "depends_on": ["T-010", "T-015"],
+      "req_ids": ["REQ-SEM-01", "REQ-PERF-07"],
+      "owned_paths": ["packages/ai/src/asr/**"],
+      "acceptance": [
+        "Runs strictly in dedicated Worker 7 (never shares OPFS SyncAccessHandle locks or Media Worker WebGPU device)",
+        "Invokes device.destroy() + terminates ASR Worker <= 2 s post-job with 0 retained GPU buffer refs and intact OPFS locks",
+        "Maps word timestamps bijectively to exact Flicks [t_a, t_b) (MAE <= 40 ms) within <= 1.5 GiB OPFS model cache"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/ai/src/asr",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-020",
+      "title": "Unified @muejam/sdk SemVer types, Transaction builders & discover() manifest",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "1",
+      "status": "FAIL",
+      "depends_on": [],
+      "req_ids": ["REQ-INT-02", "REQ-AGT-01", "REQ-PERF-06"],
+      "owned_paths": ["packages/sdk/**"],
+      "acceptance": [
+        "Exports branded int53 Flicks types, Transaction/DeltaBundle builders, GenerateIntent schemas, and JSON Recipe/BrandKit types",
+        "Compiles cleanly under erasableSyntaxOnly: true and exactOptionalPropertyTypes: true",
+        "CI token gate proves fixed discover() + execute() baseline prompt <= 1,000 tokens"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/sdk",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-021",
+      "title": "ts-blank-space (~5 KB) + patched @jitl/quickjs-ng Sandbox Worker",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "3",
+      "status": "FAIL",
+      "depends_on": ["T-020", "T-008"],
+      "req_ids": ["REQ-AGT-02", "REQ-PERF-06", "REQ-SEC-05"],
+      "owned_paths": ["packages/sandbox/src/runtime/**"],
+      "acceptance": [
+        "Strips erasable TS via ts-blank-space preserving exact line/column numbers and executes in patched @jitl/quickjs-ng-wasmfile-*",
+        "Enforces <= 25 ms cold start, <= 32 MiB RAM cap, 500 ms CPU fuel abort, local WAL-synced kernel slice, and 0 DOM/net/secrets",
+        "Fuzz suite confirms 0 sandbox escapes or infinite-loop hangs"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/sandbox/src/runtime",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-022",
+      "title": "Pure execute() + GenerateIntent spend firewall & 3 direct read helpers",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "4",
+      "status": "FAIL",
+      "depends_on": ["T-021"],
+      "req_ids": ["REQ-AGT-01", "REQ-AGT-03", "REQ-SEC-05"],
+      "owned_paths": ["packages/sandbox/src/firewall/**"],
+      "acceptance": [
+        "execute(code, 'dry_run' | 'propose') is 100% pure: tx.generate() only appends declarative GenerateIntent nodes",
+        "Exposes getSummary, getSelection, getPlayheadFrame direct single-turn read helpers",
+        "Prompt-injection test (adversarial transcript commanding 500 B-roll gens) triggers 0 unauthorized API calls"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/sandbox/src/firewall",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-023",
+      "title": "Stateless AI provider adapters (ILLM, ITTS, IGenMedia) in packages/ai/src/providers",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "4",
+      "status": "FAIL",
+      "depends_on": ["T-020"],
+      "req_ids": ["REQ-INT-04"],
+      "owned_paths": ["packages/ai/src/providers/**"],
+      "acceptance": [
+        "Narrow SOLID interfaces (ILLMProvider, ITTSProvider, IGenMediaProvider) with zero hardcoded model IDs in core services",
+        "Routes Free-tier 5 AI runs to fast low-cost tier and paid runs via configurable model routing",
+        "Mock adapter unit tests validate Zod response parsing and retry bounds"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/ai/src/providers",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-024",
+      "title": "Drizzle Postgres schema (tenant assets, subscriptions, wallets, recipes, BIGINT->int53)",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "2",
+      "status": "FAIL",
+      "depends_on": ["T-020"],
+      "req_ids": ["REQ-DATA-03"],
+      "owned_paths": ["packages/db/src/schema/**"],
+      "acceptance": [
+        "Defines users, sessions, workspaces, projects, project_tx_log, tenant-scoped project_assets(owner_id, project_id, sha256), brand_kits, recipes, subscriptions (plan_tier enum, rollover cap), user_wallets, tenant-scoped ai_jobs, credit_ledger",
+        "Uses Neon HTTP serverless driver (zero module-scope TCP pg pools) with safe BIGINT string -> int53 number parsing",
+        "Schema migration & type tests pass"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/db/src/schema",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-025",
+      "title": "Single-statement PL/pgSQL atomic wallet & webhook functions (READ COMMITTED + FOR UPDATE)",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "3",
+      "status": "FAIL",
+      "depends_on": ["T-024"],
+      "req_ids": ["REQ-PUB-03", "REQ-SEC-07", "REQ-DATA-03"],
+      "owned_paths": ["packages/db/src/ledger/**", "packages/db/sql/**"],
+      "acceptance": [
+        "PL/pgSQL reserve_credits, settle_or_release_credits, settle_billing_webhook run READ COMMITTED + SELECT ... FOR UPDATE atomically over Neon HTTP",
+        "Enforces UNIQUE(provider, provider_tx_id), CHECK(available >= 0), paid-only top-up gate, and exact (amount, currency, period) check",
+        "Concurrency race test: 50 parallel webhooks credit once; 20 parallel jobs never overdraft user_wallets"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/db/src/ledger",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-026",
+      "title": "Hono edge middleware (default-deny auth, cookies, allowlist egress, OAuth PKCE & AES-GCM)",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "5",
+      "status": "FAIL",
+      "depends_on": ["T-024"],
+      "req_ids": ["REQ-SEC-01", "REQ-SEC-02", "REQ-SEC-03", "REQ-SEC-06", "REQ-SEC-08"],
+      "owned_paths": ["apps/edge-api/src/middleware/**", "apps/edge-api/src/egress/**", "apps/edge-api/src/auth/**"],
+      "acceptance": [
+        "Central default-deny auth enforces httpOnly rotating cookies (<=15m access TTL) and owner_id == auth.sub outside explicit allowlist (incl. rate-limited GET /api/recipes/:slug)",
+        "Pins OAuth redirects to server APP_ORIGIN, encrypts tokens via versioned AES-256-GCM (v1:iv:tag:ct), rejects JSON > 256 KiB (413)",
+        "Stock egress allows strictly allowlisted HTTPS hostnames with literal-IP block and redirect: 'manual'"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-027",
+      "title": "Direct R2 presigned uploads (CORP), LocalOnly->CloudBacked promotion & PNG/WebP logos",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "6",
+      "status": "FAIL",
+      "depends_on": ["T-026", "T-010"],
+      "req_ids": ["REQ-DATA-02", "REQ-SEC-03"],
+      "owned_paths": ["apps/edge-api/src/routes/media.ts", "apps/edge-api/src/routes/brand-kits.ts"],
+      "acceptance": [
+        "Presigned R2 PUT/GET emits CORP: cross-origin with HeadObject size/hash verification and zero cross-tenant hash-oracle disclosure",
+        "Brand Kit logo upload validates PNG/WebP magic bytes (strictly rejecting .svg and polyglots) before R2 storage",
+        "Explicit LocalOnly -> Hashing -> Uploading -> Verified -> CloudBacked promotion flow tested"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/src/routes",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-028",
+      "title": "Hosted Stripe Checkout redirect & HMAC-SHA256 idempotent webhook settlement",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "7",
+      "status": "FAIL",
+      "depends_on": ["T-025", "T-026"],
+      "req_ids": ["REQ-SEC-06", "REQ-SEC-07", "REQ-PUB-03"],
+      "owned_paths": ["apps/edge-api/src/routes/billing.ts"],
+      "acceptance": [
+        "Uses hosted Stripe Checkout full-page redirect (zero Stripe.js COEP iframe friction on /studio/*)",
+        "Verifies Stripe HMAC-SHA256 signature via timingSafeEqual and calls PL/pgSQL settle_billing_webhook logging 0 PAN/PII",
+        "Enforces paid-only top-up credit pack eligibility"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/src/routes/billing.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-029",
+      "title": "Dual-HTML Vite entrypoints (studio.html strict COOP/COEP vs app.html, hard nav, no-cache)",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "7",
+      "status": "FAIL",
+      "depends_on": ["T-026"],
+      "req_ids": ["REQ-SEC-04"],
+      "owned_paths": ["apps/web/vite.config.ts", "apps/web/studio.html", "apps/web/app.html", "apps/web/src/routes/**"],
+      "acceptance": [
+        "Wrangler/Edge emits nonce CSP + Cache-Control: private, no-cache; /studio/* serves studio.html (COOP same-origin + COEP require-corp); /auth|/billing serves app.html (allow-popups)",
+        "Boundary crossings use window.location.assign (never SPA pushState)",
+        "Automated test confirms self.crossOriginIsolated === true on /studio/*"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/src/routes",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-030",
+      "title": "Thin React 19 OKLCH UI shell & Canvas Timeline reading SAB Atomics (0 re-renders/s)",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "8",
+      "status": "FAIL",
+      "depends_on": ["T-029", "T-017", "T-008"],
+      "req_ids": ["REQ-INT-01", "REQ-MED-02", "REQ-PERF-01"],
+      "owned_paths": ["packages/ui/**", "apps/web/src/features/timeline/**", "apps/web/src/features/viewport/**"],
+      "acceptance": [
+        "Minimalist OKLCH workspace (Media Bin, WebGPU Viewport, Canvas Timeline, Inspector) with WCAG 2.1 AA keyboard focus",
+        "Canvas Timeline reads playhead strictly from SAB Atomics with 0 React root re-renders/s during 60 fps playback",
+        "Apps/web imports zero @muejam/db modules; logic hooks <= 60 LOC, JSX layouts <= 150 LOC"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/src/features",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-031",
+      "title": "Transcript rough-cut UI, Public JSON Recipe (/r/:slug) & Brand Kit UI (Dev A/B assist)",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "10",
+      "status": "FAIL",
+      "depends_on": ["T-030", "T-019", "T-027"],
+      "req_ids": ["REQ-SEM-02", "REQ-EXT-01"],
+      "owned_paths": ["apps/web/src/features/transcript/**", "apps/web/src/features/recipes/**"],
+      "acceptance": [
+        "Deleting/reordering transcript words or removing silences (30-150 ms pad) compiles bijectively to Split + RippleDelete / Move transactions",
+        "Creators save/apply Brand Kits and share/apply declarative JSON Recipes via muejam.com/r/:slug in 1 click",
+        "Undo/redo restores exact timeline state in O(1)"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/src/features/transcript apps/web/src/features/recipes",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-032",
+      "title": "Visual Timeline Diff drawer & full Playwright E2E/Security CI proof (Dev A/B assist)",
+      "track": "app-edge",
+      "tier": "P0",
+      "week": "11-12",
+      "status": "FAIL",
+      "depends_on": ["T-031", "T-022", "T-023", "T-018", "T-028"],
+      "req_ids": ["REQ-AGT-03", "REQ-PERF-01", "REQ-PERF-04", "REQ-PERF-05", "REQ-PERF-08", "REQ-SEC-01", "REQ-SEC-04"],
+      "owned_paths": ["apps/web/src/features/diff/**", "tests/**"],
+      "acceptance": [
+        "Visual Timeline Diff previews pure Code Mode DeltaBundle + GenerateIntent cost estimate prior to host approval",
+        "Playwright E2E proves >= 60 fps @ 0 root re-renders/s, 0 leaked VideoFrame/AudioData handles, <= 15 MiB heap drift, and crossOriginIsolated === true on /studio/*",
+        "Security suite verifies 401/403 cross-tenant isolation, 0 SSRF bypasses, 0 prompt-injection spend, and atomic wallet/webhook races"
+      ],
+      "verify_cmd": "bun run check && bun run test && bun run rust:check && bun run rust:test",
+      "verified_by": null,
+      "evidence": []
+    }
+  ]
+}

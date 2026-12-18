@@ -1,0 +1,29 @@
+# Dependencies & Build Artifacts
+node_modules/
+target/
+dist/
+pkg/
+.turbo/
+.wrangler/
+coverage/
+
+# Environment & Secrets (keep .env.example committable)
+.env
+.env.*
+!.env.example
+
+# Heavy Binaries & Media (0 committed blobs > 500 KiB — SRS Section 5.2)
+*.wasm
+*.onnx
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.pdf
+
+# OS & Editor Junk
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

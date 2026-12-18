@@ -1,0 +1,4 @@
+# Calibrated NASA JPL Power of 10 (Rule 4 & Rule 7 test-safe Clippy)
+too-many-lines-threshold = 60
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

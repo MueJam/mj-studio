@@ -1,0 +1,4 @@
+# Pinned toolchain versions (SRS v1.2.2 Section 5.1)
+node = "24.16.0"
+bun = "1.3.3"
+rust = "1.88.0"

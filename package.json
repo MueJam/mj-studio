@@ -1,0 +1,30 @@
+{
+  "name": "muejam-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.3",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "prepare": "node scripts/setup-hooks.mjs",
+    "tasks": "node scripts/tasks.mjs",
+    "tasks:sync": "node scripts/tasks.mjs --sync-md",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "turbo run typecheck",
+    "check": "bun run lint && bun run typecheck",
+    "test": "vitest run --passWithNoTests",
+    "rust:check": "cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings",
+    "rust:test": "cargo test --workspace",
+    "guard:test": "node scripts/git-guard.mjs --self-test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.0"
+  }
+}

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  governance-and-hooks:
+    name: Governance, Tasks & Hooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate governance & JSON configs
+        run: node scripts/git-guard.mjs --self-test
+      - name: Validate atomic P0 task graph, TASKS.md sync & SRS coverage
+        run: node scripts/tasks.mjs --validate && node scripts/tasks.mjs --check-sync
+      - name: Test Antigravity lifecycle hooks (cwd = .agents)
+        working-directory: .agents
+        run: |
+          node ./hooks/session-start.mjs < /dev/null | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); if (!d.injectSteps?.[0]?.systemMessage?.systemMessage) process.exit(1);"
+          echo '{"toolCall":{"name":"run_command","args":{"CommandLine":"git commit -n -m x"}}}' | node ./hooks/pre-tool-guard.mjs | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); if (d.decision !== 'deny') process.exit(1);"
+          echo '{"toolCall":{"name":"run_command","args":{"CommandLine":"git push --force-with-lease origin feat/t-001"}}}' | node ./hooks/pre-tool-guard.mjs | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); if (d.decision !== 'allow') process.exit(1);"
+          echo '{"continuationActive":true,"terminationReason":"NO_TOOL_CALL"}' | node ./hooks/stop-check.mjs | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); if (Object.keys(d).length !== 0) process.exit(1);"
+      - name: Block committed binaries > 500 KiB
+        run: |
+          BIG=$(find . -not -path './.git/*' -not -path './node_modules/*' -not -path './target/*' -type f -size +500k)
+          if [ -n "$BIG" ]; then echo "Files > 500 KiB found:"; echo "$BIG"; exit 1; fi
+      - name: Check Conventional Commit PR title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node -e "if (!/^(feat|fix|refactor|test|docs|perf|chore|build|ci)(\([a-z0-9_-]+\))?(!)?:\s.{3,}/.test(process.env.PR_TITLE)) { console.error('Invalid PR title:', process.env.PR_TITLE); process.exit(1); }"
+
+  rust-workspace:
+    name: Rust Kernel & Text (Zero Warnings)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  ts-workspace:
+    name: TypeScript & Biome (Zero Warnings)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.3"
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test

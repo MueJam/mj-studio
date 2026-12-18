@@ -1,0 +1,8 @@
+# Muejam Studio — Bun Package Manager Security Config (REQ-SEC-08)
+
+[install]
+# 7-day npm supply-chain release quarantine (604,800 seconds).
+minimumReleaseAge = 604800
+
+# Only add explicitly audited security patches (< 7 days old) here — never disable quarantine globally.
+# minimumReleaseAgeExcludes = []

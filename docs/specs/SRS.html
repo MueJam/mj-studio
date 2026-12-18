@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muejam Studio — Software Requirements Specification (MJS-SRS-001 v1.2.2)</title>
+<style>
+  :root {
+    --ink: #141413;
+    --ink-soft: #3B3A36;
+    --ink-muted: #66645C;
+    --paper: #FFFFFF;
+    --canvas: #F8F7F3;
+    --surface: #F3F1EB;
+    --surface-alt: #FAF9F5;
+    --rule: #DDD9CE;
+    --rule-strong: #B8B2A4;
+    --accent: #B84A27;
+    --accent-soft: #FDF3EF;
+    --cobalt: #1B5270;
+    --cobalt-soft: #EEF5F9;
+    --sage: #246646;
+    --sage-soft: #EEF7F2;
+    --amber: #8A5A0A;
+    --amber-soft: #FDF6E7;
+    --danger: #9B2C2C;
+    --danger-soft: #FDF0F0;
+    --sans: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --serif: Georgia, Cambria, "Times New Roman", serif;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @page {
+    size: Letter;
+    margin: 12mm 11.5mm 13mm 11.5mm;
+    @top-left {
+      content: "MUEJAM STUDIO — SOFTWARE REQUIREMENTS SPECIFICATION";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 6.9pt;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #66645C;
+      border-bottom: 0.5pt solid #DDD9CE;
+      padding-bottom: 2.5pt;
+      margin-bottom: 5pt;
+    }
+    @top-right {
+      content: "MJS-SRS-001 · v1.2.2";
+      font-family: Consolas, monospace;
+      font-size: 6.9pt;
+      color: #66645C;
+      border-bottom: 0.5pt solid #DDD9CE;
+      padding-bottom: 2.5pt;
+      margin-bottom: 5pt;
+    }
+    @top-center { content: ""; }
+    @bottom-left {
+      content: "ISO/IEC/IEEE 29148:2018 · Hardened Engineering Baseline";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 6.9pt;
+      color: #66645C;
+      border-top: 0.5pt solid #DDD9CE;
+      padding-top: 2.5pt;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: Consolas, monospace;
+      font-size: 6.9pt;
+      font-weight: 600;
+      color: #3B3A36;
+      border-top: 0.5pt solid #DDD9CE;
+      padding-top: 2.5pt;
+    }
+  }
+
+  @page :first {
+    margin-top: 8mm;
+    @top-left { content: ""; border: none; }
+    @top-center { content: ""; border: none; }
+    @top-right { content: ""; border: none; }
+  }
+
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 9.2pt;
+    line-height: 1.44;
+    scroll-behavior: smooth;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 249, 245, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+    padding: 8px 18px;
+    margin: -0.45in -0.52in 16px -0.52in;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 8.1pt;
+    border-radius: 4px 4px 0 0;
+  }
+  .top-nav .brand { font-weight: 800; color: var(--ink); letter-spacing: -0.01em; white-space: nowrap; }
+  .top-nav .brand span { color: var(--accent); font-family: var(--mono); font-weight: 700; margin-left: 5px; font-size: 7.3pt; }
+  .top-nav .links { display: flex; flex-wrap: wrap; gap: 9px; }
+  .top-nav .links a { color: var(--ink-soft); font-weight: 600; text-decoration: none; }
+  .top-nav .links a:hover { color: var(--accent); }
+  .top-nav .companion { font-family: var(--mono); font-size: 7.3pt; background: var(--cobalt-soft); color: var(--cobalt); border: 1px solid #BDD4E2; padding: 3px 8px; border-radius: 3px; font-weight: 700; white-space: nowrap; }
+
+  body {
+    max-width: 9.3in;
+    margin: 22px auto 38px auto;
+    background: var(--paper);
+    padding: 0.45in 0.52in;
+    box-shadow: 0 8px 36px rgba(20,20,19,0.08);
+    border-radius: 4px;
+  }
+
+  @media print {
+    .top-nav { display: none !important; }
+    html { background: #FFF; font-size: 7.9pt; line-height: 1.34; }
+    body { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+    .page-break { page-break-before: always; break-before: page; }
+  }
+
+  /* Masthead */
+  .masthead {
+    border-top: 3pt solid var(--ink);
+    border-bottom: 1pt solid var(--rule-strong);
+    padding: 6.5pt 0 6pt 0;
+    margin-bottom: 5pt;
+  }
+  .masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 3pt;
+  }
+  .doc-kicker {
+    font-size: 7.2pt;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .doc-badge {
+    font-family: var(--mono);
+    font-size: 7.1pt;
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cobalt-soft);
+    border: 0.6pt solid #BDD4E2;
+    padding: 1.5pt 5.5pt;
+    border-radius: 2pt;
+  }
+  h1.title {
+    font-size: 19pt;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 2.5pt;
+  }
+  .subtitle {
+    font-size: 9.2pt;
+    color: var(--ink-soft);
+    margin-bottom: 6pt;
+  }
+  .axiom-bar {
+    background: var(--surface);
+    border-left: 3pt solid var(--accent);
+    padding: 5pt 9pt;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 9.8pt;
+    color: var(--ink);
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5pt;
+    margin-top: 6pt;
+    padding-top: 5.5pt;
+    border-top: 0.6pt solid var(--rule);
+  }
+  .meta-cell .k {
+    font-size: 6.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-weight: 700;
+    display: block;
+  }
+  .meta-cell .v { font-size: 7.7pt; color: var(--ink); font-weight: 600; }
+
+  /* Headings */
+  h2 {
+    font-size: 11pt;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 7.5pt 0 3.5pt 0;
+    padding-bottom: 2pt;
+    border-bottom: 1.1pt solid var(--ink);
+    break-after: avoid;
+    page-break-after: avoid;
+    display: flex;
+    align-items: baseline;
+    gap: 5.5pt;
+  }
+  h2 .sec-num { font-family: var(--mono); font-size: 9pt; color: var(--accent); font-weight: 700; }
+  h3 {
+    font-size: 8.8pt;
+    font-weight: 700;
+    color: var(--cobalt);
+    margin: 5.5pt 0 2.5pt 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 8pt;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 5pt 0 2pt 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  p { margin-bottom: 4pt; color: var(--ink-soft); }
+  strong { color: var(--ink); }
+  a { color: var(--cobalt); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ul, ol { margin: 2pt 0 4.5pt 13pt; color: var(--ink-soft); }
+  li { margin-bottom: 1.8pt; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 7.15pt;
+    background: var(--surface);
+    border: 0.4pt solid var(--rule);
+    padding: 0.25pt 2.4pt;
+    border-radius: 2pt;
+    color: var(--ink);
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3.5pt 0 6pt 0;
+    font-size: 7.35pt;
+    line-height: 1.29;
+  }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  th {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    text-align: left;
+    padding: 2.6pt 4.5pt;
+    border-top: 1pt solid var(--ink);
+    border-bottom: 0.8pt solid var(--rule-strong);
+    font-size: 6.75pt;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  td {
+    padding: 2.1pt 4.5pt;
+    border-bottom: 0.5pt solid var(--rule);
+    vertical-align: top;
+    color: var(--ink-soft);
+  }
+  tbody tr:nth-child(even) td { background: var(--surface-alt); }
+  .ctr { text-align: center; white-space: nowrap; }
+  .id-col { font-family: var(--mono); font-weight: 700; color: var(--cobalt); white-space: nowrap; font-size: 6.9pt; }
+
+  /* Badges */
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 6.5pt;
+    font-weight: 700;
+    padding: 0.8pt 3.8pt;
+    border-radius: 2pt;
+    white-space: nowrap;
+  }
+  .p0 { background: var(--accent-soft); color: var(--accent); border: 0.5pt solid #E7B7A6; }
+  .p1 { background: var(--cobalt-soft); color: var(--cobalt); border: 0.5pt solid #BDD4E2; }
+  .p2 { background: var(--sage-soft); color: var(--sage); border: 0.5pt solid #B3D8C4; }
+  .ver { background: var(--surface); color: var(--ink-soft); border: 0.5pt solid var(--rule-strong); }
+
+  /* Equation Cards */
+  .eq-box {
+    background: var(--surface-alt);
+    border: 0.6pt solid var(--rule);
+    border-left: 2.4pt solid var(--cobalt);
+    padding: 5.5pt 8.5pt;
+    margin: 4pt 0 5.5pt 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .eq-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.85pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cobalt);
+    margin-bottom: 2.5pt;
+  }
+  .eq-math {
+    font-family: var(--serif);
+    font-size: 9.2pt;
+    color: var(--ink);
+    text-align: center;
+    padding: 2pt 0;
+    line-height: 1.45;
+  }
+  .eq-math .vec { font-weight: 700; font-style: normal; }
+  .eq-math sub, .eq-math sup { font-size: 72%; }
+  .hat { position: relative; display: inline-block; }
+  .hat::after { content: "^"; position: absolute; left: 0.5pt; top: -5pt; font-family: var(--sans); font-size: 7pt; font-weight: 700; }
+  .eq-note { font-size: 7.25pt; color: var(--ink-muted); margin-top: 2pt; line-height: 1.32; }
+
+  /* Figure Cards */
+  .fig-card {
+    border: 0.7pt solid var(--rule-strong);
+    background: #FFFFFF;
+    padding: 5pt 6.5pt 4.5pt 6.5pt;
+    margin: 4.5pt 0 6pt 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .fig-cap {
+    font-size: 7.1pt;
+    color: var(--ink-muted);
+    margin-top: 3pt;
+    padding-top: 3pt;
+    border-top: 0.5pt solid var(--rule);
+    line-height: 1.28;
+  }
+  .fig-cap strong { color: var(--ink); }
+  svg.diagram { width: 100%; height: auto; display: block; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6pt;
+    margin: 3.5pt 0 5pt 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .mini-card {
+    border: 0.6pt solid var(--rule);
+    background: var(--surface-alt);
+    padding: 5pt 7pt;
+    border-radius: 2pt;
+  }
+  .mini-card h4 { margin: 0 0 2.5pt 0; font-size: 7.8pt; color: var(--cobalt); }
+  .mini-card p, .mini-card li { font-size: 7.25pt; margin-bottom: 1.6pt; line-height: 1.29; }
+
+  .callout {
+    background: var(--accent-soft);
+    border: 0.6pt solid #E8C0B2;
+    border-left: 2.6pt solid var(--accent);
+    padding: 5.5pt 8.5pt;
+    margin: 6pt 0 6pt 0;
+    font-size: 7.6pt;
+    color: var(--ink-soft);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .callout-title {
+    font-weight: 700;
+    font-size: 7.2pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 2pt;
+  }
+
+  .refs ol { font-size: 7.3pt; line-height: 1.35; margin-left: 14pt; }
+  .refs li { margin-bottom: 2.2pt; }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="brand">Muejam Studio <span>SRS v1.2.2</span></div>
+  <div class="links">
+    <a href="#s1">01 Scope</a>
+    <a href="#s2">02 Audit</a>
+    <a href="#s3">03 Architecture &amp; Math</a>
+    <a href="#s4">04 Requirements</a>
+    <a href="#s5">05 Repo &amp; Stack</a>
+    <a href="#s6">06 ADRs</a>
+    <a href="#s7">07 Verification</a>
+    <a href="#s8">08 Refs</a>
+  </div>
+  <a class="companion" href="./GTM_AND_ECONOMICS.html">GTM &amp; Economics &rarr;</a>
+</nav>
+
+<!-- ==================== MASTHEAD & INDEX ==================== -->
+<header class="masthead">
+  <div class="masthead-top">
+    <span class="doc-kicker">Software Requirements Specification · ISO/IEC/IEEE 29148:2018 (Clause 9.6)</span>
+    <span class="doc-badge">MJS-SRS-001 · v1.2.2 APPROVED FREEZE</span>
+  </div>
+  <h1 class="title">Muejam Studio</h1>
+  <div class="subtitle">Local-First, Zero-Copy, Code-Mode Agent-Native Web Video Studio</div>
+  <div class="axiom-bar">“Time is exact, video is zero-copy, and edits compile to reversible code.”</div>
+  <div class="meta-grid">
+    <div class="meta-cell"><span class="k">Status &amp; Date</span><span class="v">Hardened Baseline · 2026-12-17</span></div>
+    <div class="meta-cell"><span class="k">Market Scope</span><span class="v">Global English (P0) · RTL Seam (P2)</span></div>
+    <div class="meta-cell"><span class="k">Media Runtime</span><span class="v">WebCodecs + WebGPU + Rust/WASM</span></div>
+    <div class="meta-cell"><span class="k">Agent Runtime</span><span class="v">Cloudflare Code Mode + Verifier</span></div>
+  </div>
+</header>
+
+<h4>Document Index</h4>
+<table>
+  <thead>
+    <tr><th style="width:6%;" class="ctr">&sect;</th><th style="width:32%;">Section</th><th style="width:62%;">Indexed Artifacts, Equations, Diagrams &amp; Requirement IDs</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="ctr"><strong>01</strong></td><td><a href="#s1">Introduction, Scope &amp; Delivery Tiers</a></td><td>Normative language · Realistic <span class="pill p0">P0</span> / <span class="pill p1">P1</span> / <span class="pill p2">P2</span> triage · Core engineering terms</td></tr>
+    <tr><td class="ctr"><strong>02</strong></td><td><a href="#s2">Forensic Audit Baseline</a></td><td>Fig. 1 (3-Gen Audit) · Verified <code>studio</code> (225.7k LOC) vs. <code>OpenCut</code> comparison · Retained patterns</td></tr>
+    <tr><td class="ctr"><strong>03</strong></td><td><a href="#s3">Core Architecture &amp; Math Spec</a></td><td>Eq. 1–7 (Flicks, Affine, Ripple, Soft-Knee DSP, BS.1770-4, <em>L</em><sub>1</sub> Reframe, Excess Decay) · Fig. 2–5</td></tr>
+    <tr><td class="ctr"><strong>04</strong></td><td><a href="#s4">Specific Requirements (Clause 9.6)</a></td><td><code>REQ-INT</code> · <code>REQ-TIM</code> · <code>REQ-MED</code> · <code>REQ-AGT</code> · <code>REQ-SEM</code> · <code>REQ-EXT</code> · <code>REQ-PUB</code> · <code>REQ-PERF</code> · <code>REQ-DATA</code> · <code>REQ-SEC</code></td></tr>
+    <tr><td class="ctr"><strong>05</strong></td><td><a href="#s5">Modular Repo Structure &amp; Full Dev Stack</a></td><td>Monorepo tree · Acyclic import boundary rules · Fig. 6 · Complete pinned P0/P1/P2 stack</td></tr>
+    <tr><td class="ctr"><strong>06</strong></td><td><a href="#s6">Architectural Decision Records</a></td><td><code>ADR-01</code> through <code>ADR-08</code> with explicit tradeoffs and mitigations</td></tr>
+    <tr><td class="ctr"><strong>07</strong></td><td><a href="#s7">Verification, Fallbacks &amp; Roadmap</a></td><td>CI Proof Gates · Browser Codec/Risk Fallback Matrix · Fig. 7 (Security &amp; 3-Tier Roadmap)</td></tr>
+    <tr><td class="ctr"><strong>08</strong></td><td><a href="#s8">References</a></td><td>10 verified primary standards, arXiv papers, JAES/CVPR/I3D citations, benchmarks &amp; repo audits</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 1 ==================== -->
+<h2 id="s1"><span class="sec-num">01</span> Introduction, Scope &amp; Delivery Tiers</h2>
+<p>This SRS specifies the engineering, mathematical, performance, data, security, and verification requirements for <strong>Muejam Studio</strong>, a greenfield browser video editor uniting CapCut-class local responsiveness with Cloudflare Code Mode agent editing. Per ISO/IEC/IEEE 29148:2018, <strong>shall</strong> states a mandatory verifiable requirement, <strong>should</strong> a design goal, and <strong>will</strong> an external fact.</p>
+
+<h3>1.1 Phased Delivery Triage (Anti-Over-Engineering Scope Control)</h3>
+<table>
+  <thead>
+    <tr><th style="width:9%;" class="ctr">Tier</th><th style="width:75%;">Committed Deliverables</th><th style="width:16%;" class="ctr">Window</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="ctr"><span class="pill p0">P0</span></td><td><strong>MVP Core (M1–M3, Launches M4):</strong> Rust/WASM kernel (Flicks, immutable snapshots, dirty-track flat index, magnetic-sequence ripple + speed-exact anchors) · Lazy WASM text (<code>crates/muejam-text</code> &le; 500 KB gz: HarfRust + Swash/MSDF + RGBA bitmap emoji) · OPFS WAL + throttled short-GOP proxies · Media Worker (Mediabunny + WebCodecs + <code>encodeQueueSize</code> gate + WebGPU + optional HDR toggle + <code>JFA+1</code> + chunked ducking) + Main-thread <code>AudioContext</code>/<code>AudioWorklet</code> via stereo SAB · Constant clip speed · Thin React UI (0 re-renders/s) · Code Mode (<code>@muejam/sdk</code> + <code>ts-blank-space</code> + patched <code>@jitl/quickjs-ng</code> + pure <code>GenerateIntent</code> + Visual Diff) · Public JSON Recipe links (<code>muejam.com/r/&lt;slug&gt;</code>) &amp; Brand Kits · Separate ASR Worker (Parakeet TDT 0.6B) · Stage 1 Verifier · Dual-HTML Hard-Nav COOP/COEP (<code>no-cache</code>), Direct R2 <code>CORP</code>, Tenant Assets &amp; Atomic <code>PL/pgSQL</code> Ledger.</td><td class="ctr"><strong>Weeks 1–12<br/>(M1–M3)</strong></td></tr>
+    <tr><td class="ctr"><span class="pill p1">P1</span></td><td><strong>Agent Craft, Cloud &amp; Teams (Ships M6):</strong> Stage 2 Multimodal Perceptual Critic · Prompt/Script-to-Timeline Director · Rate-normalized <em>L</em><sub>1</sub>+DP Auto-Reframe · Cloud Headless Render Farm (Rust <code>wgpu</code> + NVENC, matched-backend RGBA SSIM &ge; 0.995) · Shared Team Workspaces (RBAC seats) &amp; Timestamped Client Review Links · Curved WSOLA speed ramps &amp; <code>COLRv1</code> emoji · In-Editor TS Scripting Tab · <code>.otio</code> interchange · Optional CrisperWhisper verbatim pass.</td><td class="ctr"><strong>Weeks 13–20<br/>(M4–M5)</strong></td></tr>
+    <tr><td class="ctr"><span class="pill p2">P2</span></td><td><strong>Ecosystem &amp; Closed Loop (Ships M8+):</strong> Third-Party Plugin Sandbox (static Naga/Tint WGSL verification) · Headless Batch CLI · YouTube Direct Publish &amp; Excess-Decay Retention Loop (<code>audienceWatchRatio</code> + CSV import for TikTok/Reels) · Arabic/MENA RTL UI (<code>unicode-bidi</code> + HarfRust) &amp; Paymob adapter.</td><td class="ctr"><strong>Weeks 21+<br/>(M6+)</strong></td></tr>
+  </tbody>
+</table>
+<p><strong>Explicit Non-Goals:</strong> Zero migration from Hasura GraphQL, <code>Voice_Studio_projects.blocks_json</code>, legacy Wasabi proxies, or <code>ffmpeg.wasm</code>. No native desktop (GPUI/Electron) or mobile binaries in v1.x.</p>
+
+<h3>1.2 Core Engineering Terms</h3>
+<table>
+  <thead>
+    <tr><th style="width:19%;">Term</th><th style="width:81%;">Concrete Technical Definition</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Flicks (<code>i64</code>/<code>int53</code>)</strong></td><td>Exact integer time quantum = 1 / 705,600,000 s. Internal Rust/CBOR stores signed <code>i64</code> (414.22 yr); JS/SDK wire boundary uses branded <code>number</code> (<code>int53</code>, exact up to 147.75 days) with Rust range guards.</td></tr>
+    <tr><td><strong>Timeline Store</strong></td><td>Immutable structurally-shared state in Rust/WASM (<code>crates/muejam-kernel</code>, &le; 250 KB gz) with <em>O</em>(1) snapshot-pointer undo, cache-local flat sorted interval index (<em>O</em>(log <em>N</em> + <em>k</em>)), and canonical BLAKE3 checksums on commit/WAL flush.</td></tr>
+    <tr><td><strong>Media Pipeline</strong></td><td>Dedicated Media Worker (Mediabunny + WebCodecs + WebGPU <code>OffscreenCanvas</code>) paired with Main-thread <code>AudioContext</code> / real-time <code>AudioWorklet</code> fed via a lock-free <code>SharedArrayBuffer</code> ring buffer.</td></tr>
+    <tr><td><strong>Code Mode Runtime</strong></td><td>Cloudflare Code Mode interface (<code>discover()</code> + <code>execute()</code> + 3 direct read helpers) running stripped TypeScript against <code>@muejam/sdk</code> in QuickJS-WASM (local) or Cloudflare Dynamic Workers V8 Isolates (cloud).</td></tr>
+    <tr><td><strong>Editorial Verifier</strong></td><td>Two-stage quality gate: Stage 1 deterministic Rust hard invariants (<code>P0</code>, &lt; 10 ms) + Stage 2 boundary-triplet perceptual critic (<code>P1</code>), directly addressing the 14.0% resolution ceiling in <em>Timeline-Bench</em> (<code>arXiv:2609.35143</code>).</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 2 ==================== -->
+<div class="page-break"></div>
+<h2 id="s2"><span class="sec-num">02</span> Forensic Audit Baseline</h2>
+<p>Direct audits of <code>youssef1892004/studio</code> (<code>main</code>, 225,766 LOC, 1,216 files) and <code>OpenCut-app/OpenCut</code> (<code>e6680107</code>, 7,918 LOC, 130 files, plus <code>opencut-classic</code> v0.3.0) document the concrete defects this greenfield architecture eliminates.</p>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 202" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#3B3A36"/>
+      </marker>
+      <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B84A27"/>
+      </marker>
+    </defs>
+    <!-- Gen 1 -->
+    <rect x="6" y="6" width="224" height="190" rx="3.5" fill="#FDF8F6" stroke="#D9B6AA"/>
+    <rect x="6" y="6" width="224" height="21" rx="3" fill="#F6E5DF"/>
+    <text x="14" y="19.5" font-family="Segoe UI,sans-serif" font-size="8.4" font-weight="700" fill="#9B2C2C">AUDIT 1 · youssef1892004/studio</text>
+    <text x="14" y="39" font-family="Consolas,monospace" font-size="7" fill="#66645C">225,766 LOC · 123.4 MB dup WASM · 3/10</text>
+    <rect x="14" y="46" width="208" height="29" rx="2" fill="#FFF" stroke="#D9B6AA"/>
+    <text x="21" y="58" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">React Root (48 useState @ 60 fps)</text>
+    <text x="21" y="69" font-family="Consolas,monospace" font-size="6.7" fill="#9B2C2C">Timeline 4,473L · O(N log N) + console.log</text>
+    <rect x="14" y="81" width="208" height="31" rx="2" fill="#FFF" stroke="#D9B6AA"/>
+    <text x="21" y="93" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">7 Engines · Fake WebGPU · Resource Leaks</text>
+    <text x="21" y="105" font-family="Consolas,monospace" font-size="6.6" fill="#66645C">Canvas2D main · silent AAC · 3x audio decode</text>
+    <rect x="14" y="118" width="208" height="31" rx="2" fill="#FFF" stroke="#D9B6AA"/>
+    <text x="21" y="130" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">6 AI Pipelines (42k LOC, Raw JSON Regex)</text>
+    <text x="21" y="142" font-family="Consolas,monospace" font-size="6.6" fill="#66645C">2-job in-proc / 512MB RAM · SVG-&gt;video bug</text>
+    <rect x="14" y="155" width="208" height="33" rx="2" fill="#FFF" stroke="#D9B6AA"/>
+    <text x="21" y="167" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">blocks_json + Unauth Proxy &amp; Billing</text>
+    <text x="21" y="179" font-family="Consolas,monospace" font-size="6.6" fill="#9B2C2C">Unauth S3 read · SSRF · Paymob TOCTOU</text>
+
+    <line x1="230" y1="101" x2="253" y2="101" stroke="#3B3A36" stroke-width="1.2" marker-end="url(#arr-d)"/>
+
+    <!-- Gen 2 -->
+    <rect x="257" y="6" width="222" height="190" rx="3.5" fill="#F8F9FA" stroke="#B8C8D4"/>
+    <rect x="257" y="6" width="222" height="21" rx="3" fill="#E6EEF3"/>
+    <text x="265" y="19.5" font-family="Segoe UI,sans-serif" font-size="8.4" font-weight="700" fill="#1B5270">AUDIT 2 · OpenCut v2 (+ classic v0.3)</text>
+    <text x="265" y="39" font-family="Consolas,monospace" font-size="7" fill="#66645C">~1,600 app LOC · 0 .rs in crates/media</text>
+    <rect x="265" y="46" width="206" height="29" rx="2" fill="#FFF" stroke="#B8C8D4"/>
+    <text x="272" y="58" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">3-UI Rewrite Maintenance Tax</text>
+    <text x="272" y="69" font-family="Consolas,monospace" font-size="6.7" fill="#66645C">GPUI desktop + TanStack web + mobile</text>
+    <rect x="265" y="81" width="206" height="31" rx="2" fill="#FFF" stroke="#B8C8D4"/>
+    <text x="272" y="93" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">GPU HAL Collision &amp; C Build Tax</text>
+    <text x="272" y="105" font-family="Consolas,monospace" font-size="6.6" fill="#9B2C2C">gpui=blade-graphics != WebGPU · 6-OS FFmpeg</text>
+    <rect x="265" y="118" width="206" height="31" rx="2" fill="#FFF" stroke="#B8C8D4"/>
+    <text x="272" y="130" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">120 kHz Clock &amp; 25 Storage Migrations</text>
+    <text x="272" y="142" font-family="Consolas,monospace" font-size="6.6" fill="#8A5A0A">48kHz=2.5 ticks (drift) · classic v9-&gt;v25</text>
+    <rect x="265" y="155" width="206" height="33" rx="2" fill="#FFF" stroke="#B8C8D4" stroke-dasharray="3,2"/>
+    <text x="272" y="167" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#1B5270">4 Planned Separate APIs (0% Built)</text>
+    <text x="272" y="179" font-family="Consolas,monospace" font-size="6.6" fill="#66645C">Editor API + Plugins + Scripting + Raw MCP</text>
+
+    <line x1="479" y1="101" x2="502" y2="101" stroke="#B84A27" stroke-width="1.4" marker-end="url(#arr-c)"/>
+
+    <!-- Gen 3 -->
+    <rect x="506" y="6" width="248" height="190" rx="3.5" fill="#F2F8F5" stroke="#246646" stroke-width="1.3"/>
+    <rect x="506" y="6" width="248" height="21" rx="3" fill="#246646"/>
+    <text x="514" y="19.5" font-family="Segoe UI,sans-serif" font-size="8.4" font-weight="700" fill="#FFF">TARGET · MUEJAM STUDIO (v1.2.2)</text>
+    <text x="514" y="39" font-family="Consolas,monospace" font-size="7" fill="#246646">Web-First · Exact Math · Unified Code Mode</text>
+    <rect x="514" y="46" width="232" height="29" rx="2" fill="#FFF" stroke="#8ABDA4"/>
+    <text x="521" y="58" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">Thin React UI + Rust/WASM Store (&le;250KB)</text>
+    <text x="521" y="69" font-family="Consolas,monospace" font-size="6.7" fill="#246646">Flicks 705.6MHz · O(1) Undo · Flat O(log N)</text>
+    <rect x="514" y="81" width="232" height="31" rx="2" fill="#FFF" stroke="#8ABDA4"/>
+    <text x="521" y="93" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">Media Worker + Main AudioWorklet (SAB)</text>
+    <text x="521" y="105" font-family="Consolas,monospace" font-size="6.6" fill="#246646">Mediabunny+WebCodecs+WebGPU · 0 cached frames</text>
+    <rect x="514" y="118" width="232" height="31" rx="2" fill="#FFF" stroke="#B84A27"/>
+    <text x="521" y="130" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#B84A27">1 @muejam/sdk + Code Mode + Verifier</text>
+    <text x="521" y="142" font-family="Consolas,monospace" font-size="6.6" fill="#3B3A36">&le;1k tokens · Pure GenerateIntent · Stage 1+2</text>
+    <rect x="514" y="155" width="232" height="33" rx="2" fill="#FFF" stroke="#8ABDA4"/>
+    <text x="521" y="167" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">OPFS WAL + Direct R2 CORP + SQL Ledger</text>
+    <text x="521" y="179" font-family="Consolas,monospace" font-size="6.6" fill="#246646">Dual-HTML COOP · Allowlist Egress · PL/pgSQL</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 1 — Forensic Comparison Baseline.</strong> Muejam Studio removes <code>studio</code>'s architectural accretion and security flaws while avoiding OpenCut v2's multi-UI split, <code>blade-graphics</code>/WebGPU HAL collision, and 120 kHz audio divisibility gap.</div>
+</div>
+
+<table>
+  <thead>
+    <tr><th style="width:15%;">Dimension</th><th style="width:29%;"><code>youssef1892004/studio</code></th><th style="width:27%;"><code>OpenCut-app/OpenCut</code> (+ <code>classic</code>)</th><th style="width:29%;"><strong>Muejam Studio Target</strong></th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Codebase &amp; Build</strong></td><td>225,766 LOC; 40 stray root scripts; 123.42 MB = 4 duplicate <code>ffmpeg-core.wasm</code> copies; dual lockfiles.</td><td>~1,600 hand-written LOC (80.2% <code>Cargo.lock</code> + shadcn); <code>crates/media</code> has 0 <code>.rs</code> files.</td><td>Modular monorepo; 0 MB committed binaries; Rust kernel &le; 250 KB gz; 7-day npm quarantine.</td></tr>
+    <tr><td><strong>Time &amp; Space</strong></td><td>Float seconds; hardcoded 30 fps; <code>&gt;100s</code> voice divided by 1000; <code>x&gt;100</code> px/% flip bug.</td><td><code>120 kHz</code> fails exact division on 48 kHz (<code>2.5</code>), 44.1 kHz (<code>2.721</code>), 90 kHz PTS (<code>1.333</code>).</td><td>Flicks (<code>705.6 MHz</code> <code>i64</code>/<code>int53</code>) exact everywhere; proxy-invariant master-dim affine matrix.</td></tr>
+    <tr><td><strong>Media &amp; Leaks</strong></td><td>7 renderers; Canvas 2D main thread; silent dummy AAC; unbounded <code>globalVideoPool</code>; 3&times; audio decode.</td><td><code>gpui</code> uses <code>blade-graphics</code> (not <code>wgpu</code>); 6-OS LGPL FFmpeg lacks HW accel; classic UI stutter.</td><td>1 Media Worker + real-time <code>AudioWorklet</code> via SAB; immediate <code>VideoFrame.close()</code>; chunked PCM.</td></tr>
+    <tr><td><strong>AI &amp; Security</strong></td><td>42k LOC fragmented AI; unauth S3 read (<code>/api/audio</code>, <code>/api/asset-proxy</code>), SSRF, <code>localStorage</code> JWT, Paymob TOCTOU.</td><td>0% agent/plugin code; stateless stub API; strong <code>bunfig.toml</code> + <code>.prototools</code> hygiene.</td><td>Code Mode (<code>@muejam/sdk</code>, pure <code>GenerateIntent</code>); default-deny edge auth; route-scoped COOP; SQL ledger.</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Retained Proven Patterns:</strong> (1) Monotonic <code>timeline_rev</code> CAS + advisory lock discipline (<em>studio</em>, normalized to Postgres + operational rebase); (2) Presigned R2 direct uploads + <code>HeadObject</code> verification + SHA-256 dedup (<em>studio</em>); (3) Atomic <strong>Reserve &rarr; Settle &rarr; Release</strong> credit billing + content-hash generation fingerprinting (<em>studio</em>); (4) Sequential Mediabunny decode + post-mux structural/luma validation (<em>studio</em>); (5) <code>JFA+1</code> SDF masks &amp; diff-based ripple (<em>OpenCut classic v0.3</em>); (6) 7-day release quarantine, pinned toolchains, atomic <code>.partial&rarr;.complete</code> staging &amp; OKLCH tokens (<em>OpenCut v2</em>); (7) Versioned <code>AES-256-GCM</code> OAuth encryption &amp; narration pause bounds (<em>studio</em>).</p>
+
+<!-- ==================== SECTION 3 ==================== -->
+<div class="page-break"></div>
+<h2 id="s3"><span class="sec-num">03</span> Core Architecture &amp; Mathematical Specification</h2>
+
+<h3>3.1 Exact Timebase (<code>Flicks</code>) &amp; Proxy-Invariant Spatial Transform</h3>
+<div class="eq-box">
+  <div class="eq-head"><span>Eq. (1–2) — Universal Flicks Timebase &amp; Homogeneous Affine Transform</span><span>Exact Time &amp; Space</span></div>
+  <div class="eq-math">
+    &Phi; = 705,600,000 = 2<sup>9</sup>&middot;3<sup>2</sup>&middot;5<sup>5</sup>&middot;7<sup>2</sup> ticks/s,
+    &nbsp;&nbsp;&tau;(<em>p</em>/<em>q</em>) = (&Phi;&middot;<em>q</em>)/<em>p</em> &isin; &#x2124;<sup>+</sup>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <span class="vec">M</span> = <span class="vec">T</span>(<em>p<sub>x</sub>W</em>, <em>p<sub>y</sub>H</em>) &middot; <span class="vec">R</span>(&theta;) &middot; <span class="vec">S</span>(<em>s<sub>x</sub></em>, <em>s<sub>y</sub></em>) &middot; <span class="vec">T</span>(&minus;<em>a<sub>x</sub>w</em><sub>0</sub>, &minus;<em>a<sub>y</sub>h</em><sub>0</sub>)
+  </div>
+  <div class="eq-note"><strong>Wire Boundary:</strong> Rust/CBOR stores signed <code>i64</code> (414.22 yr); JS/<code>@muejam/sdk</code>/QuickJS uses branded <code>number</code> (<code>int53</code> = 147.75 days exact). <strong>Handedness &amp; FitMode:</strong> +<em>x</em> right, +<em>y</em> down, &theta; &gt; 0 CW; ingest bakes orthogonal <code>tkhd</code> (90&deg;/180&deg;/270&deg;) + PAR into (<em>w</em><sub>master</sub>, <em>h</em><sub>master</sub>). Base draw size (<em>w</em><sub>0</sub>, <em>h</em><sub>0</sub>) = <em>k</em><sub>fit</sub>(<em>w</em><sub>master</sub>, <em>h</em><sub>master</sub>), where <em>k</em><sub>fit</sub> = min(<em>W</em>/<em>w</em><sub>m</sub>, <em>H</em>/<em>h</em><sub>m</sub>) [<code>Contain</code>], max(&hellip;) [<code>Cover</code>], or 1 [<code>Native</code>] — zero scale shift on proxy&harr;4K swap.</div>
+</div>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 152" xmlns="http://www.w3.org/2000/svg">
+    <text x="8" y="12" font-family="Segoe UI,sans-serif" font-size="8" font-weight="700" fill="#1B5270">A. EXACT INTEGER DIVISIBILITY (TICKS PER QUANTUM)</text>
+    <rect x="6" y="18" width="424" height="128" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <rect x="6" y="18" width="424" height="18" rx="2" fill="#F2EFE9"/>
+    <text x="14" y="30" font-family="Segoe UI,sans-serif" font-size="7" font-weight="700" fill="#141413">RATE / DOMAIN</text>
+    <text x="148" y="30" font-family="Segoe UI,sans-serif" font-size="7" font-weight="700" fill="#246646">FLICKS (705.6 MHz)</text>
+    <text x="262" y="30" font-family="Segoe UI,sans-serif" font-size="7" font-weight="700" fill="#66645C">OPENCUT (120 kHz)</text>
+    <text x="368" y="30" font-family="Segoe UI,sans-serif" font-size="7" font-weight="700" fill="#9B2C2C">FLOAT SEC</text>
+    <g font-family="Consolas,monospace" font-size="7">
+      <line x1="6" y1="54" x2="430" y2="54" stroke="#E8E4DA"/>
+      <text x="14" y="48" fill="#3B3A36">24 / 30 / 60 / 120 fps</text>
+      <text x="148" y="48" fill="#246646" font-weight="700">29.4M .. 5.88M ✓</text>
+      <text x="262" y="48" fill="#246646">5,000 .. 1,000 ✓</text>
+      <text x="368" y="48" fill="#9B2C2C">0.03333.. ✗</text>
+
+      <line x1="6" y1="72" x2="430" y2="72" stroke="#E8E4DA"/>
+      <text x="14" y="66" fill="#3B3A36">23.976 / 29.97 / 59.94</text>
+      <text x="148" y="66" fill="#246646" font-weight="700">29,429,400 .. ✓</text>
+      <text x="262" y="66" fill="#246646">5,005 .. 2,002 ✓</text>
+      <text x="368" y="66" fill="#9B2C2C">0.04170.. ✗</text>
+
+      <rect x="7" y="73" width="422" height="18" fill="#FDF3EF"/>
+      <line x1="6" y1="91" x2="430" y2="91" stroke="#E8E4DA"/>
+      <text x="14" y="85" fill="#141413" font-weight="700">44.1 kHz Audio</text>
+      <text x="148" y="85" fill="#246646" font-weight="700">16,000 EXACT ✓</text>
+      <text x="262" y="85" fill="#9B2C2C" font-weight="700">2.72108.. DRIFT ✗</text>
+      <text x="368" y="85" fill="#9B2C2C">2.26e-5.. ✗</text>
+
+      <rect x="7" y="92" width="422" height="18" fill="#FDF3EF"/>
+      <line x1="6" y1="110" x2="430" y2="110" stroke="#E8E4DA"/>
+      <text x="14" y="104" fill="#141413" font-weight="700">48 / 96 / 192 kHz Audio</text>
+      <text x="148" y="104" fill="#246646" font-weight="700">14,700 / 7,350 ✓</text>
+      <text x="262" y="104" fill="#9B2C2C" font-weight="700">2.5 / 1.25 DRIFT ✗</text>
+      <text x="368" y="104" fill="#9B2C2C">2.08e-5.. ✗</text>
+
+      <rect x="7" y="111" width="422" height="18" fill="#FDF3EF"/>
+      <line x1="6" y1="129" x2="430" y2="129" stroke="#E8E4DA"/>
+      <text x="14" y="123" fill="#141413" font-weight="700">90 kHz MPEG-TS PTS</text>
+      <text x="148" y="123" fill="#246646" font-weight="700">7,840 EXACT ✓</text>
+      <text x="262" y="123" fill="#9B2C2C" font-weight="700">1.33333.. DRIFT ✗</text>
+      <text x="368" y="123" fill="#9B2C2C">1.11e-5.. ✗</text>
+
+      <text x="14" y="140" fill="#66645C" font-family="Segoe UI,sans-serif" font-size="6.7">Rust i64: 414.22 yr · JS int53 wire: 147.75 days exact (no BigInt JSON breakage).</text>
+    </g>
+
+    <text x="448" y="12" font-family="Segoe UI,sans-serif" font-size="8" font-weight="700" fill="#1B5270">B. HANDEDNESS &amp; PROXY-INVARIANT AFFINE FRAME</text>
+    <rect x="446" y="18" width="308" height="128" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <rect x="476" y="34" width="160" height="88" fill="#FFF" stroke="#141413" stroke-width="1"/>
+    <line x1="556" y1="34" x2="556" y2="122" stroke="#DDD9CE" stroke-dasharray="2,2"/>
+    <line x1="476" y1="78" x2="636" y2="78" stroke="#DDD9CE" stroke-dasharray="2,2"/>
+    <text x="456" y="30" font-family="Consolas,monospace" font-size="6.5" fill="#66645C">(0,0)</text>
+    <text x="638" y="30" font-family="Consolas,monospace" font-size="6.5" fill="#66645C">+x &rarr;</text>
+    <text x="454" y="120" font-family="Consolas,monospace" font-size="6.5" fill="#66645C">+y &darr;</text>
+    <g transform="translate(602, 74) rotate(12)">
+      <rect x="-36" y="-20" width="72" height="40" rx="2" fill="#EEF5F9" fill-opacity="0.9" stroke="#1B5270" stroke-width="1.1"/>
+      <circle cx="0" cy="0" r="2.6" fill="#B84A27"/>
+      <text x="-30" y="-8" font-family="Consolas,monospace" font-size="6.3" fill="#1B5270">p=(0.79,0.45)</text>
+      <text x="-28" y="14" font-family="Consolas,monospace" font-size="6.3" fill="#B84A27">CW +θ · a=(.5,.5)</text>
+    </g>
+    <rect x="648" y="34" width="98" height="88" rx="2" fill="#FFF" stroke="#DDD9CE"/>
+    <text x="654" y="46" font-family="Segoe UI,sans-serif" font-size="6.9" font-weight="700" fill="#141413">Ingest Rules</text>
+    <text x="654" y="58" font-family="Consolas,monospace" font-size="6.4" fill="#1B5270">• Bake tkhd rot</text>
+    <text x="654" y="69" font-family="Consolas,monospace" font-size="6.4" fill="#1B5270">• Bake PAR ratio</text>
+    <text x="654" y="80" font-family="Consolas,monospace" font-size="6.4" fill="#246646" font-weight="700">• Native=Master</text>
+    <text x="654" y="91" font-family="Segoe UI,sans-serif" font-size="6.4" fill="#66645C">720p proxy &harr; 4K</text>
+    <text x="654" y="101" font-family="Segoe UI,sans-serif" font-size="6.4" fill="#66645C">swap = 0 px drift</text>
+    <text x="654" y="114" font-family="Consolas,monospace" font-size="6.3" fill="#B84A27">p_x=1.05 valid!</text>
+    <text x="454" y="138" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#66645C">Browser WebGPU &amp; Cloud wgpu evaluate identical 3×3 M on pre-encode RGBA.</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 2 — Exact Flicks Divisibility &amp; Proxy-Invariant Spatial Frame.</strong> Solves OpenCut's 120 kHz audio/PTS drift, <code>studio</code>'s <code>x&gt;100</code> px/% flip bug, and proxy-to-master scaling mismatch.</div>
+</div>
+
+<h3>3.2 Timeline Store, Dirty-Track Index, Magnetic-Sequence Ripple &amp; Undo</h3>
+<p>To eliminate Red-Black tree rotation non-determinism and live-drag CPU churn, the Rust/WASM kernel (<code>&le; 250 KB</code> gz) cleanly separates three concerns: <strong>(1) <em>O</em>(1) Snapshot Undo:</strong> committed edits restore the prior immutable snapshot pointer in <em>O</em>(1) (200-step ring); live drags mutate transient draft state while canonical BLAKE3 hashing and WAL append defer strictly to commit (<code>pointerup</code>); <strong>(2) Canonical Commit Hash:</strong> <code>doc_hash = BLAKE3(canonical_cbor(S))</code> sorts entities by <code>(track_id, t_start, clip_uuid)</code> (history-independent); <strong>(3) Dirty-Track Flat Interval Index:</strong> only modified tracks rebuild their contiguous prefix-max array (&lt; 0.2 ms @ <em>N</em>=10,000) for <em>O</em>(log <em>N</em> + <em>k</em>) queries.</p>
+
+<div class="eq-box">
+  <div class="eq-head"><span>Eq. (3) — Ordered Magnetic-Sequence Ripple &amp; Speed-Exact Content-Locked Anchors</span><span>Timeline Store Operator</span></div>
+  <div class="eq-math">
+    &forall;<em>k</em> &gt; <em>i</em>: <em>t<sub>k</sub></em><sup>start,post</sup> = <em>t</em><sub><em>k</em>&minus;1</sub><sup>end,post</sup>, &nbsp;<em>t<sub>k</sub></em><sup>end,post</sup> = <em>t<sub>k</sub></em><sup>start,post</sup> + <em>d<sub>k</sub></em>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    anchor(<em>o</em>) = (<em>c<sub>k</sub></em>, <em>s</em><sub>pts</sub>) &rArr; <em>t<sub>o</sub></em> = <em>t<sub>k</sub></em><sup>start</sup> + (<em>s</em><sub>pts</sub> &minus; <em>t<sub>k</sub></em><sup>in</sup>)/<em>v<sub>k</sub></em>
+  </div>
+  <div class="eq-note">Magnetic tracks pack ordered sequences [<em>c</em><sub>0</sub>..<em>c</em><sub><em>m</em>&minus;1</sub>] with explicit <code>Gap</code> items (deleting <em>c<sub>i</sub></em> repacks from <em>t</em><sub><em>i</em>&minus;1</sub><sup>end,post</sup>, or 0 if <em>i</em>=0). Anchoring overlays to <code>source_pts_flicks</code> under constant speed <em>v<sub>k</sub></em> &gt; 0 (generalizing to &phi;<sub><em>k</em></sub><sup>&minus;1</sup> in <code>P1</code>) preserves sync across moves and head trims; parent deletion or trims placing <em>s</em><sub>pts</sub> &notin; [<em>t<sub>k</sub></em><sup>in</sup>, <em>t<sub>k</sub></em><sup>out</sup>] apply orphan policy (default <code>detach</code>, optional <code>cascade_delete</code>). 409 rebases replay by <code>clip_id</code> before re-evaluating Eq. (3).</div>
+</div>
+
+<h3>3.3 Seven-Context Browser Threading, Zero-Copy Video &amp; Audio DSP</h3>
+<p><code>AudioContext</code>/<code>AudioWorklet</code> cannot run in Dedicated Web Workers, and terminating the WebGPU ASR worker must never drop active OPFS <code>SyncAccessHandle</code> locks. Therefore, Storage and ASR run in <strong>separate dedicated workers</strong>, while <code>AudioWorkletProcessor</code> publishes a monotonic atomic sample clock to SAB driving both UI playhead and Media Worker video slaving (&plusmn;15 ms).</p>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 226" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="t-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1B5270"/>
+      </marker>
+      <marker id="t-clay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B84A27"/>
+      </marker>
+      <marker id="t-sage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#246646"/>
+      </marker>
+    </defs>
+
+    <!-- 1. Main Window Thread -->
+    <rect x="6" y="6" width="218" height="62" rx="3" fill="#FAF9F5" stroke="#141413" stroke-width="1.1"/>
+    <rect x="6" y="6" width="218" height="17" rx="2.5" fill="#141413"/>
+    <text x="13" y="17.5" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">1. MAIN WINDOW THREAD (0 Re-renders/s)</text>
+    <text x="13" y="34" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Thin React UI · Canvas Timeline · Diff</text>
+    <text x="13" y="45" font-family="Consolas,monospace" font-size="6.5" fill="#246646" font-weight="700">• AudioContext Routing + OffscreenCanvas</text>
+    <text x="13" y="57" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">Hard nav across /auth|/billing &harr; /studio</text>
+
+    <!-- 2. Real-Time Audio Thread -->
+    <rect x="6" y="78" width="218" height="54" rx="3" fill="#EEF7F2" stroke="#246646" stroke-width="1.1"/>
+    <rect x="6" y="78" width="218" height="17" rx="2.5" fill="#246646"/>
+    <text x="13" y="89.5" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">2. OS REAL-TIME AUDIO THREAD</text>
+    <text x="13" y="106" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• AudioWorkletProcessor (Stereo SAB Ring)</text>
+    <text x="13" y="117" font-family="Consolas,monospace" font-size="6.5" fill="#246646" font-weight="700">• Publishes Atomic Sample Clock &rarr; SAB</text>
+    <text x="13" y="127" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">Lightweight sample-peak preview limiter</text>
+
+    <!-- 5. Sandbox Worker -->
+    <rect x="6" y="142" width="218" height="62" rx="3" fill="#FDF3EF" stroke="#B84A27" stroke-width="1.1"/>
+    <rect x="6" y="142" width="218" height="17" rx="2.5" fill="#B84A27"/>
+    <text x="13" y="153.5" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">5. SANDBOX WORKER (@jitl/quickjs-ng)</text>
+    <text x="13" y="170" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• ts-blank-space (~5KB) + ES2023</text>
+    <text x="13" y="181" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Local WAL-Synced Kernel Slice (CoW)</text>
+    <text x="13" y="193" font-family="Consolas,monospace" font-size="6.5" fill="#9B2C2C">• Pure DeltaBundle + GenerateIntent</text>
+
+    <!-- 3. Kernel Worker -->
+    <rect x="260" y="6" width="216" height="72" rx="3" fill="#EEF5F9" stroke="#1B5270" stroke-width="1.2"/>
+    <rect x="260" y="6" width="216" height="17" rx="2.5" fill="#1B5270"/>
+    <text x="267" y="17.5" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">3. KERNEL WORKER (Rust/WASM &le;250KB)</text>
+    <text x="267" y="34" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Flicks i64 · O(1) Snapshots · Commit Hash</text>
+    <text x="267" y="45" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Dirty-Track Flat Index O(log N + k)</text>
+    <text x="267" y="56" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Magnetic Sequence Ripple + Anchors</text>
+    <text x="267" y="68" font-family="Consolas,monospace" font-size="6.5" fill="#1B5270" font-weight="700">• Stage 1 Hard Verifier (&lt;10 ms)</text>
+
+    <!-- 6. Storage Worker (Dedicated!) -->
+    <rect x="260" y="88" width="216" height="54" rx="3" fill="#EEF7F2" stroke="#246646" stroke-width="1.1"/>
+    <rect x="260" y="88" width="216" height="17" rx="2.5" fill="#246646"/>
+    <text x="267" y="99.5" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">6. STORAGE WORKER (Persistent OPFS)</text>
+    <text x="267" y="116" font-family="Consolas,monospace" font-size="6.4" fill="#141413">• SyncAccessHandle Locks (Never Killed)</text>
+    <text x="267" y="127" font-family="Consolas,monospace" font-size="6.4" fill="#3B3A36">• WAL · Throttled Proxies · Peak Mipmaps</text>
+    <text x="267" y="137" font-family="Consolas,monospace" font-size="6.3" fill="#246646">• Explicit LocalOnly &rarr; CloudBacked R2</text>
+
+    <!-- 7. Isolated ASR Worker (Dedicated!) -->
+    <rect x="260" y="150" width="216" height="54" rx="3" fill="#FAF9F5" stroke="#1B5270" stroke-width="1.1"/>
+    <rect x="260" y="150" width="216" height="17" rx="2.5" fill="#1B5270"/>
+    <text x="267" y="161.5" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">7. ISOLATED ASR WORKER (Independent)</text>
+    <text x="267" y="178" font-family="Consolas,monospace" font-size="6.4" fill="#141413">• Parakeet TDT 0.6B (Own WebGPU Device)</text>
+    <text x="267" y="189" font-family="Consolas,monospace" font-size="6.4" fill="#B84A27">• Teardown &le;2s Idle (Safe for OPFS Locks)</text>
+    <text x="267" y="199" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">• OPFS Model Cache &le; 1.5 GiB Cap</text>
+
+    <!-- 4. Media Worker -->
+    <rect x="512" y="6" width="242" height="198" rx="3" fill="#FFFFFF" stroke="#1B5270" stroke-width="1.3"/>
+    <rect x="512" y="6" width="242" height="17" rx="2.5" fill="#1B5270"/>
+    <text x="519" y="17.5" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">4. MEDIA WORKER (OffscreenCanvas + GPU)</text>
+
+    <rect x="520" y="29" width="226" height="31" rx="2" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <text x="526" y="40.5" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#141413">Mediabunny Demux/Mux (PTS-Indexed VFR)</text>
+    <text x="526" y="52" font-family="Consolas,monospace" font-size="6.4" fill="#246646">Metadata 862 ops/s · encodeQueueSize gated</text>
+
+    <rect x="520" y="66" width="226" height="39" rx="2" fill="#FDF3EF" stroke="#E8C0B2"/>
+    <text x="526" y="77.5" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#B84A27">WebCodecs HW Decode (0 Cached Handles)</text>
+    <text x="526" y="88.5" font-family="Consolas,monospace" font-size="6.3" fill="#141413">importExternalTexture -&gt; queue.submit() -&gt; close()</text>
+    <text x="526" y="99" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">Immediate AudioData.close() right after copyTo()</text>
+
+    <rect x="520" y="111" width="226" height="43" rx="2" fill="#EEF5F9" stroke="#1B5270"/>
+    <text x="526" y="122.5" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#1B5270">WebGPU Graph (128/256/512 MiB Tier Cap)</text>
+    <text x="526" y="133.5" font-family="Consolas,monospace" font-size="6.3" fill="#141413">Optional HDR Toggle · JFA+1 · Audio-PTS Slave</text>
+    <text x="526" y="145" font-family="Consolas,monospace" font-size="6.3" fill="#141413">Lazy crates/muejam-text (&le;500 KB, HarfRust/MSDF)</text>
+
+    <rect x="520" y="160" width="226" height="37" rx="2" fill="#EEF7F2" stroke="#246646"/>
+    <text x="526" y="171.5" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#246646">Chunked Audio Mix &amp; Duck (2–4 s Window)</text>
+    <text x="526" y="182.5" font-family="Consolas,monospace" font-size="6.3" fill="#141413">Eq. 4 lookahead ducking -&gt; 1 stereo SAB ring</text>
+    <text x="526" y="192" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">Export: 2-pass BS.1770-4 + 4× -1dBTP limiter</text>
+
+    <!-- Arrows -->
+    <line x1="224" y1="34" x2="257" y2="34" stroke="#1B5270" stroke-width="1.1" marker-end="url(#t-blue)"/>
+    <text x="233" y="30" font-family="Consolas,monospace" font-size="6" fill="#1B5270">Tx</text>
+    <line x1="115" y1="68" x2="115" y2="76" stroke="#246646" stroke-width="1.1" marker-end="url(#t-sage)" marker-start="url(#t-sage)"/>
+
+    <path d="M 224 172 L 236 172 L 236 56 L 257 56" fill="none" stroke="#B84A27" stroke-width="1.1" marker-end="url(#t-clay)" marker-start="url(#t-clay)"/>
+    <rect x="225" y="147" width="22" height="9.5" rx="1.5" fill="#FFF"/>
+    <text x="227" y="154" font-family="Consolas,monospace" font-size="5.6" fill="#B84A27" font-weight="700">WAL</text>
+
+    <line x1="368" y1="78" x2="368" y2="86" stroke="#246646" stroke-width="1.1" marker-end="url(#t-sage)" marker-start="url(#t-sage)"/>
+    <line x1="368" y1="142" x2="368" y2="148" stroke="#1B5270" stroke-width="1" marker-end="url(#t-blue)"/>
+    <line x1="476" y1="42" x2="509" y2="42" stroke="#1B5270" stroke-width="1.2" marker-end="url(#t-blue)"/>
+    <text x="479" y="37.5" font-family="Consolas,monospace" font-size="6" fill="#1B5270">Plan</text>
+    <line x1="476" y1="115" x2="509" y2="115" stroke="#246646" stroke-width="1.1" marker-end="url(#t-sage)" marker-start="url(#t-sage)"/>
+    <text x="478" y="110.5" font-family="Consolas,monospace" font-size="5.9" fill="#246646">Bytes</text>
+
+    <!-- Bi-directional SAB PCM Ring + Audio Master PTS Clock between Audio Thread & Media Worker -->
+    <path d="M 520 186 L 494 186 L 494 217 L 249 217 L 249 108 L 227 108" fill="none" stroke="#246646" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#t-sage)" marker-start="url(#t-sage)"/>
+    <rect x="268" y="210" width="212" height="10.5" rx="2" fill="#FFF" stroke="#B3D8C4" stroke-width="0.5"/>
+    <text x="274" y="217.5" font-family="Consolas,monospace" font-size="5.9" fill="#246646" font-weight="700">SAB: Pre-Ducked Stereo PCM (&larr;) + Master Audio PTS (&rarr;)</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 3 — Seven-Context Browser Isolation Model.</strong> Runs lookahead ducking in Media Worker (1 stereo SAB ring), closes <code>VideoFrame</code> (post-<code>submit()</code>) and <code>AudioData</code> immediately, and isolates OPFS locks from ASR GPU teardown.</div>
+</div>
+
+<!-- ==================== AUDIO DSP & CODE MODE ==================== -->
+<div class="eq-box">
+  <div class="eq-head"><span>Eq. (4) — Branching 1-Pole Peak Envelope &amp; Giannoulis et al. (JAES 2012) Soft-Knee Ducking</span><span>Audio DSP (Chunked 48 kHz)</span></div>
+  <div class="eq-math">
+    <em>m</em>[<em>n</em>] = max(|<em>x<sub>L</sub></em>|, |<em>x<sub>R</sub></em>|)[<em>n</em>+&Delta;<sub>la</sub>],
+    &nbsp;<em>e</em><sub>lin</sub>[<em>n</em>] = (1&minus;&alpha;)<em>m</em>[<em>n</em>] + &alpha;<em>e</em><sub>lin</sub>[<em>n</em>&minus;1]
+    &nbsp;(&alpha;<sub><em>a</em>,<em>r</em></sub> = <em>e</em><sup>&minus;1/(<em>f<sub>s</sub></em>&tau;<sub><em>a</em>,<em>r</em></sub>)</sup>),
+    &nbsp;<em>L</em>[<em>n</em>] = 20 log<sub>10</sub>(<em>e</em><sub>lin</sub>[<em>n</em>] + 10<sup>&minus;6</sup>)
+    <br/>
+    GR(<em>L</em>) = 0 &nbsp;(<em>L</em> &lt; <em>T</em>&minus;<em>W<sub>k</sub></em>/2)
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    &minus;[(1&minus;1/<em>R</em>)(<em>L</em>&minus;<em>T</em>+<em>W<sub>k</sub></em>/2)<sup>2</sup>]/(2<em>W<sub>k</sub></em>) &nbsp;(|<em>L</em>&minus;<em>T</em>| &le; <em>W<sub>k</sub></em>/2)
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    &minus;(1&minus;1/<em>R</em>)(<em>L</em>&minus;<em>T</em>) &nbsp;(<em>L</em> &gt; <em>T</em>+<em>W<sub>k</sub></em>/2)
+  </div>
+  <div class="eq-note">Branching rule: &alpha; = &alpha;<sub><em>a</em></sub> (&tau;<sub><em>a</em></sub>=15 ms) if <em>m</em>[<em>n</em>] &gt; <em>e</em><sub>lin</sub>[<em>n</em>&minus;1], else &alpha;<sub><em>r</em></sub> (&tau;<sub><em>r</em></sub>=250 ms); lookahead &Delta;<sub>la</sub> = 80 ms zero-padded past EOF. Linear detection prevents AC zero-crossing bias; <em>C</em><sup>1</sup> soft-knee prevents clicks; chunked 2–4 s streaming prevents 1.29 GiB/hr PCM RAM bombs.</div>
+</div>
+
+<div class="eq-box">
+  <div class="eq-head"><span>Eq. (5) — Two-Pass ITU-R BS.1770-4 Export Loudness Mastering (Silence &amp; Peak Guards)</span><span>Linear Mean-Square Power Gating</span></div>
+  <div class="eq-math">
+    <em>J<sub>j</sub></em> = &Sigma;<sub><em>c</em></sub> <em>G<sub>c</sub></em> &middot; (1/<em>N</em>)&Sigma;<sub><em>n</em></sub> <em>x<sub>c,j</sub></em>[<em>n</em>]<sup>2</sup>,
+    &nbsp;&nbsp;<em>L</em><sub>int</sub> = skip if |<em>M</em>|=0, else &minus;0.691 + 10 log<sub>10</sub>((1/|<em>M</em>|)&Sigma;<sub><em>j</em>&isin;<em>M</em></sub> <em>J<sub>j</sub></em>)
+  </div>
+  <div class="eq-note">Gated block set <em>M</em> retains 400 ms / 75%-overlap blocks with <em>l<sub>j</sub></em> &ge; &minus;70 LKFS and <em>l<sub>j</sub></em> &ge; <em>L</em><sub>abs</sub> &minus; 10 LU, averaging linear power <em>J<sub>j</sub></em>. Export targets &minus;14.0 &plusmn; 0.5 LUFS under hard &le; &minus;1.0 dBTP precedence (capping makeup gain before &gt; 3 dB limiter crush on high-crest audio).</div>
+</div>
+
+<h3>3.4 Code Mode Runtime (<code>@muejam/sdk</code>) &amp; Two-Stage Editorial Verifier</h3>
+<p>Instead of exposing 50+ JSON-schema MCP tools (150k–1.17M schema tokens and sequential round-trip churn), Muejam Studio implements <strong>Cloudflare Code Mode</strong> (Varda &amp; Pai 2025; Carey 2026) aligned with <strong>Anthropic Programmatic Tool Calling</strong> (2025–2026): a fixed <strong>&le; 1,000-token</strong> surface of <code>discover(query)</code> + <code>execute(code, mode)</code>, plus 3 direct read helpers (<code>getSummary</code>, <code>getSelection</code>, <code>getPlayheadFrame</code>) satisfying the <em>&lt;10-tools</em> boundary rule. Crucially, <code>execute()</code> is <strong>strictly pure</strong>: <code>tx.generate()</code> emits only declarative <code>GenerateIntent</code> nodes so prompt-injected footage can never trigger unauthorized paid API spend.</p>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="cm-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#3B3A36"/>
+      </marker>
+      <marker id="cm-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B84A27"/>
+      </marker>
+      <marker id="cm-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#246646"/>
+      </marker>
+    </defs>
+
+    <rect x="6" y="5" width="356" height="32" rx="2.5" fill="#FDF0F0" stroke="#E6B9B9"/>
+    <text x="14" y="17" font-family="Segoe UI,sans-serif" font-size="7.2" font-weight="700" fill="#9B2C2C">REJECTED · Raw Multi-Tool MCP (50+ Edit Tools)</text>
+    <text x="14" y="29" font-family="Consolas,monospace" font-size="6.7" fill="#66645C">150k–1.17M schema tokens · N round-trips · Intermediate bloat</text>
+
+    <rect x="374" y="5" width="380" height="32" rx="2.5" fill="#EEF7F2" stroke="#8ABDA4"/>
+    <text x="382" y="17" font-family="Segoe UI,sans-serif" font-size="7.2" font-weight="700" fill="#246646">MUEJAM CODE MODE · discover() + execute() + 3 Direct Reads</text>
+    <text x="382" y="29" font-family="Consolas,monospace" font-size="6.7" fill="#141413">&le;1,000 fixed tokens (98.7–99.9% cut) · Single-trip scripts · Pure dry-run</text>
+
+    <rect x="6" y="48" width="114" height="72" rx="3" fill="#FAF9F5" stroke="#141413"/>
+    <text x="13" y="62" font-family="Segoe UI,sans-serif" font-size="7.7" font-weight="700" fill="#141413">1. Agent (P0)</text>
+    <text x="13" y="75" font-family="Consolas,monospace" font-size="6.6" fill="#1B5270">discover(query)</text>
+    <text x="13" y="87" font-family="Consolas,monospace" font-size="6.6" fill="#B84A27">execute(tsCode)</text>
+    <text x="13" y="100" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#66645C">Emits typed TS</text>
+    <text x="13" y="110" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#66645C">edit program</text>
+
+    <line x1="120" y1="84" x2="140" y2="84" stroke="#3B3A36" stroke-width="1.1" marker-end="url(#cm-d)"/>
+
+    <rect x="144" y="48" width="166" height="72" rx="3" fill="#FDF3EF" stroke="#B84A27" stroke-width="1.1"/>
+    <text x="151" y="62" font-family="Segoe UI,sans-serif" font-size="7.7" font-weight="700" fill="#B84A27">2. Pure Sandbox (P0)</text>
+    <text x="151" y="74" font-family="Consolas,monospace" font-size="6.5" fill="#141413">ts-blank-space (~5KB) -&gt; quickjs-ng</text>
+    <text x="151" y="85" font-family="Consolas,monospace" font-size="6.5" fill="#141413">Cloud: CF V8 Dynamic Worker</text>
+    <text x="151" y="96" font-family="Consolas,monospace" font-size="6.5" fill="#1B5270">Local WAL Kernel Slice (CoW)</text>
+    <text x="151" y="108" font-family="Consolas,monospace" font-size="6.5" fill="#9B2C2C">tx.generate() -&gt; GenerateIntent</text>
+
+    <line x1="310" y1="84" x2="330" y2="84" stroke="#3B3A36" stroke-width="1.1" marker-end="url(#cm-d)"/>
+
+    <rect x="334" y="48" width="136" height="72" rx="3" fill="#EEF5F9" stroke="#1B5270" stroke-width="1.1"/>
+    <text x="341" y="62" font-family="Segoe UI,sans-serif" font-size="7.7" font-weight="700" fill="#1B5270">3. Stage 1 Gate (P0)</text>
+    <text x="341" y="74" font-family="Consolas,monospace" font-size="6.5" fill="#141413">Rust Hard Gate (&lt;10 ms)</text>
+    <text x="341" y="86" font-family="Consolas,monospace" font-size="6.5" fill="#3B3A36">• 0-flick AV / Type check</text>
+    <text x="341" y="97" font-family="Consolas,monospace" font-size="6.5" fill="#3B3A36">• -1dBTP / Pause bounds</text>
+    <text x="341" y="108" font-family="Consolas,monospace" font-size="6.5" fill="#3B3A36">• Non-blank &amp; Safe-Zone</text>
+
+    <line x1="470" y1="84" x2="490" y2="84" stroke="#3B3A36" stroke-width="1.1" marker-end="url(#cm-d)"/>
+
+    <rect x="494" y="48" width="132" height="72" rx="3" fill="#EEF5F9" stroke="#1B5270" stroke-dasharray="3,2"/>
+    <text x="501" y="62" font-family="Segoe UI,sans-serif" font-size="7.7" font-weight="700" fill="#1B5270">4. Stage 2 Critic (P1)</text>
+    <text x="501" y="74" font-family="Consolas,monospace" font-size="6.5" fill="#141413">Perceptual Craft Check</text>
+    <text x="501" y="86" font-family="Consolas,monospace" font-size="6.5" fill="#3B3A36">• Cut-boundary triplets</text>
+    <text x="501" y="97" font-family="Consolas,monospace" font-size="6.5" fill="#3B3A36">• Pacing / cadence check</text>
+    <text x="501" y="108" font-family="Consolas,monospace" font-size="6.5" fill="#B84A27">• Timeline-Bench gap</text>
+
+    <line x1="626" y1="84" x2="646" y2="84" stroke="#246646" stroke-width="1.3" marker-end="url(#cm-s)"/>
+
+    <rect x="650" y="48" width="104" height="72" rx="3" fill="#EEF7F2" stroke="#246646" stroke-width="1.3"/>
+    <text x="657" y="62" font-family="Segoe UI,sans-serif" font-size="7.7" font-weight="700" fill="#246646">5. Approve &amp; Run</text>
+    <text x="657" y="74" font-family="Consolas,monospace" font-size="6.5" fill="#141413">Visual Diff UI</text>
+    <text x="657" y="86" font-family="Consolas,monospace" font-size="6.5" fill="#141413">Cost Cap Check</text>
+    <text x="657" y="97" font-family="Consolas,monospace" font-size="6.5" fill="#246646" font-weight="700">Reserve Credits</text>
+    <text x="657" y="108" font-family="Consolas,monospace" font-size="6.5" fill="#66645C">O(1) Undo Commit</text>
+
+    <path d="M 560 120 L 560 142 L 63 142 L 63 123" fill="none" stroke="#B84A27" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#cm-c)"/>
+    <line x1="402" y1="120" x2="402" y2="142" stroke="#B84A27" stroke-width="1" stroke-dasharray="4,2"/>
+    <rect x="195" y="134" width="294" height="15" rx="2" fill="#FFF" stroke="#E8C0B2"/>
+    <text x="203" y="144" font-family="Consolas,monospace" font-size="6.5" fill="#B84A27" font-weight="700">Bounded Repair (K &le; 2) · SHA-256 Asset Cache Prevents Re-Billing</text>
+
+    <rect x="6" y="158" width="748" height="27" rx="2.5" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <text x="14" y="170" font-family="Segoe UI,sans-serif" font-size="7.1" font-weight="700" fill="#141413">ONE UNIFIED SDK (@muejam/sdk):</text>
+    <text x="165" y="170" font-family="Consolas,monospace" font-size="6.8" fill="#1B5270">Code Mode Agents (P0)  &equiv;  Scripting Tab (P1)  &equiv;  3rd-Party Plugins (P2)  &equiv;  Batch CLI (P2)</text>
+    <text x="14" y="180.5" font-family="Segoe UI,sans-serif" font-size="6.6" fill="#66645C">Every agent edit is a transparent, pure TypeScript recipe that cannot spend credits or mutate state until host approval.</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 4 — Pure Code Mode Execution &amp; Two-Stage Editorial Verifier.</strong> Decouples declarative <code>GenerateIntent</code> planning from paid execution, closing prompt-injection spend vectors while progressively adding Stage 2 perceptual verification in <code>P1</code>.</div>
+</div>
+
+<h4>Verified External Benchmark Reference (Exact Test Scope Disclosed)</h4>
+<table>
+  <thead>
+    <tr><th style="width:19%;">Workload</th><th style="width:27%;">Baseline</th><th style="width:29%;"><strong>Target Technology</strong></th><th style="width:25%;">Verified Scope &amp; Source</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Agent API Context</strong></td><td>Raw MCP (150k–1.17M tok)</td><td>Code Mode (<code>discover</code>+<code>execute</code>: &le;1k tok)</td><td>98.7–99.9% cut; single-trip orchestration (Cloudflare 2025/26; Anthropic)</td></tr>
+    <tr><td><strong>Sandbox Runtime</strong></td><td>Containers / host eval</td><td>QuickJS-WASM (local) / CF V8 (cloud)</td><td>10–25 ms start, 2–4 MiB idle, hard WASM linear boundary</td></tr>
+    <tr><td><strong>Container Metadata</strong></td><td><code>ffmpeg.wasm</code> (1.83 ops/s)</td><td>Mediabunny lazy parse (<strong>862 ops/s</strong>)</td><td>691 MiB 1080p H.264, Ryzen 7600X / RTX 4070 (<code>mediabunny.dev</code>)</td></tr>
+    <tr><td><strong>Hardware Transcode</strong></td><td><code>ffmpeg.wasm</code> (12.0 fps)</td><td>WebCodecs+Mediabunny (<strong>804 fps</strong>)</td><td>1080p&rarr;320&times;180 WebM downscale (~67&times;; full 1080p composite SLA &ge;180 fps / &le;5s for 30s)</td></tr>
+    <tr><td><strong>Editorial Craft</strong></td><td>Open-loop coding agent (14.0%)</td><td>Code Mode + 2-Stage Verifier</td><td>56 real tasks; 83.5% human preference gap (<code>arXiv:2609.35143</code>)</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SEMANTIC, L1 REFRAME & RETENTION ==================== -->
+<h3>3.5 Semantic Editing (<code>P0</code>), Rate-Normalized <em>L</em><sub>1</sub> Reframe (<code>P1</code>) &amp; Excess Decay Loop (<code>P2</code>)</h3>
+<div class="eq-box">
+  <div class="eq-head"><span>Eq. (6) — Quadrature-Normalized Convex L₁ Camera Path (Canonical Δt = 1/30 s Grid, T &ge; 4)</span><span>Auto-Reframe (P1)</span></div>
+  <div class="eq-math">
+    min<sub><span class="vec">c</span></sub> &Delta;<em>t</em> [ &lambda;<sub>0</sub>&Sigma;<sub><em>t</em>=1..<em>T</em></sub> <em>w<sub>t</sub></em>|<em>c<sub>t</sub></em>&minus;<em>s<sub>t</sub></em>|
+    + &lambda;<sub>1</sub>&Sigma;<sub><em>t</em>=1..<em>T</em>&minus;1</sub> |&Delta;<sub>1</sub><em>c<sub>t</sub></em>|/&Delta;<em>t</em>
+    + &lambda;<sub>2</sub>&Sigma;<sub><em>t</em>=1..<em>T</em>&minus;2</sub> |&Delta;<sub>2</sub><em>c<sub>t</sub></em>|/&Delta;<em>t</em><sup>2</sup>
+    + &lambda;<sub>3</sub>&Sigma;<sub><em>t</em>=1..<em>T</em>&minus;3</sub> |&Delta;<sub>3</sub><em>c<sub>t</sub></em>|/&Delta;<em>t</em><sup>3</sup> ]
+    &nbsp;&nbsp;(<em>c</em><sub>min</sub> &le; <em>c<sub>t</sub></em> &le; <em>c</em><sub>max</sub>)
+  </div>
+  <div class="eq-note">Global DP chooses discrete speaker switches; &Delta;<sub>1</sub><em>c<sub>t</sub></em> = <em>c</em><sub><em>t</em>+1</sub>&minus;<em>c<sub>t</sub></em>, &Delta;<sub>2</sub><em>c<sub>t</sub></em> = <em>c</em><sub><em>t</em>+2</sub>&minus;2<em>c</em><sub><em>t</em>+1</sub>+<em>c<sub>t</sub></em>, &Delta;<sub>3</sub><em>c<sub>t</sub></em> = <em>c</em><sub><em>t</em>+3</sub>&minus;3<em>c</em><sub><em>t</em>+2</sub>+3<em>c</em><sub><em>t</em>+1</sub>&minus;<em>c<sub>t</sub></em>; bounds <em>c</em><sub>min</sub> = <em>w</em><sub>crop</sub>/2, <em>c</em><sub>max</sub> = 1&minus;<em>w</em><sub>crop</sub>/2; outer &Delta;<em>t</em> + &Delta;<em>t<sup>k</sup></em> normalization gives identical holds (&Delta;<sub>1</sub>=0) &amp; pans (&Delta;<sub>2</sub>=0) across 24/30/60 fps.</div>
+</div>
+
+<div class="eq-box">
+  <div class="eq-head"><span>Eq. (7) — Log-Capped Bin-Normalized Excess Retention Decay (Normalized u_k = k/B_v)</span><span>YouTube Retention Loop (P2)</span></div>
+  <div class="eq-math">
+    <em>g</em>(<em>u<sub>k</sub></em>) = [ln max(<em>R</em>(<em>u</em><sub><em>k</em>&minus;1</sub>), &epsilon;) &minus; ln max(<em>R</em>(<em>u<sub>k</sub></em>), &epsilon;)] / &Delta;<em>u</em>,
+    &nbsp;&nbsp;
+    <em>g</em><sub>excess</sub>(<em>u<sub>k</sub></em>) = <em>g</em>(<em>u<sub>k</sub></em>) &minus; <em>g</em><sub>base</sub>(<em>u<sub>k</sub></em>),
+    &nbsp;&nbsp;
+    <span class="hat vec">&beta;</span><sub>ch</sub> = (<span class="vec">X</span><sup>&top;</sup><span class="vec">W</span><span class="vec">X</span> + &gamma;<span class="vec">I</span>)<sup>&minus;1</sup>(<span class="vec">X</span><sup>&top;</sup><span class="vec">W</span><span class="vec">g</span><sub>excess</sub> + &gamma;<span class="vec">&beta;</span><sub>niche</sub>)
+  </div>
+  <div class="eq-note">1% bins (<em>B<sub>v</sub></em>=100, &Delta;<em>u</em>=0.01) with log-capped bin-normalized weights <em>w<sub>v,k</sub></em> = min(ln(1+<em>n<sub>v</sub></em>), <em>w</em><sub>cap</sub>)/<em>B<sub>v</sub></em> so one viral clip never dominates &gamma;<span class="vec">&beta;</span><sub>niche</sub>. Permits rewatches (<em>R</em>&gt;1, <em>g</em>&lt;0) clamped at &epsilon;=10<sup>&minus;4</sup>. Targets YouTube <code>audienceWatchRatio</code>; TikTok/Reels use manual CSV.</div>
+</div>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 156" xmlns="http://www.w3.org/2000/svg">
+    <text x="8" y="12" font-family="Segoe UI,sans-serif" font-size="7.9" font-weight="700" fill="#1B5270">A. RATE-NORMALIZED L₁+DP CAMERA PATH (P1, 30 Hz CANONICAL GRID)</text>
+    <rect x="6" y="18" width="366" height="132" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <line x1="36" y1="32" x2="36" y2="128" stroke="#66645C" stroke-width="0.9"/>
+    <line x1="36" y1="128" x2="358" y2="128" stroke="#66645C" stroke-width="0.9"/>
+    <text x="12" y="37" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">x=1</text>
+    <text x="12" y="130" font-family="Consolas,monospace" font-size="6.3" fill="#66645C">x=0</text>
+    <polyline points="40,50 56,55 72,46 88,57 104,49 120,53 136,47 152,55 166,52 172,108 188,103 204,111 220,104 236,96 254,87 272,78 290,70 308,68 326,71 348,68" fill="none" stroke="#B8B2A4" stroke-width="0.9" stroke-dasharray="2,2"/>
+    <path d="M 40,51 Q 90,55 135,51 Q 158,56 170,80 Q 182,108 212,104 Q 254,88 294,70 Q 322,68 348,69" fill="none" stroke="#B84A27" stroke-width="1.1" stroke-dasharray="4,2"/>
+    <polyline points="40,51 166,51" fill="none" stroke="#246646" stroke-width="2.1"/>
+    <line x1="166" y1="51" x2="166" y2="106" stroke="#1B5270" stroke-width="1.2" stroke-dasharray="2,2"/>
+    <polyline points="166,106 212,106 292,69 348,69" fill="none" stroke="#246646" stroke-width="2.1"/>
+    <circle cx="166" cy="51" r="2.4" fill="#1B5270"/>
+    <circle cx="166" cy="106" r="2.4" fill="#1B5270"/>
+    <text x="56" y="44" font-family="Consolas,monospace" font-size="6.4" fill="#246646" font-weight="700">Static Hold (Δ₁=0)</text>
+    <rect x="174" y="72" width="33" height="11" rx="2" fill="#FAF9F5" stroke="#BDD4E2" stroke-width="0.6"/>
+    <text x="178" y="80" font-family="Consolas,monospace" font-size="6.2" fill="#1B5270" font-weight="700">DP Cut</text>
+    <text x="234" y="114" font-family="Consolas,monospace" font-size="6.4" fill="#246646" font-weight="700">Linear Pan (Δ₂=0)</text>
+    <line x1="205" y1="30" x2="220" y2="30" stroke="#246646" stroke-width="2"/><text x="224" y="33" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#141413">L₁+DP</text>
+    <line x1="264" y1="30" x2="279" y2="30" stroke="#B84A27" stroke-width="1.1" stroke-dasharray="3,2"/><text x="283" y="33" font-family="Segoe UI,sans-serif" font-size="6.5" fill="#B84A27">L₂ Wobble</text>
+    <text x="122" y="143" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#66645C">Normalized by Δtᵏ: identical smoothness at 24/30/60 fps.</text>
+
+    <text x="390" y="12" font-family="Segoe UI,sans-serif" font-size="7.9" font-weight="700" fill="#B84A27">B. YOUTUBE EXCESS DECAY g_excess(u) = g(u) − g_base(u), u=t/T (P2)</text>
+    <rect x="388" y="18" width="366" height="132" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <line x1="418" y1="30" x2="418" y2="88" stroke="#66645C" stroke-width="0.9"/>
+    <line x1="418" y1="88" x2="740" y2="88" stroke="#66645C" stroke-width="0.9"/>
+    <text x="394" y="36" font-family="Consolas,monospace" font-size="6.2" fill="#66645C">110%</text>
+    <text x="401" y="88" font-family="Consolas,monospace" font-size="6.2" fill="#66645C">0%</text>
+    <rect x="556" y="30" width="48" height="96" fill="#FDF0F0" opacity="0.9"/>
+    <!-- Baseline dashed curve -->
+    <path d="M 420,38 Q 458,52 504,58 L 620,66 L 738,76" fill="none" stroke="#B8B2A4" stroke-width="1.1" stroke-dasharray="3,2"/>
+    <!-- Actual retention curve with rewatch > 100% and dip -->
+    <path d="M 420,37 Q 452,48 490,54 L 556,57 L 604,76 L 660,76 Q 686,62 702,71 L 738,80" fill="none" stroke="#1B5270" stroke-width="1.9"/>
+    <text x="454" y="44" font-family="Consolas,monospace" font-size="6.4" fill="#1B5270" font-weight="700">R(t) Actual</text>
+    <text x="660" y="57" font-family="Consolas,monospace" font-size="6.2" fill="#246646" font-weight="700">Rewatch (g&lt;0)</text>
+    <rect x="536" y="34" width="94" height="22" rx="2" fill="#FFF" stroke="#B84A27"/>
+    <text x="542" y="43.5" font-family="Consolas,monospace" font-size="6.3" fill="#9B2C2C" font-weight="700">EXCESS LEAK #14</text>
+    <text x="542" y="52.5" font-family="Segoe UI,sans-serif" font-size="6.2" fill="#3B3A36">g_excess &gt; 0 spike</text>
+
+    <!-- Excess decay axis (signed: zero baseline) -->
+    <line x1="418" y1="115" x2="740" y2="115" stroke="#66645C" stroke-width="0.8"/>
+    <text x="394" y="117" font-family="Consolas,monospace" font-size="6" fill="#B84A27">g_ex</text>
+    <rect x="562" y="96" width="15" height="19" fill="#B84A27"/>
+    <rect x="580" y="101" width="15" height="14" fill="#B84A27"/>
+    <rect x="680" y="115" width="16" height="10" fill="#246646"/>
+    <text x="420" y="143" font-family="Segoe UI,sans-serif" font-size="6.7" fill="#66645C">YouTube audienceWatchRatio (24–72 h lag); TikTok/Reels via manual CSV.</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 5 — Rate-Normalized <em>L</em><sub>1</sub> Auto-Reframe (P1) &amp; Signed Excess Retention Decay (P2).</strong> Excess decay subtracts position baseline <em>g</em><sub>base</sub>(<em>t</em>/<em>T</em>) and handles negative decay during rewatch spikes cleanly.</div>
+</div>
+
+<!-- ==================== SECTION 4 ==================== -->
+<h2 id="s4"><span class="sec-num">04</span> Specific Requirements (ISO/IEC/IEEE 29148 Clause 9.6)</h2>
+<p>Priorities: <span class="pill p0">P0</span> MVP (Wks 1–12) · <span class="pill p1">P1</span> v1.1 Craft &amp; Cloud (Wks 13–20) · <span class="pill p2">P2</span> v1.2 Ecosystem (Wks 21+). Verification: <span class="pill ver">T</span> Test · <span class="pill ver">A</span> Analysis · <span class="pill ver">I</span> Inspection · <span class="pill ver">D</span> Demo.</p>
+
+<h3>4.1 External Interfaces (<code>REQ-INT</code>)</h3>
+<table>
+  <thead>
+    <tr><th style="width:12%;">ID</th><th style="width:16%;">Interface</th><th style="width:61%;">Normative Requirement (Binding <em>shall</em>)</th><th style="width:5%;" class="ctr">Pri</th><th style="width:6%;" class="ctr">Ver</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="id-col">REQ-INT-01</td><td><strong>Web Studio UI</strong></td><td>The client <strong>shall</strong> render a minimalist OKLCH studio (Media/Transcript Bin, WebGPU Viewport, Canvas Timeline, Inspector, Co-Director Diff Drawer) with keyboard shortcuts and WCAG 2.1 AA focus navigation.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">D,I</span></td></tr>
+    <tr><td class="id-col">REQ-INT-02</td><td><strong><code>@muejam/sdk</code></strong></td><td>The system <strong>shall</strong> expose one SemVer-typed TypeScript SDK shared identically across Code Mode Agents (<code>P0</code>), Scripting Tab (<code>P1</code>), Plugins (<code>P2</code>), and Headless CLI (<code>P2</code>).</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,I</span></td></tr>
+    <tr><td class="id-col">REQ-INT-03</td><td><strong>Browser Probe</strong></td><td>The runtime <strong>shall</strong> probe WebGPU, WebCodecs (<code>isConfigSupported</code>), AudioWorklet, SAB, and OPFS at startup, routing unsupported codecs/encoders deterministically via the &sect;7.2 Fallback Matrix.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-INT-04</td><td><strong>Adapters</strong></td><td>External LLM, TTS, Gen-Media, Cloud ASR, Stock, and Billing providers <strong>shall</strong> bind through stateless typed interfaces with zero hardcoded model IDs or vendor lock-in.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">I,T</span></td></tr>
+    <tr><td class="id-col">REQ-INT-05</td><td><strong>OpenTimelineIO</strong></td><td>The studio <strong>shall</strong> import and export <code>.otio</code> timelines preserving exact Flicks rational timing, track hierarchy, markers, and clip provenance.</td><td class="ctr"><span class="pill p1">P1</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-INT-06</td><td><strong>Publish &amp; Stats</strong></td><td>The platform <strong>shall</strong> integrate YouTube Data/Analytics via full-page redirect OAuth 2.0 PKCE (resumable upload + <code>audienceWatchRatio</code>) plus manual CSV retention import for TikTok/Reels.</td><td class="ctr"><span class="pill p2">P2</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+  </tbody>
+</table>
+
+<h3>4.2 Timeline Core &amp; Media Pipeline (<code>REQ-TIM</code>, <code>REQ-MED</code>)</h3>
+<table>
+  <thead>
+    <tr><th style="width:12%;">ID</th><th style="width:16%;">Area</th><th style="width:61%;">Normative Requirement (Binding <em>shall</em>)</th><th style="width:5%;" class="ctr">Pri</th><th style="width:6%;" class="ctr">Ver</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="id-col">REQ-TIM-01</td><td><strong>Flicks Clock</strong></td><td>Rust/CBOR state <strong>shall</strong> store all times as <code>i64</code> Flicks (&Phi; = 705,600,000 Hz); JS/SDK boundaries <strong>shall</strong> enforce branded <code>int53</code> numbers (147.75 d) with explicit overflow checks.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,A</span></td></tr>
+    <tr><td class="id-col">REQ-TIM-02</td><td><strong>Store &amp; Index</strong></td><td>The kernel <strong>shall</strong> maintain immutable tracks (<code>overlay</code>, <code>main</code>, <code>audio</code>, <code>caption</code>), dirty-track-only flat sorted interval index rebuilds (<em>O</em>(log <em>N</em> + <em>k</em>)), and canonical BLAKE3 hashes deferred strictly to commit (<code>pointerup</code>).</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,A</span></td></tr>
+    <tr><td class="id-col">REQ-TIM-03</td><td><strong>Atomic Undo</strong></td><td>Every committed edit <strong>shall</strong> execute as an atomic <code>Transaction</code>; local undo/redo restores the prior snapshot pointer in <em>O</em>(1), and replaying &Delta;<sup>&minus;1</sup> reproduces the identical canonical BLAKE3 hash.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-TIM-04</td><td><strong>Sequence Ripple</strong></td><td>Magnetic ripple <strong>shall</strong> pack ordered sequences preserving durations (Eq. 3, explicit <code>Gap</code> items, delete base case) and evaluate speed-exact anchors <em>t<sub>o</sub></em> = <em>t<sub>k</sub></em><sup>start</sup> + (<em>s</em><sub>pts</sub>&minus;<em>t<sub>k</sub></em><sup>in</sup>)/<em>v<sub>k</sub></em> with orphan <code>detach</code>/<code>cascade_delete</code> on delete or out-of-range trim.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-TIM-05</td><td><strong>Affine &amp; Proxy</strong></td><td>Visual transforms <strong>shall</strong> evaluate Eq. (2) (+<em>y</em> down, CW &theta;, baked orthogonal <code>tkhd</code>/PAR) with explicit <code>Contain/Cover/Native</code> scaling bound strictly to master source dimensions (0 px proxy-swap drift).</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-TIM-06</td><td><strong>Type Safety</strong></td><td>The kernel <strong>shall</strong> enforce discriminated media enums (<code>Video|Image|Audio|Vector|Caption|Generator</code>), rejecting invalid track/decoder bindings at validation time.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-TIM-07</td><td><strong>VFR &amp; Speed</strong></td><td>Source lookup <strong>shall</strong> index container PTS tables (VFR footage); <code>P0</code> ships constant speed multipliers with pitch preservation, and <code>P1</code> adds monotonic warp integrals &phi;(<em>t</em>) with WSOLA stretch.</td><td class="ctr"><span class="pill p0">P0/1</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-MED-01</td><td><strong>7-Context Model</strong></td><td>Video compositing &amp; rolling-chunk audio ducking <strong>shall</strong> run in Media Worker, pushing 1 stereo SAB ring to Main-thread <code>AudioContext</code>/<code>AudioWorklet</code>; Storage (OPFS locks) and Isolated ASR <strong>shall</strong> run in separate workers.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-MED-02</td><td><strong>Audio Clock</strong></td><td><code>AudioWorkletProcessor</code> <strong>shall</strong> publish a monotonic atomic sample counter to SAB (with <code>baseLatency+outputLatency</code> fallback); video presentation slaves to audio PTS (&plusmn;15 ms) at 0 React re-renders/s.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-MED-03</td><td><strong>DPB &amp; Handles</strong></td><td>Every <code>VideoFrame</code> <strong>shall</strong> run <code>importExternalTexture()</code> &rarr; <strong><code>device.queue.submit()</code> strictly before <code>frame.close()</code></strong>, and every <code>AudioData</code> <strong>shall</strong> call <code>audioData.close()</code> right after <code>copyTo()</code> in <code>try/finally</code> (0 cached handles); <code>GPUTexture</code> capped at <code>128/256/512 MiB</code>.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-MED-04</td><td><strong>HDR &amp; JFA+1</strong></td><td>The WGSL ingest pass <strong>shall</strong> provide an optional 10-bit HLG/PQ (<code>BT.2100</code>) to Rec.709 tone-map toggle and run <code>JFA+1</code> (<em>O</em>(<em>WH</em> log<sub>2</sub> <em>R</em>)) for arbitrary-radius mask feathering.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-MED-05</td><td><strong>Lazy WASM Text</strong></td><td>Captions <strong>shall</strong> shape and rasterize in a <strong>separate lazy WASM module (<code>crates/muejam-text</code> &le; 500 KB gz: HarfRust + Swash/MSDF + RGBA bitmap emoji in <code>P0</code>, <code>COLRv1</code> <code>P1</code>, <code>unicode-bidi</code> RTL <code>P2</code>)</strong> with zero OS Canvas 2D text.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,I</span></td></tr>
+    <tr><td class="id-col">REQ-MED-06</td><td><strong>Chunked DSP</strong></td><td>Media Worker <strong>shall</strong> decode 2–4 s audio chunks, cache OPFS peaks, apply Eq. (4) soft-knee ducking before the stereo SAB ring (Worklet runs sample-peak preview limiter), run 2-pass Eq. (5) BS.1770-4 + 4&times; oversampled &minus;1 dBTP export (|<em>M</em>|=0 guard), and fail loudly.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-MED-07</td><td><strong>Proxy &amp; Queue</strong></td><td>Long-GOP (&gt;60) or 4K+ imports <strong>shall</strong> build throttled <code>720p H.264 GOP=15-30</code> OPFS proxies; export loops <strong>shall</strong> enforce <code>encodeQueueSize</code> backpressure (<code>Video &gt; 6</code> / <code>Audio &gt; 8</code> awaits <code>dequeue</code>), streaming to OPFS/<code>WritableStream</code>.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-MED-08</td><td><strong>Cloud Parity</strong></td><td>Cloud Headless Render Workers (Rust <code>wgpu</code> + NVENC/FFmpeg mux) <strong>shall</strong> render R2 specs achieving <strong>SSIM &ge; 0.995 on pre-encode RGBA frames</strong> (matched GPU backend) vs. browser; browser <code>device.lost</code> rebuilds cleanly.</td><td class="ctr"><span class="pill p1">P1</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+  </tbody>
+</table>
+
+<h3>4.3 Code Mode, Semantic Editing, Extensibility &amp; Publishing (<code>REQ-AGT/SEM/EXT/PUB</code>)</h3>
+<table>
+  <thead>
+    <tr><th style="width:12%;">ID</th><th style="width:16%;">Area</th><th style="width:61%;">Normative Requirement (Binding <em>shall</em>)</th><th style="width:5%;" class="ctr">Pri</th><th style="width:6%;" class="ctr">Ver</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="id-col">REQ-AGT-01</td><td><strong>Code Mode API</strong></td><td>Agent integration <strong>shall</strong> expose <code>discover(query)</code> + <code>execute(code, mode)</code> (&le; 1,000 fixed prompt tokens) plus 3 direct single-turn read helpers (<code>getSummary</code>, <code>getSelection</code>, <code>getPlayheadFrame</code>).</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,A</span></td></tr>
+    <tr><td class="id-col">REQ-AGT-02</td><td><strong>Dual Sandbox</strong></td><td>Local scripts <strong>shall</strong> strip TS via <code>ts-blank-space</code> (~5 KB) and run in patched <code>@jitl/quickjs-ng-wasmfile-*</code> (&le; 32 MiB, 500 ms fuel, local WAL kernel slice, zero DOM/net/secrets); cloud scripts run in CF Dynamic Workers V8 Isolates.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,I</span></td></tr>
+    <tr><td class="id-col">REQ-AGT-03</td><td><strong>Pure Spend Gate</strong></td><td><code>execute()</code> <strong>shall</strong> be strictly side-effect-free: <code>tx.generate()</code> emits only declarative <code>GenerateIntent</code> nodes; paid APIs execute only after cost cap check, user approval, and credit reservation.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-AGT-04</td><td><strong>Stage 1 Verifier</strong></td><td>Every agent <code>DeltaBundle</code> <strong>shall</strong> pass deterministic Rust hard invariants (&lt; 10 ms: 0-flick AV, type safety, non-blank luma, safe-zone &amp; loudness bounds) prior to Visual Diff commit.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-AGT-05</td><td><strong>Director &amp; Stage 2</strong></td><td>The Prompt/Script-to-Timeline Director <strong>shall</strong> synthesize editable multi-track drafts verified by Stage 2 boundary-triplet perceptual critique (<em>K</em> &le; 2) with SHA-256 asset caching preventing re-billing.</td><td class="ctr"><span class="pill p1">P1</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-AGT-06</td><td><strong>Narration Pacing</strong></td><td>Director voiceover placement <strong>shall</strong> measure actual decoded audio durations (never LLM guesses), enforcing configurable inter-sentence pause bounds (0.15–0.35 s) unless marked as intentional beats.</td><td class="ctr"><span class="pill p1">P1</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-SEM-01</td><td><strong>Isolated ASR</strong></td><td>Parakeet TDT 0.6B WebGPU ASR <strong>shall</strong> run in a dedicated Inference Worker with explicit GPU teardown &le; 2 s post-run and &le; 1.5 GiB OPFS cache cap; CrisperWhisper verbatim pass offered as optional <code>P1</code>.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-SEM-02</td><td><strong>Text Rough-Cut</strong></td><td>Deleting/reordering transcript words or removing silences (&delta;<sub>pad</sub> &isin; [30, 150] ms) <strong>shall</strong> compile bijectively to atomic <code>Split + RippleDelete</code> / <code>Move</code> transactions.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-SEM-03</td><td><strong><em>L</em><sub>1</sub> Auto-Reframe</strong></td><td>Aspect reframing (16:9 &harr; 9:16/1:1/4:5) <strong>shall</strong> pair Active Speaker Detection + global DP switching with rate-normalized Eq. (6) convex <em>L</em><sub>1</sub> trajectory optimization.</td><td class="ctr"><span class="pill p1">P1</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-SEM-04</td><td><strong>Highlights</strong></td><td>Multimodal highlight scoring (prosodic energy, semantic novelty, shot boundaries) <strong>shall</strong> produce editable vertical sub-timelines.</td><td class="ctr"><span class="pill p1">P1</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-EXT-01</td><td><strong>Recipes &amp; Script</strong></td><td><code>P0</code> <strong>shall</strong> ship declarative JSON Editing Recipes shareable via public <code>muejam.com/r/&lt;slug&gt;</code> links + Brand Kits; <code>P1</code> adds the In-Editor TS Scripting Tab inside QuickJS-WASM.</td><td class="ctr"><span class="pill p0">P0/1</span></td><td class="ctr"><span class="pill ver">D,T</span></td></tr>
+    <tr><td class="id-col">REQ-EXT-02</td><td><strong>Plugins &amp; WGSL</strong></td><td>Plugins <strong>shall</strong> declare granular capability manifests; custom <code>shader:wgsl</code> <strong>shall</strong> pass static Naga/Tint bounded-loop verification before GPU compilation (preventing OS TDR crashes).</td><td class="ctr"><span class="pill p2">P2</span></td><td class="ctr"><span class="pill ver">T,I</span></td></tr>
+    <tr><td class="id-col">REQ-EXT-03</td><td><strong>Batch CLI</strong></td><td>Headless Batch CLI/API <strong>shall</strong> execute parameterized Code Mode scripts locally or on Cloud Render Workers with deterministic provenance.</td><td class="ctr"><span class="pill p2">P2</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+    <tr><td class="id-col">REQ-PUB-01</td><td><strong>Direct Publish</strong></td><td>Resumable YouTube upload <strong>shall</strong> link <code>external_video_id</code> immutably to the rendered <code>doc_hash</code>.</td><td class="ctr"><span class="pill p2">P2</span></td><td class="ctr"><span class="pill ver">D,T</span></td></tr>
+    <tr><td class="id-col">REQ-PUB-02</td><td><strong>Retention Loop</strong></td><td>Excess log-retention decay (Eq. 7) <strong>shall</strong> ingest YouTube <code>audienceWatchRatio</code> (plus CSV import for TikTok/Reels), flag leak clips on the timeline, and update channel pacing priors.</td><td class="ctr"><span class="pill p2">P2</span></td><td class="ctr"><span class="pill ver">T,D</span></td></tr>
+    <tr><td class="id-col">REQ-PUB-03</td><td><strong>Credit Ledger</strong></td><td>Paid AI &amp; Cloud Render jobs <strong>shall</strong> enforce atomic <strong>Reserve &rarr; Settle &rarr; Release</strong> accounting with lease-expiry crash recovery.</td><td class="ctr"><span class="pill p0">P0</span></td><td class="ctr"><span class="pill ver">T</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== PERF, DATA & SECURITY ==================== -->
+<h3>4.4 Performance Budgets (<code>REQ-PERF</code>) &amp; Data Persistence (<code>REQ-DATA</code>)</h3>
+<table>
+  <thead>
+    <tr><th style="width:13%;">ID</th><th style="width:19%;">Metric</th><th style="width:42%;">Mandatory SLA Target</th><th style="width:26%;">Verification Harness</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="id-col">REQ-PERF-01</td><td><strong>Playback FPS</strong></td><td><strong>&ge; 60.0 fps</strong> (p99 &le; 16.6 ms) on 1080p60 (6 visual tracks + MSDF captions + 4 audio stems); <strong>0 React root re-renders/s</strong>.</td><td>Playwright + WebGPU + Profiler</td></tr>
+    <tr><td class="id-col">REQ-PERF-02</td><td><strong>Scrub Latency</strong></td><td><strong>&le; 16.6 ms</strong> intra-GOP; <strong>&le; 45 ms</strong> random seek on 720p <code>GOP=15-30</code> OPFS proxy.</td><td>1,000-seek Worker benchmark</td></tr>
+    <tr><td class="id-col">REQ-PERF-03</td><td><strong>Kernel Speed</strong></td><td>Interval query <strong>&le; 0.05 ms</strong> (<em>O</em>(log <em>N</em> + <em>k</em>)) and <em>O</em>(1) undo <strong>&le; 0.2 ms</strong> at <em>N</em> = 10,000 clips.</td><td>Rust <code>criterion</code> WASM bench</td></tr>
+    <tr><td class="id-col">REQ-PERF-04</td><td><strong>Hardware Export</strong></td><td>30 s 1080p30 composited local export in <strong>&le; 5.0 s</strong> (&ge; 180 fps composited / &ge; 6&times; RT on M-series/RTX).</td><td>End-to-end WebCodecs export CI</td></tr>
+    <tr><td class="id-col">REQ-PERF-05</td><td><strong>GPU &amp; Leaks</strong></td><td><strong>0 cached <code>VideoFrame</code> / <code>AudioData</code></strong>; <code>GPUTexture</code> &le; <code>128/256/512 MiB</code>; JS heap drift &le; 15 MiB; <strong>0 leaked</strong> handles.</td><td>Handle-tracker + heap snapshot</td></tr>
+    <tr><td class="id-col">REQ-PERF-06</td><td><strong>Code Mode</strong></td><td>QuickJS start <strong>&le; 25 ms</strong>; RAM &le; 4 MiB idle / 32 MiB cap; SDK prompt <strong>&le; 1,000 tokens</strong>; CPU abort <strong>500 ms</strong>.</td><td>Sandbox harness + CI token gate</td></tr>
+    <tr><td class="id-col">REQ-PERF-07</td><td><strong>Isolated ASR</strong></td><td>Parakeet TDT 0.6B <strong>&ge; 15&times; RTF</strong> iGPU (&ge; 45&times; dGPU); <code>device.destroy()</code> + Worker terminate &le; 2 s (0 retained refs).</td><td>WebGPU ONNX + teardown bench</td></tr>
+    <tr><td class="id-col">REQ-PERF-08</td><td><strong>Cold Open</strong></td><td>Local OPFS project interactive <strong>&le; 250 ms</strong>; cloud-synced timeline visible <strong>&le; 800 ms</strong> (<code>Promise.all</code>).</td><td>Web Vitals CI trace</td></tr>
+  </tbody>
+</table>
+
+<div class="two-col">
+  <div class="mini-card">
+    <h4>OPFS Local Store &amp; Promotion (<code>REQ-DATA-01..02</code>, P0)</h4>
+    <ul>
+      <li><code>/opfs/projects/&lt;id&gt;/</code> stores <code>strata.wal</code> (CBOR), <code>snapshot.bin</code>, <code>/media/&lt;sha256&gt;</code> (masters + short-GOP proxies), <code>/peaks/&lt;sha256&gt;.f32</code>, and <code>/semantic/&lt;sha256&gt;.json</code> via Worker <code>createSyncAccessHandle()</code> + <code>storage.persist()</code>.</li>
+      <li><strong>Promotion State Machine:</strong> Assets stay <code>LocalOnly</code> by default; explicit Cloud Render/Agent/Sync promotes via <code>LocalOnly &rarr; Hashing &rarr; Uploading &rarr; Verified (HeadObject) &rarr; CloudBacked</code> with user size confirmation.</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>Tenant Postgres &amp; Atomic <code>PL/pgSQL</code> Wallet (<code>REQ-DATA-03..05</code>, P0)</h4>
+    <ul>
+      <li>Neon HTTP driver + single-statement <code>PL/pgSQL</code> functions (<code>READ COMMITTED</code> + <code>FOR UPDATE</code>) over HTTP; <code>BIGINT</code> safely parsed to <code>int53</code>. Tables: <code>projects</code>, <code>project_tx_log</code>, tenant <code>project_assets(owner_id, project_id, sha256)</code>, <code>brand_kits</code> (rasterized PNG/WebP logos only, R2 <code>CORP</code>, no inline SVG) &amp; public <code>recipes</code> (<code>P0</code>), <code>workspace_members</code> &amp; <code>review_links</code> (<code>P1</code>), <code>user_wallets(available&ge;0, reserved&ge;0)</code>, tenant-scoped <code>ai_jobs</code>, <code>credit_ledger</code> (<code>provider='internal'</code> keys &amp; status enum).</li>
+      <li><strong>CAS + <code>clip_id</code> Rebase:</strong> On HTTP 409, client replays ops by <code>clip_id</code> and re-runs Eq. (3) ripple; <code>schema_ver</code> CBOR prevents migration sprawl.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>4.5 Zero-Trust Security &amp; Financial Invariants (<code>REQ-SEC</code>, All P0)</h3>
+<table>
+  <thead>
+    <tr><th style="width:12%;">ID</th><th style="width:19%;">Invariant</th><th style="width:45%;">Normative Requirement (Binding <em>shall</em>)</th><th style="width:24%;">Eliminated Defect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="id-col">REQ-SEC-01</td><td><strong>Auth &amp; RBAC</strong></td><td>Edge middleware <strong>shall</strong> enforce sessions and <code>owner_id == auth.sub</code> (<code>P0</code>) or <code>workspace_member(id, sub, role)</code> (<code>P1</code>) outside an explicit allowlist (incl. rate-limited <code>GET /api/recipes/:slug</code> <code>P0</code> &amp; token-scoped <code>GET /api/review/:token</code> <code>P1</code>).</td><td>6+ unauth routes in <code>studio</code> &amp; RBAC leaks.</td></tr>
+    <tr><td class="id-col">REQ-SEC-02</td><td><strong>Cookie Sessions</strong></td><td>Sessions <strong>shall</strong> use <code>httpOnly; Secure; SameSite=Lax</code> cookies (&le; 15 min access TTL) + DB-revocable rotating refresh tokens; zero tokens in <code>localStorage</code>.</td><td>XSS-exposed <code>localStorage</code> JWT &amp; 7-day non-revocable tokens.</td></tr>
+    <tr><td class="id-col">REQ-SEC-03</td><td><strong>Direct R2 &amp; Allowlist</strong></td><td>First-party media &amp; rasterized PNG/WebP Brand Kit logos (zero inline SVG) <strong>shall</strong> stream from R2 (<code>CORP: cross-origin</code>). Workers <code>src/egress/</code> allows strictly allowlisted stock HTTPS hostnames (<code>redirect: 'manual'</code>).</td><td>Unauth S3 read, SVG XSS, Workers DNS-rebind TOCTOU &amp; SSRF.</td></tr>
+    <tr><td class="id-col">REQ-SEC-04</td><td><strong>Dual-HTML COOP</strong></td><td>Every HTML route emits nonce CSP &amp; <code>Cache-Control: private, no-cache</code>. Wrangler enforces dual static fallbacks: <code>/studio/*</code> (<code>studio.html</code>: <code>COOP: same-origin</code> + <code>COEP</code>) vs. <code>/auth|/billing</code> (<code>app.html</code>: <code>allow-popups</code> + hosted Stripe redirect). Crossings trigger hard nav (<code>location.assign</code>) + E2E CORP audit.</td><td>SPA <code>pushState</code> breaking SAB, stale COOP cache, Stripe iframe <code>COEP</code> &amp; OAuth popups.</td></tr>
+    <tr><td class="id-col">REQ-SEC-05</td><td><strong>Pure Sandbox</strong></td><td>QuickJS/V8 isolates <strong>shall</strong> receive zero API keys, cookies, DOM refs, or arbitrary sockets; <code>tx.generate()</code> is declarative-only until host approval.</td><td>Prompt-injection spend &amp; secret exfiltration.</td></tr>
+    <tr><td class="id-col">REQ-SEC-06</td><td><strong>OAuth &amp; Webhooks</strong></td><td>OAuth callbacks <strong>shall</strong> pin redirects strictly to server <code>APP_ORIGIN</code> and encrypt tokens with versioned <code>AES-256-GCM</code>; webhooks verify HMAC-SHA256 via <code>timingSafeEqual</code>.</td><td>OAuth <code>x-forwarded-host</code> hijack &amp; unsigned webhook spoof.</td></tr>
+    <tr><td class="id-col">REQ-SEC-07</td><td><strong>PL/pgSQL Ledger</strong></td><td>Webhooks &amp; credit holds <strong>shall</strong> run in single-statement <code>PL/pgSQL</code> functions (<code>READ COMMITTED</code> + <code>SELECT ... FOR UPDATE</code> over Neon HTTP) verifying exact <code>(amount, currency, period)</code> + <code>UNIQUE(provider, tx_id)</code> + <code>CHECK (available &ge; 0)</code>, zero PAN logs.</td><td>Neon HTTP interactive-Tx break, <code>PL/pgSQL</code> isolation error, Paymob TOCTOU &amp; spend overdraft.</td></tr>
+    <tr><td class="id-col">REQ-SEC-08</td><td><strong>Payload &amp; Supply</strong></td><td>JSON control endpoints <strong>shall</strong> reject bodies &gt; 256 KiB (<code>413</code>); package installs enforce 7-day release quarantine and single-lockfile CI parity.</td><td>5–6 MB base64 DoS &amp; dual lockfile drift.</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 5: MODULAR REPO & DEV STACK ==================== -->
+<h2 id="s5"><span class="sec-num">05</span> Modular Repository Structure &amp; Full Dev Stack</h2>
+<p>To prevent the 225,766-LOC monolith accretion, Node-in-browser leaks, and dual-lockfile drift audited in <code>youssef1892004/studio</code>, Muejam Studio enforces a flat, acyclic monorepo with a <strong>400-LOC per-file soft ceiling</strong>, CI-enforced import boundaries, zero committed WASM/video blobs (&gt; 500 KiB blocked), and strictly tiered (<code>P0/P1/P2</code>) package creation.</p>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 198" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="r-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#3B3A36"/>
+      </marker>
+    </defs>
+
+    <!-- Left: Clean Monorepo Tree -->
+    <rect x="6" y="6" width="332" height="186" rx="3" fill="#FAF9F5" stroke="#DDD9CE"/>
+    <rect x="6" y="6" width="332" height="18" rx="2.5" fill="#141413"/>
+    <text x="14" y="18" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">A. MODULAR MONOREPO LAYOUT (SINGLE LOCKFILE · 0 COMMITTED BINARIES)</text>
+    <g font-family="Consolas,monospace" font-size="6.45" fill="#141413">
+      <text x="14" y="35" font-weight="700">muejam/</text>
+      <text x="14" y="45" fill="#66645C">├── .prototools · bunfig.toml (7d) · turbo.json · Cargo.toml</text>
+      <text x="14" y="56" fill="#1B5270" font-weight="700">├── apps/                     # Thin deployables ONLY</text>
+      <text x="14" y="66">│   ├── web/                  # [P0] React 19 + Vite (split COOP entry)</text>
+      <text x="14" y="76">│   ├── edge-api/             # [P0] CF Workers + Hono + Neon HTTP</text>
+      <text x="14" y="86" fill="#66645C">│   └── render-worker/        # [P1] Rust wgpu + NVENC/FFmpeg mux</text>
+      <text x="14" y="97" fill="#B84A27" font-weight="700">├── crates/                   # Rust -&gt; WASM (compute + lazy text)</text>
+      <text x="14" y="107">│   └── muejam-kernel + text/ # &le;250KB kernel · HarfRust/MSDF/Emoji</text>
+      <text x="14" y="118" fill="#246646" font-weight="700">├── packages/                 # Acyclic shared TS libraries</text>
+      <text x="14" y="128">│   ├── sdk/                  # [P0] @muejam/sdk + discover()</text>
+      <text x="14" y="138">│   ├── media-engine/         # [P0] Mediabunny, WebGPU, MSDF, SAB</text>
+      <text x="14" y="148">│   ├── sandbox/              # [P0] TS-strip, QuickJS, V8, Intent</text>
+      <text x="14" y="158">│   ├── storage/              # [P0] OPFS WAL, proxies, R2 promote</text>
+      <text x="14" y="168">│   ├── ai/  db/  ui/  config/# [P0] Adapters, Drizzle, OKLCH, Lint</text>
+      <text x="14" y="179" fill="#66645C">└── tests/{e2e,bench,security} + docs/{SRS,GTM_AND_ECONOMICS}</text>
+    </g>
+
+    <!-- Right: Acyclic Dependency DAG -->
+    <rect x="348" y="6" width="406" height="186" rx="3" fill="#FFFFFF" stroke="#DDD9CE"/>
+    <rect x="348" y="6" width="406" height="18" rx="2.5" fill="#1B5270"/>
+    <text x="356" y="18" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">B. STRICT ACYCLIC IMPORT BOUNDARY DAG (BIOME + VITE CI-ENFORCED)</text>
+
+    <!-- Layer 1: Deployables -->
+    <rect x="360" y="32" width="114" height="24" rx="2.5" fill="#EEF5F9" stroke="#1B5270"/>
+    <text x="374" y="47" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#1B5270">apps/web [P0]</text>
+    <rect x="494" y="32" width="122" height="24" rx="2.5" fill="#EEF5F9" stroke="#1B5270"/>
+    <text x="502" y="47" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#1B5270">apps/edge-api [P0]</text>
+    <rect x="632" y="32" width="112" height="24" rx="2.5" fill="#FAF9F5" stroke="#1B5270" stroke-dasharray="3,2"/>
+    <text x="640" y="47" font-family="Consolas,monospace" font-size="6.8" fill="#1B5270">render-worker [P1]</text>
+
+    <!-- Layer 2: Domain Packages -->
+    <rect x="360" y="74" width="76" height="24" rx="2.5" fill="#EEF7F2" stroke="#246646"/>
+    <text x="373" y="89" font-family="Consolas,monospace" font-size="6.8" font-weight="700" fill="#246646">pkg/ui</text>
+    <rect x="444" y="74" width="92" height="24" rx="2.5" fill="#EEF7F2" stroke="#246646"/>
+    <text x="450" y="89" font-family="Consolas,monospace" font-size="6.6" font-weight="700" fill="#246646">pkg/media-eng</text>
+    <rect x="544" y="74" width="94" height="24" rx="2.5" fill="#FDF3EF" stroke="#B84A27"/>
+    <text x="550" y="89" font-family="Consolas,monospace" font-size="6.6" font-weight="700" fill="#B84A27">pkg/sandbox+ai</text>
+    <rect x="646" y="74" width="98" height="24" rx="2.5" fill="#EEF7F2" stroke="#246646"/>
+    <text x="652" y="89" font-family="Consolas,monospace" font-size="6.6" font-weight="700" fill="#246646">pkg/storage+db</text>
+
+    <!-- Layer 3: Contract & Kernel -->
+    <rect x="360" y="116" width="184" height="25" rx="2.5" fill="#FAF9F5" stroke="#141413" stroke-width="1.1"/>
+    <text x="376" y="131.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#141413">packages/sdk (@muejam/sdk)</text>
+    <rect x="560" y="116" width="184" height="25" rx="2.5" fill="#FDF3EF" stroke="#B84A27" stroke-width="1.2"/>
+    <text x="572" y="131.5" font-family="Consolas,monospace" font-size="7" font-weight="700" fill="#B84A27">crates/muejam-kernel (WASM)</text>
+
+    <!-- Arrows down only -->
+    <line x1="400" y1="56" x2="400" y2="71" stroke="#3B3A36" stroke-width="1" marker-end="url(#r-arr)"/>
+    <line x1="440" y1="56" x2="480" y2="71" stroke="#3B3A36" stroke-width="1" marker-end="url(#r-arr)"/>
+    <line x1="555" y1="56" x2="585" y2="71" stroke="#3B3A36" stroke-width="1" marker-end="url(#r-arr)"/>
+    <line x1="590" y1="56" x2="682" y2="71" stroke="#3B3A36" stroke-width="1" marker-end="url(#r-arr)"/>
+    <line x1="688" y1="56" x2="508" y2="72" stroke="#3B3A36" stroke-width="0.9" stroke-dasharray="2,2" marker-end="url(#r-arr)"/>
+    <line x1="490" y1="98" x2="460" y2="113" stroke="#3B3A36" stroke-width="1" marker-end="url(#r-arr)"/>
+    <line x1="590" y1="98" x2="625" y2="113" stroke="#3B3A36" stroke-width="1" marker-end="url(#r-arr)"/>
+    <line x1="544" y1="128" x2="557" y2="128" stroke="#B84A27" stroke-width="1" marker-end="url(#r-arr)"/>
+
+    <!-- Hard Boundary Rules Box -->
+    <rect x="360" y="149" width="384" height="36" rx="2" fill="#FDF0F0" stroke="#E6B9B9"/>
+    <text x="368" y="161" font-family="Segoe UI,sans-serif" font-size="6.8" font-weight="700" fill="#9B2C2C">HARD CI BOUNDARY RULES:</text>
+    <text x="462" y="161" font-family="Consolas,monospace" font-size="6.4" fill="#141413">apps/web &perp; pkg/db (zero server leaks) · pkg/* &perp; apps/*</text>
+    <text x="368" y="173" font-family="Segoe UI,sans-serif" font-size="6.6" fill="#3B3A36">UI reads playhead via SAB Atomics only; edits flow exclusively through @muejam/sdk Transactions.</text>
+    <text x="368" y="182" font-family="Consolas,monospace" font-size="6.2" fill="#66645C">Soft cap &le;400 LOC · 0 committed &gt;500KiB blobs (WASM/fonts/ASR via SHA-256 R2).</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 6 — Modular Monorepo Layout &amp; Acyclic Dependency Graph.</strong> Guarantees zero Node/DB leaks into browser bundles, eliminates monolith drift, and shares one Rust/WASM kernel across Web, Sandbox, and Cloud Render.</div>
+</div>
+
+<h3>5.1 Complete Pinned Development Stack</h3>
+<table>
+  <thead>
+    <tr><th style="width:17%;">Layer</th><th style="width:31%;">Adopted Stack</th><th style="width:45%;">Concrete Role &amp; Selection Rationale</th><th style="width:7%;" class="ctr">Tier</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Monorepo &amp; Tooling</strong></td><td><strong>Bun 1.3</strong> + <strong>Turborepo</strong> + <strong><code>proto</code></strong> + <strong>Biome</strong></td><td>Single lockfile (<code>bun.lock</code>), 7-day npm quarantine, cached builds, unified lint/format (replaces dual ESLint/Prettier).</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>Frontend Shell</strong></td><td><strong>React 19</strong> + <strong>Vite 8</strong> + <strong>TanStack Router</strong> + <strong>Tailwind v4</strong> + <strong>Base UI</strong> + <strong>Zustand</strong></td><td>Pure SPA studio speed (no SSR/API coupling); Zustand strictly for non-playback UI state (panels, modals, selection).</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>Timeline &amp; Text WASM</strong></td><td><strong>Rust <code>&ge; 1.88</code></strong> (<code>wasm-bindgen</code>, <code>ciborium</code>, <code>blake3</code>) · Lazy <strong><code>crates/muejam-text</code></strong> (&le;500 KB: HarfRust + Swash/MSDF + bitmap emoji; <code>COLRv1</code> <code>P1</code>; <code>unicode-bidi</code> <code>P2</code>)</td><td>Keeps <code>muejam-kernel</code> strictly compute-only &le; 250 KB gz while de-risking <code>P0</code> schedule and guaranteeing cross-OS deterministic text.</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>Media &amp; Graphics</strong></td><td><strong>Mediabunny</strong> + <strong>WebCodecs</strong> + <strong>WebGPU (WGSL)</strong> + <strong>AudioWorklet</strong></td><td><code>queue.submit()</code> before <code>VideoFrame.close()</code>, immediate <code>AudioData.close()</code>, <code>encodeQueueSize</code> gate, Media-Worker ducking &rarr; stereo SAB.</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>Code Mode Sandbox</strong></td><td><strong><code>ts-blank-space</code> (~5 KB)</strong> + <strong><code>@jitl/quickjs-ng-wasmfile-*</code></strong> (past <code>CVE-2026-1145</code>) · <strong>CF Dynamic Workers</strong></td><td>Pins <code>quickjs-ng</code> build (not default Bellard QuickJS); ~5 KB stripper preserves stack lines; 32 MiB WASM cap locally; V8 Isolates on cloud.</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>Local Storage</strong></td><td><strong>OPFS</strong> (<code>createSyncAccessHandle</code>) + <strong>CBOR WAL</strong></td><td>Dedicated Storage Worker protects OPFS locks from ASR teardown; stores WAL, throttled short-GOP proxies, peaks, semantic JSON.</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>Edge API, DB &amp; Object</strong></td><td><strong>CF Workers + Hono</strong> · <strong>Postgres 17 (Neon HTTP + <code>PL/pgSQL</code> Ledger Functions) + Drizzle</strong> · <strong>R2</strong> · <strong>Upstash Redis</strong></td><td>Zero-egress R2 (<code>CORP</code>); single-statement <code>PL/pgSQL</code> (<code>READ COMMITTED</code> + <code>FOR UPDATE</code>) over Neon HTTP; safe <code>BIGINT</code>&rarr;<code>int53</code> parsing.</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>Auth &amp; Billing</strong></td><td><strong>Arctic / Lucia Session Pattern</strong> (<code>httpOnly</code> cookies) + <strong>Hosted Stripe Checkout</strong></td><td>Dual HTML fallbacks (<code>studio.html</code> vs <code>app.html</code>) + <code>no-cache</code> + hard nav preserves COOP &amp; avoids Stripe iframe <code>COEP</code> friction.</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>AI &amp; Local ASR</strong></td><td><strong><code>parakeet.js</code> (ONNX WebGPU)</strong> + <strong>Vercel AI SDK</strong> (stateless adapters)</td><td>Separate ASR Worker with &le; 2 s GPU teardown; provider-agnostic LLM/TTS/Gen-Media (Claude, OpenAI, DeepSeek, ElevenLabs, Fal).</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+    <tr><td><strong>Cloud Render &amp; Plugins</strong></td><td><strong>Rust <code>wgpu</code> + NVENC/FFmpeg mux</strong> · <strong>Naga/Tint WGSL verifier</strong></td><td>Native Rust WGSL parity without building C++ Dawn (<code>P1</code>, RGBA SSIM &ge; 0.995); static bounded-loop WGSL check (<code>P2</code>).</td><td class="ctr"><span class="pill p1">P1/2</span></td></tr>
+    <tr><td><strong>QA &amp; Observability</strong></td><td><strong>Vitest</strong> + <strong>Playwright (WebGPU)</strong> + <strong><code>cargo test</code></strong> + <strong>Sentry / OTel / PostHog</strong></td><td>CI-enforces 60 fps / 0 re-renders, 0 leaked handles, 100k undo invariants, SSRF/IDOR DAST, and prompt-injection spend tests.</td><td class="ctr"><span class="pill p0">P0</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 6 ADRs ==================== -->
+<h2 id="s6"><span class="sec-num">06</span> Architectural Decision Records (ADRs 01–08)</h2>
+<table>
+  <thead>
+    <tr><th style="width:9%;">ADR</th><th style="width:21%;">Decision</th><th style="width:19%;">Rejected Options</th><th style="width:28%;">Quantitative / Technical Proof</th><th style="width:23%;">Tradeoff &amp; Mitigation</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="id-col">ADR-01</td><td><strong>Flicks (<code>705.6 MHz</code> <code>i64</code>/<code>int53</code>)</strong></td><td>Float sec; OpenCut <code>120 kHz</code></td><td>Exact integers for all video, NTSC, 44.1/48/96/192 kHz audio &amp; 90 kHz PTS; <code>int53</code> spans 147.75 d without <code>BigInt</code> JSON errors.</td><td>UI timecode formatting &rarr; Rust formatter helper.</td></tr>
+    <tr><td class="id-col">ADR-02</td><td><strong>WebCodecs + WebGPU + Mediabunny + Tiny Rust</strong></td><td><code>ffmpeg.wasm</code>; Remotion; 3-UI GPUI rewrite</td><td>471&times; metadata parse &amp; 67&times; downscale vs <code>ffmpeg.wasm</code>; avoids <code>blade-graphics</code> HAL collision &amp; 6-OS C build tax.</td><td>Browser encoder variance &rarr; &sect;7.2 fallback + Rust <code>wgpu</code> Cloud.</td></tr>
+    <tr><td class="id-col">ADR-03</td><td><strong>Immutable Snapshots + Dirty-Track Flat Index</strong></td><td>Persistent RB Merkle Tree</td><td>Eliminates RB-tree rotation hash breaks; <em>O</em>(1) undo, cache-local <em>O</em>(log <em>N</em> + <em>k</em>), commit-only BLAKE3.</td><td>Dirty-track rebuild on edit &rarr; &lt; 0.2 ms @ <em>N</em> = 10,000.</td></tr>
+    <tr><td class="id-col">ADR-04</td><td><strong>Main <code>AudioContext</code> + Media-Worker Duck + <code>submit()</code>&rarr;<code>close()</code></strong></td><td>Worker <code>AudioWorklet</code>; multi-stem SAB; cached <code>VideoFrame</code>/<code>AudioData</code></td><td>Web Audio &amp; DPB compliant; single stereo SAB keeps real-time audio thread minimal; separate Storage/ASR protect OPFS locks.</td><td>Needs dual-HTML hard-nav COOP on <code>/studio/*</code> &rarr; <code>MessagePort</code> fallback.</td></tr>
+    <tr><td class="id-col">ADR-05</td><td><strong>Code Mode + <code>ts-blank-space</code> + <code>@jitl/quickjs-ng</code> + <code>PL/pgSQL</code></strong></td><td>Raw 50+ tool MCP; <code>esbuild-wasm</code>; multi-fetch HTTP Tx</td><td>98.7–99.9% schema cut (&le; 1k tok) + single-trip scripts; pure <code>GenerateIntent</code> + atomic <code>PL/pgSQL</code> wallet stop spend attacks.</td><td>Erasable TS &rarr; ~5 KB stripper preserves stack lines + 3 reads.</td></tr>
+    <tr><td class="id-col">ADR-06</td><td><strong>Lazy <code>crates/muejam-text</code> (&le;500 KB) + Pre-Encode RGBA Parity</strong></td><td>OS Canvas 2D text; monolithic kernel; post-MP4 SSIM</td><td>Keeps kernel &le; 250 KB gz, ships bitmap emoji in <code>P0</code> (<code>COLRv1</code> <code>P1</code>, <code>unicode-bidi</code> <code>P2</code>), eliminates OS &amp; codec parity drift.</td><td>Lazy text WASM &amp; font fetch &rarr; cached per-family in OPFS.</td></tr>
+    <tr><td class="id-col">ADR-07</td><td><strong>Staged Verifier (<code>P0</code> Hard + <code>P1</code> Perceptual)</strong></td><td>Open-loop LLM; all-P0 bloat</td><td>Counters <em>Timeline-Bench</em> (14.0% pass) while shipping rock-solid <code>P0</code> hard invariants in Weeks 1–12.</td><td>Stage 2 adds 1–3 s async latency &rarr; bounded <em>K</em> &le; 2 + SHA cache.</td></tr>
+    <tr><td class="id-col">ADR-08</td><td><strong>Hard-Nav Route COOP + Direct R2 + Allowlist Egress</strong></td><td>Global COOP; SPA <code>pushState</code>; Workers DNS pin</td><td>Chrome/FF/Safari 26 safe without OAuth breakage, tenant hash leaks, or DNS-rebind TOCTOU.</td><td>Stock allowlist only on Workers &rarr; socket-pinned service if arbitrary URLs needed.</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 7 ==================== -->
+<h2 id="s7"><span class="sec-num">07</span> Verification Matrix, Fallbacks &amp; Phased Roadmap</h2>
+
+<h3>7.1 CI-Enforced Requirements Traceability &amp; Objective Proof Gates</h3>
+<table>
+  <thead>
+    <tr><th style="width:15%;">Scope</th><th style="width:30%;">Automated Verification Suite</th><th style="width:55%;">Binding Pass Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="id-col">REQ-TIM-01..07</td><td>Rust <code>proptest</code> + <code>criterion</code> WASM</td><td><span class="pill p0">P0</span> 100k random edits (incl. deletes, head trims, speed-exact anchors &amp; <code>clip_id</code> rebases) preserve BLAKE3 undo equality; query &le; 0.05 ms @ <em>N</em>=10k; proxy drift = 0.0 px.</td></tr>
+    <tr><td class="id-col">REQ-MED-01..08</td><td>WebGPU golden-frame + DPB/handle auditor</td><td><span class="pill p0">P0</span> 60 fps @ 0 re-renders/s; <strong>0 cached <code>VideoFrame</code>/<code>AudioData</code></strong>; <code>encodeQueueSize</code> bounded; &minus;14 LUFS (4&times; &minus;1 dBTP export). <span class="pill p1">P1</span> Pre-encode RGBA SSIM &ge; 0.995 (matched GPU backend).</td></tr>
+    <tr><td class="id-col">REQ-AGT-01..06</td><td><code>@jitl/quickjs-ng</code>/V8 fuzz + spend test</td><td><span class="pill p0">P0</span> 0 escapes/hangs; fixed SDK prompt &le; 1k tok; adversarial transcript triggers <strong>0</strong> API calls; Stage 1 catches 100% faults. <span class="pill p1">P1</span> Stage 2 repair converges <em>K</em> &le; 2.</td></tr>
+    <tr><td class="id-col">REQ-SEM-01..04</td><td>ASR alignment + teardown + <em>L</em><sub>1</sub> suite</td><td><span class="pill p0">P0</span> Word MAE &le; 40 ms; <code>device.destroy()</code> + ASR Worker terminated &le; 2 s (0 retained refs, intact OPFS locks). <span class="pill p1">P1</span> Zero &Delta;<sub>1</sub> micro-jitter at 30 &amp; 60 fps.</td></tr>
+    <tr><td class="id-col">REQ-SEC-01..08</td><td>DAST/SSRF/IDOR + <code>PL/pgSQL</code> race</td><td><span class="pill p0">P0</span> 100% 401/403 on cross-tenant/hash-oracle probes; 50 concurrent webhooks credit <strong>once</strong>; 20 concurrent jobs never overdraft <code>user_wallets</code>; dual-HTML hard-nav COOP &amp; <code>no-cache</code> verified.</td></tr>
+  </tbody>
+</table>
+
+<h3>7.2 Browser Feature-Detection &amp; Risk Fallback Matrix</h3>
+<table>
+  <thead>
+    <tr><th style="width:27%;">Browser / Operational Risk</th><th style="width:23%;">Detection Signal</th><th style="width:50%;">Deterministic Mitigation</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Missing <code>VideoEncoder</code> H.264/AAC</strong> (Firefox/Safari edge configs)</td><td><code>isConfigSupported() === false</code></td><td>Local WebCodecs decode/WebGPU preview works normally; export uses WebM (VP9/Opus) locally or routes to Cloud Render (<code>P1</code>).</td></tr>
+    <tr><td><strong>Long-GOP 4K / HEVC / 10-Bit HDR Footage</strong></td><td>GOP &gt; 60 or width &gt; 1920 or BT.2100</td><td>Automatic background OPFS proxy (<code>720p H.264 GOP=15-30</code>) + WGSL HLG/PQ tone-map; export swaps cleanly to master.</td></tr>
+    <tr><td><strong>Unified-Memory GPU Pressure (8 GB Laptops)</strong></td><td>Isolated ASR Inference Worker</td><td>ASR uses separate WebGPU device torn down &le; 2 s post-job; OPFS model cache &le; 1.5 GiB; texture tier cap 128 MiB.</td></tr>
+    <tr><td><strong>Non-Isolated Embed / Quota Pressure</strong></td><td><code>!crossOriginIsolated</code> or free &lt; 2 GiB</td><td>SAB falls back to <code>MessagePort</code> chunks; LRU evicts regenerable proxies first, streaming <code>CloudBacked</code> masters via R2 Range.</td></tr>
+  </tbody>
+</table>
+
+<div class="fig-card">
+  <svg class="diagram" viewBox="0 0 760 226" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="f6-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#3B3A36"/>
+      </marker>
+      <marker id="f6-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#246646"/>
+      </marker>
+    </defs>
+
+    <!-- TOP: Security Boundary Strip -->
+    <text x="8" y="11" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">A. ZERO-TRUST SECURITY &amp; ROUTE-SCOPED ISOLATION BOUNDARIES</text>
+    <rect x="6" y="16" width="224" height="92" rx="3" fill="#FAF9F5" stroke="#141413"/>
+    <text x="13" y="29" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#141413">Client Browser (Nonce CSP)</text>
+    <text x="13" y="41" font-family="Consolas,monospace" font-size="6.4" fill="#246646">/studio/*: COOP same-origin + COEP</text>
+    <text x="13" y="52" font-family="Consolas,monospace" font-size="6.4" fill="#1B5270">/auth|/billing: allow-popups + hard nav</text>
+    <text x="13" y="64" font-family="Consolas,monospace" font-size="6.4" fill="#3B3A36">Zero localStorage JWT (httpOnly cookie)</text>
+    <text x="13" y="75" font-family="Consolas,monospace" font-size="6.4" fill="#B84A27">quickjs-ng 32MiB · Pure GenerateIntent</text>
+    <text x="13" y="86" font-family="Consolas,monospace" font-size="6.4" fill="#246646">OPFS LocalOnly default (zero upload)</text>
+
+    <rect x="264" y="16" width="220" height="92" rx="3" fill="#EEF5F9" stroke="#1B5270"/>
+    <text x="271" y="29" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#1B5270">Default-Deny Edge Gateway</text>
+    <text x="271" y="41" font-family="Consolas,monospace" font-size="6.4" fill="#141413">owner_id == auth.sub · &le;256 KiB JSON</text>
+    <text x="271" y="52" font-family="Consolas,monospace" font-size="6.4" fill="#141413">Pinned APP_ORIGIN · AES-256-GCM vault</text>
+    <text x="271" y="64" font-family="Consolas,monospace" font-size="6.4" fill="#141413">Webhook HMAC timingSafeEqual</text>
+    <text x="271" y="75" font-family="Consolas,monospace" font-size="6.4" fill="#B84A27">Egress: Stock Allowlist + redirect:manual</text>
+    <text x="271" y="86" font-family="Consolas,monospace" font-size="6.4" fill="#3B3A36">Redis rate limit · 7d npm quarantine</text>
+
+    <rect x="518" y="16" width="236" height="92" rx="3" fill="#EEF7F2" stroke="#246646"/>
+    <text x="525" y="29" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#246646">Storage, Compute &amp; Atomic Ledger</text>
+    <text x="525" y="41" font-family="Consolas,monospace" font-size="6.4" fill="#246646" font-weight="700">R2 Direct Presigned (CORP: cross-origin)</text>
+    <text x="525" y="52" font-family="Consolas,monospace" font-size="6.4" fill="#141413">CF Dynamic V8 Isolates (host RPC keys)</text>
+    <text x="525" y="64" font-family="Consolas,monospace" font-size="6.4" fill="#141413">Headless Rust wgpu/NVENC Render Workers</text>
+    <text x="525" y="75" font-family="Consolas,monospace" font-size="6.4" fill="#141413">Neon HTTP · Tenant Assets + user_wallets</text>
+    <text x="525" y="86" font-family="Consolas,monospace" font-size="6.4" fill="#246646">UNIQUE(provider,tx_id) + Atomic Reserve</text>
+
+    <line x1="230" y1="54" x2="261" y2="54" stroke="#3B3A36" stroke-width="1.1" marker-end="url(#f6-d)"/>
+    <line x1="484" y1="62" x2="515" y2="62" stroke="#3B3A36" stroke-width="1.1" marker-end="url(#f6-d)"/>
+    <path d="M 230 92 L 246 92 L 246 116 L 502 116 L 502 39 L 515 39" fill="none" stroke="#246646" stroke-width="1.2" marker-end="url(#f6-s)"/>
+    <rect x="275" y="109" width="206" height="12" rx="2" fill="#FFF" stroke="#B3D8C4" stroke-width="0.6"/>
+    <text x="281" y="117.5" font-family="Consolas,monospace" font-size="6.2" fill="#246646" font-weight="700">Direct Presigned R2 Stream (Zero App Proxy)</text>
+
+    <!-- BOTTOM: 3-Tier Delivery Roadmap -->
+    <text x="8" y="135" font-family="Segoe UI,sans-serif" font-size="7.6" font-weight="700" fill="#141413">B. REALISTIC THREE-TIER DELIVERY ROADMAP (P0 &rarr; P1 &rarr; P2)</text>
+
+    <rect x="6" y="141" width="244" height="80" rx="3" fill="#FDF3EF" stroke="#B84A27" stroke-width="1.1"/>
+    <rect x="6" y="141" width="244" height="18" rx="2.5" fill="#B84A27"/>
+    <text x="13" y="153" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">P0 · MVP Core (M1–M3, Launches M4)</text>
+    <text x="13" y="169" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Flicks/Snapshots/Speed-Anchors/OPFS</text>
+    <text x="13" y="180" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Media Worker + Stereo SAB + muejam-text</text>
+    <text x="13" y="191" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Code Mode + JSON Recipes + Brand Kits</text>
+    <text x="13" y="202" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Dual-HTML COOP + Direct R2 + PL/pgSQL</text>
+    <text x="13" y="215" font-family="Segoe UI,sans-serif" font-size="6.5" font-weight="700" fill="#B84A27">Gate: 60fps · 0 leaks · 0 spend-bypass</text>
+
+    <line x1="250" y1="181" x2="264" y2="181" stroke="#3B3A36" stroke-width="1.2" marker-end="url(#f6-d)"/>
+
+    <rect x="267" y="141" width="236" height="80" rx="3" fill="#EEF5F9" stroke="#1B5270" stroke-width="1.1"/>
+    <rect x="267" y="141" width="236" height="18" rx="2.5" fill="#1B5270"/>
+    <text x="274" y="153" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">P1 · Craft, Cloud &amp; Teams (Ships M6)</text>
+    <text x="274" y="169" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Stage 2 Critic + Director + L₁ Reframe</text>
+    <text x="274" y="180" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Cloud Headless Render (wgpu/NVENC)</text>
+    <text x="274" y="191" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• RBAC Team Workspaces + Review Links</text>
+    <text x="274" y="202" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• WSOLA · COLRv1 · Scripting Tab · OTIO</text>
+    <text x="274" y="215" font-family="Segoe UI,sans-serif" font-size="6.5" font-weight="700" fill="#1B5270">Gate: Matched-GPU RGBA SSIM &ge; 0.995</text>
+
+    <line x1="503" y1="181" x2="517" y2="181" stroke="#3B3A36" stroke-width="1.2" marker-end="url(#f6-d)"/>
+
+    <rect x="520" y="141" width="234" height="80" rx="3" fill="#EEF7F2" stroke="#246646" stroke-width="1.1"/>
+    <rect x="520" y="141" width="234" height="18" rx="2.5" fill="#246646"/>
+    <text x="527" y="153" font-family="Segoe UI,sans-serif" font-size="7.3" font-weight="700" fill="#FFF">P2 · Ecosystem &amp; Loop (Ships M8+)</text>
+    <text x="527" y="169" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Plugin Sandbox + Naga/Tint WGSL Check</text>
+    <text x="527" y="180" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Headless Batch CLI / Variant Engine</text>
+    <text x="527" y="191" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• YouTube Publish + Excess Decay Loop</text>
+    <text x="527" y="202" font-family="Consolas,monospace" font-size="6.5" fill="#141413">• Arabic/MENA RTL UI + Paymob Adapter</text>
+    <text x="527" y="215" font-family="Segoe UI,sans-serif" font-size="6.5" font-weight="700" fill="#246646">Gate: 0 WGSL TDRs · 0 Pentest Highs</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 7 — Zero-Trust Security Boundaries &amp; Three-Tier Delivery Roadmap.</strong> Scopes strict COOP/COEP to <code>/studio/*</code> so OAuth/Stripe flows work seamlessly, and grounds delivery in a realistic <code>P0 / P1 / P2</code> schedule.</div>
+</div>
+
+<!-- ==================== SECTION 8 ==================== -->
+<h2 id="s8"><span class="sec-num">08</span> Authoritative References</h2>
+<div class="refs">
+  <ol>
+    <li><strong>ISO/IEC/IEEE 29148:2018</strong>, <em>Systems and software engineering — Life cycle processes — Requirements engineering</em> (Clause 5 &amp; Clause 9.6).</li>
+    <li><strong>Varda, K. &amp; Pai, S.</strong> (Sept 2025), <em>"Code Mode: The better way to use MCP"</em>; <strong>Carey, M.</strong> (Feb 2026), <em>"Code Mode: Give agents an entire API in 1,000 tokens"</em>, Cloudflare Engineering Blog (2,594 endpoints: 1.17M &rarr; ~1,000 tokens).</li>
+    <li><strong>Anthropic Engineering</strong> (Nov 2025–2026), <em>"Code execution with MCP: Building more efficient agents"</em> &amp; <em>"Programmatic Tool Calling"</em> (150k &rarr; ~2k tokens / 98.7% cut; 75-tool benchmark &minus;38%; &lt;10-tool boundary).</li>
+    <li><strong>Gupta, G., Arora, N. &amp; Kalyan, T.</strong> (Sept 2026), <em>"Timeline-Bench: Evaluating Agents on Realistic Video-Editing Tasks, from Raw Footage to Final Cut"</em>, <code>arXiv:2609.35143</code> (verified: 56 production jobs; 14.0% mean / 26.8% top; 83.5% human preference gap).</li>
+    <li><strong>Zhou, H., Huang, L., Wang, J. et al.</strong> (June 2026), <em>"VideoAgent: All-in-One Framework for Video Understanding and Editing"</em>, <code>arXiv:2606.23327</code>; <strong>Wang et al.</strong> (2024), <em>"LAVE: LLM-Powered Agent Assistance and Language Augmentation for Video Editing"</em>.</li>
+    <li><strong>ITU-R BS.1770-4</strong> &amp; <strong>EBU R128</strong> (loudness gating); <strong>Giannoulis, D., Massberg, M. &amp; Reiss, J. D.</strong> (2012), <em>"Digital Dynamic Range Compressor Design—A Tutorial and Analysis"</em>, <em>JAES</em> 60(6) (linear envelope &amp; quadratic soft-knee equations).</li>
+    <li><strong>Grundmann, M., Kwatra, V. &amp; Essa, I.</strong> (CVPR), <em>"Auto-Directed Video Stabilization with Robust L1 Optimal Camera Paths"</em>; <strong>Google AutoFlip</strong>; <strong>Rong, G. &amp; Tan, T.-S.</strong> (ACM I3D 2006), <em>"Jump Flooding in GPU..."</em> (<code>JFA+1</code>).</li>
+    <li><strong>Meta Flicks Specification</strong> (&Phi; = 705,600,000 Hz) &amp; <strong>ASWF OpenTimelineIO (OTIO)</strong> Rational Time &amp; Interchange Schema.</li>
+    <li><strong>W3C WebGPU, WebCodecs &amp; Web Audio Specs</strong>; <strong>Mediabunny Benchmarks</strong> (<code>mediabunny.dev</code>, 691 MiB 1080p H.264, Ryzen 7600X/RTX 4070: metadata 862 vs 1.83 ops/s; 320&times;180 WebM downscale 804 vs 12.0 fps vs <code>ffmpeg.wasm</code>); <strong>NVIDIA Parakeet TDT 0.6B</strong> (<code>parakeet.js</code>); <strong>CrisperWhisper</strong>.</li>
+    <li><strong>Primary Repository Audits:</strong> <code>youssef1892004/studio</code> (<code>main</code>, Dec 2026, 225,766 LOC) &amp; <code>OpenCut-app/OpenCut</code> (<code>e6680107</code>, Sept 2026, 7,918 LOC) + <code>OpenCut-app/opencut-classic</code> v0.3.0.</li>
+  </ol>
+</div>
+
+<div class="callout">
+  <div class="callout-title">Approved Baseline Freeze Gate (v1.2.2)</div>
+  This specification is frozen and reconciled 100% with <a href="./GTM_AND_ECONOMICS.html">GTM &amp; Unit Economics v1.0.1</a>. Implementation starts strictly on <strong>Tier P0 (Weeks 1–4)</strong> inside <code>c:\FM\Muejam</code>: workspace setup (7-day release quarantine), <code>crates/muejam-kernel</code> (Flicks <code>i64</code>/<code>int53</code>, immutable snapshots, dirty-track flat index, magnetic-sequence ripple + speed-exact content anchors, 100k-sequence <code>proptest</code>), lazy <code>crates/muejam-text</code>, and OPFS WAL + short-GOP proxy ingest.
+</div>
+
+</body>
+</html>
