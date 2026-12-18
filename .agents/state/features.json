@@ -551,7 +551,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "1",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [],
       "req_ids": [
         "REQ-INT-02",
@@ -567,8 +567,15 @@
         "CI token gate proves fixed discover() + execute() baseline prompt <= 1,000 tokens"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/sdk",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (biome check .: 114 files, 0 errors; turbo typecheck: 10/10 packages incl. erasableSyntaxOnly + exactOptionalPropertyTypes)",
+        "bun run test -- packages/sdk (5 files, 44/44 tests passed)",
+        "bun run test (29 files, 216/216 tests passed before minor polish)",
+        "bun run rust:check && bun run rust:test (0 warnings, 0 errors)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent f44ad304; 3 major + 4 minor findings fixed & re-verified)"
+      ]
     },
     {
       "id": "T-021",
