@@ -14,7 +14,7 @@ Applies to `packages/{sdk,media-engine,sandbox,storage,ai,db,ui,config}`.
 - **Export Backpressure:** Gate WebCodecs export loops on `encodeQueueSize` (`VideoEncoder > 6`, `AudioEncoder > 8` awaits `dequeue`). Never emit silent dummy AAC frames on errors.
 
 ## Tier 2 Pragmatic Power of 10
-- Logic functions & hooks `<= 60` lines; source files `<= 400` LOC soft cap (`450` hard block).
+- Logic functions & hooks `<= 60` lines; source and test files `<= 400` LOC soft cap (`450` hard block). If preserving important invariants or tests would exceed the cap, extract cohesive helpers/adapters or split test files cleanly rather than deleting logic or assertions.
 - Cognitive complexity `<= 10`; explicit upper bounds on every `while`, retry, and pagination loop.
 - Validate all trust boundaries (Worker RPC, OPFS, HTTP, QuickJS output) with Zod schemas.
 - `packages/sdk` enforces `erasableSyntaxOnly: true` for `ts-blank-space` compatibility and fixed `<= 1,000`-token `discover()` prompt budgets.

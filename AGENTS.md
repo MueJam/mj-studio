@@ -25,7 +25,7 @@
 ## 4. Token Optimization & Swarm Rules
 - **Token Economy:** Locate with `rg` before reading; view `<= 150`-line slices; never read `node_modules/`, `target/`, `bun.lock`, or `docs/*.html`; delegate `> 5`-file scans to `research`; use `bun run tasks --ready --track ...`; compact via `/compact` between tasks.
 - **Swarm & Parallel Dev (`swarm-parallel-dev`):** Never invoke `swarm` unless `/swarm` is explicitly requested (use `invoke_subagent`). Parallel writers (max 3) must own strictly disjoint `owned_paths` in isolated worktrees/branches; only the coordinator updates shared ledgers (`features.json`, `TASKS.md`, `PROGRESS.md`).
-- **Repo Hygiene:** `P0` only until all 32 pass; `<= 400` LOC soft cap (`450` block); `0` committed `> 500 KiB` binaries; `apps/web ⊥ packages/db`; `packages/storage ⊥ packages/media-engine`; place all tests in dedicated `tests/` dirs (`packages/*/tests/**`, `apps/*/tests/**`, `crates/*/tests/**`, root `tests/e2e/**` — zero `*.test.*` inside `src/`).
+- **Repo Hygiene:** `P0` only until all 32 pass; `<= 400` LOC soft cap (`450` block — when important logic exceeds it, split cohesive helpers/tests into small files, never trim invariants); `0` committed `> 500 KiB` binaries; `apps/web ⊥ packages/db`; `packages/storage ⊥ packages/media-engine`; place all tests in dedicated `tests/` dirs (`packages/*/tests/**`, `apps/*/tests/**`, `crates/*/tests/**`, root `tests/e2e/**` — zero `*.test.*` inside `src/`).
 
 ## 5. Progressive Skills Index
 - **Installed (`superpowers`):** `test-driven-development`, `using-git-worktrees`, `systematic-debugging`, `verification-before-completion`.

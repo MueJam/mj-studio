@@ -25,3 +25,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Completed (`T-012` PASS):** Pinned `mediabunny@1.66.7` on `feat/t-012-mediabunny-ingest`; delivered `types.ts`, `pts-index.ts`, `demuxer.ts`, `proxy-transcoder.ts`, `proxy-mediabunny-backend.ts`, `peak-mipmap.ts`, `ingest/index.ts` + 7 dedicated suites (50 tests) under `packages/media-engine/tests/ingest/`; synced `CHANGELOG.md`, `MEMORY.md`, `features.json`, and `TASKS.md` (`2/32 PASS`, `T-013` unblocked).
 - **Verified:** `bun run check` (63 Biome files, 10/10 tsc), `bun run test` (10 files, 70 tests), `bun run rust:check`, `bun run rust:test`, `bun run guard:test`, `bun run tasks --validate`, `fresh-context-verifier` (`PASS`).
 - **Next Unblocked:** `T-001` (`core-rust`), `T-013` (`media-gpu`, now `READY`), `T-020` (`app-edge`).
+
+---
+
+## Session 3 — 2026-12-18 (`T-013` DPB-Safe Video Decode & Tiered `GPUTexture` Cache)
+- **Completed (`T-013` PASS):** Built `@muejam/media-engine` decode subsystem (`types.ts`, `dpb-auditor.ts`, `texture-cache.ts`, `gpu-uploader.ts`, `decoder-adapters.ts`, `video-decoder-session.ts`, `decode/index.ts`) via `/swarm` + 5 test suites (`texture-cache`, `gpu-uploader`, `decoder-adapters`, `video-decoder-session`, `seek-benchmark-audit` 1,000-seek gate across `128/256/512 MiB` tiers); codified helper-splitting under `400/450` LOC across rules; synced `CHANGELOG.md`, `MEMORY.md`, `features.json`, `TASKS.md` (`3/32 PASS`).
+- **Verified:** `bun run check` (76 Biome files, 10/10 tsc), `bun run test` (15 files, 99 tests), `bun run rust:check`, `bun run rust:test`, `bun run guard:test`, `bun run tasks --validate`, `fresh-context-verifier` (`PASS`).
+- **Next Unblocked:** `T-001` (`core-rust`), `T-015` (`media-gpu`, `READY`; `T-014` awaits `T-007` + `T-009`), `T-020` (`app-edge`).

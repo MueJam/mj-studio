@@ -26,7 +26,7 @@ Run this targeted audit against `git diff --cached` (or your current branch diff
   - [ ] Invariants encoded in types first (`Flicks`, `NonZeroU32`, enums); `debug_assert!` used strictly for numeric/range/ordering checks (zero trivial `debug_assert!(true)` filler).
   - [ ] Every Rust function `<= 60` executable lines; zero `.unwrap()`/`.expect()`/`panic!` outside `#[cfg(test)]`.
 - **Tier 2 (`packages/sdk|sandbox|storage|ai|db|ui` & `apps/*`):**
-  - [ ] Logic functions & hooks `<= 60` LOC; declarative JSX components `<= 150` LOC; files `<= 400` LOC.
+  - [ ] Logic functions & hooks `<= 60` LOC; declarative JSX components `<= 150` LOC; files `<= 400` LOC (`450` block — extract cohesive helpers/adapters into small files instead of cutting important invariants/tests).
   - [ ] Cognitive complexity `<= 10`; all external trust boundaries validated via Zod.
   - [ ] SOLID boundaries respected (`apps/web` never imports `@muejam/db`; `packages/storage` never imports `packages/media-engine`; zero `currentTime` in React `useState`).
   - [ ] `packages/sdk` passes `erasableSyntaxOnly: true` for `ts-blank-space`.

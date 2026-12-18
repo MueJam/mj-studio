@@ -11,7 +11,7 @@ Applies strictly to `apps/web` (React 19 + Vite SPA) and `apps/edge-api` (Cloudf
 - **Visual System (`docs/STYLE_GUIDE.md`):** Use the canonical OKLCH darkroom tokens, `tabular-nums` monospace SMPTE timecodes, WCAG 2.1 AA contrast + focus rings, and Sage/Clay Visual Diff ghost blocks.
 - **0 React Root Re-Renders/s Playback:** Read playhead time directly from the shared `Atomics` buffer inside Canvas/WebGPU loops; never push `currentTime` into React `useState` or Zustand during playback.
 - **Dual-HTML COOP/COEP Isolation:** `/studio/*` (`studio.html`) emits `COOP: same-origin` + `COEP: require-corp` + `Cache-Control: private, no-cache`; `/auth/*` and `/billing/*` (`app.html`) emit `COOP: same-origin-allow-popups` + `no-cache`. Crossing the boundary must trigger hard document navigation (`window.location.assign`), never SPA `pushState`.
-- **Component Size:** Logic hooks & handlers `<= 60` LOC; declarative JSX layout components `<= 150` LOC; soft file cap `<= 400` LOC.
+- **Component Size:** Logic hooks & handlers `<= 60` LOC; declarative JSX layout components `<= 150` LOC; soft file cap `<= 400` LOC (`450` hard block — extract cohesive helper modules/sub-components rather than stripping important logic).
 
 ## `apps/edge-api` (Cloudflare Workers + Hono) Rules
 - **Default-Deny Auth & RBAC (`REQ-SEC-01/02`):** Enforce authenticated `httpOnly` cookie sessions and `owner_id == auth.sub` on every `/api/*` route outside the explicit allowlist (rate-limited public-fields-only `GET /api/recipes/:slug` in `P0`).

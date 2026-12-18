@@ -246,7 +246,7 @@
       "track": "media-gpu",
       "tier": "P0",
       "week": "3",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": ["T-012"],
       "req_ids": ["REQ-MED-03", "REQ-PERF-02", "REQ-PERF-05"],
       "owned_paths": ["packages/media-engine/src/decode/**", "packages/media-engine/tests/decode/**"],
@@ -256,8 +256,10 @@
         "1,000-seek handle auditor confirms 0 leaked handles and <= 45 ms random proxy seek"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/decode",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "branch=feat/t-013-dpb-decode-cache; bun run check (76 Biome files, 10/10 tsc) + bun run test -- packages/media-engine/tests/decode (5 files, 29 tests incl. 1000-seek 128/256/512 MiB auditor) + fresh-context-verifier verdict=PASS"
+      ]
     },
     {
       "id": "T-014",
