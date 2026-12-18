@@ -32,3 +32,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Completed (`T-013` PASS):** Built `@muejam/media-engine` decode subsystem (`types.ts`, `dpb-auditor.ts`, `texture-cache.ts`, `gpu-uploader.ts`, `decoder-adapters.ts`, `video-decoder-session.ts`, `decode/index.ts`) via `/swarm` + 5 test suites (`texture-cache`, `gpu-uploader`, `decoder-adapters`, `video-decoder-session`, `seek-benchmark-audit` 1,000-seek gate across `128/256/512 MiB` tiers); codified helper-splitting under `400/450` LOC across rules; synced `CHANGELOG.md`, `MEMORY.md`, `features.json`, `TASKS.md` (`3/32 PASS`).
 - **Verified:** `bun run check` (76 Biome files, 10/10 tsc), `bun run test` (15 files, 99 tests), `bun run rust:check`, `bun run rust:test`, `bun run guard:test`, `bun run tasks --validate`, `fresh-context-verifier` (`PASS`).
 - **Next Unblocked:** `T-001` (`core-rust`), `T-015` (`media-gpu`, `READY`; `T-014` awaits `T-007` + `T-009`), `T-020` (`app-edge`).
+
+---
+
+## Session 4 — 2026-12-18 (`T-015` Chunked Audio Decode & Eq. (4) Soft-Knee Ducking)
+- **Completed (`T-015` PASS):** Delivered `@muejam/media-engine` audio DSP subsystem (`types.ts`, `audio-auditor.ts`, `audio-backend.ts`, `chunk-decoder.ts`, `soft-knee-ducking.ts`, `rolling-chunk-mixer.ts`, `audio/dsp/index.ts`, root barrel export) + 4 dedicated suites (33 tests) under `packages/media-engine/tests/audio/dsp/`; split `audio-backend.ts` so every source file is `<= 400` LOC with bounded loops; patched 3 minor verifier findings (`sourceStartFrame` integer guard, `prevEndSec` seam continuity, post-success `expectedNextFrame`); synced `CHANGELOG.md`, `MEMORY.md`, `features.json`, `TASKS.md` (`4/32 PASS`, `T-016` unblocked).
+- **Verified:** `bun run check` (87 Biome files, 10/10 tsc), `audio/dsp` tests (4/4 files, 33/33), full `bun run test` (131/132 under cargo contention; `seek-benchmark-audit` re-run 3/3 in 389 ms), `bun run rust:check`, `bun run rust:test`, `bun run guard:test`, `bun run tasks --validate`, `fresh-context-verifier` (`PASS`).
+- **Next Unblocked:** `T-001` (`core-rust`), `T-016` (`media-gpu`, now `READY`), `T-020` (`app-edge`).
