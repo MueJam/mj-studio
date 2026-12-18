@@ -225,7 +225,7 @@
       "track": "media-gpu",
       "tier": "P0",
       "week": "2",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": ["T-011"],
       "req_ids": ["REQ-TIM-07", "REQ-MED-06", "REQ-MED-07", "REQ-PERF-02"],
       "owned_paths": ["packages/media-engine/src/ingest/**", "packages/media-engine/tests/ingest/**"],
@@ -235,8 +235,10 @@
         "Gracefully skips local H.264 proxy encode when VideoEncoder lacks H.264"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/ingest",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "branch=feat/t-012-mediabunny-ingest; mediabunny@1.66.7; bun run check (63 files Biome, 10/10 tsc) + bun run test -- packages/media-engine/tests/ingest (7 files, 50 tests) + fresh-context-verifier verdict=PASS"
+      ]
     },
     {
       "id": "T-013",

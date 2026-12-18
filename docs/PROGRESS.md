@@ -18,3 +18,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Completed (`T-011` PASS):** Initialized Git (`main` @ `f0b823a`, `.githooks` `+x`), implemented `@muejam/media-engine` capability probes (`types.ts`, `probes.ts`, `browser-env.ts`, `fallback-router.ts`, `index.ts`) via `/swarm`, moved all suites into dedicated `tests/` dirs (`packages/media-engine/tests/capabilities/**`), enforced `tests/` rule across `AGENTS.md`/`NAMING_RULES.md`/`tsconfig.json`/`git-guard.mjs`/`features.json`, updated `CHANGELOG.md` + `MEMORY.md`, and synced `TASKS.md` (`1/32 PASS`, `T-012` unblocked).
 - **Verified:** `bun run check` (49 files, 10/10 tsc), `bun run test` (3 files, 20 tests), `bun run rust:check`, `bun run rust:test`, `bun run guard:test`, `bun run tasks --validate`, `fresh-context-verifier` (`PASS`).
 - **Next Unblocked:** `T-001` (`core-rust`), `T-012` (`media-gpu`, now `READY`), `T-020` (`app-edge`).
+
+---
+
+## Session 2 — 2026-12-18 (`T-012` Mediabunny VFR Demuxer, Proxy & Peak Mipmap)
+- **Completed (`T-012` PASS):** Pinned `mediabunny@1.66.7` on `feat/t-012-mediabunny-ingest`; delivered `types.ts`, `pts-index.ts`, `demuxer.ts`, `proxy-transcoder.ts`, `proxy-mediabunny-backend.ts`, `peak-mipmap.ts`, `ingest/index.ts` + 7 dedicated suites (50 tests) under `packages/media-engine/tests/ingest/`; synced `CHANGELOG.md`, `MEMORY.md`, `features.json`, and `TASKS.md` (`2/32 PASS`, `T-013` unblocked).
+- **Verified:** `bun run check` (63 Biome files, 10/10 tsc), `bun run test` (10 files, 70 tests), `bun run rust:check`, `bun run rust:test`, `bun run guard:test`, `bun run tasks --validate`, `fresh-context-verifier` (`PASS`).
+- **Next Unblocked:** `T-001` (`core-rust`), `T-013` (`media-gpu`, now `READY`), `T-020` (`app-edge`).
