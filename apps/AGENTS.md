@@ -5,6 +5,7 @@ Applies strictly to `apps/web` (React 19 + Vite SPA) and `apps/edge-api` (Cloudf
 ## Core Separation
 1. **Zero Core Math in `apps/`:** Keep `apps/web` and `apps/edge-api` thin wiring layers. All timeline math belongs in `crates/muejam-kernel`; all media pipelines belong in `packages/media-engine`; all DB/ledger queries belong in `packages/db`.
 2. **Strict Bundle Boundary:** `apps/web` must **never** import `@muejam/db` or server secrets (enforced by Biome `overrides`).
+3. **Dedicated Test Directory:** Place app unit/route tests under `apps/<app>/tests/**` (never inside `src/`) and cross-package E2E/security suites under root `tests/e2e/**`; keep `"include": ["src", "tests"]` in every `tsconfig.json`.
 
 ## `apps/web` (Studio Frontend) Rules
 - **Visual System (`docs/STYLE_GUIDE.md`):** Use the canonical OKLCH darkroom tokens, `tabular-nums` monospace SMPTE timecodes, WCAG 2.1 AA contrast + focus rings, and Sage/Clay Visual Diff ghost blocks.

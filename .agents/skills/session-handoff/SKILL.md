@@ -22,7 +22,7 @@ Execute before closing a session or handing off a branch to another developer or
 3. **Update Shift-Change Memory:**
    - Append a `<= 8`-line session summary to `docs/PROGRESS.md` (Date, Task ID, what changed, exact commands verified, blockers, exact next step).
    - If you uncovered a durable architectural gotcha, add 1–2 bullets to `MEMORY.md` and prune stale bullets so `MEMORY.md` stays strictly `< 200` lines.
-   - Never manually edit a `CHANGELOG.md` (Conventional Commits drive releases).
+   - Update `CHANGELOG.md` `[Unreleased]` concisely with user-visible, architectural, or completed contract changes.
 4. **Clean Commit Hygiene:**
    - Verify `git status` has zero stray temp files or `> 500 KiB` binaries.
    - Commit with a Conventional Commit message (`feat(kernel): ...`, `test(media): ...`); never pass `--no-verify` or `-n`.

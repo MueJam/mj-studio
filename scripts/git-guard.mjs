@@ -11,6 +11,7 @@ const BLOB_CAP_EXEMPT_RE = /^(bun\.lock|Cargo\.lock|docs\/.*\.html)$/i;
 const SOFT_LOC = 400;
 const HARD_LOC = 450;
 const BANNED_EXT_RE = /\.(wasm|mp4|mov|mkv|onnx|pdf)$/i;
+const INLINE_SRC_TEST_RE = /^(apps|packages)\/[^/]+\/src\/.*\.(test|spec)\.(ts|tsx|mjs|js)$/i;
 const SOURCE_LOC_RE = /\.(rs|ts|tsx|wgsl|mjs)$/i;
 const EXCLUDED_DIRS_RE = /(^|\/)(generated|pkg|dist|drizzle|node_modules|target)\//;
 const CONV_COMMIT_RE =
@@ -87,6 +88,9 @@ function checkFileRules(relPath, errors, warnings) {
   const fullPath = path.join(REPO_ROOT, relPath);
   if (!existsSync(fullPath)) return;
   if (BANNED_EXT_RE.test(relPath)) errors.push(`Blocked binary/media extension: ${relPath}`);
+  if (INLINE_SRC_TEST_RE.test(relPath)) {
+    errors.push(`Tests must live under dedicated tests/ dir (never inside src/): ${relPath}`);
+  }
 
   const size = statSync(fullPath).size;
   if (size > MAX_BLOB_BYTES && !BLOB_CAP_EXEMPT_RE.test(relPath)) {
@@ -185,6 +189,12 @@ function runSelfTest() {
   }
   if (SOURCE_LOC_RE.test(".agents/state/features.json")) {
     errors.push("Self-test failed: features.json matched source LOC regex");
+  }
+  if (
+    !INLINE_SRC_TEST_RE.test("packages/media-engine/src/capabilities/probes.test.ts") ||
+    INLINE_SRC_TEST_RE.test("packages/media-engine/tests/capabilities/probes.test.ts")
+  ) {
+    errors.push("Self-test failed: inline-src test check invalid");
   }
   if (errors.length > 0) {
     for (const e of errors) console.error(`[git-guard SELF-TEST FAIL] ${e}`);

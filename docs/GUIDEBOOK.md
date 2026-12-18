@@ -30,13 +30,13 @@ Practical runbook for the **2–3 parallel developers** and **autonomous AI agen
    ```
    Stay **strictly inside the task's `owned_paths`** (listed in `.agents/state/features.json`). If a task requires touching another developer's package interface (`IBlobStore`, `@muejam/sdk`), coordinate the type contract PR first.
 3. **Execute Strict Red → Green → Refactor (TDD):**
-   - Write a failing unit or `proptest` test first (`RED`).
+   - Write a failing test inside the module's dedicated `tests/` directory first (`packages/<pkg>/tests/<module>/*.test.ts`, `apps/<app>/tests/**`, or `crates/<crate>/tests/*.rs`; never place `*.test.*` inside `src/`) (`RED`).
    - Implement the minimal compliant DOD/SOLID code (`GREEN`).
    - Audit against [ARCHITECTURE.md §3](ARCHITECTURE.md) (Power of 10), [NAMING_RULES.md](NAMING_RULES.md), and [STYLE_GUIDE.md](STYLE_GUIDE.md) (`REFACTOR`).
 4. **Fresh-Context Verifier & Sync:**
    - Run `fresh-context-verifier` (isolated read-only subagent) before flipping `.agents/state/features.json` from `"FAIL"` to `"PASS"`.
    - Run `bun run tasks:sync` to regenerate `TASKS.md` from `.agents/state/features.json` (zero manual `TASKS.md` edits — CI rejects unsynced diffs).
-   - Append a `<= 8`-line summary to [docs/PROGRESS.md](PROGRESS.md) and open your PR using [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md).
+   - Update `CHANGELOG.md` `[Unreleased]` concisely, append a `<= 8`-line summary to [docs/PROGRESS.md](PROGRESS.md), prune `MEMORY.md` (`< 200` lines), and open your PR using [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md).
 
 ---
 

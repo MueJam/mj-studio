@@ -3,6 +3,7 @@
     "includes": [
       "apps/**",
       "packages/**",
+      "tests/**",
       "scripts/**",
       ".agents/hooks/**",
       "biome.json",

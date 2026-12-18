@@ -4,5 +4,5 @@
     "lib": ["ES2023", "WebWorker"],
     "exactOptionalPropertyTypes": true
   },
-  "include": ["src"]
+  "include": ["src", "tests"]
 }

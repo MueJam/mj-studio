@@ -4,5 +4,5 @@
     "erasableSyntaxOnly": true,
     "exactOptionalPropertyTypes": true
   },
-  "include": ["src"]
+  "include": ["src", "tests"]
 }

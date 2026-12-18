@@ -21,6 +21,8 @@
 5. **SPA `pushState` COOP Trap:** Navigating client-side from `/auth` (`same-origin-allow-popups`) to `/studio` leaves `crossOriginIsolated === false` and disables `SharedArrayBuffer`. Enforce dual static HTML fallbacks (`studio.html` vs. `app.html`), `Cache-Control: private, no-cache`, and hard navigation (`window.location.assign`).
 6. **Untrusted Brand Kit SVGs:** Never allow user-uploaded SVGs or attempt SVG rasterization inside Cloudflare Workers. Validate magic bytes for `PNG`/`WebP` only and serve via R2 with `CORP: cross-origin`.
 7. **Rust `clippy` + `proptest` Tension:** Global `clippy::panic = "deny"` breaks `assert!`/`proptest!` in tests. Use `#![cfg_attr(not(test), deny(clippy::panic))]` plus `allow-unwrap-in-tests = true` and `allow-expect-in-tests = true` in `clippy.toml`.
+8. **`navigator.deviceMemory` W3C Clamp & Mobile Fallback:** Chromium clamps `navigator.deviceMemory` at `8` GiB max and Safari/Firefox return `undefined`; `512 MiB` texture caps must key on `deviceMemoryGiB === null || >= 8` + WebGPU limits, and mobile detection must fall back from `userAgentData?.mobile` to `navigator.userAgent` regex.
+9. **Dedicated `tests/` Directory Rule & Git Guard:** Keep zero `*.test.*` inside `src/`; place all TS tests under `<pkg>/tests/<module>/*.test.ts` (included in every `tsconfig.json` `"include": ["src", "tests"]`). Windows `.githooks/*` require `git update-index --chmod=+x`; `git-guard.mjs` exempts `bun.lock`/`Cargo.lock`/`docs/*.html` from the 500 KiB cap while blocking inline `src/*.test.*`.
 
 ## Pruning Protocol
 - When adding a new durable fact, delete or consolidate any obsolete bullet so this file stays strictly under 200 lines.

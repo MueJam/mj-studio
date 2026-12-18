@@ -30,6 +30,7 @@ Run this targeted audit against `git diff --cached` (or your current branch diff
   - [ ] Cognitive complexity `<= 10`; all external trust boundaries validated via Zod.
   - [ ] SOLID boundaries respected (`apps/web` never imports `@muejam/db`; `packages/storage` never imports `packages/media-engine`; zero `currentTime` in React `useState`).
   - [ ] `packages/sdk` passes `erasableSyntaxOnly: true` for `ts-blank-space`.
+  - [ ] Zero `*.test.*` or `*.spec.*` files inside `src/`; all tests live under dedicated `tests/` directories (`packages/*/tests/**`, `apps/*/tests/**`, `crates/*/tests/**`, or root `tests/**`).
 
 ## Verification
 - Fix any violation before invoking `fresh-context-verifier` or opening the PR.

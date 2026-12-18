@@ -18,3 +18,4 @@ Applies to `packages/{sdk,media-engine,sandbox,storage,ai,db,ui,config}`.
 - Cognitive complexity `<= 10`; explicit upper bounds on every `while`, retry, and pagination loop.
 - Validate all trust boundaries (Worker RPC, OPFS, HTTP, QuickJS output) with Zod schemas.
 - `packages/sdk` enforces `erasableSyntaxOnly: true` for `ts-blank-space` compatibility and fixed `<= 1,000`-token `discover()` prompt budgets.
+- **Dedicated Test Directory:** Place all Vitest unit specs under `packages/<pkg>/tests/<module>/*.test.ts` (never inline inside `src/`); keep `"include": ["src", "tests"]` in every `tsconfig.json`.

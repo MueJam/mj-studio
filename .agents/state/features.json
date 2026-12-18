@@ -204,18 +204,20 @@
       "track": "media-gpu",
       "tier": "P0",
       "week": "1",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [],
       "req_ids": ["REQ-INT-03"],
-      "owned_paths": ["packages/media-engine/src/capabilities/**"],
+      "owned_paths": ["packages/media-engine/src/capabilities/**", "packages/media-engine/tests/capabilities/**"],
       "acceptance": [
         "Probes WebGPU, WebCodecs VideoEncoder/AudioEncoder isConfigSupported, AudioWorklet, crossOriginIsolated SAB, and OPFS",
         "Selects deterministic tier texture cap (128/256/512 MiB) and fallback paths (WebM export, MessagePort audio)",
         "Unit tests cover Chrome, Firefox, Safari edge matrices and non-isolated embed mode"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/capabilities",
-      "verified_by": null,
-      "evidence": []
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/capabilities",
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "branch=feat/t-011-capability-probe; bun run check (49 files Biome, 10/10 tsc) + bun run test -- packages/media-engine/tests/capabilities (3 files, 20 tests) + fresh-context-verifier verdict=PASS"
+      ]
     },
     {
       "id": "T-012",
@@ -226,13 +228,13 @@
       "status": "FAIL",
       "depends_on": ["T-011"],
       "req_ids": ["REQ-TIM-07", "REQ-MED-06", "REQ-MED-07", "REQ-PERF-02"],
-      "owned_paths": ["packages/media-engine/src/ingest/**"],
+      "owned_paths": ["packages/media-engine/src/ingest/**", "packages/media-engine/tests/ingest/**"],
       "acceptance": [
         "PTS-indexed VFR sample lookup via Mediabunny (never frame_idx / fps); metadata probe verifies container dims/tkhd/PAR",
         "Long-GOP (>60) or 4K+ imports build throttled GOP-yield 720p H.264 GOP=15-30 proxies and peak mipmaps via IBlobStore",
         "Gracefully skips local H.264 proxy encode when VideoEncoder lacks H.264"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/ingest",
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/ingest",
       "verified_by": null,
       "evidence": []
     },
@@ -245,13 +247,13 @@
       "status": "FAIL",
       "depends_on": ["T-012"],
       "req_ids": ["REQ-MED-03", "REQ-PERF-02", "REQ-PERF-05"],
-      "owned_paths": ["packages/media-engine/src/decode/**"],
+      "owned_paths": ["packages/media-engine/src/decode/**", "packages/media-engine/tests/decode/**"],
       "acceptance": [
         "Every VideoFrame runs importExternalTexture() -> encode -> device.queue.submit() strictly before frame.close() in try/finally",
         "0 open cached VideoFrame handles; managed GPUTexture LRU strictly respects 128/256/512 MiB tier caps",
         "1,000-seek handle auditor confirms 0 leaked handles and <= 45 ms random proxy seek"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/decode",
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/decode",
       "verified_by": null,
       "evidence": []
     },
@@ -264,13 +266,13 @@
       "status": "FAIL",
       "depends_on": ["T-013", "T-007", "T-009"],
       "req_ids": ["REQ-MED-04", "REQ-MED-05", "REQ-MED-08", "REQ-PERF-01"],
-      "owned_paths": ["packages/media-engine/src/gpu/**"],
+      "owned_paths": ["packages/media-engine/src/gpu/**", "packages/media-engine/tests/gpu/**"],
       "acceptance": [
         "Evaluates Eq. 2 3x3 affine matrices, optional 10-bit HLG/PQ BT.2100 tone-map toggle, JFA+1 feathering, and lazy muejam-text captions",
         "Reuses staging/uniform buffers (zero per-frame GPU/TypedArray allocs); rebuilds cleanly on WebGPU device.lost",
         "Golden-frame compositor unit tests pass"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/gpu",
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/gpu",
       "verified_by": null,
       "evidence": []
     },
@@ -283,13 +285,13 @@
       "status": "FAIL",
       "depends_on": ["T-012"],
       "req_ids": ["REQ-MED-03", "REQ-MED-06", "REQ-PERF-05"],
-      "owned_paths": ["packages/media-engine/src/audio/dsp/**"],
+      "owned_paths": ["packages/media-engine/src/audio/dsp/**", "packages/media-engine/tests/audio/dsp/**"],
       "acceptance": [
         "Rolling 2-4 s chunk decode closes every AudioData immediately after copyTo() in try/finally (0 leaked AudioData)",
         "Eq. 4 branching 1-pole linear peak envelope + Giannoulis C^1 quadratic soft-knee ducking runs in Media Worker before stereo SAB ring",
         "Zero silent dummy packets on decode error; numerical C^1 continuity tests pass"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/audio/dsp",
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/audio/dsp",
       "verified_by": null,
       "evidence": []
     },
@@ -302,13 +304,13 @@
       "status": "FAIL",
       "depends_on": ["T-015"],
       "req_ids": ["REQ-MED-01", "REQ-MED-02"],
-      "owned_paths": ["packages/media-engine/src/audio/worklet/**"],
+      "owned_paths": ["packages/media-engine/src/audio/worklet/**", "packages/media-engine/tests/audio/worklet/**"],
       "acceptance": [
         "AudioContext instantiated strictly on Main Window Thread; AudioWorkletProcessor.process() performs 0 heap allocations",
         "Publishes monotonic atomic sample counter to SAB (with baseLatency + outputLatency compensation) and lightweight sample-peak preview limiter",
         "Graceful MessagePort chunk fallback when !crossOriginIsolated"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/audio/worklet",
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/audio/worklet",
       "verified_by": null,
       "evidence": []
     },
@@ -321,13 +323,13 @@
       "status": "FAIL",
       "depends_on": ["T-014", "T-016"],
       "req_ids": ["REQ-MED-02", "REQ-TIM-07", "REQ-PERF-01"],
-      "owned_paths": ["packages/media-engine/src/playback/**"],
+      "owned_paths": ["packages/media-engine/src/playback/**", "packages/media-engine/tests/playback/**"],
       "acceptance": [
         "Media Worker slaves video frame presentation to SAB atomic audio PTS within +-15 ms",
         "Supports P0 constant clip speed multipliers with pitch preservation",
         "Maintains >= 60 fps p99 <= 16.6 ms with 0 React root re-renders/s"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/playback",
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/playback",
       "verified_by": null,
       "evidence": []
     },
@@ -340,13 +342,13 @@
       "status": "FAIL",
       "depends_on": ["T-017", "T-010"],
       "req_ids": ["REQ-MED-06", "REQ-MED-07", "REQ-PERF-04"],
-      "owned_paths": ["packages/media-engine/src/export/**"],
+      "owned_paths": ["packages/media-engine/src/export/**", "packages/media-engine/tests/export/**"],
       "acceptance": [
         "Enforces encodeQueueSize backpressure (VideoEncoder > 6 / AudioEncoder > 8 awaits dequeue)",
         "Runs 2-pass Eq. 5 ITU-R BS.1770-4 (-14 +- 0.5 LUFS, |M|=0 silence guard) + 4x oversampled -1.0 dBTP limiter",
         "Streams directly to OPFS/WritableStream with post-mux luma/container validation (<= 5.0 s for 30s 1080p30 target)"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/media-engine/src/export",
+      "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/export",
       "verified_by": null,
       "evidence": []
     },
@@ -359,13 +361,13 @@
       "status": "FAIL",
       "depends_on": ["T-010", "T-015"],
       "req_ids": ["REQ-SEM-01", "REQ-PERF-07"],
-      "owned_paths": ["packages/ai/src/asr/**"],
+      "owned_paths": ["packages/ai/src/asr/**", "packages/ai/tests/asr/**"],
       "acceptance": [
         "Runs strictly in dedicated Worker 7 (never shares OPFS SyncAccessHandle locks or Media Worker WebGPU device)",
         "Invokes device.destroy() + terminates ASR Worker <= 2 s post-job with 0 retained GPU buffer refs and intact OPFS locks",
         "Maps word timestamps bijectively to exact Flicks [t_a, t_b) (MAE <= 40 ms) within <= 1.5 GiB OPFS model cache"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/ai/src/asr",
+      "verify_cmd": "bun run check && bun run test -- packages/ai/tests/asr",
       "verified_by": null,
       "evidence": []
     },
@@ -397,13 +399,13 @@
       "status": "FAIL",
       "depends_on": ["T-020", "T-008"],
       "req_ids": ["REQ-AGT-02", "REQ-PERF-06", "REQ-SEC-05"],
-      "owned_paths": ["packages/sandbox/src/runtime/**"],
+      "owned_paths": ["packages/sandbox/src/runtime/**", "packages/sandbox/tests/runtime/**"],
       "acceptance": [
         "Strips erasable TS via ts-blank-space preserving exact line/column numbers and executes in patched @jitl/quickjs-ng-wasmfile-*",
         "Enforces <= 25 ms cold start, <= 32 MiB RAM cap, 500 ms CPU fuel abort, local WAL-synced kernel slice, and 0 DOM/net/secrets",
         "Fuzz suite confirms 0 sandbox escapes or infinite-loop hangs"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/sandbox/src/runtime",
+      "verify_cmd": "bun run check && bun run test -- packages/sandbox/tests/runtime",
       "verified_by": null,
       "evidence": []
     },
@@ -416,13 +418,13 @@
       "status": "FAIL",
       "depends_on": ["T-021"],
       "req_ids": ["REQ-AGT-01", "REQ-AGT-03", "REQ-SEC-05"],
-      "owned_paths": ["packages/sandbox/src/firewall/**"],
+      "owned_paths": ["packages/sandbox/src/firewall/**", "packages/sandbox/tests/firewall/**"],
       "acceptance": [
         "execute(code, 'dry_run' | 'propose') is 100% pure: tx.generate() only appends declarative GenerateIntent nodes",
         "Exposes getSummary, getSelection, getPlayheadFrame direct single-turn read helpers",
         "Prompt-injection test (adversarial transcript commanding 500 B-roll gens) triggers 0 unauthorized API calls"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/sandbox/src/firewall",
+      "verify_cmd": "bun run check && bun run test -- packages/sandbox/tests/firewall",
       "verified_by": null,
       "evidence": []
     },
@@ -435,13 +437,13 @@
       "status": "FAIL",
       "depends_on": ["T-020"],
       "req_ids": ["REQ-INT-04"],
-      "owned_paths": ["packages/ai/src/providers/**"],
+      "owned_paths": ["packages/ai/src/providers/**", "packages/ai/tests/providers/**"],
       "acceptance": [
         "Narrow SOLID interfaces (ILLMProvider, ITTSProvider, IGenMediaProvider) with zero hardcoded model IDs in core services",
         "Routes Free-tier 5 AI runs to fast low-cost tier and paid runs via configurable model routing",
         "Mock adapter unit tests validate Zod response parsing and retry bounds"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/ai/src/providers",
+      "verify_cmd": "bun run check && bun run test -- packages/ai/tests/providers",
       "verified_by": null,
       "evidence": []
     },
@@ -454,13 +456,13 @@
       "status": "FAIL",
       "depends_on": ["T-020"],
       "req_ids": ["REQ-DATA-03"],
-      "owned_paths": ["packages/db/src/schema/**"],
+      "owned_paths": ["packages/db/src/schema/**", "packages/db/tests/schema/**"],
       "acceptance": [
         "Defines users, sessions, workspaces, projects, project_tx_log, tenant-scoped project_assets(owner_id, project_id, sha256), brand_kits, recipes, subscriptions (plan_tier enum, rollover cap), user_wallets, tenant-scoped ai_jobs, credit_ledger",
         "Uses Neon HTTP serverless driver (zero module-scope TCP pg pools) with safe BIGINT string -> int53 number parsing",
         "Schema migration & type tests pass"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/db/src/schema",
+      "verify_cmd": "bun run check && bun run test -- packages/db/tests/schema",
       "verified_by": null,
       "evidence": []
     },
@@ -473,13 +475,13 @@
       "status": "FAIL",
       "depends_on": ["T-024"],
       "req_ids": ["REQ-PUB-03", "REQ-SEC-07", "REQ-DATA-03"],
-      "owned_paths": ["packages/db/src/ledger/**", "packages/db/sql/**"],
+      "owned_paths": ["packages/db/src/ledger/**", "packages/db/sql/**", "packages/db/tests/ledger/**"],
       "acceptance": [
         "PL/pgSQL reserve_credits, settle_or_release_credits, settle_billing_webhook run READ COMMITTED + SELECT ... FOR UPDATE atomically over Neon HTTP",
         "Enforces UNIQUE(provider, provider_tx_id), CHECK(available >= 0), paid-only top-up gate, and exact (amount, currency, period) check",
         "Concurrency race test: 50 parallel webhooks credit once; 20 parallel jobs never overdraft user_wallets"
       ],
-      "verify_cmd": "bun run check && bun run test -- packages/db/src/ledger",
+      "verify_cmd": "bun run check && bun run test -- packages/db/tests/ledger",
       "verified_by": null,
       "evidence": []
     },
@@ -492,13 +494,13 @@
       "status": "FAIL",
       "depends_on": ["T-024"],
       "req_ids": ["REQ-SEC-01", "REQ-SEC-02", "REQ-SEC-03", "REQ-SEC-06", "REQ-SEC-08"],
-      "owned_paths": ["apps/edge-api/src/middleware/**", "apps/edge-api/src/egress/**", "apps/edge-api/src/auth/**"],
+      "owned_paths": ["apps/edge-api/src/middleware/**", "apps/edge-api/src/egress/**", "apps/edge-api/src/auth/**", "apps/edge-api/tests/security/**"],
       "acceptance": [
         "Central default-deny auth enforces httpOnly rotating cookies (<=15m access TTL) and owner_id == auth.sub outside explicit allowlist (incl. rate-limited GET /api/recipes/:slug)",
         "Pins OAuth redirects to server APP_ORIGIN, encrypts tokens via versioned AES-256-GCM (v1:iv:tag:ct), rejects JSON > 256 KiB (413)",
         "Stock egress allows strictly allowlisted HTTPS hostnames with literal-IP block and redirect: 'manual'"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/edge-api",
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/security",
       "verified_by": null,
       "evidence": []
     },
@@ -511,13 +513,13 @@
       "status": "FAIL",
       "depends_on": ["T-026", "T-010"],
       "req_ids": ["REQ-DATA-02", "REQ-SEC-03"],
-      "owned_paths": ["apps/edge-api/src/routes/media.ts", "apps/edge-api/src/routes/brand-kits.ts"],
+      "owned_paths": ["apps/edge-api/src/routes/media.ts", "apps/edge-api/src/routes/brand-kits.ts", "apps/edge-api/tests/routes/**"],
       "acceptance": [
         "Presigned R2 PUT/GET emits CORP: cross-origin with HeadObject size/hash verification and zero cross-tenant hash-oracle disclosure",
         "Brand Kit logo upload validates PNG/WebP magic bytes (strictly rejecting .svg and polyglots) before R2 storage",
         "Explicit LocalOnly -> Hashing -> Uploading -> Verified -> CloudBacked promotion flow tested"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/edge-api/src/routes",
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes",
       "verified_by": null,
       "evidence": []
     },
@@ -530,13 +532,13 @@
       "status": "FAIL",
       "depends_on": ["T-025", "T-026"],
       "req_ids": ["REQ-SEC-06", "REQ-SEC-07", "REQ-PUB-03"],
-      "owned_paths": ["apps/edge-api/src/routes/billing.ts"],
+      "owned_paths": ["apps/edge-api/src/routes/billing.ts", "apps/edge-api/tests/routes/billing.test.ts"],
       "acceptance": [
         "Uses hosted Stripe Checkout full-page redirect (zero Stripe.js COEP iframe friction on /studio/*)",
         "Verifies Stripe HMAC-SHA256 signature via timingSafeEqual and calls PL/pgSQL settle_billing_webhook logging 0 PAN/PII",
         "Enforces paid-only top-up credit pack eligibility"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/edge-api/src/routes/billing.test.ts",
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/billing.test.ts",
       "verified_by": null,
       "evidence": []
     },
@@ -549,13 +551,13 @@
       "status": "FAIL",
       "depends_on": ["T-026"],
       "req_ids": ["REQ-SEC-04"],
-      "owned_paths": ["apps/web/vite.config.ts", "apps/web/studio.html", "apps/web/app.html", "apps/web/src/routes/**"],
+      "owned_paths": ["apps/web/vite.config.ts", "apps/web/studio.html", "apps/web/app.html", "apps/web/src/routes/**", "apps/web/tests/routes/**"],
       "acceptance": [
         "Wrangler/Edge emits nonce CSP + Cache-Control: private, no-cache; /studio/* serves studio.html (COOP same-origin + COEP require-corp); /auth|/billing serves app.html (allow-popups)",
         "Boundary crossings use window.location.assign (never SPA pushState)",
         "Automated test confirms self.crossOriginIsolated === true on /studio/*"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/web/src/routes",
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/routes",
       "verified_by": null,
       "evidence": []
     },
@@ -568,13 +570,13 @@
       "status": "FAIL",
       "depends_on": ["T-029", "T-017", "T-008"],
       "req_ids": ["REQ-INT-01", "REQ-MED-02", "REQ-PERF-01"],
-      "owned_paths": ["packages/ui/**", "apps/web/src/features/timeline/**", "apps/web/src/features/viewport/**"],
+      "owned_paths": ["packages/ui/**", "apps/web/src/features/timeline/**", "apps/web/src/features/viewport/**", "apps/web/tests/features/**"],
       "acceptance": [
         "Minimalist OKLCH workspace (Media Bin, WebGPU Viewport, Canvas Timeline, Inspector) with WCAG 2.1 AA keyboard focus",
         "Canvas Timeline reads playhead strictly from SAB Atomics with 0 React root re-renders/s during 60 fps playback",
         "Apps/web imports zero @muejam/db modules; logic hooks <= 60 LOC, JSX layouts <= 150 LOC"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/web/src/features",
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features",
       "verified_by": null,
       "evidence": []
     },
@@ -587,13 +589,13 @@
       "status": "FAIL",
       "depends_on": ["T-030", "T-019", "T-027"],
       "req_ids": ["REQ-SEM-02", "REQ-EXT-01"],
-      "owned_paths": ["apps/web/src/features/transcript/**", "apps/web/src/features/recipes/**"],
+      "owned_paths": ["apps/web/src/features/transcript/**", "apps/web/src/features/recipes/**", "apps/web/tests/features/**"],
       "acceptance": [
         "Deleting/reordering transcript words or removing silences (30-150 ms pad) compiles bijectively to Split + RippleDelete / Move transactions",
         "Creators save/apply Brand Kits and share/apply declarative JSON Recipes via muejam.com/r/:slug in 1 click",
         "Undo/redo restores exact timeline state in O(1)"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/web/src/features/transcript apps/web/src/features/recipes",
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features",
       "verified_by": null,
       "evidence": []
     },

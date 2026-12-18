@@ -1,12 +1,12 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **0/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **1/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 10 | **1** | 0 |
-| **`media-gpu`** | `media-gpu` | 9 | **1** | 0 |
+| **`media-gpu`** | `media-gpu` | 9 | **1** | 1 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **1** | 0 |
 
 ---
@@ -32,15 +32,15 @@
 
 | Task | State | Window | Deliverable | Deps | SRS Reqs | Owned Paths |
 | :--- | :-: | :-: | :--- | :--- | :--- | :--- |
-| [ ] `T-011` | **READY** | Wk 1 | Startup browser capability probe & Section 7.2 fallback router | — | `REQ-INT-03` | `packages/media-engine/src/capabilities/**` |
-| [ ] `T-012` | WAIT | Wk 2 | Mediabunny VFR demuxer + throttled short-GOP proxy & peak mipmap writer | T-011 | `REQ-TIM-07` `REQ-MED-06` `REQ-MED-07` `REQ-PERF-02` | `packages/media-engine/src/ingest/**` |
-| [ ] `T-013` | WAIT | Wk 3 | DPB-safe WebCodecs video decode & tiered GPUTexture cache | T-012 | `REQ-MED-03` `REQ-PERF-02` `REQ-PERF-05` | `packages/media-engine/src/decode/**` |
-| [ ] `T-014` | WAIT | Wk 5 | WebGPU WGSL compositor (Eq. 2 affine, optional HDR toggle, JFA+1, device.lost) | T-013, T-007, T-009 | `REQ-MED-04` `REQ-MED-05` `REQ-MED-08` `REQ-PERF-01` | `packages/media-engine/src/gpu/**` |
-| [ ] `T-015` | WAIT | Wk 5 | Chunked 2-4s audio decode (AudioData.close) & Eq. 4 soft-knee ducking | T-012 | `REQ-MED-03` `REQ-MED-06` `REQ-PERF-05` | `packages/media-engine/src/audio/dsp/**` |
-| [ ] `T-016` | WAIT | Wk 6 | Main-thread AudioContext + zero-alloc AudioWorklet stereo SAB ring & master clock | T-015 | `REQ-MED-01` `REQ-MED-02` | `packages/media-engine/src/audio/worklet/**` |
-| [ ] `T-017` | WAIT | Wk 7 | Audio-master video PTS slaving (+-15 ms) & constant-speed pitch-preserving playback | T-014, T-016 | `REQ-MED-02` `REQ-TIM-07` `REQ-PERF-01` | `packages/media-engine/src/playback/**` |
-| [ ] `T-018` | WAIT | Wk 8 | Hardware export (encodeQueueSize backpressure, 2-pass BS.1770-4, OPFS stream) | T-017, T-010 | `REQ-MED-06` `REQ-MED-07` `REQ-PERF-04` | `packages/media-engine/src/export/**` |
-| [ ] `T-019` | WAIT | Wk 9 | Isolated Parakeet TDT 0.6B WebGPU ASR Worker (<=2s teardown, <=1.5 GiB cache) | T-010, T-015 | `REQ-SEM-01` `REQ-PERF-07` | `packages/ai/src/asr/**` |
+| [x] `T-011` | `PASS` | Wk 1 | Startup browser capability probe & Section 7.2 fallback router | — | `REQ-INT-03` | `packages/media-engine/src/capabilities/**`<br>`packages/media-engine/tests/capabilities/**` |
+| [ ] `T-012` | **READY** | Wk 2 | Mediabunny VFR demuxer + throttled short-GOP proxy & peak mipmap writer | T-011 | `REQ-TIM-07` `REQ-MED-06` `REQ-MED-07` `REQ-PERF-02` | `packages/media-engine/src/ingest/**`<br>`packages/media-engine/tests/ingest/**` |
+| [ ] `T-013` | WAIT | Wk 3 | DPB-safe WebCodecs video decode & tiered GPUTexture cache | T-012 | `REQ-MED-03` `REQ-PERF-02` `REQ-PERF-05` | `packages/media-engine/src/decode/**`<br>`packages/media-engine/tests/decode/**` |
+| [ ] `T-014` | WAIT | Wk 5 | WebGPU WGSL compositor (Eq. 2 affine, optional HDR toggle, JFA+1, device.lost) | T-013, T-007, T-009 | `REQ-MED-04` `REQ-MED-05` `REQ-MED-08` `REQ-PERF-01` | `packages/media-engine/src/gpu/**`<br>`packages/media-engine/tests/gpu/**` |
+| [ ] `T-015` | WAIT | Wk 5 | Chunked 2-4s audio decode (AudioData.close) & Eq. 4 soft-knee ducking | T-012 | `REQ-MED-03` `REQ-MED-06` `REQ-PERF-05` | `packages/media-engine/src/audio/dsp/**`<br>`packages/media-engine/tests/audio/dsp/**` |
+| [ ] `T-016` | WAIT | Wk 6 | Main-thread AudioContext + zero-alloc AudioWorklet stereo SAB ring & master clock | T-015 | `REQ-MED-01` `REQ-MED-02` | `packages/media-engine/src/audio/worklet/**`<br>`packages/media-engine/tests/audio/worklet/**` |
+| [ ] `T-017` | WAIT | Wk 7 | Audio-master video PTS slaving (+-15 ms) & constant-speed pitch-preserving playback | T-014, T-016 | `REQ-MED-02` `REQ-TIM-07` `REQ-PERF-01` | `packages/media-engine/src/playback/**`<br>`packages/media-engine/tests/playback/**` |
+| [ ] `T-018` | WAIT | Wk 8 | Hardware export (encodeQueueSize backpressure, 2-pass BS.1770-4, OPFS stream) | T-017, T-010 | `REQ-MED-06` `REQ-MED-07` `REQ-PERF-04` | `packages/media-engine/src/export/**`<br>`packages/media-engine/tests/export/**` |
+| [ ] `T-019` | WAIT | Wk 9 | Isolated Parakeet TDT 0.6B WebGPU ASR Worker (<=2s teardown, <=1.5 GiB cache) | T-010, T-015 | `REQ-SEM-01` `REQ-PERF-07` | `packages/ai/src/asr/**`<br>`packages/ai/tests/asr/**` |
 
 ---
 
@@ -49,15 +49,15 @@
 | Task | State | Window | Deliverable | Deps | SRS Reqs | Owned Paths |
 | :--- | :-: | :-: | :--- | :--- | :--- | :--- |
 | [ ] `T-020` | **READY** | Wk 1 | Unified @muejam/sdk SemVer types, Transaction builders & discover() manifest | — | `REQ-INT-02` `REQ-AGT-01` `REQ-PERF-06` | `packages/sdk/**` |
-| [ ] `T-021` | WAIT | Wk 3 | ts-blank-space (~5 KB) + patched @jitl/quickjs-ng Sandbox Worker | T-020, T-008 | `REQ-AGT-02` `REQ-PERF-06` `REQ-SEC-05` | `packages/sandbox/src/runtime/**` |
-| [ ] `T-022` | WAIT | Wk 4 | Pure execute() + GenerateIntent spend firewall & 3 direct read helpers | T-021 | `REQ-AGT-01` `REQ-AGT-03` `REQ-SEC-05` | `packages/sandbox/src/firewall/**` |
-| [ ] `T-023` | WAIT | Wk 4 | Stateless AI provider adapters (ILLM, ITTS, IGenMedia) in packages/ai/src/providers | T-020 | `REQ-INT-04` | `packages/ai/src/providers/**` |
-| [ ] `T-024` | WAIT | Wk 2 | Drizzle Postgres schema (tenant assets, subscriptions, wallets, recipes, BIGINT->int53) | T-020 | `REQ-DATA-03` | `packages/db/src/schema/**` |
-| [ ] `T-025` | WAIT | Wk 3 | Single-statement PL/pgSQL atomic wallet & webhook functions (READ COMMITTED + FOR UPDATE) | T-024 | `REQ-PUB-03` `REQ-SEC-07` `REQ-DATA-03` | `packages/db/src/ledger/**`<br>`packages/db/sql/**` |
-| [ ] `T-026` | WAIT | Wk 5 | Hono edge middleware (default-deny auth, cookies, allowlist egress, OAuth PKCE & AES-GCM) | T-024 | `REQ-SEC-01` `REQ-SEC-02` `REQ-SEC-03` `REQ-SEC-06` `REQ-SEC-08` | `apps/edge-api/src/middleware/**`<br>`apps/edge-api/src/egress/**`<br>`apps/edge-api/src/auth/**` |
-| [ ] `T-027` | WAIT | Wk 6 | Direct R2 presigned uploads (CORP), LocalOnly->CloudBacked promotion & PNG/WebP logos | T-026, T-010 | `REQ-DATA-02` `REQ-SEC-03` | `apps/edge-api/src/routes/media.ts`<br>`apps/edge-api/src/routes/brand-kits.ts` |
-| [ ] `T-028` | WAIT | Wk 7 | Hosted Stripe Checkout redirect & HMAC-SHA256 idempotent webhook settlement | T-025, T-026 | `REQ-SEC-06` `REQ-SEC-07` `REQ-PUB-03` | `apps/edge-api/src/routes/billing.ts` |
-| [ ] `T-029` | WAIT | Wk 7 | Dual-HTML Vite entrypoints (studio.html strict COOP/COEP vs app.html, hard nav, no-cache) | T-026 | `REQ-SEC-04` | `apps/web/vite.config.ts`<br>`apps/web/studio.html`<br>`apps/web/app.html`<br>`apps/web/src/routes/**` |
-| [ ] `T-030` | WAIT | Wk 8 | Thin React 19 OKLCH UI shell & Canvas Timeline reading SAB Atomics (0 re-renders/s) | T-029, T-017, T-008 | `REQ-INT-01` `REQ-MED-02` `REQ-PERF-01` | `packages/ui/**`<br>`apps/web/src/features/timeline/**`<br>`apps/web/src/features/viewport/**` |
-| [ ] `T-031` | WAIT | Wk 10 | Transcript rough-cut UI, Public JSON Recipe (/r/:slug) & Brand Kit UI (Dev A/B assist) | T-030, T-019, T-027 | `REQ-SEM-02` `REQ-EXT-01` | `apps/web/src/features/transcript/**`<br>`apps/web/src/features/recipes/**` |
+| [ ] `T-021` | WAIT | Wk 3 | ts-blank-space (~5 KB) + patched @jitl/quickjs-ng Sandbox Worker | T-020, T-008 | `REQ-AGT-02` `REQ-PERF-06` `REQ-SEC-05` | `packages/sandbox/src/runtime/**`<br>`packages/sandbox/tests/runtime/**` |
+| [ ] `T-022` | WAIT | Wk 4 | Pure execute() + GenerateIntent spend firewall & 3 direct read helpers | T-021 | `REQ-AGT-01` `REQ-AGT-03` `REQ-SEC-05` | `packages/sandbox/src/firewall/**`<br>`packages/sandbox/tests/firewall/**` |
+| [ ] `T-023` | WAIT | Wk 4 | Stateless AI provider adapters (ILLM, ITTS, IGenMedia) in packages/ai/src/providers | T-020 | `REQ-INT-04` | `packages/ai/src/providers/**`<br>`packages/ai/tests/providers/**` |
+| [ ] `T-024` | WAIT | Wk 2 | Drizzle Postgres schema (tenant assets, subscriptions, wallets, recipes, BIGINT->int53) | T-020 | `REQ-DATA-03` | `packages/db/src/schema/**`<br>`packages/db/tests/schema/**` |
+| [ ] `T-025` | WAIT | Wk 3 | Single-statement PL/pgSQL atomic wallet & webhook functions (READ COMMITTED + FOR UPDATE) | T-024 | `REQ-PUB-03` `REQ-SEC-07` `REQ-DATA-03` | `packages/db/src/ledger/**`<br>`packages/db/sql/**`<br>`packages/db/tests/ledger/**` |
+| [ ] `T-026` | WAIT | Wk 5 | Hono edge middleware (default-deny auth, cookies, allowlist egress, OAuth PKCE & AES-GCM) | T-024 | `REQ-SEC-01` `REQ-SEC-02` `REQ-SEC-03` `REQ-SEC-06` `REQ-SEC-08` | `apps/edge-api/src/middleware/**`<br>`apps/edge-api/src/egress/**`<br>`apps/edge-api/src/auth/**`<br>`apps/edge-api/tests/security/**` |
+| [ ] `T-027` | WAIT | Wk 6 | Direct R2 presigned uploads (CORP), LocalOnly->CloudBacked promotion & PNG/WebP logos | T-026, T-010 | `REQ-DATA-02` `REQ-SEC-03` | `apps/edge-api/src/routes/media.ts`<br>`apps/edge-api/src/routes/brand-kits.ts`<br>`apps/edge-api/tests/routes/**` |
+| [ ] `T-028` | WAIT | Wk 7 | Hosted Stripe Checkout redirect & HMAC-SHA256 idempotent webhook settlement | T-025, T-026 | `REQ-SEC-06` `REQ-SEC-07` `REQ-PUB-03` | `apps/edge-api/src/routes/billing.ts`<br>`apps/edge-api/tests/routes/billing.test.ts` |
+| [ ] `T-029` | WAIT | Wk 7 | Dual-HTML Vite entrypoints (studio.html strict COOP/COEP vs app.html, hard nav, no-cache) | T-026 | `REQ-SEC-04` | `apps/web/vite.config.ts`<br>`apps/web/studio.html`<br>`apps/web/app.html`<br>`apps/web/src/routes/**`<br>`apps/web/tests/routes/**` |
+| [ ] `T-030` | WAIT | Wk 8 | Thin React 19 OKLCH UI shell & Canvas Timeline reading SAB Atomics (0 re-renders/s) | T-029, T-017, T-008 | `REQ-INT-01` `REQ-MED-02` `REQ-PERF-01` | `packages/ui/**`<br>`apps/web/src/features/timeline/**`<br>`apps/web/src/features/viewport/**`<br>`apps/web/tests/features/**` |
+| [ ] `T-031` | WAIT | Wk 10 | Transcript rough-cut UI, Public JSON Recipe (/r/:slug) & Brand Kit UI (Dev A/B assist) | T-030, T-019, T-027 | `REQ-SEM-02` `REQ-EXT-01` | `apps/web/src/features/transcript/**`<br>`apps/web/src/features/recipes/**`<br>`apps/web/tests/features/**` |
 | [ ] `T-032` | WAIT | Wk 11-12 | Visual Timeline Diff drawer & full Playwright E2E/Security CI proof (Dev A/B assist) | T-031, T-022, T-023, T-018, T-028 | `REQ-AGT-03` `REQ-PERF-01` `REQ-PERF-04` `REQ-PERF-05` `REQ-PERF-08` `REQ-SEC-01` `REQ-SEC-04` | `apps/web/src/features/diff/**`<br>`tests/**` |

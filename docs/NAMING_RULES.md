@@ -11,7 +11,7 @@ Consistent, self-documenting names prevent unit bugs (`studio`'s ms/sec and `px/
 | **Package / Crate dirs** | `kebab-case` matching workspace name | `crates/muejam-kernel`, `packages/media-engine`, `apps/edge-api` | `mediaEngine`, `Media_Engine` |
 | **TypeScript / TSX files** | `kebab-case.ts` / `kebab-case.tsx` | `timeline-canvas.tsx`, `quickjs-host.ts`, `blob-store.ts` | `TimelineCanvas.tsx`, `utils.ts` |
 | **Rust modules** | `snake_case.rs` | `time.rs`, `interval_index.rs`, `soft_knee.rs` | `TimeUtils.rs`, `helpers.rs` |
-| **Tests** | Sibling `*.test.ts` (TS), `#[cfg(test)]` or `tests/*.rs` (Rust), `tests/e2e/*.spec.ts` | `ripple.test.ts`, `tests/undo_proptest.rs`, `coop-isolation.spec.ts` | `test1.ts`, `misc.test.ts` |
+| **Tests** | Dedicated `<pkg>/tests/<module>/*.test.ts` (TS), `#[cfg(test)]` + `crates/<crate>/tests/*.rs` (Rust), root `tests/e2e/*.spec.ts` (E2E) — zero test files inside `src/` | `packages/media-engine/tests/capabilities/probes.test.ts`, `crates/muejam-kernel/tests/undo_proptest.rs`, `tests/e2e/coop-isolation.spec.ts` | `src/probes.test.ts`, `test1.ts`, `misc.test.ts` |
 | **ADRs & Docs** | `docs/adr/NNNN-kebab-title.md` · `UPPER_SNAKE_CASE.md` for top manuals | `0009-simd-avx2-lane.md`, `STYLE_GUIDE.md`, `NAMING_RULES.md` | `adr9.md`, `notes_final_v2.md` |
 
 ---
