@@ -2,6 +2,7 @@
 #![cfg_attr(not(test), deny(clippy::panic))]
 
 pub mod model;
+pub mod spatial;
 pub mod store;
 pub mod time;
 
@@ -14,6 +15,12 @@ pub use model::{
     SpatialTransform, SpatialTransformSpec, SpeedMultiplier, StoreError, TimelineConfig, Track,
     TrackId, TrackItem, TrackKind, VectorPayload, VideoPayload, VideoPayloadSpec,
     VisualGeneratorPayload,
+};
+pub use spatial::{
+    AffineMat3, CanvasDimensions, CanvasRect, EvaluatedSpatialPlan, MasterDimensions,
+    OrthogonalRotation, PixelAspectRatio, Point2D, SpatialError, bake_master_dimensions,
+    compute_fit_scale, evaluate_clip_spatial, evaluate_clip_spatial_with_caption_box,
+    evaluate_spatial_plan,
 };
 pub use store::TimelineSnapshot;
 pub use time::{

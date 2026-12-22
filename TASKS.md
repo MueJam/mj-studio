@@ -1,12 +1,12 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **9/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **10/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
-| **`core-rust`** | `core-rust` | 10 | **3** | 3 |
-| **`media-gpu`** | `media-gpu` | 9 | **0** | 5 |
+| **`core-rust`** | `core-rust` | 10 | **2** | 4 |
+| **`media-gpu`** | `media-gpu` | 9 | **1** | 5 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **2** | 1 |
 
 ---
@@ -21,7 +21,7 @@
 | [ ] `T-004` | **READY** | Wk 2 | Dirty-track flat sorted interval index & criterion benchmark | T-002 | `REQ-TIM-02` `REQ-PERF-03` | `crates/muejam-kernel/src/index.rs`<br>`crates/muejam-kernel/benches/**` |
 | [ ] `T-005` | WAIT | Wk 3 | Ordered magnetic-sequence ripple with Gap items & delete base case | T-003 | `REQ-TIM-04` | `crates/muejam-kernel/src/ripple.rs` |
 | [ ] `T-006` | WAIT | Wk 3 | Speed-exact content-locked anchors (Eq. 3) & orphan policy | T-005 | `REQ-TIM-04` `REQ-TIM-07` | `crates/muejam-kernel/src/anchor.rs` |
-| [ ] `T-007` | **READY** | Wk 3 | Proxy-invariant affine matrix (Eq. 2), tkhd/PAR bake & FitMode | T-002 | `REQ-TIM-05` | `crates/muejam-kernel/src/spatial.rs` |
+| [x] `T-007` | `PASS` | Wk 3 | Proxy-invariant affine matrix (Eq. 2), tkhd/PAR bake & FitMode | T-002 | `REQ-TIM-05` | `crates/muejam-kernel/src/spatial/**` |
 | [ ] `T-008` | WAIT | Wk 4 | Stage 1 deterministic Rust verifier (<10 ms) & 100k proptest + WASM cap | T-004, T-006, T-007 | `REQ-AGT-04` `REQ-TIM-03` | `crates/muejam-kernel/src/verifier.rs`<br>`crates/muejam-kernel/src/wasm.rs`<br>`crates/muejam-kernel/tests/**` |
 | [x] `T-009` | `PASS` | Wk 5 | Lazy crates/muejam-text WASM (HarfRust + Swash/MSDF + RGBA bitmap emoji) | T-001 | `REQ-MED-05` | `crates/muejam-text/**` |
 | [ ] `T-010` | WAIT | Wk 6 | Storage Worker OPFS WAL, LRU quota, IBlobStore & clip_id 409 rebase | T-008 | `REQ-DATA-01` `REQ-DATA-04` `REQ-DATA-05` `REQ-PERF-08` | `packages/storage/**` |
@@ -35,7 +35,7 @@
 | [x] `T-011` | `PASS` | Wk 1 | Startup browser capability probe & Section 7.2 fallback router | — | `REQ-INT-03` | `packages/media-engine/src/capabilities/**`<br>`packages/media-engine/tests/capabilities/**` |
 | [x] `T-012` | `PASS` | Wk 2 | Mediabunny VFR demuxer + throttled short-GOP proxy & peak mipmap writer | T-011 | `REQ-TIM-07` `REQ-MED-06` `REQ-MED-07` `REQ-PERF-02` | `packages/media-engine/src/ingest/**`<br>`packages/media-engine/tests/ingest/**` |
 | [x] `T-013` | `PASS` | Wk 3 | DPB-safe WebCodecs video decode & tiered GPUTexture cache | T-012 | `REQ-MED-03` `REQ-PERF-02` `REQ-PERF-05` | `packages/media-engine/src/decode/**`<br>`packages/media-engine/tests/decode/**` |
-| [ ] `T-014` | WAIT | Wk 5 | WebGPU WGSL compositor (Eq. 2 affine, optional HDR toggle, JFA+1, device.lost) | T-013, T-007, T-009 | `REQ-MED-04` `REQ-MED-05` `REQ-MED-08` `REQ-PERF-01` | `packages/media-engine/src/gpu/**`<br>`packages/media-engine/tests/gpu/**` |
+| [ ] `T-014` | **READY** | Wk 5 | WebGPU WGSL compositor (Eq. 2 affine, optional HDR toggle, JFA+1, device.lost) | T-013, T-007, T-009 | `REQ-MED-04` `REQ-MED-05` `REQ-MED-08` `REQ-PERF-01` | `packages/media-engine/src/gpu/**`<br>`packages/media-engine/tests/gpu/**` |
 | [x] `T-015` | `PASS` | Wk 5 | Chunked 2-4s audio decode (AudioData.close) & Eq. 4 soft-knee ducking | T-012 | `REQ-MED-03` `REQ-MED-06` `REQ-PERF-05` | `packages/media-engine/src/audio/dsp/**`<br>`packages/media-engine/tests/audio/dsp/**` |
 | [x] `T-016` | `PASS` | Wk 6 | Main-thread AudioContext + zero-alloc AudioWorklet stereo SAB ring & master clock | T-015 | `REQ-MED-01` `REQ-MED-02` | `packages/media-engine/src/audio/worklet/**`<br>`packages/media-engine/tests/audio/worklet/**` |
 | [ ] `T-017` | WAIT | Wk 7 | Audio-master video PTS slaving (+-15 ms) & constant-speed pitch-preserving playback | T-014, T-016 | `REQ-MED-02` `REQ-TIM-07` `REQ-PERF-01` | `packages/media-engine/src/playback/**`<br>`packages/media-engine/tests/playback/**` |

@@ -185,7 +185,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "3",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-002"
       ],
@@ -193,7 +193,7 @@
         "REQ-TIM-05"
       ],
       "owned_paths": [
-        "crates/muejam-kernel/src/spatial.rs"
+        "crates/muejam-kernel/src/spatial/**"
       ],
       "acceptance": [
         "Evaluates 3x3 M with +x right, +y down, CW +theta and off-canvas normalized coordinates",
@@ -201,8 +201,15 @@
         "Verified against analytical reference matrices"
       ],
       "verify_cmd": "cargo test -p muejam-kernel spatial && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo test -p muejam-kernel spatial (spatial_unit: 6, spatial_proptest: 2 => 8/8)",
+        "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p muejam-kernel --target wasm32-unknown-unknown -- -D warnings (0 warnings)",
+        "cargo test --workspace (45/45 Rust tests) && bun run check && bun run test (29 files, 217 tests)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent 01f61ae9; 0 blockers, 0 majors; 2 test-strengthening minors applied & re-verified)"
+      ]
     },
     {
       "id": "T-008",
