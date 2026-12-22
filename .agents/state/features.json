@@ -14,13 +14,13 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "1",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [],
       "req_ids": [
         "REQ-TIM-01"
       ],
       "owned_paths": [
-        "crates/muejam-kernel/src/time.rs"
+        "crates/muejam-kernel/src/time/**"
       ],
       "acceptance": [
         "Phi = 705_600_000 i64 exact integer conversions for 24/25/30/60/120, 23.976/29.97/59.94, 44.1/48/96/192 kHz, and 90 kHz PTS",
@@ -28,8 +28,15 @@
         "Unit + proptest round-trip tests pass with 0 clippy warnings"
       ],
       "verify_cmd": "cargo test -p muejam-kernel time && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo test -p muejam-kernel time (time_unit: 8/8, time_proptest: 6/6)",
+        "cargo clippy --workspace --all-targets -- -D warnings (0 warnings, 0 errors)",
+        "cargo test --workspace && bun run check && bun run test (29 files, 217 tests)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent 8bfc0424; 0 findings)"
+      ]
     },
     {
       "id": "T-002",
