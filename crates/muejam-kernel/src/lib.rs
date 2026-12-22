@@ -1,11 +1,22 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(not(test), deny(clippy::panic))]
 
+pub mod hash;
+pub mod history;
 pub mod model;
 pub mod spatial;
 pub mod store;
 pub mod time;
 
+pub use hash::{
+    DocHash, HashError, MAX_CBOR_BYTES, MAX_CBOR_DEPTH, MAX_CBOR_ITEMS, SCHEMA_VERSION,
+    WalEnvelope, canonical_snapshot_cbor, compute_cbor_blake3, compute_doc_hash,
+};
+pub use history::{
+    CommittedEntry, CommittedTransaction, HistoryError, KernelOp, MAX_OPS_PER_TRANSACTION,
+    MAX_UNDO_STEPS, TimelineHistory, Transaction, TransactionActor, TransactionId,
+    TransactionProvenance, apply_ops, apply_transaction,
+};
 pub use model::{
     AssetSha256, AudioGeneratorPayload, AudioPayload, AudioStemRole, CaptionGeneratorPayload,
     CaptionPayload, Clip, ClipId, ColorSpaceId, ContentAnchor, FitMode, GainLinear, Gap,

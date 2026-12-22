@@ -78,7 +78,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "2",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-002"
       ],
@@ -89,8 +89,8 @@
         "REQ-PERF-03"
       ],
       "owned_paths": [
-        "crates/muejam-kernel/src/history.rs",
-        "crates/muejam-kernel/src/hash.rs"
+        "crates/muejam-kernel/src/history/**",
+        "crates/muejam-kernel/src/hash/**"
       ],
       "acceptance": [
         "Local undo/redo restores prior immutable snapshot pointer in O(1) <= 0.2 ms @ N=10,000 (200-step ring)",
@@ -98,8 +98,15 @@
         "Transient live-drag mutations skip hashing/WAL until commit"
       ],
       "verify_cmd": "cargo test -p muejam-kernel history && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo test -p muejam-kernel history (history_unit: 5, history_cbor: 4, history_cbor_guards: 2, history_proptest: 1 => 12/12)",
+        "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p muejam-kernel --target wasm32-unknown-unknown -- -D warnings (0 warnings)",
+        "cargo test --workspace (57/57 Rust tests) && bun run check && bun run test (29 files, 217 tests)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent 701d5efc; 0 blockers, 0 majors; initial 5e762b95 major + minors resolved & re-verified)"
+      ]
     },
     {
       "id": "T-004",

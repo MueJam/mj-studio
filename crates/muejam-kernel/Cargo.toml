@@ -11,5 +11,8 @@ crate-type = ["cdylib", "rlib"]
 [lints]
 workspace = true
 
+[dependencies]
+blake3 = { version = "1", default-features = false, features = ["pure"] }
+
 [dev-dependencies]
 proptest = "1"
