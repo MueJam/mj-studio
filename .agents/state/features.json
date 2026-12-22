@@ -44,7 +44,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "1",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-001"
       ],
@@ -53,8 +53,8 @@
         "REQ-TIM-06"
       ],
       "owned_paths": [
-        "crates/muejam-kernel/src/model.rs",
-        "crates/muejam-kernel/src/store.rs"
+        "crates/muejam-kernel/src/model/**",
+        "crates/muejam-kernel/src/store/**"
       ],
       "acceptance": [
         "Discriminated MediaKind enum (Video|Image|Audio|Vector|Caption|Generator) rejects invalid track bindings",
@@ -62,8 +62,15 @@
         "Zero unsafe, zero unwrap in lib code, <= 60 LOC per fn"
       ],
       "verify_cmd": "cargo test -p muejam-kernel store && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo test -p muejam-kernel store (store_unit: 4, store_anchors: 4, store_bounds: 4, store_proptest: 1 => 13/13)",
+        "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p muejam-kernel --target wasm32-unknown-unknown -- -D warnings (0 warnings)",
+        "cargo test --workspace (37/37 Rust tests) && bun run check && bun run test (29 files, 217 tests)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent 69d07f01; 0 blockers, 0 majors; 3 minor polish items applied & re-verified)"
+      ]
     },
     {
       "id": "T-003",
