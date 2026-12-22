@@ -1,11 +1,11 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **7/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **8/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
-| **`core-rust`** | `core-rust` | 10 | **2** | 1 |
+| **`core-rust`** | `core-rust` | 10 | **1** | 2 |
 | **`media-gpu`** | `media-gpu` | 9 | **0** | 5 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **2** | 1 |
 
@@ -23,7 +23,7 @@
 | [ ] `T-006` | WAIT | Wk 3 | Speed-exact content-locked anchors (Eq. 3) & orphan policy | T-005 | `REQ-TIM-04` `REQ-TIM-07` | `crates/muejam-kernel/src/anchor.rs` |
 | [ ] `T-007` | WAIT | Wk 3 | Proxy-invariant affine matrix (Eq. 2), tkhd/PAR bake & FitMode | T-002 | `REQ-TIM-05` | `crates/muejam-kernel/src/spatial.rs` |
 | [ ] `T-008` | WAIT | Wk 4 | Stage 1 deterministic Rust verifier (<10 ms) & 100k proptest + WASM cap | T-004, T-006, T-007 | `REQ-AGT-04` `REQ-TIM-03` | `crates/muejam-kernel/src/verifier.rs`<br>`crates/muejam-kernel/src/wasm.rs`<br>`crates/muejam-kernel/tests/**` |
-| [ ] `T-009` | **READY** | Wk 5 | Lazy crates/muejam-text WASM (HarfRust + Swash/MSDF + RGBA bitmap emoji) | T-001 | `REQ-MED-05` | `crates/muejam-text/**` |
+| [x] `T-009` | `PASS` | Wk 5 | Lazy crates/muejam-text WASM (HarfRust + Swash/MSDF + RGBA bitmap emoji) | T-001 | `REQ-MED-05` | `crates/muejam-text/**` |
 | [ ] `T-010` | WAIT | Wk 6 | Storage Worker OPFS WAL, LRU quota, IBlobStore & clip_id 409 rebase | T-008 | `REQ-DATA-01` `REQ-DATA-04` `REQ-DATA-05` `REQ-PERF-08` | `packages/storage/**` |
 
 ---

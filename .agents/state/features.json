@@ -233,7 +233,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "5",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-001"
       ],
@@ -249,8 +249,16 @@
         "Compiled lazy WASM gzip size <= 500 KB with 0 clippy warnings"
       ],
       "verify_cmd": "cargo test -p muejam-text && cargo clippy -p muejam-text --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo test --workspace (muejam-kernel: 14/14, muejam-text: 10/10)",
+        "cargo clippy --workspace --all-targets -- -D warnings (0 warnings, 0 errors)",
+        "cargo clippy -p muejam-text --target wasm32-unknown-unknown -- -D warnings (0 warnings, 0 errors)",
+        "muejam_text.wasm release gzip: 462,205 bytes (451.4 KB <= 500 KB budget)",
+        "bun run check && bun run test (29 files, 217 tests) && bun run guard:test && bun run tasks --validate",
+        "fresh-context-verifier PASS (agent 51d606f9; 4 major + 3 minor findings fixed & re-verified, 0 remaining)"
+      ]
     },
     {
       "id": "T-010",

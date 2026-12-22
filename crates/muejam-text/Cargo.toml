@@ -10,3 +10,8 @@ crate-type = ["cdylib", "rlib"]
 
 [lints]
 workspace = true
+
+[dependencies]
+harfrust = { version = "0.16.2", default-features = false, features = ["std"] }
+swash = { version = "0.2.11", default-features = false, features = ["std", "scale"] }
+wasm-bindgen = "0.2"
