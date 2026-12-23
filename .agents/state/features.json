@@ -149,7 +149,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "3",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-003"
       ],
@@ -157,7 +157,7 @@
         "REQ-TIM-04"
       ],
       "owned_paths": [
-        "crates/muejam-kernel/src/ripple.rs"
+        "crates/muejam-kernel/src/ripple/**"
       ],
       "acceptance": [
         "Magnetic tracks pack ordered clip sequences preserving clip durations across deletes, trims, extends, and inserts",
@@ -165,8 +165,15 @@
         "Explicit Gap items supported with zero implicit gap ambiguity"
       ],
       "verify_cmd": "cargo test -p muejam-kernel ripple && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo test -p muejam-kernel ripple (ripple_unit: 5, ripple_guards: 6, ripple_proptest: 1 => 12/12)",
+        "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p muejam-kernel --target wasm32-unknown-unknown -- -D warnings (0 warnings)",
+        "cargo test --workspace (74/74 Rust tests) && bun run check && bun run test (29 files, 217 tests)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent a04ba33f; 0 blockers, 0 majors; 1 minor test-guard addition applied & re-verified)"
+      ]
     },
     {
       "id": "T-006",

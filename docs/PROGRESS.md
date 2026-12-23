@@ -98,3 +98,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `cargo fmt --check`, `cargo test -p muejam-kernel index` (`5/5`), `cargo test --workspace` (`62/62`), native & `wasm32` `cargo clippy -- -D warnings` (`0` warnings), `bun run check`, `bun run test` (`29` files / `217` tests), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`68eccb25`) `PASS` (4 minor polish items applied & re-verified).
 - **Ledger:** `12/32` `P0` tasks `PASS`.
 - **Next Unblocked:** `T-005` (`core-rust`); `T-014` (`media-gpu`); `T-023`, `T-024` (`app-edge`).
+
+### 2026-12-23 — Session 13 (`T-005` Ordered Magnetic-Sequence Ripple with Explicit `Gap` Items & Delete Base Case)
+- **Completed:** `T-005` (`PASS` — `crates/muejam-kernel/src/ripple/{mod,ops}.rs`, `tests/ripple_{unit,guards,proptest}.rs`) on `feat/t-005-magnetic-ripple`.
+- **Implementation:** Pure magnetic packer (`pack_magnetic_sequence`) + 6-op two-stage planner/applier (`DeleteItem` w/ `i=0` base case & explicit `Gap` preservation, `InsertAt`, `TrimOrExtendItem` w/ `source_in` preservation & pure slip, `MoveItem`, speed-exact `SplitItem` w/ `< 2^63` guard, `ReplaceClipWithGap`), zero-clone `replace_track_items_arc`, non-magnetic `Arc::ptr_eq` preservation, and `T-006`/`T-003` seams.
+- **Verification:** `cargo fmt --check`, `cargo test -p muejam-kernel ripple` (`12/12`), `cargo test --workspace` (`74/74`), native & `wasm32` `cargo clippy -- -D warnings` (`0` warnings), `bun run check`, `bun run test` (`29` files / `217` tests), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`a04ba33f`) `PASS` (1 minor test-guard addition applied & re-verified).
+- **Ledger:** `13/32` `P0` tasks `PASS` (`T-006` unlocked!).
+- **Next Unblocked:** `T-006` (`core-rust`); `T-014` (`media-gpu`); `T-023`, `T-024` (`app-edge`).

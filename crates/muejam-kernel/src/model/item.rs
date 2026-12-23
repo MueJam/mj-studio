@@ -115,6 +115,23 @@ impl Clip {
         })
     }
 
+    pub fn with_payload_and_timing(
+        &self,
+        payload: MediaPayload,
+        start_flicks: NonNegativeFlicks,
+        duration_flicks: DurationFlicks,
+    ) -> Result<Self, StoreError> {
+        let end_flicks = checked_end_flicks(start_flicks, duration_flicks)?;
+        Ok(Self {
+            clip_id: self.clip_id.clone(),
+            start_flicks,
+            duration_flicks,
+            end_flicks,
+            payload,
+            anchor: self.anchor.clone(),
+        })
+    }
+
     #[must_use]
     pub fn with_anchor(&self, anchor: Option<ContentAnchor>) -> Self {
         Self {
@@ -170,6 +187,20 @@ impl Gap {
     #[must_use]
     pub const fn end_flicks(&self) -> NonNegativeFlicks {
         self.end_flicks
+    }
+
+    pub fn with_timing(
+        &self,
+        start_flicks: NonNegativeFlicks,
+        duration_flicks: DurationFlicks,
+    ) -> Result<Self, StoreError> {
+        let end_flicks = checked_end_flicks(start_flicks, duration_flicks)?;
+        Ok(Self {
+            gap_id: self.gap_id.clone(),
+            start_flicks,
+            duration_flicks,
+            end_flicks,
+        })
     }
 }
 
@@ -231,6 +262,16 @@ impl TrackItem {
         match self {
             Self::Gap(g) => Some(g),
             Self::Clip(_) => None,
+        }
+    }
+
+    /// Returns a cloned item stamped at `start_flicks` with its exact `duration_flicks` preserved.
+    pub fn with_start_flicks(&self, start_flicks: NonNegativeFlicks) -> Result<Self, StoreError> {
+        match self {
+            Self::Clip(c) => Ok(Self::Clip(
+                c.with_timing(start_flicks, c.duration_flicks())?,
+            )),
+            Self::Gap(g) => Ok(Self::Gap(g.with_timing(start_flicks, g.duration_flicks())?)),
         }
     }
 }

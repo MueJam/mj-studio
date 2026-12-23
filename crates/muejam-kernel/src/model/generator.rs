@@ -9,7 +9,7 @@ use super::ids::{
 };
 use super::media::{
     AudioPayload, AudioStemRole, CaptionPayload, ImagePayload, MediaKind, TrackKind, VectorPayload,
-    VideoPayload,
+    VideoPayload, VideoPayloadSpec,
 };
 use super::transform::SpatialTransform;
 
@@ -214,6 +214,34 @@ impl MediaPayload {
         match self {
             Self::Video(v) => Some(v.source_in_flicks()),
             Self::Audio(a) => Some(a.source_in_flicks()),
+            Self::Image(_) | Self::Vector(_) | Self::Caption(_) | Self::Generator(_) => None,
+        }
+    }
+
+    /// Returns a cloned payload with updated `source_in_flicks` for time-based media (`Video`/`Audio`).
+    #[must_use]
+    pub fn with_source_in_flicks(&self, source_in_flicks: NonNegativeFlicks) -> Option<Self> {
+        match self {
+            Self::Video(v) => Some(Self::Video(VideoPayload::new(VideoPayloadSpec {
+                asset_sha256: v.asset_sha256().clone(),
+                master_width_px: v.master_width_px(),
+                master_height_px: v.master_height_px(),
+                color_space: v.color_space(),
+                source_in_flicks,
+                speed: v.speed(),
+                transform: *v.transform(),
+                has_embedded_audio: v.has_embedded_audio(),
+                gain_linear: v.gain_linear(),
+                audio_muted: v.audio_muted(),
+            }))),
+            Self::Audio(a) => Some(Self::Audio(AudioPayload::new(
+                a.asset_sha256().clone(),
+                a.sample_rate_hz(),
+                source_in_flicks,
+                a.speed(),
+                a.gain_linear(),
+                a.role(),
+            ))),
             Self::Image(_) | Self::Vector(_) | Self::Caption(_) | Self::Generator(_) => None,
         }
     }

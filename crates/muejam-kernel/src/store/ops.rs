@@ -311,6 +311,39 @@ impl TimelineSnapshot {
         self.rebuild_single_track(idx, new_items, next_rev)
     }
 
+    /// Zero-clone `Arc<[TrackItem]>` single-track replacement for pre-packed magnetic tracks (`T-005`).
+    pub(crate) fn replace_track_items_arc(
+        &self,
+        track_id: &TrackId,
+        new_items: Arc<[TrackItem]>,
+    ) -> Result<Self, StoreError> {
+        let (idx, old) = self.require_unlocked_track(track_id)?;
+        if old.kind() != TrackKind::Main {
+            return self.replace_track_items(track_id, new_items.to_vec());
+        }
+        validate_track_items(old.kind(), &new_items)?;
+        let next_rev = self.next_rev()?;
+        let new_track = Arc::new(Track::from_validated(
+            old.track_id().clone(),
+            old.kind(),
+            old.name_arc(),
+            old.muted(),
+            old.locked(),
+            next_rev,
+            new_items,
+        ));
+        let mut next_tracks: Vec<Arc<Track>> = self.tracks.iter().map(Arc::clone).collect();
+        next_tracks[idx] = new_track;
+        let total_items = validate_global_caps_and_ids(&next_tracks)?;
+        validate_all_anchors(&next_tracks, total_items)?;
+        Ok(Self::from_validated(
+            next_rev,
+            self.config,
+            Arc::from(next_tracks),
+            total_items,
+        ))
+    }
+
     /// Atomically replaces items on 1+ tracks in one `snapshot_rev` (downstream seam for `T-005`/`T-006`).
     pub fn replace_tracks_batch(
         &self,

@@ -5,6 +5,7 @@ pub mod hash;
 pub mod history;
 pub mod index;
 pub mod model;
+pub mod ripple;
 pub mod spatial;
 pub mod store;
 pub mod time;
@@ -31,6 +32,10 @@ pub use model::{
     SpatialTransform, SpatialTransformSpec, SpeedMultiplier, StoreError, TimelineConfig, Track,
     TrackId, TrackItem, TrackKind, VectorPayload, VideoPayload, VideoPayloadSpec,
     VisualGeneratorPayload,
+};
+pub use ripple::{
+    RippleEdit, RippleError, RipplePlan, SplitRecord, apply_ripple_edit, compile_ripple_op,
+    pack_magnetic_sequence, plan_ripple_edit,
 };
 pub use spatial::{
     AffineMat3, CanvasDimensions, CanvasRect, EvaluatedSpatialPlan, MasterDimensions,
