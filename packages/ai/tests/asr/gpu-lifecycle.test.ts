@@ -80,5 +80,8 @@ describe("AsrGpuLifecycle", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(onDeviceLost).toHaveBeenCalledWith({ reason: "unknown", message: "driver reset" });
+    expect(lifecycle.isDeviceActive).toBe(false);
+    await lifecycle.acquireDevice();
+    expect(gpu.adapter.requestDevice).toHaveBeenCalledTimes(2);
   });
 });

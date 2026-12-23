@@ -121,10 +121,11 @@ export class AsrModelCacheManager {
   public constructor(options: AsrModelCacheOptions) {
     this.store = options.store;
     this.allowedHosts = options.allowedHosts.map((host) => host.toLowerCase());
-    this.maxCacheBytes = Math.min(
-      options.maxCacheBytes ?? MAX_ASR_MODEL_CACHE_BYTES,
-      MAX_ASR_MODEL_CACHE_BYTES,
-    );
+    const requestedBytes = options.maxCacheBytes ?? MAX_ASR_MODEL_CACHE_BYTES;
+    if (!Number.isSafeInteger(requestedBytes) || requestedBytes <= 0) {
+      throw new RangeError(`maxCacheBytes must be a positive safe integer, got ${requestedBytes}.`);
+    }
+    this.maxCacheBytes = Math.min(requestedBytes, MAX_ASR_MODEL_CACHE_BYTES);
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.nowMs = options.nowMs ?? (() => Date.now());
   }
@@ -240,6 +241,7 @@ export class AsrModelCacheManager {
       validateModelDownloadUrl(response.url, this.allowedHosts);
     }
     if (!response.ok || response.body === null) {
+      await response.body?.cancel().catch(() => undefined);
       throw new AsrError(
         "MODEL_CACHE_IO_ERROR",
         `Model shard fetch failed with HTTP ${response.status}: ${url.pathname}`,

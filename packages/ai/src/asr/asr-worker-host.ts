@@ -22,6 +22,7 @@ import {
   type AsrTranscriptDocument,
   type IAsrAudioChunkProvider,
   type IParakeetBackend,
+  MAX_ASR_WINDOWS,
   MAX_ASR_WORDS,
 } from "./types";
 
@@ -80,7 +81,7 @@ function toAsrErrorPayload(err: unknown): {
   readonly message: string;
 } {
   if (err instanceof AsrError) {
-    return { code: err.code, message: err.message.slice(0, 1024) };
+    return { code: err.code, message: err.message.slice(0, 1024) || err.code };
   }
   const msg = err instanceof Error ? err.message : String(err);
   return { code: "WORKER_CRASHED", message: msg.length > 0 ? msg.slice(0, 1024) : "Unknown error" };
@@ -122,7 +123,8 @@ export class AsrWorkerHost {
         rawMessage !== null &&
         "requestId" in rawMessage &&
         typeof rawMessage.requestId === "string" &&
-        rawMessage.requestId.length > 0
+        rawMessage.requestId.length > 0 &&
+        rawMessage.requestId.length <= 128
           ? rawMessage.requestId
           : "unknown";
       this.emitError(reqId, new AsrError("WORKER_PROTOCOL_ERROR", parsed.error.message));
@@ -287,6 +289,9 @@ export class AsrWorkerHost {
     });
     const words: TranscriptWord[] = [];
     const stride = windowSamples - overlapSamples;
+    if (Math.ceil(req.totalSamples / stride) > MAX_ASR_WINDOWS) {
+      throw new AsrError("LIMIT_EXCEEDED", `ASR job exceeds ${MAX_ASR_WINDOWS} windows.`);
+    }
     let windowStart = 0;
     while (windowStart < req.totalSamples) {
       if (signal.aborted) {

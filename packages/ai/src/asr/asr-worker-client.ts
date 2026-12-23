@@ -66,6 +66,7 @@ export class AsrWorkerClient {
   private teardownDeadlineTimer: ReturnType<typeof setTimeout> | null = null;
   private activeTeardown: Promise<AsrTeardownMetrics> | null = null;
   private requestCounter = 0;
+  private inFlightOps = 0;
 
   public constructor(options: AsrWorkerClientOptions) {
     this.enableLocalAsr = options.enableLocalAsr;
@@ -89,27 +90,44 @@ export class AsrWorkerClient {
   }> {
     this.assertEnabled();
     await this.awaitActiveTeardown();
-    this.clearIdleTimer();
-    const payload = await this.sendRequest({
-      type: "load_model",
-      requestId: this.nextRequestId(),
-      manifest,
+    return this.runTracked(async () => {
+      const payload = await this.sendRequest({
+        type: "load_model",
+        requestId: this.nextRequestId(),
+        manifest,
+      });
+      if (payload.kind !== "load_model") {
+        throw new AsrError("WORKER_PROTOCOL_ERROR", `Unexpected payload kind: ${payload.kind}`);
+      }
+      return {
+        modelId: payload.modelId,
+        modelVersion: payload.modelVersion,
+        cachedBytes: payload.cachedBytes,
+      };
     });
-    if (payload.kind !== "load_model") {
-      throw new AsrError("WORKER_PROTOCOL_ERROR", `Unexpected payload kind: ${payload.kind}`);
+  }
+
+  /**
+   * Track a GPU-using operation; idle teardown is armed only once no load/transcribe remains
+   * in flight, so a fast `ASR_BUSY` rejection never tears down a concurrently running job.
+   */
+  private async runTracked<T>(operation: () => Promise<T>): Promise<T> {
+    this.clearIdleTimer();
+    this.inFlightOps += 1;
+    try {
+      return await operation();
+    } finally {
+      this.inFlightOps -= 1;
+      if (this.inFlightOps === 0) {
+        this.scheduleIdleTeardown();
+      }
     }
-    return {
-      modelId: payload.modelId,
-      modelVersion: payload.modelVersion,
-      cachedBytes: payload.cachedBytes,
-    };
   }
 
   /** Run a transcription job on Worker 7 and schedule bounded idle GPU teardown after completion. */
   public async transcribe(params: TranscribeJobParams): Promise<AsrTranscriptDocument> {
     this.assertEnabled();
     await this.awaitActiveTeardown();
-    this.clearIdleTimer();
     const request: AsrWorkerRequest = {
       type: "transcribe",
       requestId: this.nextRequestId(),
@@ -123,15 +141,13 @@ export class AsrWorkerClient {
       silenceMinDurationMs: params.silenceMinDurationMs ?? 200,
       ...(params.language !== undefined ? { language: params.language } : {}),
     };
-    try {
+    return this.runTracked(async () => {
       const payload = await this.sendRequest(request, params.onProgress);
       if (payload.kind !== "transcribe") {
         throw new AsrError("WORKER_PROTOCOL_ERROR", `Unexpected payload kind: ${payload.kind}`);
       }
       return brandTranscriptDocument(payload.document);
-    } finally {
-      this.scheduleIdleTeardown();
-    }
+    });
   }
 
   /** Cancel an in-flight job out-of-band without waiting for transcription completion. */

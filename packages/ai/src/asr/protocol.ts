@@ -28,7 +28,7 @@ export const AsrWorkerRequestSchema = z.discriminatedUnion("type", [
     assetSha256: z.string().regex(SHA256_HEX_RE),
     sourceRateHz: z.number().finite().min(MIN_SOURCE_SAMPLE_RATE_HZ).max(MAX_SOURCE_SAMPLE_RATE_HZ),
     totalSamples: z.number().int().nonnegative().safe(),
-    windowSec: z.number().finite().positive().max(120).default(DEFAULT_WINDOW_SEC),
+    windowSec: z.number().finite().min(1).max(120).default(DEFAULT_WINDOW_SEC),
     overlapSec: z.number().finite().nonnegative().max(30).default(DEFAULT_OVERLAP_SEC),
     silenceThresholdDb: z.number().finite().min(-120).max(0).default(DEFAULT_SILENCE_THRESHOLD_DB),
     silenceMinDurationMs: z

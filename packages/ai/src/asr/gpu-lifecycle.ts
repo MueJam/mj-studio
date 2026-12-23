@@ -96,6 +96,8 @@ export class AsrGpuLifecycle {
       if (this.device !== device || this.tearingDown || info.reason === "destroyed") {
         return;
       }
+      // Never hand out a lost device again; tracked buffers are still released on teardown.
+      this.device = null;
       this.onDeviceLost?.(info);
     });
   }
@@ -114,13 +116,17 @@ export class AsrGpuLifecycle {
       };
     }
     this.tearingDown = true;
-    await this.safeDisposeBackend(disposeBackend);
-    const destroyedBufferCount = this.destroyAllBuffers();
-    if (device !== null) {
-      this.device = null;
-      device.destroy();
+    let destroyedBufferCount = 0;
+    try {
+      await this.safeDisposeBackend(disposeBackend);
+      destroyedBufferCount = this.destroyAllBuffers();
+      if (device !== null) {
+        this.device = null;
+        device.destroy();
+      }
+    } finally {
+      this.tearingDown = false;
     }
-    this.tearingDown = false;
     return {
       destroyed: device !== null,
       destroyedBufferCount,

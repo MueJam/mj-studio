@@ -51,6 +51,12 @@ export const MAX_ASR_WORDS = 200_000;
 /** Maximum total silence spans emitted per ASR job (`Power of 10` bound). */
 export const MAX_SILENCE_SPANS = 50_000;
 
+/** Maximum transcription windows per ASR job (`Power of 10` loop bound). */
+export const MAX_ASR_WINDOWS = 100_000;
+
+/** Maximum characters per transcript word (matches `TranscriptWordSchema`). */
+export const MAX_WORD_TEXT_CHARS = 256;
+
 /** Maximum shards allowed in one model manifest (`Power of 10` bound). */
 export const MAX_MANIFEST_FILES = 32;
 
@@ -144,7 +150,7 @@ export type AsrModelManifest = z.infer<typeof AsrModelManifestSchema>;
 export const TranscriptWordSchema = z
   .object({
     wordId: z.string().min(1).max(128),
-    text: z.string().min(1).max(256),
+    text: z.string().min(1).max(MAX_WORD_TEXT_CHARS),
     startFlicks: z.number().int().nonnegative().safe(),
     endFlicks: z.number().int().positive().safe(),
     confidenceNorm: z.number().finite().min(0).max(1),

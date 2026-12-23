@@ -10,6 +10,7 @@ import {
   AsrError,
   MAX_ASR_WORDS,
   MAX_SOURCE_SAMPLE_RATE_HZ,
+  MAX_WORD_TEXT_CHARS,
   MIN_SOURCE_SAMPLE_RATE_HZ,
   type RawAsrWord,
 } from "./types";
@@ -140,7 +141,7 @@ function toTranscriptWord(
   const confidenceNorm = Math.min(1, Math.max(0, raw.confidenceNorm));
   const base: TranscriptWord = {
     wordId: `w_${wordIndex}`,
-    text: raw.text.trim(),
+    text: raw.text.trim().slice(0, MAX_WORD_TEXT_CHARS),
     startFlicks: nonNegativeFlicks(bounds.start),
     endFlicks: nonNegativeFlicks(bounds.end),
     confidenceNorm,
