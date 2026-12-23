@@ -609,7 +609,7 @@
       "track": "media-gpu",
       "tier": "P0",
       "week": "9",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-010",
         "T-015"
@@ -628,8 +628,14 @@
         "Maps word timestamps bijectively to exact Flicks [t_a, t_b) (MAE <= 40 ms) within <= 1.5 GiB OPFS model cache"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/ai/tests/asr",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (386 Biome files, 0 issues; turbo typecheck 10/10 PASS)",
+        "bun run test -- packages/ai/tests/asr (8 files, 59/59 tests: worker, idle teardown, teardown-order, concurrency, download hardening, gpu-lifecycle, model-cache, timestamp-align)",
+        "bun run test -- --maxWorkers=1 packages/ai/tests (14 files, 85/85 tests) and full repo bun run test -- --maxWorkers=1 (105 files, 591/591 tests)",
+        "CARGO_TARGET_DIR=<ASCII> bun run rust:check + bun run rust:test PASS (fmt + clippy -D warnings 0 warnings; workspace tests 119/119; no Rust files changed)",
+        "fresh-context-verifier PASS on 6de13c2 (0 blockers, 0 majors; acceptance 3/3; 5 audit rounds incl. repros for teardown/client-epoch/host-gate/reload-dispose races; deferred minors: silence-span drift, 192 kHz anti-alias, orphan temp accounting/concrete OPFS store, fake OPFS lock/multi-tab tests, handleStatus busy during pending dispose)"
+      ]
     },
     {
       "id": "T-020",

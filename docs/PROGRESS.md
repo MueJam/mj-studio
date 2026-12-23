@@ -214,3 +214,11 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `bun run check`, `bun run test -- --maxWorkers=1 packages/media-engine/tests/export packages/ui/tests apps/web/tests/features apps/web/tests/routes`, full `bun run test -- --maxWorkers=1` (`92/92`, `519/519` pre-merge), `cargo fmt/clippy/test` (`119/119`), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`069851bc`) `PASS` (+ 4 minor polish items applied in `7640920`).
 - **Ledger:** `28/32` `P0` tasks `PASS` (`T-019`, `T-027` remaining unblocked; `T-031` awaits `T-019` & `T-027`; `T-032` awaits `T-031`).
 - **Next Unblocked:** `T-019` (WebGPU ASR), `T-027` (R2 presign/sync API).
+
+### 2026-12-23 — Session 29 (`T-019` Isolated Parakeet TDT 0.6B WebGPU ASR Worker)
+- **Completed:** `T-019` (`PASS` — `packages/ai/src/asr/**`, `packages/ai/tests/asr/**`).
+- **Implementation:** Dedicated Worker 7 RPC client/host (`attachAsrWorkerScope`, epoch-gated synchronous registration, host teardown gate, `BackendDisposeTracker`), `AsrGpuLifecycle` (`device.destroy()` + tracked buffer teardown, `<= 2 s` with `200 ms` margin + `100 ms` bounded steps), streaming FIPS 180-4 SHA-256 + `<= 1.5 GiB` shared-store-serialized model cache (`.tmp-` namespace, LRU, abort rollback), Hann-windowed sinc 16 kHz resampler + bijective Flicks word alignment, streaming silence detector, protocol/schema sanitization.
+- **Verification:** `bun run check` (386 files, 10/10 tsc), `bun run test -- packages/ai/tests/asr` (8 files, 59/59), full `bun run test -- --maxWorkers=1` (105 files, 591/591), `rust:check` + `rust:test` (119/119), `guard:test`, `tasks --validate`, and fresh-context verifier `PASS` on `6de13c2` after 5 audit rounds (0 blockers/majors).
+- **Notes:** Deferred minors for `T-031`/`T-032`: concrete async OPFS store with orphan temp accounting + cross-tab Web Locks, silence-span drift on long non-integer-stride audio, 192 kHz anti-alias tap scaling, fake OPFS lock test, `handleStatus` busy during pending dispose. No concrete browser worker bootstrap/Parakeet backend yet.
+- **Ledger:** `29/32` `P0` tasks `PASS` (`T-031` dependency `T-019` satisfied; still awaits `T-027`).
+- **Next Unblocked:** `T-027` (R2 presign/sync API).

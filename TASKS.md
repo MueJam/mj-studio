@@ -1,12 +1,12 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **28/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **29/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 10 | **0** | 10 |
-| **`media-gpu`** | `media-gpu` | 9 | **1** | 8 |
+| **`media-gpu`** | `media-gpu` | 9 | **0** | 9 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **1** | 10 |
 
 ---
@@ -40,7 +40,7 @@
 | [x] `T-016` | `PASS` | Wk 6 | Main-thread AudioContext + zero-alloc AudioWorklet stereo SAB ring & master clock | T-015 | `REQ-MED-01` `REQ-MED-02` | `packages/media-engine/src/audio/worklet/**`<br>`packages/media-engine/tests/audio/worklet/**` |
 | [x] `T-017` | `PASS` | Wk 7 | Audio-master video PTS slaving (+-15 ms) & constant-speed pitch-preserving playback | T-014, T-016 | `REQ-MED-02` `REQ-TIM-07` `REQ-PERF-01` | `packages/media-engine/src/playback/**`<br>`packages/media-engine/tests/playback/**` |
 | [x] `T-018` | `PASS` | Wk 8 | Hardware export (encodeQueueSize backpressure, 2-pass BS.1770-4, OPFS stream) | T-017, T-010 | `REQ-MED-06` `REQ-MED-07` `REQ-PERF-04` | `packages/media-engine/src/export/**`<br>`packages/media-engine/tests/export/**` |
-| [ ] `T-019` | **READY** | Wk 9 | Isolated Parakeet TDT 0.6B WebGPU ASR Worker (<=2s teardown, <=1.5 GiB cache) | T-010, T-015 | `REQ-SEM-01` `REQ-PERF-07` | `packages/ai/src/asr/**`<br>`packages/ai/tests/asr/**` |
+| [x] `T-019` | `PASS` | Wk 9 | Isolated Parakeet TDT 0.6B WebGPU ASR Worker (<=2s teardown, <=1.5 GiB cache) | T-010, T-015 | `REQ-SEM-01` `REQ-PERF-07` | `packages/ai/src/asr/**`<br>`packages/ai/tests/asr/**` |
 
 ---
 
