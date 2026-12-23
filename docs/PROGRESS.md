@@ -139,3 +139,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `bun run check` (`136` Biome files, `0` errors, `10/10` Turbo `tsc`), `bun run test -- --maxWorkers=1 packages/db/tests/ledger` (`3/3` files, `8/8` tests), `bun run guard:test`, `bun run tasks --validate`, prior audit `77dabf26` fixed, and re-verifier `f5b753ce` `PASS`.
 - **Ledger:** `18/32` `P0` tasks `PASS` (`T-026` unlocked).
 - **Next Unblocked:** `T-006` (`core-rust`); `T-026` (`app-edge`).
+
+### 2026-12-23 - Session 19 (T-026 Hono Edge Middleware, Default-Deny Auth, Allowlisted Egress & OAuth PKCE/AES-GCM)
+- **Completed:** T-026 (PASS - pps/edge-api/src/{auth,egress,middleware}/**, pps/edge-api/tests/security/**, pps/edge-api/{package.json,tsconfig.json,src/index.ts}, .env.example, un.lock) on eat/t-026-edge-security.
+- **Implementation:** Web-standard crypto vault (1:iv:tag:ct AES-256-GCM + AAD), strict cookie/duplicate rejection, HMAC access (<=15m) + canonical rotating refresh sessions (hash-matched revoke + replay revocation via Drizzle sessions), PKCE S256 OAuth with APP_ORIGIN-pinned redirects/encrypted state, exact-host HTTPS egress (edirect: manual, literal-IP block, size/MIME caps, body cancellation), canonical decoded-path guard, default-deny auth with solely GET /api/recipes/:slug public + opt-in routes, CSRF origin guard, /api/* 256 KiB cap with reconstructed Request bodies, recursive owner_id == auth.sub guard, and T-029 HTML COOP/COEP/CSP seam.
+- **Verification:** un run check (Biome 212 files, 10/10 tsc), un run test -- apps/edge-api/tests/security (12 files, 58 tests), un run test -- --maxWorkers=1 (60 files, 351 tests), un run rust:check + un run rust:test, un run guard:test, un run tasks --validate, and fresh-context verifier ses_d5cd2133cffeiueoA2e0NTie2T PASS (1 blocker + 2 majors + 3 minors fixed & re-verified, 0 remaining).
+- **Ledger:** 19/32 P0 tasks PASS.
+- **Next Unblocked:** T-006 (core-rust); T-027 awaits T-010; T-028/T-029 unlocked (T-026 complete).

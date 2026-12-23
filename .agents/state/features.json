@@ -798,7 +798,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "5",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-024"
       ],
@@ -821,8 +821,15 @@
         "Stock egress allows strictly allowlisted HTTPS hostnames with literal-IP block and redirect: 'manual'"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/security",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (Biome 212 files, 0 errors; Turbo tsc 10/10 packages)",
+        "bun run test -- apps/edge-api/tests/security (12 files, 58/58 tests)",
+        "bun run test -- --maxWorkers=1 (60 files, 351/351 tests)",
+        "bun run rust:check && bun run rust:test (PASS; unchanged workspace)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier ses_d5cd2133cffeiueoA2e0NTie2T PASS after resolving 1 blocker + 2 majors + 3 minors (re-verified 0 findings)"
+      ]
     },
     {
       "id": "T-027",

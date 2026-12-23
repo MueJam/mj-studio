@@ -1,0 +1,80 @@
+import type { Context, MiddlewareHandler } from "hono";
+import { randomBase64Url } from "../auth/crypto";
+import { jsonError } from "./http-errors";
+import { type EdgeEnv, getCanonicalPath } from "./types";
+
+export const HTML_CACHE_CONTROL = "private, no-cache";
+export const HTML_NONCE_BYTES = 16;
+const NONCE_PATTERN = /^[A-Za-z0-9+/=_-]+$/;
+
+export type HtmlFallback = "studio" | "app";
+
+export interface HtmlSecurityHeadersOptions {
+  readonly generateNonce?: () => string;
+}
+
+export function resolveHtmlFallback(pathname: string): HtmlFallback | null {
+  if (pathname === "/studio" || pathname.startsWith("/studio/")) return "studio";
+  if (
+    pathname === "/auth" ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/billing" ||
+    pathname.startsWith("/billing/")
+  ) {
+    return "app";
+  }
+  return null;
+}
+
+export function createHtmlSecurityHeaders(
+  options: HtmlSecurityHeadersOptions = {},
+): MiddlewareHandler<EdgeEnv> {
+  const generateNonce = options.generateNonce ?? (() => randomBase64Url(HTML_NONCE_BYTES));
+  return async (c, next) => {
+    const pathname = getCanonicalPath(c);
+    if (pathname === null) return jsonError(400, "invalid_path", "Request path is invalid.");
+    const fallback = resolveHtmlFallback(pathname);
+    if (fallback === null) {
+      await next();
+      return undefined;
+    }
+    const nonce = generateNonce();
+    if (!NONCE_PATTERN.test(nonce)) {
+      throw new Error("Generated CSP nonce is invalid.");
+    }
+    c.set("cspNonce", nonce);
+    applyHtmlHeaders(c, fallback, nonce);
+    await next();
+    return undefined;
+  };
+}
+
+function applyHtmlHeaders(c: Context<EdgeEnv>, fallback: HtmlFallback, nonce: string): void {
+  c.header("Content-Security-Policy", buildCsp(nonce));
+  c.header("Cache-Control", HTML_CACHE_CONTROL);
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("Referrer-Policy", "no-referrer");
+  if (fallback === "studio") {
+    c.header("Cross-Origin-Opener-Policy", "same-origin");
+    c.header("Cross-Origin-Embedder-Policy", "require-corp");
+    c.header("Cross-Origin-Resource-Policy", "same-origin");
+    return;
+  }
+  c.header("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+}
+
+export function buildCsp(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}'`,
+    `style-src 'self' 'nonce-${nonce}'`,
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+  ].join("; ");
+}
