@@ -105,3 +105,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `cargo fmt --check`, `cargo test -p muejam-kernel ripple` (`12/12`), `cargo test --workspace` (`74/74`), native & `wasm32` `cargo clippy -- -D warnings` (`0` warnings), `bun run check`, `bun run test` (`29` files / `217` tests), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`a04ba33f`) `PASS` (1 minor test-guard addition applied & re-verified).
 - **Ledger:** `13/32` `P0` tasks `PASS` (`T-006` unlocked!).
 - **Next Unblocked:** `T-006` (`core-rust`); `T-014` (`media-gpu`); `T-023`, `T-024` (`app-edge`).
+
+### 2026-12-23 — Session 14 (`T-023` Stateless AI Provider Adapters & Model Router)
+- **Completed:** `T-023` (`PASS` — `packages/ai/package.json`, `bun.lock`, `packages/ai/src/providers/**`, `packages/ai/tests/providers/**`) on `feat/t-023-ai-providers` (cut cleanly from `main`).
+- **Implementation:** Narrow SOLID `ILLMProvider`/`ITTSProvider`/`IGenMediaProvider`, exact-pinned `zod@3.24.4`, zero hardcoded vendor model IDs, `ModelRouter` (`5`/mo Free `llm`-only `fast` gate + scoped `JSON.stringify` allowlist), thin Web-standard HTTP adapters (Anthropic top-level `system` + OpenAI-compat, TTS param-stripped MIME & 0-byte guard, GenMedia `submitJob` idempotency guard & redacted errors), hardened full-lifecycle `timeoutMs` + bounded prefix snippet reader + `Retry-After` fail-fast, and deterministic mock adapters.
+- **Verification:** `bun run check` (`132` Biome files, `10/10` Turbo `tsc`), `bun run test -- packages/ai/tests/providers` (`6/6` files, `26/26` tests), `bun run guard:test`, `bun run tasks --validate`, prior audit `0edd0387` (`2` major + `5` minor all fixed), and re-verifier `7c65e635` `PASS` (`0` blockers, `0` majors; `2` tiny optional minor notes).
+- **Ledger:** `14/32` `P0` tasks `PASS` on this branch (`T-014`/`T-017` are on separate local `media-gpu` branches).
+- **Next Unblocked:** `T-006` (`core-rust`); `T-014` (`media-gpu` on `main`); `T-024` (`app-edge`).
