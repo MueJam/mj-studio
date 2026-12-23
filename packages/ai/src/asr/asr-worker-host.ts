@@ -5,7 +5,8 @@ import {
   type TranscriptWord,
 } from "@muejam/sdk";
 import { buildTranscriptDocument } from "./asr-document";
-import { settleAllWithin, settleWithin } from "./async-timeout";
+import { settleAllWithin } from "./async-timeout";
+import { BackendDisposeTracker } from "./backend-dispose-tracker";
 import type { AsrGpuLifecycle } from "./gpu-lifecycle";
 import type { AsrModelCacheManager } from "./model-cache";
 import {
@@ -28,7 +29,7 @@ import {
   MAX_ASR_WORDS,
 } from "./types";
 import { computeWindowBounds, sliceCore16kHz, type WindowBounds } from "./window-slicing";
-import { assertNotAborted, toAsrErrorPayload } from "./worker-errors";
+import { assertNotAborted, extractRequestId, toAsrErrorPayload } from "./worker-errors";
 
 /** Options configuring `AsrWorkerHost` inside dedicated Worker 7. */
 export interface AsrWorkerHostOptions {
@@ -55,6 +56,7 @@ export class AsrWorkerHost {
   private readonly backend: IParakeetBackend;
   private readonly audioProvider: IAsrAudioChunkProvider;
   private readonly postResponse: (response: AsrWorkerResponse) => void;
+  private readonly backendDispose: BackendDisposeTracker;
 
   private loadedManifest: AsrModelManifest | null = null;
   private activeJobId: string | null = null;
@@ -71,22 +73,17 @@ export class AsrWorkerHost {
     this.backend = options.backend;
     this.audioProvider = options.audioProvider;
     this.postResponse = options.postResponse;
+    this.backendDispose = new BackendDisposeTracker(options.backend);
   }
 
   /** Validate and handle an incoming Worker 7 RPC message. */
   public async handleMessage(rawMessage: unknown): Promise<void> {
     const parsed = AsrWorkerRequestSchema.safeParse(rawMessage);
     if (!parsed.success) {
-      const reqId =
-        typeof rawMessage === "object" &&
-        rawMessage !== null &&
-        "requestId" in rawMessage &&
-        typeof rawMessage.requestId === "string" &&
-        rawMessage.requestId.length > 0 &&
-        rawMessage.requestId.length <= 128
-          ? rawMessage.requestId
-          : "unknown";
-      this.emitError(reqId, new AsrError("WORKER_PROTOCOL_ERROR", parsed.error.message));
+      this.emitError(
+        extractRequestId(rawMessage),
+        new AsrError("WORKER_PROTOCOL_ERROR", parsed.error.message),
+      );
       return;
     }
     const req = parsed.data;
@@ -141,7 +138,7 @@ export class AsrWorkerHost {
       );
       await this.settleActiveOperations();
       const metrics: AsrTeardownMetrics = await this.gpuLifecycle.teardown(() =>
-        this.backend.dispose(),
+        this.backendDispose.dispose(),
       );
       this.loadedManifest = null;
       this.emitOk(requestId, { kind: "teardown", metrics });
@@ -198,6 +195,7 @@ export class AsrWorkerHost {
       if (this.activeLoadPromise !== null) {
         throw new AsrError("ASR_BUSY", "Cannot load model while another model load is active.");
       }
+      this.backendDispose.assertIdle();
       const abort = new AbortController();
       this.activeLoadAbort = abort;
       const run = this.executeLoadModel(requestId, manifest, abort.signal)
@@ -227,10 +225,7 @@ export class AsrWorkerHost {
     const device = await this.gpuLifecycle.acquireDevice();
     assertNotAborted(signal, "Model load aborted.");
     if (this.loadedManifest !== null) {
-      const disposed = await settleWithin(
-        Promise.resolve().then(() => this.backend.dispose()),
-        ASR_TEARDOWN_STEP_TIMEOUT_MS,
-      );
+      const disposed = await this.backendDispose.disposeBounded();
       this.loadedManifest = null;
       assertNotAborted(signal, "Model load aborted.");
       if (!disposed) {

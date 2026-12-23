@@ -206,6 +206,7 @@ describe("AsrWorkerClient & AsrWorkerHost teardown ordering", () => {
     await client.loadModel(MANIFEST);
     expect(session).toBe(1);
     await expect(client.loadModel(MANIFEST)).rejects.toMatchObject({ code: "ASR_BUSY" });
+    await expect(client.loadModel(MANIFEST)).rejects.toMatchObject({ code: "ASR_BUSY" });
     expect(loadCalls).toBe(1);
     expect(disposeCalls).toBe(1);
     releaseDispose();
@@ -214,6 +215,10 @@ describe("AsrWorkerClient & AsrWorkerHost teardown ordering", () => {
     await expect(client.transcribe({ ...TRANSCRIBE_BASE })).rejects.toMatchObject({
       code: "MODEL_NOT_LOADED",
     });
+    const reloaded = await client.loadModel(MANIFEST);
+    expect(reloaded.modelId).toBe(MANIFEST.modelId);
+    expect(session).toBe(1);
+    expect(loadCalls).toBe(2);
     const metrics = await client.teardownNow();
     expect(metrics).toMatchObject({ destroyed: true, retainedBufferCount: 0 });
     expect(gpuLifecycle.retainedBufferCount).toBe(0);

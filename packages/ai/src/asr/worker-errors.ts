@@ -12,6 +12,21 @@ export function toAsrErrorPayload(err: unknown): {
   return { code: "WORKER_CRASHED", message: msg.length > 0 ? msg.slice(0, 1024) : "Unknown error" };
 }
 
+/** Safely echo a bounded requestId from an invalid Worker 7 message, or `"unknown"`. */
+export function extractRequestId(rawMessage: unknown): string {
+  if (
+    typeof rawMessage === "object" &&
+    rawMessage !== null &&
+    "requestId" in rawMessage &&
+    typeof rawMessage.requestId === "string" &&
+    rawMessage.requestId.length > 0 &&
+    rawMessage.requestId.length <= 128
+  ) {
+    return rawMessage.requestId;
+  }
+  return "unknown";
+}
+
 /** Throw `ASR_ABORTED` when an in-flight operation's signal has been aborted. */
 export function assertNotAborted(signal: AbortSignal, message: string): void {
   if (signal.aborted) {
