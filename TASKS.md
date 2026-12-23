@@ -1,13 +1,13 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **18/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **19/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 10 | **1** | 7 |
 | **`media-gpu`** | `media-gpu` | 9 | **0** | 7 |
-| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **1** | 4 |
+| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **2** | 5 |
 
 ---
 
@@ -54,10 +54,10 @@
 | [x] `T-023` | `PASS` | Wk 4 | Stateless AI provider adapters (ILLM, ITTS, IGenMedia) in packages/ai/src/providers | T-020 | `REQ-INT-04` | `packages/ai/src/providers/**`<br>`packages/ai/tests/providers/**` |
 | [x] `T-024` | `PASS` | Wk 2 | Drizzle Postgres schema (tenant assets, subscriptions, wallets, recipes, BIGINT->int53) | T-020 | `REQ-DATA-03` | `packages/db/src/schema/**`<br>`packages/db/tests/schema/**` |
 | [x] `T-025` | `PASS` | Wk 3 | Single-statement PL/pgSQL atomic wallet & webhook functions (READ COMMITTED + FOR UPDATE) | T-024 | `REQ-PUB-03` `REQ-SEC-07` `REQ-DATA-03` | `packages/db/src/ledger/**`<br>`packages/db/sql/**`<br>`packages/db/tests/ledger/**` |
-| [ ] `T-026` | **READY** | Wk 5 | Hono edge middleware (default-deny auth, cookies, allowlist egress, OAuth PKCE & AES-GCM) | T-024 | `REQ-SEC-01` `REQ-SEC-02` `REQ-SEC-03` `REQ-SEC-06` `REQ-SEC-08` | `apps/edge-api/src/middleware/**`<br>`apps/edge-api/src/egress/**`<br>`apps/edge-api/src/auth/**`<br>`apps/edge-api/tests/security/**` |
+| [x] `T-026` | `PASS` | Wk 5 | Hono edge middleware (default-deny auth, cookies, allowlist egress, OAuth PKCE & AES-GCM) | T-024 | `REQ-SEC-01` `REQ-SEC-02` `REQ-SEC-03` `REQ-SEC-06` `REQ-SEC-08` | `apps/edge-api/src/middleware/**`<br>`apps/edge-api/src/egress/**`<br>`apps/edge-api/src/auth/**`<br>`apps/edge-api/tests/security/**` |
 | [ ] `T-027` | WAIT | Wk 6 | Direct R2 presigned uploads (CORP), LocalOnly->CloudBacked promotion & PNG/WebP logos | T-026, T-010 | `REQ-DATA-02` `REQ-SEC-03` | `apps/edge-api/src/routes/media.ts`<br>`apps/edge-api/src/routes/brand-kits.ts`<br>`apps/edge-api/tests/routes/**` |
-| [ ] `T-028` | WAIT | Wk 7 | Hosted Stripe Checkout redirect & HMAC-SHA256 idempotent webhook settlement | T-025, T-026 | `REQ-SEC-06` `REQ-SEC-07` `REQ-PUB-03` | `apps/edge-api/src/routes/billing.ts`<br>`apps/edge-api/tests/routes/billing.test.ts` |
-| [ ] `T-029` | WAIT | Wk 7 | Dual-HTML Vite entrypoints (studio.html strict COOP/COEP vs app.html, hard nav, no-cache) | T-026 | `REQ-SEC-04` | `apps/web/vite.config.ts`<br>`apps/web/studio.html`<br>`apps/web/app.html`<br>`apps/web/src/routes/**`<br>`apps/web/tests/routes/**` |
+| [ ] `T-028` | **READY** | Wk 7 | Hosted Stripe Checkout redirect & HMAC-SHA256 idempotent webhook settlement | T-025, T-026 | `REQ-SEC-06` `REQ-SEC-07` `REQ-PUB-03` | `apps/edge-api/src/routes/billing.ts`<br>`apps/edge-api/tests/routes/billing.test.ts` |
+| [ ] `T-029` | **READY** | Wk 7 | Dual-HTML Vite entrypoints (studio.html strict COOP/COEP vs app.html, hard nav, no-cache) | T-026 | `REQ-SEC-04` | `apps/web/vite.config.ts`<br>`apps/web/studio.html`<br>`apps/web/app.html`<br>`apps/web/src/routes/**`<br>`apps/web/tests/routes/**` |
 | [ ] `T-030` | WAIT | Wk 8 | Thin React 19 OKLCH UI shell & Canvas Timeline reading SAB Atomics (0 re-renders/s) | T-029, T-017, T-008 | `REQ-INT-01` `REQ-MED-02` `REQ-PERF-01` | `packages/ui/**`<br>`apps/web/src/features/timeline/**`<br>`apps/web/src/features/viewport/**`<br>`apps/web/tests/features/**` |
 | [ ] `T-031` | WAIT | Wk 10 | Transcript rough-cut UI, Public JSON Recipe (/r/:slug) & Brand Kit UI (Dev A/B assist) | T-030, T-019, T-027 | `REQ-SEM-02` `REQ-EXT-01` | `apps/web/src/features/transcript/**`<br>`apps/web/src/features/recipes/**`<br>`apps/web/tests/features/**` |
 | [ ] `T-032` | WAIT | Wk 11-12 | Visual Timeline Diff drawer & full Playwright E2E/Security CI proof (Dev A/B assist) | T-031, T-022, T-023, T-018, T-028 | `REQ-AGT-03` `REQ-PERF-01` `REQ-PERF-04` `REQ-PERF-05` `REQ-PERF-08` `REQ-SEC-01` `REQ-SEC-04` | `apps/web/src/features/diff/**`<br>`tests/**` |
