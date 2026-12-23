@@ -112,3 +112,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `bun run check` (`126` Biome files, `10/10` Turbo `tsc`), `bun run test -- packages/media-engine/tests/gpu` (`3/3` files, `16/16` tests), `seek-benchmark-audit` (`3/3`), `bun run guard:test`, `bun run tasks --validate`, initial verifier `9ebf26a9` (`4` blockers + `4` majors + `3` minors all fixed), and re-verifier `cd396f32` `PASS` (3 tiny polish items applied & re-verified).
 - **Ledger:** `14/32` `P0` tasks `PASS` (`T-017` unlocked!).
 - **Next Unblocked:** `T-006` (`core-rust`); `T-017` (`media-gpu`); `T-023`, `T-024` (`app-edge`).
+
+### 2026-12-23 — Session 15 (`T-017` Audio-Master PTS Slaving & Constant-Speed Pitch-Preserving Playback)
+- **Completed:** `T-017` (`PASS` — `packages/media-engine/src/playback/**`, `packages/media-engine/tests/playback/**`, `src/index.ts`) on `feat/t-017-av-sync-playback`.
+- **Implementation:** Timeline-space `±15 ms` PTS slaver matching Rust `T-002` `[0.0625, 64.0]` speed bounds, zero-alloc stereo-linked periodic-Hann WSOLA (`[0.125, 16.0]` audible range w/ unwindowed `prevNaturalMid`, bit-exact `1.0x` bypass, muting outside range), epoch-safe `AudioStreamPump` separating `sourceReadFrame`/`sabOutputFrame` w/ exact `exactDeliveredSourceFrame` speed-switch snap & bounded `MAX_PUMP_ITERATIONS = 16`, and zero-render `PlaybackCoordinator` (per-clip `catchupStreaks`, cooldown resync, `audioUnavailable` epoch/seek fallback, `releaseAllLeases()` error capture).
+- **Verification:** `bun run check` (`135` Biome files, `10/10` Turbo `tsc`), `bun run test -- packages/media-engine/tests/playback` (`3/3` files, `11/11` tests), `bun run guard:test`, `bun run tasks --validate`, prior verifier audits `663ccd3d`/`f1c7bfbb` fixed, and re-verifier `025ec97a` `PASS` (`0` blockers, `0` majors; `2` tiny optional minor notes).
+- **Ledger:** `15/32` `P0` tasks `PASS` (`T-018` awaits `T-010`).
+- **Next Unblocked:** `T-006` (`core-rust`); `T-023`, `T-024` (`app-edge`).

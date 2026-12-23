@@ -4,3 +4,4 @@ export * from "./capabilities";
 export * from "./decode";
 export * from "./gpu";
 export * from "./ingest";
+export * from "./playback";
