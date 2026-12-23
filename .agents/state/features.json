@@ -979,7 +979,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "8",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-029",
         "T-017",
@@ -1002,8 +1002,13 @@
         "Apps/web imports zero @muejam/db modules; logic hooks <= 60 LOC, JSX layouts <= 150 LOC"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/web/tests/features",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (biome check . 312 files, 0 issues; turbo run typecheck 10/10 PASS)",
+        "bun run test -- --maxWorkers=1 packages/ui/tests apps/web/tests/features apps/web/tests/routes (9/9 files, 29/29 PASS incl. real Chromium studio-browser.test.ts and studio-isolation.browser.test.ts)",
+        "bun run --cwd apps/web build (dist/studio.html, studio-B2C-Cc5-.css 8.86 kB, studio-D1pGjpXU.js 48.51 kB; 0 mediabunny references in apps/web/dist)",
+        "bun run guard:test && bun run tasks --validate PASS; fresh-context verifier 13ffe785-299c-44cb-8493-9b3200b4d746 verdict PASS (0 blocker/major)"
+      ]
     },
     {
       "id": "T-031",
