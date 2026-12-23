@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./firewall": "./src/firewall/index.ts",
     "./runtime": "./src/runtime/index.ts"
   },
   "scripts": {
