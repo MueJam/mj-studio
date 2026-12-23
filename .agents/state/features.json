@@ -717,7 +717,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "2",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-020"
       ],
@@ -734,8 +734,14 @@
         "Schema migration & type tests pass"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/db/tests/schema",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run db:generate --name=init (12 tables, drizzle/0000_init.sql generated)",
+        "bun run check (biome check .: 128 files, 0 errors, 0 warnings; turbo typecheck: 10/10 packages)",
+        "bun run test -- packages/db/tests/schema (4/4 files, 15/15 tests incl. live PGlite OID 17/20 Neon parity)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent cce210c6; 0 blockers, 0 majors; 4 non-blocking minor notes)"
+      ]
     },
     {
       "id": "T-025",

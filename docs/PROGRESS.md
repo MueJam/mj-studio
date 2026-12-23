@@ -105,3 +105,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `cargo fmt --check`, `cargo test -p muejam-kernel ripple` (`12/12`), `cargo test --workspace` (`74/74`), native & `wasm32` `cargo clippy -- -D warnings` (`0` warnings), `bun run check`, `bun run test` (`29` files / `217` tests), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`a04ba33f`) `PASS` (1 minor test-guard addition applied & re-verified).
 - **Ledger:** `13/32` `P0` tasks `PASS` (`T-006` unlocked!).
 - **Next Unblocked:** `T-006` (`core-rust`); `T-014` (`media-gpu`); `T-023`, `T-024` (`app-edge`).
+
+### 2026-12-23 — Session 14 (`T-024` Drizzle Postgres 17 Schema, Neon HTTP & `safeBigintInt53`)
+- **Completed:** `T-024` (`PASS` — `packages/db/src/schema/**`, `packages/db/drizzle/**`, `packages/db/tests/schema/**`, `packages/db/{package.json,drizzle.config.ts,src/index.ts}`, `bun.lock`) on `feat/t-024-db-schema`.
+- **Implementation:** Pinned `drizzle-orm@0.39.3`, `@neondatabase/serverless@0.10.4`, `drizzle-kit@0.30.6`, dev `@electric-sql/pglite@0.2.17`; generated `drizzle/0000_init.sql` (`12` `P0` tables, `7` enums, zero `P1`/`P2` tables); stateless `createDb()` over Neon HTTP; exact `safeBigintInt53` & `\x...` `Uint8Array` `bytea`; discriminated `project_assets` nullability; composite cross-tenant FKs; `RESTRICT` on `ai_jobs.reservation_id`; partial unique active `ai_jobs` dedup; PNG/WebP logos; `RECIPE_SLUG_REGEX` + 32 KiB cap; `2×` rollover cap.
+- **Verification:** `bun run check` (`128` Biome files, `0` errors/warnings, `10/10` Turbo `tsc`), `bun run test -- packages/db/tests/schema` (`4/4` files, `15/15` tests incl. live PGlite OID `17`/`20` parity), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`cce210c6`) `PASS` (`0` blockers, `0` majors; `4` minor notes).
+- **Ledger:** `14/32` `P0` tasks `PASS` on this branch (`T-025` & `T-026` unlocked here).
+- **Next Unblocked:** `T-025`, `T-026` (on `feat/t-024-db-schema`); `T-006` (`core-rust`); `T-014` (`media-gpu` on `main`).
