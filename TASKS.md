@@ -1,13 +1,13 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **15/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **16/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 10 | **1** | 7 |
 | **`media-gpu`** | `media-gpu` | 9 | **0** | 7 |
-| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **2** | 1 |
+| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **1** | 2 |
 
 ---
 
@@ -51,7 +51,7 @@
 | [x] `T-020` | `PASS` | Wk 1 | Unified @muejam/sdk SemVer types, Transaction builders & discover() manifest | — | `REQ-INT-02` `REQ-AGT-01` `REQ-PERF-06` | `packages/sdk/**` |
 | [ ] `T-021` | WAIT | Wk 3 | ts-blank-space (~5 KB) + patched @jitl/quickjs-ng Sandbox Worker | T-020, T-008 | `REQ-AGT-02` `REQ-PERF-06` `REQ-SEC-05` | `packages/sandbox/src/runtime/**`<br>`packages/sandbox/tests/runtime/**` |
 | [ ] `T-022` | WAIT | Wk 4 | Pure execute() + GenerateIntent spend firewall & 3 direct read helpers | T-021 | `REQ-AGT-01` `REQ-AGT-03` `REQ-SEC-05` | `packages/sandbox/src/firewall/**`<br>`packages/sandbox/tests/firewall/**` |
-| [ ] `T-023` | **READY** | Wk 4 | Stateless AI provider adapters (ILLM, ITTS, IGenMedia) in packages/ai/src/providers | T-020 | `REQ-INT-04` | `packages/ai/src/providers/**`<br>`packages/ai/tests/providers/**` |
+| [x] `T-023` | `PASS` | Wk 4 | Stateless AI provider adapters (ILLM, ITTS, IGenMedia) in packages/ai/src/providers | T-020 | `REQ-INT-04` | `packages/ai/src/providers/**`<br>`packages/ai/tests/providers/**` |
 | [ ] `T-024` | **READY** | Wk 2 | Drizzle Postgres schema (tenant assets, subscriptions, wallets, recipes, BIGINT->int53) | T-020 | `REQ-DATA-03` | `packages/db/src/schema/**`<br>`packages/db/tests/schema/**` |
 | [ ] `T-025` | WAIT | Wk 3 | Single-statement PL/pgSQL atomic wallet & webhook functions (READ COMMITTED + FOR UPDATE) | T-024 | `REQ-PUB-03` `REQ-SEC-07` `REQ-DATA-03` | `packages/db/src/ledger/**`<br>`packages/db/sql/**`<br>`packages/db/tests/ledger/**` |
 | [ ] `T-026` | WAIT | Wk 5 | Hono edge middleware (default-deny auth, cookies, allowlist egress, OAuth PKCE & AES-GCM) | T-024 | `REQ-SEC-01` `REQ-SEC-02` `REQ-SEC-03` `REQ-SEC-06` `REQ-SEC-08` | `apps/edge-api/src/middleware/**`<br>`apps/edge-api/src/egress/**`<br>`apps/edge-api/src/auth/**`<br>`apps/edge-api/tests/security/**` |

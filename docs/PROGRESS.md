@@ -119,3 +119,9 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `bun run check` (`135` Biome files, `10/10` Turbo `tsc`), `bun run test -- packages/media-engine/tests/playback` (`3/3` files, `11/11` tests), `bun run guard:test`, `bun run tasks --validate`, prior verifier audits `663ccd3d`/`f1c7bfbb` fixed, and re-verifier `025ec97a` `PASS` (`0` blockers, `0` majors; `2` tiny optional minor notes).
 - **Ledger:** `15/32` `P0` tasks `PASS` (`T-018` awaits `T-010`).
 - **Next Unblocked:** `T-006` (`core-rust`); `T-023`, `T-024` (`app-edge`).
+
+### 2026-12-23 — Session 16 (`T-023` Stateless AI Provider Adapters & Model Router)
+- **Completed:** `T-023` (`PASS` — `packages/ai/package.json`, `bun.lock`, `packages/ai/src/providers/**`, `packages/ai/tests/providers/**`) on `feat/t-023-ai-providers`.
+- **Implementation:** Narrow SOLID `ILLMProvider`/`ITTSProvider`/`IGenMediaProvider`, exact-pinned `zod@3.24.4`, zero hardcoded vendor model IDs, `ModelRouter` (`5`/mo Free `llm`-only `fast` gate + scoped `JSON.stringify` allowlist), thin Web-standard HTTP adapters (Anthropic top-level `system` + OpenAI-compat, TTS param-stripped MIME & 0-byte guard, GenMedia `submitJob` idempotency guard & redacted errors), hardened full-lifecycle `timeoutMs` + bounded prefix snippet reader + `Retry-After` fail-fast, and deterministic mock adapters.
+- **Verification:** `bun run check` (`132` Biome files, `10/10` Turbo `tsc`), `bun run test -- packages/ai/tests/providers` (`6/6` files, `26/26` tests), `bun run guard:test`, `bun run tasks --validate`, prior audit `0edd0387` (`2` major + `5` minor all fixed), and re-verifier `7c65e635` `PASS`.
+- **Ledger:** `16/32` `P0` tasks `PASS`.
