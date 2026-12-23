@@ -5,7 +5,7 @@ import {
   type TranscriptWord,
 } from "@muejam/sdk";
 import { buildTranscriptDocument } from "./asr-document";
-import { settleWithin } from "./async-timeout";
+import { settleAllWithin, settleWithin } from "./async-timeout";
 import type { AsrGpuLifecycle } from "./gpu-lifecycle";
 import type { AsrModelCacheManager } from "./model-cache";
 import {
@@ -160,10 +160,7 @@ export class AsrWorkerHost {
     if (this.activeLoadPromise !== null) {
       pending.push(this.activeLoadPromise);
     }
-    if (pending.length === 0) {
-      return;
-    }
-    await settleWithin(Promise.allSettled(pending), ASR_TEARDOWN_STEP_TIMEOUT_MS);
+    await settleAllWithin(pending, ASR_TEARDOWN_STEP_TIMEOUT_MS);
   }
 
   private async handleStatus(requestId: string): Promise<void> {
@@ -230,12 +227,18 @@ export class AsrWorkerHost {
     const device = await this.gpuLifecycle.acquireDevice();
     assertNotAborted(signal, "Model load aborted.");
     if (this.loadedManifest !== null) {
-      await settleWithin(
+      const disposed = await settleWithin(
         Promise.resolve().then(() => this.backend.dispose()),
         ASR_TEARDOWN_STEP_TIMEOUT_MS,
       );
       this.loadedManifest = null;
       assertNotAborted(signal, "Model load aborted.");
+      if (!disposed) {
+        throw new AsrError(
+          "ASR_BUSY",
+          "Previous ASR backend did not dispose in time; teardown Worker 7 before reloading.",
+        );
+      }
     }
     await this.backend.load({
       manifest: cached.manifest,

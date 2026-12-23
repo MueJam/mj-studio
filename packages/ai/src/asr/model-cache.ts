@@ -217,6 +217,7 @@ export class AsrModelCacheManager {
     }
     assertNotAborted(signal);
     const finalEntries = await this.store.listEntries();
+    assertNotAborted(signal);
     return { manifest, cachedBytes: sumBytes(finalEntries) };
   }
 

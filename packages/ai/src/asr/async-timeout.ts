@@ -20,3 +20,14 @@ export async function settleWithin(promise: Promise<unknown>, timeoutMs: number)
     }
   }
 }
+
+/** Wait for all promises to settle, bounded by `timeoutMs`; never rejects. */
+export async function settleAllWithin(
+  promises: readonly Promise<unknown>[],
+  timeoutMs: number,
+): Promise<void> {
+  if (promises.length === 0) {
+    return;
+  }
+  await settleWithin(Promise.allSettled(promises), timeoutMs);
+}

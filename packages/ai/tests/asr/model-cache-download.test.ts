@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AsrModelCacheManager } from "../../src/asr/model-cache";
-import type { AsrModelManifest, IAsrCacheWriteHandle } from "../../src/asr/types";
+import type { AsrModelManifest, CachedModelEntry, IAsrCacheWriteHandle } from "../../src/asr/types";
 import {
   InMemoryModelCacheStore,
   makeCustomResponse,
@@ -35,6 +35,27 @@ function createManager(
     allowedHosts: ["cdn.muejam.studio"],
     fetchImpl,
   });
+}
+
+class GatedFinalListStore extends InMemoryModelCacheStore {
+  public markFinalListStarted!: () => void;
+  public readonly finalListStarted = new Promise<void>((resolve) => {
+    this.markFinalListStarted = resolve;
+  });
+  public releaseFinalList!: () => void;
+  private readonly finalListGate = new Promise<void>((resolve) => {
+    this.releaseFinalList = resolve;
+  });
+  private listCalls = 0;
+
+  public override async listEntries(): Promise<readonly CachedModelEntry[]> {
+    this.listCalls += 1;
+    if (this.listCalls === 4) {
+      this.markFinalListStarted();
+      await this.finalListGate;
+    }
+    return super.listEntries();
+  }
 }
 
 class GatedCommitStore extends InMemoryModelCacheStore {
@@ -260,6 +281,25 @@ describe("AsrModelCacheManager hostile downloads and temp namespace", () => {
     await assertion;
     expect(store.metadata.size).toBe(0);
     expect(store.files.size).toBe(0);
+    expect(store.openHandleCount).toBe(0);
+  });
+
+  it("rejects with ASR_ABORTED when aborted during the final cache listing", async () => {
+    const store = new GatedFinalListStore();
+    const controller = new AbortController();
+    const manager = createManager(
+      store,
+      vi.fn<typeof fetch>(async () =>
+        makeResponse(PAYLOAD, "https://cdn.muejam.studio/models/encoder.onnx"),
+      ),
+    );
+    const pending = manager.ensureModel(BASE_MANIFEST, controller.signal);
+    const assertion = expect(pending).rejects.toMatchObject({ code: "ASR_ABORTED" });
+    await store.finalListStarted;
+    controller.abort();
+    store.releaseFinalList();
+    await assertion;
+    expect(store.metadata.size).toBe(1);
     expect(store.openHandleCount).toBe(0);
   });
 
