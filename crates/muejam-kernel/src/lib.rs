@@ -3,6 +3,7 @@
 
 pub mod hash;
 pub mod history;
+pub mod index;
 pub mod model;
 pub mod spatial;
 pub mod store;
@@ -16,6 +17,10 @@ pub use history::{
     CommittedEntry, CommittedTransaction, HistoryError, KernelOp, MAX_OPS_PER_TRANSACTION,
     MAX_UNDO_STEPS, TimelineHistory, Transaction, TransactionActor, TransactionId,
     TransactionProvenance, apply_ops, apply_transaction,
+};
+pub use index::{
+    ActiveItemRef, FramePlanBuffer, FramePlanSliceResult, IndexSyncStats, TimelineIntervalIndex,
+    resolve_item,
 };
 pub use model::{
     AssetSha256, AudioGeneratorPayload, AudioPayload, AudioStemRole, CaptionGeneratorPayload,

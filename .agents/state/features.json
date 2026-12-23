@@ -114,7 +114,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "2",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-002"
       ],
@@ -123,7 +123,7 @@
         "REQ-PERF-03"
       ],
       "owned_paths": [
-        "crates/muejam-kernel/src/index.rs",
+        "crates/muejam-kernel/src/index/**",
         "crates/muejam-kernel/benches/**"
       ],
       "acceptance": [
@@ -132,8 +132,16 @@
         "Criterion benchmark passes SLA target"
       ],
       "verify_cmd": "cargo test -p muejam-kernel index && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo test -p muejam-kernel index (index_unit: 4, index_proptest: 1 => 5/5)",
+        "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p muejam-kernel --target wasm32-unknown-unknown -- -D warnings (0 warnings)",
+        "cargo bench -p muejam-kernel --bench interval_index -- --quick (release medians: dirty_track_rebuild_10k=72.08us, dirty_track_rebuild_10k_overlapping=130.26us < 200us SLA; playhead_query_10k_6tracks_zero_alloc=171.66ns, playhead_query_10k_adversarial_long_bg_zero_alloc=226.85ns <= 50us SLA)",
+        "cargo test --workspace (62/62 Rust tests) && bun run check && bun run test (29 files, 217 tests)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent 68eccb25; 0 blockers, 0 majors; 4 minor polish items applied & re-verified)"
+      ]
     },
     {
       "id": "T-005",

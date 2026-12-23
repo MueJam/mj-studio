@@ -298,6 +298,10 @@ impl Track {
         Arc::clone(&self.items)
     }
 
+    pub(crate) fn items_arc_ref(&self) -> &Arc<[TrackItem]> {
+        &self.items
+    }
+
     #[must_use]
     pub const fn muted(&self) -> bool {
         self.muted

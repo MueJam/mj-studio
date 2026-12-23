@@ -1,11 +1,11 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **11/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **12/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
-| **`core-rust`** | `core-rust` | 10 | **2** | 5 |
+| **`core-rust`** | `core-rust` | 10 | **1** | 6 |
 | **`media-gpu`** | `media-gpu` | 9 | **1** | 5 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **2** | 1 |
 
@@ -18,7 +18,7 @@
 | [x] `T-001` | `PASS` | Wk 1 | Flicks i64/int53 timebase & overflow guards | — | `REQ-TIM-01` | `crates/muejam-kernel/src/time/**` |
 | [x] `T-002` | `PASS` | Wk 1 | Discriminated media enums & immutable track store | T-001 | `REQ-TIM-02` `REQ-TIM-06` | `crates/muejam-kernel/src/model/**`<br>`crates/muejam-kernel/src/store/**` |
 | [x] `T-003` | `PASS` | Wk 2 | O(1) 200-step snapshot undo & canonical BLAKE3 CBOR commit hash | T-002 | `REQ-TIM-02` `REQ-TIM-03` `REQ-DATA-05` `REQ-PERF-03` | `crates/muejam-kernel/src/history/**`<br>`crates/muejam-kernel/src/hash/**` |
-| [ ] `T-004` | **READY** | Wk 2 | Dirty-track flat sorted interval index & criterion benchmark | T-002 | `REQ-TIM-02` `REQ-PERF-03` | `crates/muejam-kernel/src/index.rs`<br>`crates/muejam-kernel/benches/**` |
+| [x] `T-004` | `PASS` | Wk 2 | Dirty-track flat sorted interval index & criterion benchmark | T-002 | `REQ-TIM-02` `REQ-PERF-03` | `crates/muejam-kernel/src/index/**`<br>`crates/muejam-kernel/benches/**` |
 | [ ] `T-005` | **READY** | Wk 3 | Ordered magnetic-sequence ripple with Gap items & delete base case | T-003 | `REQ-TIM-04` | `crates/muejam-kernel/src/ripple.rs` |
 | [ ] `T-006` | WAIT | Wk 3 | Speed-exact content-locked anchors (Eq. 3) & orphan policy | T-005 | `REQ-TIM-04` `REQ-TIM-07` | `crates/muejam-kernel/src/anchor.rs` |
 | [x] `T-007` | `PASS` | Wk 3 | Proxy-invariant affine matrix (Eq. 2), tkhd/PAR bake & FitMode | T-002 | `REQ-TIM-05` | `crates/muejam-kernel/src/spatial/**` |

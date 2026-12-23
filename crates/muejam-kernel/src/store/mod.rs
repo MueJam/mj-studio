@@ -58,6 +58,10 @@ impl TimelineSnapshot {
         &self.tracks
     }
 
+    pub(crate) fn tracks_arc(&self) -> &Arc<[Arc<Track>]> {
+        &self.tracks
+    }
+
     #[must_use]
     pub fn track_count(&self) -> usize {
         self.tracks.len()

@@ -15,4 +15,9 @@ workspace = true
 blake3 = { version = "1", default-features = false, features = ["pure"] }
 
 [dev-dependencies]
+criterion = { version = "0.5", default-features = false }
 proptest = "1"
+
+[[bench]]
+name = "interval_index"
+harness = false
