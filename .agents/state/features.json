@@ -695,7 +695,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "4",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-021"
       ],
@@ -714,8 +714,15 @@
         "Prompt-injection test (adversarial transcript commanding 500 B-roll gens) triggers 0 unauthorized API calls"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/sandbox/tests/firewall",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (Biome 287 files, 0 errors; Turbo tsc 10/10 packages)",
+        "bun run test -- packages/sandbox/tests/firewall (6 files, 32/32 tests incl. direct read helpers, quote/policy, dry_run denial, zero-credit reservation validation, forged/TOCTOU bundle rejection, gateway dispatch, real QuickJS purity and 500-intent prompt-injection with 0 unauthorized calls)",
+        "bun run test -- --maxWorkers=1 (80 files, 458/458 tests)",
+        "bun run rust:check && bun run rust:test (0 warnings/errors, 119/119 workspace tests; Rust unchanged; CARGO_TARGET_DIR reused, CARGO_INCREMENTAL=0)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent ses_d5bcf7801ffemXp5gqLldiuHWx; initial PASS with 4 minor findings; snapshot freeze/expectedRevision, host method validation, control-char sanitizer, deterministic prompt-injection fixed; final verdict PASS with 0 findings)"
+      ]
     },
     {
       "id": "T-023",
