@@ -876,7 +876,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "6",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-026",
         "T-010"
@@ -896,8 +896,12 @@
         "Explicit LocalOnly -> Hashing -> Uploading -> Verified -> CloudBacked promotion flow tested"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (biome check . 360 files, 0 issues; turbo run typecheck 10/10 PASS)",
+        "bun run test -- --maxWorkers=1 apps/edge-api/tests/routes apps/edge-api/tests/security (15/15 files, 98/98 PASS: media 9/9, brand-kits 7/7, billing 24/24, security 58/58)",
+        "bun run guard:test && bun run tasks --validate PASS; fresh-context verifier 9f175d2e-434a-4d97-9e96-f407a5246188 verdict PASS (0 blocker/major)"
+      ]
     },
     {
       "id": "T-028",

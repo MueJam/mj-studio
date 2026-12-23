@@ -1,13 +1,13 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **28/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **29/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 10 | **0** | 10 |
 | **`media-gpu`** | `media-gpu` | 9 | **1** | 8 |
-| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **1** | 10 |
+| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **0** | 11 |
 
 ---
 
@@ -55,7 +55,7 @@
 | [x] `T-024` | `PASS` | Wk 2 | Drizzle Postgres schema (tenant assets, subscriptions, wallets, recipes, BIGINT->int53) | T-020 | `REQ-DATA-03` | `packages/db/src/schema/**`<br>`packages/db/tests/schema/**` |
 | [x] `T-025` | `PASS` | Wk 3 | Single-statement PL/pgSQL atomic wallet & webhook functions (READ COMMITTED + FOR UPDATE) | T-024 | `REQ-PUB-03` `REQ-SEC-07` `REQ-DATA-03` | `packages/db/src/ledger/**`<br>`packages/db/sql/**`<br>`packages/db/tests/ledger/**` |
 | [x] `T-026` | `PASS` | Wk 5 | Hono edge middleware (default-deny auth, cookies, allowlist egress, OAuth PKCE & AES-GCM) | T-024 | `REQ-SEC-01` `REQ-SEC-02` `REQ-SEC-03` `REQ-SEC-06` `REQ-SEC-08` | `apps/edge-api/src/middleware/**`<br>`apps/edge-api/src/egress/**`<br>`apps/edge-api/src/auth/**`<br>`apps/edge-api/tests/security/**` |
-| [ ] `T-027` | **READY** | Wk 6 | Direct R2 presigned uploads (CORP), LocalOnly->CloudBacked promotion & PNG/WebP logos | T-026, T-010 | `REQ-DATA-02` `REQ-SEC-03` | `apps/edge-api/src/routes/media.ts`<br>`apps/edge-api/src/routes/brand-kits.ts`<br>`apps/edge-api/tests/routes/**` |
+| [x] `T-027` | `PASS` | Wk 6 | Direct R2 presigned uploads (CORP), LocalOnly->CloudBacked promotion & PNG/WebP logos | T-026, T-010 | `REQ-DATA-02` `REQ-SEC-03` | `apps/edge-api/src/routes/media.ts`<br>`apps/edge-api/src/routes/brand-kits.ts`<br>`apps/edge-api/tests/routes/**` |
 | [x] `T-028` | `PASS` | Wk 7 | Hosted Stripe Checkout redirect & HMAC-SHA256 idempotent webhook settlement | T-025, T-026 | `REQ-SEC-06` `REQ-SEC-07` `REQ-PUB-03` | `apps/edge-api/src/routes/billing.ts`<br>`apps/edge-api/src/routes/billing/**`<br>`apps/edge-api/tests/routes/billing.test.ts`<br>`apps/edge-api/tests/routes/billing/**` |
 | [x] `T-029` | `PASS` | Wk 7 | Dual-HTML Vite entrypoints (studio.html strict COOP/COEP vs app.html, hard nav, no-cache) | T-026 | `REQ-SEC-04` | `apps/web/vite.config.ts`<br>`apps/web/studio.html`<br>`apps/web/app.html`<br>`apps/web/tsconfig.node.json`<br>`apps/web/src/routes/**`<br>`apps/web/tests/routes/**`<br>`apps/edge-api/src/middleware/html-security-headers.ts`<br>`apps/edge-api/tests/security/html-security-headers.test.ts` |
 | [x] `T-030` | `PASS` | Wk 8 | Thin React 19 OKLCH UI shell & Canvas Timeline reading SAB Atomics (0 re-renders/s) | T-029, T-017, T-008 | `REQ-INT-01` `REQ-MED-02` `REQ-PERF-01` | `packages/ui/**`<br>`apps/web/src/features/timeline/**`<br>`apps/web/src/features/viewport/**`<br>`apps/web/tests/features/**` |
