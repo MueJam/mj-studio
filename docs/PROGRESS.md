@@ -125,3 +125,17 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Implementation:** Narrow SOLID `ILLMProvider`/`ITTSProvider`/`IGenMediaProvider`, exact-pinned `zod@3.24.4`, zero hardcoded vendor model IDs, `ModelRouter` (`5`/mo Free `llm`-only `fast` gate + scoped `JSON.stringify` allowlist), thin Web-standard HTTP adapters (Anthropic top-level `system` + OpenAI-compat, TTS param-stripped MIME & 0-byte guard, GenMedia `submitJob` idempotency guard & redacted errors), hardened full-lifecycle `timeoutMs` + bounded prefix snippet reader + `Retry-After` fail-fast, and deterministic mock adapters.
 - **Verification:** `bun run check` (`132` Biome files, `10/10` Turbo `tsc`), `bun run test -- packages/ai/tests/providers` (`6/6` files, `26/26` tests), `bun run guard:test`, `bun run tasks --validate`, prior audit `0edd0387` (`2` major + `5` minor all fixed), and re-verifier `7c65e635` `PASS`.
 - **Ledger:** `16/32` `P0` tasks `PASS`.
+
+### 2026-12-23 — Session 17 (`T-024` Drizzle Postgres 17 Schema, Neon HTTP & `safeBigintInt53`)
+- **Completed:** `T-024` (`PASS` — `packages/db/src/schema/**`, `packages/db/drizzle/**`, `packages/db/tests/schema/**`, `packages/db/{package.json,drizzle.config.ts,src/index.ts}`, `bun.lock`) on `feat/t-024-db-schema`.
+- **Implementation:** Pinned `drizzle-orm@0.39.3`, `@neondatabase/serverless@0.10.4`, `drizzle-kit@0.30.6`, dev `@electric-sql/pglite@0.2.17`; generated `drizzle/0000_init.sql` (`12` `P0` tables, `7` enums, zero `P1`/`P2` tables); stateless `createDb()` over Neon HTTP; exact `safeBigintInt53` & `\x...` `Uint8Array` `bytea`; discriminated `project_assets` nullability; composite cross-tenant FKs; `RESTRICT` on `ai_jobs.reservation_id`; partial unique active `ai_jobs` dedup; PNG/WebP logos; `RECIPE_SLUG_REGEX` + 32 KiB cap; `2×` rollover cap.
+- **Verification:** `bun run check` (`128` Biome files, `0` errors/warnings, `10/10` Turbo `tsc`), `bun run test -- packages/db/tests/schema` (`4/4` files, `15/15` tests incl. live PGlite OID `17`/`20` parity), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`cce210c6`) `PASS` (`0` blockers, `0` majors; `4` minor notes).
+- **Ledger:** `17/32` `P0` tasks `PASS` (`T-025` & `T-026` unlocked).
+- **Next Unblocked:** `T-006` (`core-rust`); `T-025`, `T-026` (`app-edge`).
+
+### 2026-12-23 — Session 18 (`T-025` Single-Statement `PL/pgSQL` Atomic Wallet & Webhook Functions)
+- **Completed:** `T-025` (`PASS` — `packages/db/sql/**`, `packages/db/src/ledger/**`, `packages/db/tests/ledger/**`, `packages/db/src/index.ts`) on `feat/t-025-plpgsql-ledger` (cut from `feat/t-024-db-schema`).
+- **Implementation:** `reserve_credits`, `settle_or_release_credits`, `settle_billing_webhook`, `release_expired_reservations` (`READ COMMITTED + FOR UPDATE`, strict `user_wallets` lock order, `available + reserved` `2×` rollover cap, cross-tenant `idempotency_mismatch` guard, `c_max_int53`, clamped refunds), explicit-cast Neon-HTTP wrapper, and iterative nested PAN metadata scanner.
+- **Verification:** `bun run check` (`136` Biome files, `0` errors, `10/10` Turbo `tsc`), `bun run test -- --maxWorkers=1 packages/db/tests/ledger` (`3/3` files, `8/8` tests), `bun run guard:test`, `bun run tasks --validate`, prior audit `77dabf26` fixed, and re-verifier `f5b753ce` `PASS`.
+- **Ledger:** `18/32` `P0` tasks `PASS` (`T-026` unlocked).
+- **Next Unblocked:** `T-006` (`core-rust`); `T-026` (`app-edge`).

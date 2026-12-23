@@ -732,7 +732,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "2",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-020"
       ],
@@ -749,8 +749,14 @@
         "Schema migration & type tests pass"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/db/tests/schema",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run db:generate --name=init (12 tables, drizzle/0000_init.sql generated)",
+        "bun run check (biome check .: 128 files, 0 errors, 0 warnings; turbo typecheck: 10/10 packages)",
+        "bun run test -- packages/db/tests/schema (4/4 files, 15/15 tests incl. live PGlite OID 17/20 Neon parity)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent cce210c6; 0 blockers, 0 majors; 4 non-blocking minor notes)"
+      ]
     },
     {
       "id": "T-025",
@@ -758,7 +764,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "3",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-024"
       ],
@@ -778,8 +784,13 @@
         "Concurrency race test: 50 parallel webhooks credit once; 20 parallel jobs never overdraft user_wallets"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/db/tests/ledger",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (biome check .: 136 files, 0 errors/warnings; turbo typecheck: 10/10 packages)",
+        "bun run test -- --maxWorkers=1 packages/db/tests/ledger (3/3 files, 8/8 tests incl. 50 webhooks & 20 jobs PGlite)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent f5b753ce; 0 blockers, 0 majors; prior audit 77dabf26 2 major + 3 minor fixed)"
+      ]
     },
     {
       "id": "T-026",
