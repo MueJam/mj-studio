@@ -575,7 +575,7 @@
       "track": "media-gpu",
       "tier": "P0",
       "week": "8",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-017",
         "T-010"
@@ -595,8 +595,13 @@
         "Streams directly to OPFS/WritableStream with post-mux luma/container validation (<= 5.0 s for 30s 1080p30 target)"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/export",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (335 Biome files, 0 warnings/errors; 10/10 Turbo tsc)",
+        "bun run test -- packages/media-engine/tests/export (5 files, 25/25 tests: bs1770, true-peak-limiter, audio-master, post-mux-validator, pipeline; 900-frame 30s 1080p30 orchestration in 1.10s <= 5.0s SLA)",
+        "packages/storage ⊥ packages/media-engine & zero node: imports in src/export/**; all files <= 391 LOC",
+        "fresh-context-verifier PASS (agent 069851bc on clean commit df24903; 0 blockers, 0 majors; all 4 minor polish items applied in 7640920 & re-verified)"
+      ]
     },
     {
       "id": "T-019",
