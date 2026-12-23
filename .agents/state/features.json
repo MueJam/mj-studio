@@ -866,7 +866,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "7",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-025",
         "T-026"
@@ -878,7 +878,9 @@
       ],
       "owned_paths": [
         "apps/edge-api/src/routes/billing.ts",
-        "apps/edge-api/tests/routes/billing.test.ts"
+        "apps/edge-api/src/routes/billing/**",
+        "apps/edge-api/tests/routes/billing.test.ts",
+        "apps/edge-api/tests/routes/billing/**"
       ],
       "acceptance": [
         "Uses hosted Stripe Checkout full-page redirect (zero Stripe.js COEP iframe friction on /studio/*)",
@@ -886,8 +888,15 @@
         "Enforces paid-only top-up credit pack eligibility"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/billing.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (Biome 225 files, 0 errors; Turbo tsc 10/10 packages)",
+        "bun run test -- apps/edge-api/tests/routes/billing.test.ts (1 file, 24/24 tests)",
+        "bun run test -- --maxWorkers=1 (61 files, 375/375 tests)",
+        "bun run rust:check && bun run rust:test (PASS; unchanged workspace)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier ses_d5cb8d7fdffeQ3EgGihMuxmY6m PASS (0 blockers/majors; 3 minor notes deferred to T-029/T-030 handoff)"
+      ]
     },
     {
       "id": "T-029",
