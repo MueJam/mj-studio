@@ -1,98 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { AsrModelCacheManager, validateModelDownloadUrl } from "../../src/asr/model-cache";
 import { encodeBitLengthTrailer, StreamingSha256 } from "../../src/asr/sha256";
-import {
-  AsrError,
-  type AsrModelManifest,
-  type CachedModelEntry,
-  type IAsrCacheWriteHandle,
-  type IAsrModelCacheStore,
-  MAX_ASR_MODEL_CACHE_BYTES,
-} from "../../src/asr/types";
-
-class InMemoryModelCacheStore implements IAsrModelCacheStore {
-  public readonly files = new Map<string, Uint8Array>();
-  public readonly metadata = new Map<string, CachedModelEntry>();
-  public readonly deletedTempPaths: string[] = [];
-  public openHandleCount = 0;
-
-  public async listEntries(): Promise<readonly CachedModelEntry[]> {
-    return Array.from(this.metadata.values());
-  }
-
-  public async getFileSize(relativePath: string): Promise<number | null> {
-    const file = this.files.get(relativePath);
-    return file !== undefined ? file.byteLength : null;
-  }
-
-  public async openTempWrite(tempPath: string): Promise<IAsrCacheWriteHandle> {
-    const chunks: Uint8Array[] = [];
-    let closed = false;
-    this.openHandleCount += 1;
-    const store = this;
-    return {
-      async write(chunk: Uint8Array): Promise<void> {
-        chunks.push(chunk.slice());
-      },
-      async commit(finalPath: string): Promise<void> {
-        if (!closed) {
-          closed = true;
-          store.openHandleCount -= 1;
-        }
-        const total = chunks.reduce((sum, c) => sum + c.byteLength, 0);
-        const merged = new Uint8Array(total);
-        let offset = 0;
-        for (const c of chunks) {
-          merged.set(c, offset);
-          offset += c.byteLength;
-        }
-        store.files.set(finalPath, merged);
-      },
-      async abort(): Promise<void> {
-        if (!closed) {
-          closed = true;
-          store.openHandleCount -= 1;
-        }
-        store.deletedTempPaths.push(tempPath);
-      },
-    };
-  }
-
-  public async deleteFile(relativePath: string): Promise<void> {
-    this.files.delete(relativePath);
-  }
-
-  public async recordMetadata(entry: CachedModelEntry): Promise<void> {
-    this.metadata.set(`${entry.modelId}/${entry.version}/${entry.fileName}`, entry);
-  }
-
-  public async deleteMetadata(relativePath: string): Promise<void> {
-    this.metadata.delete(relativePath);
-  }
-}
-
-function sha256Hex(data: Uint8Array): string {
-  const h = new StreamingSha256();
-  h.update(data);
-  return h.digestHex();
-}
-
-function makeByteStream(data: Uint8Array, chunkSize = 7): ReadableStream<Uint8Array> {
-  return new ReadableStream<Uint8Array>({
-    start(controller) {
-      for (let i = 0; i < data.byteLength; i += chunkSize) {
-        controller.enqueue(data.subarray(i, Math.min(data.byteLength, i + chunkSize)));
-      }
-      controller.close();
-    },
-  });
-}
-
-function makeResponse(data: Uint8Array, responseUrl: string): Response {
-  const response = new Response(makeByteStream(data), { status: 200 });
-  Object.defineProperty(response, "url", { value: responseUrl });
-  return response;
-}
+import { AsrError, type AsrModelManifest, MAX_ASR_MODEL_CACHE_BYTES } from "../../src/asr/types";
+import { InMemoryModelCacheStore, makeResponse, sha256Hex } from "./model-cache-harness";
 
 describe("StreamingSha256", () => {
   it("matches NIST vectors for 'abc' and multi-block payloads", () => {
@@ -240,7 +150,7 @@ describe("AsrModelCacheManager", () => {
       fetchImpl: badHashFetch,
     });
     await expect(badHashMgr.ensureModel(baseManifest)).rejects.toThrowError(AsrError);
-    expect(store.deletedTempPaths).toContain("parakeet-tdt-0.6b/v1.0.0/encoder.onnx.tmp");
+    expect(store.deletedTempPaths).toContain("parakeet-tdt-0.6b/v1.0.0/.tmp-encoder.onnx");
     expect(store.openHandleCount).toBe(0);
 
     // LRU eviction: seed an older model occupying 150 bytes under a 200-byte cap.
@@ -266,5 +176,79 @@ describe("AsrModelCacheManager", () => {
     await lruMgr.ensureModel(baseManifest);
     expect(store.files.has("old/v0/w.onnx")).toBe(false);
     expect(store.files.has("parakeet-tdt-0.6b/v1.0.0/encoder.onnx")).toBe(true);
+  });
+
+  it("serializes concurrent ensureModel calls so maxCacheBytes is never exceeded", async () => {
+    const store = new InMemoryModelCacheStore();
+    const payloadA = new Uint8Array(100).fill(1);
+    const payloadB = new Uint8Array(100).fill(2);
+    const manifestA: AsrModelManifest = {
+      modelId: "model-a",
+      version: "v1",
+      files: [
+        {
+          fileName: "a.onnx",
+          downloadUrl: "https://cdn.muejam.studio/models/a.onnx",
+          expectedBytes: 100,
+          sha256: sha256Hex(payloadA),
+        },
+      ],
+    };
+    const manifestB: AsrModelManifest = {
+      modelId: "model-b",
+      version: "v1",
+      files: [
+        {
+          fileName: "b.onnx",
+          downloadUrl: "https://cdn.muejam.studio/models/b.onnx",
+          expectedBytes: 100,
+          sha256: sha256Hex(payloadB),
+        },
+      ],
+    };
+    const fetchMock = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      return makeResponse(url.endsWith("a.onnx") ? payloadA : payloadB, url);
+    });
+    const manager = new AsrModelCacheManager({
+      store,
+      allowedHosts: ["cdn.muejam.studio"],
+      maxCacheBytes: 150,
+      fetchImpl: fetchMock,
+    });
+    const results = await Promise.all([
+      manager.ensureModel(manifestA),
+      manager.ensureModel(manifestB),
+    ]);
+    expect(results).toHaveLength(2);
+    const metadataTotal = Array.from(store.metadata.values()).reduce(
+      (sum, entry) => sum + entry.bytes,
+      0,
+    );
+    expect(metadataTotal).toBeLessThanOrEqual(150);
+    expect(store.metadata.size).toBe(1);
+    expect(store.files.size).toBe(1);
+    expect(store.openHandleCount).toBe(0);
+  });
+
+  it("fetches a shared manifest only once for concurrent ensureModel callers", async () => {
+    const store = new InMemoryModelCacheStore();
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      makeResponse(payload, "https://cdn.muejam.studio/models/encoder.onnx"),
+    );
+    const manager = new AsrModelCacheManager({
+      store,
+      allowedHosts: ["cdn.muejam.studio"],
+      fetchImpl: fetchMock,
+    });
+    const [first, second] = await Promise.all([
+      manager.ensureModel(baseManifest),
+      manager.ensureModel(baseManifest),
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(first.cachedBytes).toBe(payload.byteLength);
+    expect(second.cachedBytes).toBe(payload.byteLength);
+    expect(store.metadata.size).toBe(1);
+    expect(store.openHandleCount).toBe(0);
   });
 });

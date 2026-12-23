@@ -1,6 +1,7 @@
 import { type AsrOkPayload, type AsrWorkerRequest, AsrWorkerResponseSchema } from "./protocol";
 import {
   ASR_TEARDOWN_DEADLINE_MS,
+  ASR_TEARDOWN_SAFETY_MARGIN_MS,
   AsrError,
   type AsrModelManifest,
   type AsrTeardownMetrics,
@@ -51,7 +52,7 @@ function validateIdleTeardownMs(value: number): number {
 
 /**
  * Main-thread coordinator for isolated Worker 7.
- * Enforces `idleTeardownMs + ackTimeoutMs <= 2_000 ms`, lazy spawning, crash handling,
+ * Enforces `idleTeardownMs + ackTimeoutMs + safety margin <= 2_000 ms`, lazy spawning, crash handling,
  * and unconditional `worker.terminate()` even if Worker 7 hangs.
  */
 export class AsrWorkerClient {
@@ -74,7 +75,10 @@ export class AsrWorkerClient {
     this.idleTeardownMs = validateIdleTeardownMs(
       options.idleTeardownMs ?? DEFAULT_IDLE_TEARDOWN_MS,
     );
-    this.ackTimeoutMs = Math.max(250, ASR_TEARDOWN_DEADLINE_MS - this.idleTeardownMs);
+    this.ackTimeoutMs = Math.max(
+      250,
+      ASR_TEARDOWN_DEADLINE_MS - this.idleTeardownMs - ASR_TEARDOWN_SAFETY_MARGIN_MS,
+    );
   }
 
   /** Whether a Worker 7 instance is currently alive. */

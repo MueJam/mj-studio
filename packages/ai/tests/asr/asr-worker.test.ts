@@ -136,7 +136,7 @@ describe("AsrWorkerClient & AsrWorkerHost", () => {
     const { client, getStats } = createTestHarness({
       backend: hangingBackend,
       hangTeardown: true,
-      idleTeardownMs: 1_500, // ackTimeoutMs = 500 ms (fast & verifies <= 2_000 ms total!)
+      idleTeardownMs: 1_500, // ackTimeoutMs = 300 ms + 200 ms safety margin <= 2_000 ms total
     });
     await client.loadModel(MANIFEST);
 

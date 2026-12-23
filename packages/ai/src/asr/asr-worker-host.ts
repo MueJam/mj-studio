@@ -4,6 +4,7 @@ import {
   secondsToFlicks,
   type TranscriptWord,
 } from "@muejam/sdk";
+import { settleWithin } from "./async-timeout";
 import type { AsrGpuLifecycle } from "./gpu-lifecycle";
 import type { AsrModelCacheManager } from "./model-cache";
 import {
@@ -16,6 +17,7 @@ import { StreamingSilenceDetector } from "./silence-detector";
 import { alignRawWordsToFlicks, resampleTo16kHzMono } from "./timestamp-align";
 import {
   ASR_SAMPLE_RATE_HZ,
+  ASR_TEARDOWN_STEP_TIMEOUT_MS,
   AsrError,
   type AsrModelManifest,
   type AsrTeardownMetrics,
@@ -25,6 +27,8 @@ import {
   MAX_ASR_WINDOWS,
   MAX_ASR_WORDS,
 } from "./types";
+import { computeWindowBounds, sliceCore16kHz, type WindowBounds } from "./window-slicing";
+import { assertNotAborted, toAsrErrorPayload } from "./worker-errors";
 
 /** Options configuring `AsrWorkerHost` inside dedicated Worker 7. */
 export interface AsrWorkerHostOptions {
@@ -38,58 +42,10 @@ export interface AsrWorkerHostOptions {
 
 type TranscribeRequest = Extract<AsrWorkerRequest, { type: "transcribe" }>;
 
-interface WindowBounds {
-  readonly windowStartSample: number;
-  readonly windowEndSample: number;
-  readonly coreStartSample: number;
-  readonly coreEndSample: number;
-  readonly isLast: boolean;
-}
-
-function computeWindowBounds(
-  windowStartSample: number,
-  windowSamples: number,
-  overlapSamples: number,
-  totalSamples: number,
-): WindowBounds {
-  const windowEndSample = Math.min(totalSamples, windowStartSample + windowSamples);
-  const isFirst = windowStartSample === 0;
-  const isLast = windowEndSample >= totalSamples;
-  const halfOverlap = Math.floor(overlapSamples / 2);
-  const coreStartSample = isFirst ? 0 : windowStartSample + halfOverlap;
-  const coreEndSample = isLast ? totalSamples : windowEndSample - (overlapSamples - halfOverlap);
-  return { windowStartSample, windowEndSample, coreStartSample, coreEndSample, isLast };
-}
-
-function sliceCore16kHz(
-  pcm16kHz: Float32Array,
-  bounds: WindowBounds,
-  sourceRateHz: number,
-): Float32Array {
-  const relStart = bounds.coreStartSample - bounds.windowStartSample;
-  const relEnd = bounds.coreEndSample - bounds.windowStartSample;
-  const startIdx = Math.max(0, Math.round((relStart * ASR_SAMPLE_RATE_HZ) / sourceRateHz));
-  const endIdx = Math.min(
-    pcm16kHz.length,
-    Math.round((relEnd * ASR_SAMPLE_RATE_HZ) / sourceRateHz),
-  );
-  return endIdx > startIdx ? pcm16kHz.subarray(startIdx, endIdx) : new Float32Array(0);
-}
-
-function toAsrErrorPayload(err: unknown): {
-  readonly code: AsrError["code"];
-  readonly message: string;
-} {
-  if (err instanceof AsrError) {
-    return { code: err.code, message: err.message.slice(0, 1024) || err.code };
-  }
-  const msg = err instanceof Error ? err.message : String(err);
-  return { code: "WORKER_CRASHED", message: msg.length > 0 ? msg.slice(0, 1024) : "Unknown error" };
-}
-
 /**
  * Isolated Worker 7 command host.
  * Dispatches `cancel` and `teardown` out-of-band so active transcription jobs abort immediately.
+ * Serializes model loads against jobs, aborts both on teardown, and bounds every teardown wait.
  * Never opens or shares project OPFS `SyncAccessHandle` locks with Worker 6.
  */
 export class AsrWorkerHost {
@@ -104,6 +60,8 @@ export class AsrWorkerHost {
   private activeJobId: string | null = null;
   private activeJobAbort: AbortController | null = null;
   private activeJobPromise: Promise<void> | null = null;
+  private activeLoadAbort: AbortController | null = null;
+  private activeLoadPromise: Promise<void> | null = null;
 
   public constructor(options: AsrWorkerHostOptions) {
     this.enableLocalAsr = options.enableLocalAsr;
@@ -174,37 +132,54 @@ export class AsrWorkerHost {
   }
 
   private async handleTeardown(requestId: string): Promise<void> {
-    if (this.activeJobAbort !== null) {
-      this.activeJobAbort.abort(new AsrError("ASR_ABORTED", "Job aborted for GPU teardown."));
+    try {
+      this.activeJobAbort?.abort(new AsrError("ASR_ABORTED", "Job aborted for GPU teardown."));
+      this.activeLoadAbort?.abort(
+        new AsrError("ASR_ABORTED", "Model load aborted for GPU teardown."),
+      );
+      await this.settleActiveOperations();
+      const metrics: AsrTeardownMetrics = await this.gpuLifecycle.teardown(() =>
+        this.backend.dispose(),
+      );
+      this.loadedManifest = null;
+      this.emitOk(requestId, { kind: "teardown", metrics });
+    } catch (err) {
+      this.emitError(requestId, err);
     }
+  }
+
+  private async settleActiveOperations(): Promise<void> {
+    const pending: Promise<unknown>[] = [];
     if (this.activeJobPromise !== null) {
-      try {
-        await this.activeJobPromise;
-      } catch {
-        // Active job error is already emitted on its own requestId.
-      }
+      pending.push(this.activeJobPromise);
     }
-    const metrics: AsrTeardownMetrics = await this.gpuLifecycle.teardown(() =>
-      this.backend.dispose(),
-    );
-    this.loadedManifest = null;
-    this.emitOk(requestId, { kind: "teardown", metrics });
+    if (this.activeLoadPromise !== null) {
+      pending.push(this.activeLoadPromise);
+    }
+    if (pending.length === 0) {
+      return;
+    }
+    await settleWithin(Promise.allSettled(pending), ASR_TEARDOWN_STEP_TIMEOUT_MS);
   }
 
   private async handleStatus(requestId: string): Promise<void> {
-    const cachedBytes = await this.cacheManager.getCachedBytes();
-    this.emitOk(requestId, {
-      kind: "status",
-      status: {
-        modelLoaded: this.loadedManifest !== null,
-        modelId: this.loadedManifest?.modelId ?? null,
-        modelVersion: this.loadedManifest?.version ?? null,
-        busy: this.activeJobId !== null,
-        cachedBytes,
-        gpuDeviceActive: this.gpuLifecycle.isDeviceActive,
-        retainedBufferCount: this.gpuLifecycle.retainedBufferCount,
-      },
-    });
+    try {
+      const cachedBytes = await this.cacheManager.getCachedBytes();
+      this.emitOk(requestId, {
+        kind: "status",
+        status: {
+          modelLoaded: this.loadedManifest !== null,
+          modelId: this.loadedManifest?.modelId ?? null,
+          modelVersion: this.loadedManifest?.version ?? null,
+          busy: this.activeJobId !== null || this.activeLoadPromise !== null,
+          cachedBytes,
+          gpuDeviceActive: this.gpuLifecycle.isDeviceActive,
+          retainedBufferCount: this.gpuLifecycle.retainedBufferCount,
+        },
+      });
+    } catch (err) {
+      this.emitError(requestId, err);
+    }
   }
 
   private async handleLoadModel(requestId: string, manifest: AsrModelManifest): Promise<void> {
@@ -213,30 +188,64 @@ export class AsrWorkerHost {
       if (this.activeJobId !== null) {
         throw new AsrError("ASR_BUSY", "Cannot load model while a transcription job is active.");
       }
+      if (this.activeLoadPromise !== null) {
+        throw new AsrError("ASR_BUSY", "Cannot load model while another model load is active.");
+      }
       const abort = new AbortController();
-      const cached = await this.cacheManager.ensureModel(manifest, abort.signal);
-      const device = await this.gpuLifecycle.acquireDevice();
-      await this.backend.load({
-        manifest: cached.manifest,
-        device,
-        trackBuffer: this.gpuLifecycle.trackBuffer,
-        signal: abort.signal,
-      });
-      this.loadedManifest = cached.manifest;
-      this.emitOk(requestId, {
-        kind: "load_model",
-        modelId: cached.manifest.modelId,
-        modelVersion: cached.manifest.version,
-        cachedBytes: cached.cachedBytes,
-      });
+      this.activeLoadAbort = abort;
+      const run = this.executeLoadModel(requestId, manifest, abort.signal)
+        .catch((err) => {
+          this.emitError(requestId, err);
+        })
+        .finally(() => {
+          if (this.activeLoadAbort === abort) {
+            this.activeLoadAbort = null;
+            this.activeLoadPromise = null;
+          }
+        });
+      this.activeLoadPromise = run;
+      await run;
     } catch (err) {
       this.emitError(requestId, err);
     }
   }
 
+  private async executeLoadModel(
+    requestId: string,
+    manifest: AsrModelManifest,
+    signal: AbortSignal,
+  ): Promise<void> {
+    const cached = await this.cacheManager.ensureModel(manifest, signal);
+    assertNotAborted(signal, "Model load aborted.");
+    const device = await this.gpuLifecycle.acquireDevice();
+    assertNotAborted(signal, "Model load aborted.");
+    if (this.loadedManifest !== null) {
+      await this.backend.dispose();
+      this.loadedManifest = null;
+      assertNotAborted(signal, "Model load aborted.");
+    }
+    await this.backend.load({
+      manifest: cached.manifest,
+      device,
+      trackBuffer: this.gpuLifecycle.bufferTrackerFor(device),
+      signal,
+    });
+    assertNotAborted(signal, "Model load aborted.");
+    this.loadedManifest = cached.manifest;
+    this.emitOk(requestId, {
+      kind: "load_model",
+      modelId: cached.manifest.modelId,
+      modelVersion: cached.manifest.version,
+      cachedBytes: cached.cachedBytes,
+    });
+  }
+
   private async handleTranscribe(req: TranscribeRequest): Promise<void> {
     try {
       this.assertEnabled();
+      if (this.activeLoadPromise !== null) {
+        throw new AsrError("ASR_BUSY", "Cannot transcribe while a model load is active.");
+      }
       if (this.loadedManifest === null) {
         throw new AsrError("MODEL_NOT_LOADED", "No ASR model loaded in Worker 7.");
       }
@@ -277,9 +286,20 @@ export class AsrWorkerHost {
     if (overlapSamples >= windowSamples) {
       throw new AsrError("INVALID_AUDIO_INPUT", "overlapSec must be strictly less than windowSec.");
     }
-    const totalDurationFlicks: NonNegativeFlicks = nonNegativeFlicks(
-      Math.max(0, Number(secondsToFlicks(req.totalSamples / req.sourceRateHz))),
-    );
+    const stride = windowSamples - overlapSamples;
+    if (Math.ceil(req.totalSamples / stride) > MAX_ASR_WINDOWS) {
+      throw new AsrError("LIMIT_EXCEEDED", `ASR job exceeds ${MAX_ASR_WINDOWS} windows.`);
+    }
+    let totalDurationFlicks: NonNegativeFlicks;
+    try {
+      totalDurationFlicks = nonNegativeFlicks(
+        Math.max(0, Number(secondsToFlicks(req.totalSamples / req.sourceRateHz))),
+      );
+    } catch (err) {
+      throw new AsrError("LIMIT_EXCEEDED", "ASR job duration exceeds int53 Flicks bounds.", {
+        cause: err,
+      });
+    }
     if (req.totalSamples === 0) {
       return this.buildDocument(req, manifest, totalDurationFlicks, [], []);
     }
@@ -288,16 +308,12 @@ export class AsrWorkerHost {
       minDurationMs: req.silenceMinDurationMs,
     });
     const words: TranscriptWord[] = [];
-    const stride = windowSamples - overlapSamples;
-    if (Math.ceil(req.totalSamples / stride) > MAX_ASR_WINDOWS) {
-      throw new AsrError("LIMIT_EXCEEDED", `ASR job exceeds ${MAX_ASR_WINDOWS} windows.`);
-    }
     let windowStart = 0;
     while (windowStart < req.totalSamples) {
       if (signal.aborted) {
         throw new AsrError("ASR_ABORTED", `Job ${req.jobId} aborted.`);
       }
-      const bounds = computeWindowBounds(
+      const bounds: WindowBounds = computeWindowBounds(
         windowStart,
         windowSamples,
         overlapSamples,
@@ -335,9 +351,7 @@ export class AsrWorkerHost {
       frameCount,
       signal,
     });
-    if (signal.aborted) {
-      throw new AsrError("ASR_ABORTED", `Job ${req.jobId} aborted.`);
-    }
+    assertNotAborted(signal, `Job ${req.jobId} aborted.`);
     const pcm16kHz = resampleTo16kHzMono(rawPcm, req.sourceRateHz);
     silenceDetector.feedCoreSlice(sliceCore16kHz(pcm16kHz, bounds, req.sourceRateHz));
     const windowStartSec = bounds.windowStartSample / req.sourceRateHz;
@@ -347,9 +361,7 @@ export class AsrWorkerHost {
       ...(req.language !== undefined ? { language: req.language } : {}),
       signal,
     });
-    if (signal.aborted) {
-      throw new AsrError("ASR_ABORTED", `Job ${req.jobId} aborted.`);
-    }
+    assertNotAborted(signal, `Job ${req.jobId} aborted.`);
     const aligned = alignRawWordsToFlicks({
       rawWords: result.words,
       windowStartSec,

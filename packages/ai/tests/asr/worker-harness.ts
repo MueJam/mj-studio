@@ -85,9 +85,11 @@ export function createTestHarness(options?: {
 
   let gpuDestroyed = 0;
   let bufDestroyed = 0;
+  let deviceRequests = 0;
   const gpuLifecycle = new AsrGpuLifecycle({
     adapter: {
       requestDevice: async () => {
+        deviceRequests += 1;
         let resolveLost!: (info: IAsrGpuDeviceLostInfo) => void;
         const lost = new Promise<IAsrGpuDeviceLostInfo>((r) => {
           resolveLost = r;
@@ -179,6 +181,7 @@ export function createTestHarness(options?: {
     client,
     getWorker: () => activeWorker,
     getStats: () => ({ gpuDestroyed, bufDestroyed, terminated }),
+    getDeviceRequestCount: () => deviceRequests,
     gpuLifecycle,
   };
 }

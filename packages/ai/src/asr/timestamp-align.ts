@@ -133,12 +133,21 @@ function clampWordBounds(
   return { start, end };
 }
 
+function sanitizeSpeakerId(rawSpeakerId: unknown): string | undefined {
+  if (typeof rawSpeakerId !== "string") {
+    return undefined;
+  }
+  const trimmed = rawSpeakerId.trim().slice(0, 64);
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 function toTranscriptWord(
   raw: RawAsrWord,
   bounds: { readonly start: number; readonly end: number },
   wordIndex: number,
 ): TranscriptWord {
   const confidenceNorm = Math.min(1, Math.max(0, raw.confidenceNorm));
+  const speakerId = sanitizeSpeakerId(raw.speakerId);
   const base: TranscriptWord = {
     wordId: `w_${wordIndex}`,
     text: raw.text.trim().slice(0, MAX_WORD_TEXT_CHARS),
@@ -146,7 +155,7 @@ function toTranscriptWord(
     endFlicks: nonNegativeFlicks(bounds.end),
     confidenceNorm,
   };
-  return raw.speakerId !== undefined ? { ...base, speakerId: raw.speakerId } : base;
+  return speakerId !== undefined ? { ...base, speakerId } : base;
 }
 
 function resolveCoreWordWindow(

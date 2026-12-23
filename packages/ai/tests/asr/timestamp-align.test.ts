@@ -11,9 +11,11 @@ import {
   AsrError,
   AsrTranscriptDocumentSchema,
   MAX_ASR_WORDS,
+  MAX_SILENCE_PEAK_DB,
   MAX_WORD_TIMESTAMP_MAE_MS,
   MIN_SILENCE_PEAK_DB,
   type RawAsrWord,
+  SilenceSpanSchema,
 } from "../../src/asr/types";
 
 function makeSine(freqHz: number, sampleRateHz: number, durationSec: number): Float32Array {
@@ -126,6 +128,45 @@ describe("alignRawWordsToFlicks", () => {
     );
   });
 
+  it("maps window-relative raw seconds to exact Flicks against independent ground truth", () => {
+    const total = nonNegativeFlicks(Number(secondsToFlicks(40)));
+    const aligned = alignRawWordsToFlicks({
+      rawWords: [
+        { text: "one", startSec: 0.125, endSec: 0.5, confidenceNorm: 0.9 },
+        { text: "two", startSec: 1.25, endSec: 1.75, confidenceNorm: 0.8 },
+      ],
+      windowStartSec: 2,
+      coreStartSec: 2,
+      coreEndSec: 32,
+      isLastWindow: false,
+      totalDurationFlicks: total,
+      prevEndFlicks: 0,
+      nextWordIndex: 0,
+    });
+    const reference = [
+      {
+        wordId: "w_0",
+        text: "one",
+        startFlicks: nonNegativeFlicks(Number(secondsToFlicks(2.125))),
+        endFlicks: nonNegativeFlicks(Number(secondsToFlicks(2.5))),
+        confidenceNorm: 0.9,
+      },
+      {
+        wordId: "w_1",
+        text: "two",
+        startFlicks: nonNegativeFlicks(Number(secondsToFlicks(3.25))),
+        endFlicks: nonNegativeFlicks(Number(secondsToFlicks(3.75))),
+        confidenceNorm: 0.8,
+      },
+    ];
+    expect(aligned.map((word) => [word.startFlicks, word.endFlicks])).toEqual(
+      reference.map((word) => [word.startFlicks, word.endFlicks]),
+    );
+    expect(computeWordTimestampMaeMs(aligned, reference)).toBeLessThanOrEqual(
+      MAX_WORD_TIMESTAMP_MAE_MS,
+    );
+  });
+
   it("enforces MAX_ASR_WORDS budget", () => {
     expect(() =>
       alignRawWordsToFlicks({
@@ -186,5 +227,17 @@ describe("StreamingSilenceDetector", () => {
 
     expect(spans).toHaveLength(1);
     expect(spans[0]?.endFlicks).toBe(total);
+  });
+
+  it("clamps sparse high-amplitude silence-hop peakDb to the schema ceiling", () => {
+    const detector = new StreamingSilenceDetector({ thresholdDb: 0, minDurationMs: 20 });
+    const hop = new Float32Array(320);
+    hop[0] = 17.8; // RMS ~0.995 (-0.04 dB) <= 0 dB threshold; raw peak ~25.0 dB > 24 dB cap.
+    detector.feedCoreSlice(hop);
+    const total = nonNegativeFlicks(Number(secondsToFlicks(0.02)));
+    const spans = detector.finalize(total);
+    expect(spans).toHaveLength(1);
+    expect(spans[0]?.peakDb).toBe(MAX_SILENCE_PEAK_DB);
+    expect(SilenceSpanSchema.safeParse(spans[0]).success).toBe(true);
   });
 });

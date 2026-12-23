@@ -27,11 +27,20 @@ export const DEFAULT_IDLE_TEARDOWN_MS = 250;
 /** Maximum configurable idle grace period so `idleTeardownMs + ackTimeoutMs <= 2_000 ms`. */
 export const MAX_IDLE_TEARDOWN_MS = 1_500;
 
+/** Safety margin reserved inside `ASR_TEARDOWN_DEADLINE_MS` for timer/message jitter. */
+export const ASR_TEARDOWN_SAFETY_MARGIN_MS = 200;
+
+/** Maximum time the Worker 7 host waits on one teardown step before forcing GPU cleanup. */
+export const ASR_TEARDOWN_STEP_TIMEOUT_MS = 100;
+
 /** Maximum acceptable word-level timestamp MAE in milliseconds (`T-019`). */
 export const MAX_WORD_TIMESTAMP_MAE_MS = 40;
 
 /** Finite dBFS floor for digital silence so JSON/Zod serialization never emits `-Infinity`. */
 export const MIN_SILENCE_PEAK_DB = -120.0;
+
+/** Finite dBFS ceiling matching `SilenceSpanSchema` so host output always validates. */
+export const MAX_SILENCE_PEAK_DB = 24.0;
 
 /** Default silence detection threshold in dBFS. */
 export const DEFAULT_SILENCE_THRESHOLD_DB = -40.0;
@@ -163,7 +172,7 @@ export const SilenceSpanSchema = z
   .object({
     startFlicks: z.number().int().nonnegative().safe(),
     endFlicks: z.number().int().positive().safe(),
-    peakDb: z.number().finite().min(MIN_SILENCE_PEAK_DB).max(24),
+    peakDb: z.number().finite().min(MIN_SILENCE_PEAK_DB).max(MAX_SILENCE_PEAK_DB),
   })
   .refine((span) => span.startFlicks < span.endFlicks, "startFlicks must be < endFlicks");
 

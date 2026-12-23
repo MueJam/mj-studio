@@ -9,6 +9,7 @@ import {
   AsrError,
   DEFAULT_SILENCE_MIN_DURATION_MS,
   DEFAULT_SILENCE_THRESHOLD_DB,
+  MAX_SILENCE_PEAK_DB,
   MAX_SILENCE_SPANS,
   MIN_SILENCE_PEAK_DB,
 } from "./types";
@@ -25,7 +26,7 @@ function clampPeakDb(linearPeak: number): number {
   if (linearPeak <= 0 || !Number.isFinite(linearPeak)) {
     return MIN_SILENCE_PEAK_DB;
   }
-  return Math.max(MIN_SILENCE_PEAK_DB, 20 * Math.log10(linearPeak));
+  return Math.min(MAX_SILENCE_PEAK_DB, Math.max(MIN_SILENCE_PEAK_DB, 20 * Math.log10(linearPeak)));
 }
 
 function sampleOffsetToFlicks(sampleOffset: number): NonNegativeFlicks {
