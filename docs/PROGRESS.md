@@ -112,3 +112,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `bun run check` (`128` Biome files, `0` errors/warnings, `10/10` Turbo `tsc`), `bun run test -- packages/db/tests/schema` (`4/4` files, `15/15` tests incl. live PGlite OID `17`/`20` parity), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`cce210c6`) `PASS` (`0` blockers, `0` majors; `4` minor notes).
 - **Ledger:** `14/32` `P0` tasks `PASS` on this branch (`T-025` & `T-026` unlocked here).
 - **Next Unblocked:** `T-025`, `T-026` (on `feat/t-024-db-schema`); `T-006` (`core-rust`); `T-014` (`media-gpu` on `main`).
+
+### 2026-12-23 — Session 15 (`T-025` Single-Statement `PL/pgSQL` Atomic Wallet & Webhook Functions)
+- **Completed:** `T-025` (`PASS` — `packages/db/sql/**`, `packages/db/src/ledger/**`, `packages/db/tests/ledger/**`, `packages/db/src/index.ts`) on `feat/t-025-plpgsql-ledger` (cut from `feat/t-024-db-schema`).
+- **Implementation:** `reserve_credits`, `settle_or_release_credits`, `settle_billing_webhook`, `release_expired_reservations` (`READ COMMITTED + FOR UPDATE`, strict `user_wallets` lock order, `available + reserved` `2×` rollover cap, cross-tenant `idempotency_mismatch` guard, `c_max_int53`, clamped refunds), explicit-cast Neon-HTTP wrapper, and iterative nested PAN metadata scanner.
+- **Verification:** `bun run check` (`136` Biome files, `0` errors, `10/10` Turbo `tsc`), `bun run test -- --maxWorkers=1 packages/db/tests/ledger` (`3/3` files, `8/8` tests), `bun run guard:test`, `bun run tasks --validate`, prior audit `77dabf26` fixed, and re-verifier `f5b753ce` `PASS`.
+- **Ledger:** `15/32` `P0` tasks `PASS` on this branch (`T-026` unlocked here).
+- **Next Unblocked:** `T-026` (`app-edge`); `T-006` (`core-rust`); `T-014` (`media-gpu` on `main`).
