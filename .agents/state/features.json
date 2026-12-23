@@ -904,7 +904,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "7",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-026"
       ],
@@ -915,8 +915,11 @@
         "apps/web/vite.config.ts",
         "apps/web/studio.html",
         "apps/web/app.html",
+        "apps/web/tsconfig.node.json",
         "apps/web/src/routes/**",
-        "apps/web/tests/routes/**"
+        "apps/web/tests/routes/**",
+        "apps/edge-api/src/middleware/html-security-headers.ts",
+        "apps/edge-api/tests/security/html-security-headers.test.ts"
       ],
       "acceptance": [
         "Wrangler/Edge emits nonce CSP + Cache-Control: private, no-cache; /studio/* serves studio.html (COOP same-origin + COEP require-corp); /auth|/billing serves app.html (allow-popups)",
@@ -924,8 +927,17 @@
         "Automated test confirms self.crossOriginIsolated === true on /studio/*"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/web/tests/routes",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (Biome 241 files, 0 errors; Turbo tsc 10/10 packages incl. web browser + node tsconfigs)",
+        "bun run test -- apps/web/tests/routes (4 files, 16/16 tests incl. real Chrome crossOriginIsolated proof + preview/dev alias/method/encoded bypass tests)",
+        "bun run test -- --maxWorkers=1 (65 files, 391/391 tests)",
+        "bun run --cwd apps/web build (dual studio.html/app.html output; temp-dir test builds cleaned)",
+        "bun install --frozen-lockfile (PASS; exact pins quarantined)",
+        "bun run rust:check && bun run rust:test (PASS; unchanged workspace)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier ses_d5c9d58cdffewjtNeTo3bkVgtA PASS after 3 rounds fixing raw-HTML/method/alias bypasses + 2 minor hardening findings (0 remaining)"
+      ]
     },
     {
       "id": "T-030",
