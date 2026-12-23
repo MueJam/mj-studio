@@ -4,6 +4,7 @@ import {
   secondsToFlicks,
   type TranscriptWord,
 } from "@muejam/sdk";
+import { buildTranscriptDocument } from "./asr-document";
 import { settleWithin } from "./async-timeout";
 import type { AsrGpuLifecycle } from "./gpu-lifecycle";
 import type { AsrModelCacheManager } from "./model-cache";
@@ -16,7 +17,6 @@ import {
 import { StreamingSilenceDetector } from "./silence-detector";
 import { alignRawWordsToFlicks, resampleTo16kHzMono } from "./timestamp-align";
 import {
-  ASR_SAMPLE_RATE_HZ,
   ASR_TEARDOWN_STEP_TIMEOUT_MS,
   AsrError,
   type AsrModelManifest,
@@ -62,6 +62,7 @@ export class AsrWorkerHost {
   private activeJobPromise: Promise<void> | null = null;
   private activeLoadAbort: AbortController | null = null;
   private activeLoadPromise: Promise<void> | null = null;
+  private activeTeardowns = 0;
 
   public constructor(options: AsrWorkerHostOptions) {
     this.enableLocalAsr = options.enableLocalAsr;
@@ -132,6 +133,7 @@ export class AsrWorkerHost {
   }
 
   private async handleTeardown(requestId: string): Promise<void> {
+    this.activeTeardowns += 1;
     try {
       this.activeJobAbort?.abort(new AsrError("ASR_ABORTED", "Job aborted for GPU teardown."));
       this.activeLoadAbort?.abort(
@@ -145,6 +147,8 @@ export class AsrWorkerHost {
       this.emitOk(requestId, { kind: "teardown", metrics });
     } catch (err) {
       this.emitError(requestId, err);
+    } finally {
+      this.activeTeardowns -= 1;
     }
   }
 
@@ -171,7 +175,10 @@ export class AsrWorkerHost {
           modelLoaded: this.loadedManifest !== null,
           modelId: this.loadedManifest?.modelId ?? null,
           modelVersion: this.loadedManifest?.version ?? null,
-          busy: this.activeJobId !== null || this.activeLoadPromise !== null,
+          busy:
+            this.activeJobId !== null ||
+            this.activeLoadPromise !== null ||
+            this.activeTeardowns > 0,
           cachedBytes,
           gpuDeviceActive: this.gpuLifecycle.isDeviceActive,
           retainedBufferCount: this.gpuLifecycle.retainedBufferCount,
@@ -185,6 +192,9 @@ export class AsrWorkerHost {
   private async handleLoadModel(requestId: string, manifest: AsrModelManifest): Promise<void> {
     try {
       this.assertEnabled();
+      if (this.activeTeardowns > 0) {
+        throw new AsrError("ASR_BUSY", "Cannot load model while Worker 7 is tearing down.");
+      }
       if (this.activeJobId !== null) {
         throw new AsrError("ASR_BUSY", "Cannot load model while a transcription job is active.");
       }
@@ -220,7 +230,10 @@ export class AsrWorkerHost {
     const device = await this.gpuLifecycle.acquireDevice();
     assertNotAborted(signal, "Model load aborted.");
     if (this.loadedManifest !== null) {
-      await this.backend.dispose();
+      await settleWithin(
+        Promise.resolve().then(() => this.backend.dispose()),
+        ASR_TEARDOWN_STEP_TIMEOUT_MS,
+      );
       this.loadedManifest = null;
       assertNotAborted(signal, "Model load aborted.");
     }
@@ -243,6 +256,9 @@ export class AsrWorkerHost {
   private async handleTranscribe(req: TranscribeRequest): Promise<void> {
     try {
       this.assertEnabled();
+      if (this.activeTeardowns > 0) {
+        throw new AsrError("ASR_BUSY", "Cannot transcribe while Worker 7 is tearing down.");
+      }
       if (this.activeLoadPromise !== null) {
         throw new AsrError("ASR_BUSY", "Cannot transcribe while a model load is active.");
       }
@@ -301,7 +317,7 @@ export class AsrWorkerHost {
       });
     }
     if (req.totalSamples === 0) {
-      return this.buildDocument(req, manifest, totalDurationFlicks, [], []);
+      return buildTranscriptDocument(req, manifest, totalDurationFlicks, [], []);
     }
     const silenceDetector = new StreamingSilenceDetector({
       thresholdDb: req.silenceThresholdDb,
@@ -333,7 +349,7 @@ export class AsrWorkerHost {
       windowStart += stride;
     }
     const silences = silenceDetector.finalize(totalDurationFlicks);
-    return this.buildDocument(req, manifest, totalDurationFlicks, words, silences);
+    return buildTranscriptDocument(req, manifest, totalDurationFlicks, words, silences);
   }
 
   private async processWindow(
@@ -376,24 +392,5 @@ export class AsrWorkerHost {
     for (const word of aligned) {
       words.push(word);
     }
-  }
-
-  private buildDocument(
-    req: TranscribeRequest,
-    manifest: AsrModelManifest,
-    durationFlicks: NonNegativeFlicks,
-    words: readonly TranscriptWord[],
-    silences: AsrTranscriptDocument["silences"],
-  ): AsrTranscriptDocument {
-    return {
-      schemaVersion: 1,
-      assetSha256: req.assetSha256,
-      modelId: manifest.modelId,
-      modelVersion: manifest.version,
-      sampleRateHz: ASR_SAMPLE_RATE_HZ,
-      durationFlicks,
-      words,
-      silences,
-    };
   }
 }

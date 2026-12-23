@@ -1,4 +1,4 @@
-import { StreamingSha256 } from "./sha256";
+import { streamModelBodyToHandle } from "./download-stream";
 import {
   AsrError,
   type AsrModelFileSpec,
@@ -11,7 +11,7 @@ import {
 } from "./types";
 
 const IPV4_LITERAL_RE = /^\d{1,3}(\.\d{1,3}){3}$/;
-const MAX_MODEL_DOWNLOAD_CHUNKS = 262_144;
+const storeEnsureTails = new WeakMap<IAsrModelCacheStore, Promise<void>>();
 
 /** Options configuring `AsrModelCacheManager`. */
 export interface AsrModelCacheOptions {
@@ -98,60 +98,6 @@ function assertNotAborted(signal?: AbortSignal): void {
   }
 }
 
-function validateStreamChunk(
-  chunk: Uint8Array,
-  receivedBytes: number,
-  expectedBytes: number,
-  chunkCount: number,
-): number {
-  if (chunkCount >= MAX_MODEL_DOWNLOAD_CHUNKS) {
-    throw new AsrError(
-      "MODEL_CACHE_IO_ERROR",
-      `Model shard stream exceeded ${MAX_MODEL_DOWNLOAD_CHUNKS} chunks.`,
-    );
-  }
-  if (chunk.byteLength === 0) {
-    throw new AsrError("MODEL_CACHE_IO_ERROR", "Model shard stream emitted an empty chunk.");
-  }
-  const nextBytes = receivedBytes + chunk.byteLength;
-  if (nextBytes > expectedBytes) {
-    throw new AsrError(
-      "MODEL_SIZE_MISMATCH",
-      `Model shard exceeded expectedBytes (${expectedBytes}).`,
-    );
-  }
-  return nextBytes;
-}
-
-async function streamBodyToHandle(
-  body: ReadableStream<Uint8Array>,
-  handle: IAsrCacheWriteHandle,
-  expectedBytes: number,
-  signal?: AbortSignal,
-): Promise<{ readonly bytes: number; readonly sha256: string }> {
-  const reader = body.getReader();
-  const hasher = new StreamingSha256();
-  let receivedBytes = 0;
-  try {
-    for (let chunkCount = 0; chunkCount <= MAX_MODEL_DOWNLOAD_CHUNKS; chunkCount += 1) {
-      assertNotAborted(signal);
-      const { done, value } = await reader.read();
-      if (done) {
-        return { bytes: receivedBytes, sha256: hasher.digestHex() };
-      }
-      receivedBytes = validateStreamChunk(value, receivedBytes, expectedBytes, chunkCount);
-      hasher.update(value);
-      await handle.write(value);
-    }
-    throw new AsrError("MODEL_CACHE_IO_ERROR", "Model shard stream exceeded chunk bound.");
-  } catch (err) {
-    await reader.cancel().catch(() => undefined);
-    throw err;
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 async function requireModelResponseBody(
   response: Response,
   allowedHosts: readonly string[],
@@ -175,6 +121,37 @@ async function requireModelResponseBody(
   return response.body;
 }
 
+async function fetchModelResponse(
+  fetchImpl: typeof fetch,
+  url: URL,
+  signal?: AbortSignal,
+): Promise<Response> {
+  try {
+    return await fetchImpl(url.toString(), {
+      redirect: "error",
+      ...(signal !== undefined ? { signal } : {}),
+    });
+  } catch (err) {
+    if (signal?.aborted) {
+      throw new AsrError("ASR_ABORTED", "Model download aborted.", { cause: err });
+    }
+    throw err;
+  }
+}
+
+async function openTempHandle(
+  store: IAsrModelCacheStore,
+  tempPath: string,
+  body: ReadableStream<Uint8Array>,
+): Promise<IAsrCacheWriteHandle> {
+  try {
+    return await store.openTempWrite(tempPath);
+  } catch (err) {
+    await body.cancel().catch(() => undefined);
+    throw err;
+  }
+}
+
 /**
  * Isolated `<= 1.5 GiB` OPFS model cache manager for Worker 7.
  * Streams shards into `.tmp` while computing incremental SHA-256 in `O(1)` memory.
@@ -185,7 +162,6 @@ export class AsrModelCacheManager {
   private readonly maxCacheBytes: number;
   private readonly fetchImpl: typeof fetch;
   private readonly nowMs: () => number;
-  private ensureTail: Promise<void> = Promise.resolve();
 
   public constructor(options: AsrModelCacheOptions) {
     this.store = options.store;
@@ -201,19 +177,24 @@ export class AsrModelCacheManager {
 
   /**
    * Ensure every file in `manifest` is cached, size-checked, and SHA-256 verified.
-   * Serialized per manager so concurrent callers can never race eviction or exceed `maxCacheBytes`.
+   * Serialized per shared store so concurrent managers/callers never race eviction or exceed
+   * `maxCacheBytes`.
    */
   public ensureModel(
     rawManifest: AsrModelManifest,
     signal?: AbortSignal,
   ): Promise<{ readonly manifest: AsrModelManifest; readonly cachedBytes: number }> {
-    const run = this.ensureTail.then(
+    const previous = storeEnsureTails.get(this.store) ?? Promise.resolve();
+    const run = previous.then(
       () => this.ensureModelSerialized(rawManifest, signal),
       () => this.ensureModelSerialized(rawManifest, signal),
     );
-    this.ensureTail = run.then(
-      () => undefined,
-      () => undefined,
+    storeEnsureTails.set(
+      this.store,
+      run.then(
+        () => undefined,
+        () => undefined,
+      ),
     );
     return run;
   }
@@ -234,6 +215,7 @@ export class AsrModelCacheManager {
       assertNotAborted(signal);
       await this.ensureSingleFile(manifest, file, activePaths, signal);
     }
+    assertNotAborted(signal);
     const finalEntries = await this.store.listEntries();
     return { manifest, cachedBytes: sumBytes(finalEntries) };
   }
@@ -320,16 +302,12 @@ export class AsrModelCacheManager {
     signal?: AbortSignal,
   ): Promise<void> {
     const url = validateModelDownloadUrl(file.downloadUrl, this.allowedHosts);
-    const response = await this.fetchImpl(url.toString(), {
-      redirect: "error",
-      ...(signal !== undefined ? { signal } : {}),
-    });
+    const response = await fetchModelResponse(this.fetchImpl, url, signal);
     const body = await requireModelResponseBody(response, this.allowedHosts, url);
-    const tempPath = tempPathFor(relativePath);
-    const handle = await this.store.openTempWrite(tempPath);
+    const handle = await openTempHandle(this.store, tempPathFor(relativePath), body);
     let committed = false;
     try {
-      const result = await streamBodyToHandle(body, handle, file.expectedBytes, signal);
+      const result = await streamModelBodyToHandle(body, handle, file.expectedBytes, signal);
       if (result.bytes !== file.expectedBytes) {
         throw new AsrError(
           "MODEL_SIZE_MISMATCH",
@@ -344,6 +322,7 @@ export class AsrModelCacheManager {
       }
       await handle.commit(relativePath);
       committed = true;
+      assertNotAborted(signal);
       const entriesAfterCommit = await this.store.listEntries();
       if (sumBytes(entriesAfterCommit) + file.expectedBytes > this.maxCacheBytes) {
         throw new AsrError(
@@ -351,6 +330,7 @@ export class AsrModelCacheManager {
           `Committing ${file.fileName} would exceed the ${this.maxCacheBytes}-byte ASR cache budget.`,
         );
       }
+      assertNotAborted(signal);
       await this.store.recordMetadata({
         modelId: manifest.modelId,
         version: manifest.version,
@@ -359,6 +339,7 @@ export class AsrModelCacheManager {
         sha256: file.sha256,
         lastAccessMs: this.nowMs(),
       });
+      assertNotAborted(signal);
     } catch (err) {
       if (committed) {
         await safeDeleteFile(this.store, relativePath);

@@ -123,9 +123,14 @@ describe("AsrWorkerClient & AsrWorkerHost", () => {
 
   it("rejects in-flight transcribe with ASR_ABORTED when teardownNow force-kills a hung worker", async () => {
     let releaseWindow!: () => void;
+    let markJobEntered!: () => void;
+    const jobEntered = new Promise<void>((resolve) => {
+      markJobEntered = resolve;
+    });
     const hangingBackend: IParakeetBackend = {
       async load() {},
       async transcribeWindow() {
+        markJobEntered();
         await new Promise<void>((resolve) => {
           releaseWindow = resolve;
         });
@@ -148,10 +153,12 @@ describe("AsrWorkerClient & AsrWorkerHost", () => {
       windowSec: 3,
       overlapSec: 1,
     });
+    const jobAssertion = expect(pendingJob).rejects.toMatchObject({ code: "ASR_ABORTED" });
+    await jobEntered;
     const startMs = performance.now();
     await expect(client.teardownNow()).rejects.toMatchObject({ code: "TEARDOWN_TIMEOUT" });
     expect(performance.now() - startMs).toBeLessThan(ASR_TEARDOWN_DEADLINE_MS);
-    await expect(pendingJob).rejects.toMatchObject({ code: "ASR_ABORTED" });
+    await jobAssertion;
     expect(getStats().terminated).toBe(1);
     releaseWindow();
   });

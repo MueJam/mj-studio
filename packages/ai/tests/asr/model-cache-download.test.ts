@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AsrModelCacheManager } from "../../src/asr/model-cache";
-import type { AsrModelManifest } from "../../src/asr/types";
+import type { AsrModelManifest, IAsrCacheWriteHandle } from "../../src/asr/types";
 import {
   InMemoryModelCacheStore,
   makeCustomResponse,
@@ -22,6 +22,10 @@ const BASE_MANIFEST: AsrModelManifest = {
   ],
 };
 
+function sleepMs(durationMs: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, durationMs));
+}
+
 function createManager(
   store: InMemoryModelCacheStore,
   fetchImpl: typeof fetch,
@@ -31,6 +35,30 @@ function createManager(
     allowedHosts: ["cdn.muejam.studio"],
     fetchImpl,
   });
+}
+
+class GatedCommitStore extends InMemoryModelCacheStore {
+  public markCommitStarted!: () => void;
+  public readonly commitStarted = new Promise<void>((resolve) => {
+    this.markCommitStarted = resolve;
+  });
+  public releaseCommit!: () => void;
+  private readonly commitGate = new Promise<void>((resolve) => {
+    this.releaseCommit = resolve;
+  });
+
+  public override async openTempWrite(tempPath: string): Promise<IAsrCacheWriteHandle> {
+    const handle = await super.openTempWrite(tempPath);
+    return {
+      write: (chunk) => handle.write(chunk),
+      abort: () => handle.abort(),
+      commit: async (finalPath) => {
+        this.markCommitStarted();
+        await this.commitGate;
+        await handle.commit(finalPath);
+      },
+    };
+  }
 }
 
 describe("AsrModelCacheManager hostile downloads and temp namespace", () => {
@@ -151,5 +179,111 @@ describe("AsrModelCacheManager hostile downloads and temp namespace", () => {
     expect(store.files.size).toBe(2);
     expect(store.metadata.size).toBe(2);
     expect(store.openHandleCount).toBe(0);
+  });
+
+  it("cancels the response body when openTempWrite throws", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(PAYLOAD);
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const store = new InMemoryModelCacheStore();
+    store.openTempWrite = async () => {
+      throw new Error("opfs io fail");
+    };
+    const manager = createManager(
+      store,
+      vi.fn<typeof fetch>(async () =>
+        makeCustomResponse(body, "https://cdn.muejam.studio/models/encoder.onnx"),
+      ),
+    );
+    await expect(manager.ensureModel(BASE_MANIFEST)).rejects.toThrowError("opfs io fail");
+    expect(cancelled).toBe(true);
+    expect(store.openHandleCount).toBe(0);
+  });
+
+  it("rejects with ASR_ABORTED and rolls back when aborted during commit", async () => {
+    const store = new GatedCommitStore();
+    const controller = new AbortController();
+    const manager = createManager(
+      store,
+      vi.fn<typeof fetch>(async () =>
+        makeResponse(PAYLOAD, "https://cdn.muejam.studio/models/encoder.onnx"),
+      ),
+    );
+    const pending = manager.ensureModel(BASE_MANIFEST, controller.signal);
+    const assertion = expect(pending).rejects.toMatchObject({ code: "ASR_ABORTED" });
+    await store.commitStarted;
+    controller.abort();
+    store.releaseCommit();
+    await assertion;
+    expect(store.metadata.size).toBe(0);
+    expect(store.files.size).toBe(0);
+    expect(store.openHandleCount).toBe(0);
+  });
+
+  it("rejects with ASR_ABORTED when aborted while awaiting stream EOF", async () => {
+    let markLastChunkSent!: () => void;
+    const lastChunkSent = new Promise<void>((resolve) => {
+      markLastChunkSent = resolve;
+    });
+    let releaseClose!: () => void;
+    const closeGate = new Promise<void>((resolve) => {
+      releaseClose = resolve;
+    });
+    const body = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        controller.enqueue(PAYLOAD);
+        markLastChunkSent();
+        await closeGate;
+        controller.close();
+      },
+    });
+    const store = new InMemoryModelCacheStore();
+    const controller = new AbortController();
+    const manager = createManager(
+      store,
+      vi.fn<typeof fetch>(async () =>
+        makeCustomResponse(body, "https://cdn.muejam.studio/models/encoder.onnx"),
+      ),
+    );
+    const pending = manager.ensureModel(BASE_MANIFEST, controller.signal);
+    const assertion = expect(pending).rejects.toMatchObject({ code: "ASR_ABORTED" });
+    await lastChunkSent;
+    await sleepMs(5);
+    controller.abort();
+    releaseClose();
+    await assertion;
+    expect(store.metadata.size).toBe(0);
+    expect(store.files.size).toBe(0);
+    expect(store.openHandleCount).toBe(0);
+  });
+
+  it("maps an aborted fetch rejection to ASR_ABORTED", async () => {
+    let markFetchCalled!: () => void;
+    const fetchCalled = new Promise<void>((resolve) => {
+      markFetchCalled = resolve;
+    });
+    const fetchMock = vi.fn<typeof fetch>(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          markFetchCalled();
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("The operation was aborted.", "AbortError"));
+          });
+        }),
+    );
+    const store = new InMemoryModelCacheStore();
+    const controller = new AbortController();
+    const manager = createManager(store, fetchMock);
+    const pending = manager.ensureModel(BASE_MANIFEST, controller.signal);
+    const assertion = expect(pending).rejects.toMatchObject({ code: "ASR_ABORTED" });
+    await fetchCalled;
+    controller.abort();
+    await assertion;
   });
 });

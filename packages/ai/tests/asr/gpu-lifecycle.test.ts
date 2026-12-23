@@ -183,4 +183,39 @@ describe("AsrGpuLifecycle", () => {
     expect(destroy).toHaveBeenCalledTimes(1);
     expect(lifecycle.retainedBufferCount).toBe(0);
   });
+
+  it("starts a fresh acquisition after teardown even while a pre-teardown request is pending", async () => {
+    const resolvers: Array<(device: IAsrGpuDevicePort) => void> = [];
+    const requestDevice = vi.fn(
+      () =>
+        new Promise<IAsrGpuDevicePort>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const lifecycle = new AsrGpuLifecycle({ adapter: { requestDevice } });
+    const first = lifecycle.acquireDevice();
+    await lifecycle.teardown();
+    const second = lifecycle.acquireDevice();
+    expect(requestDevice).toHaveBeenCalledTimes(2);
+
+    const destroyFirst = vi.fn();
+    resolvers[0]?.({
+      lost: new Promise<IAsrGpuDeviceLostInfo>(() => {}),
+      destroy: destroyFirst,
+    });
+    await expect(first).rejects.toMatchObject({ code: "ASR_ABORTED" });
+    expect(destroyFirst).toHaveBeenCalledTimes(1);
+
+    const destroySecond = vi.fn();
+    resolvers[1]?.({
+      lost: new Promise<IAsrGpuDeviceLostInfo>(() => {}),
+      destroy: destroySecond,
+    });
+    const active = await second;
+    expect(active).toBeDefined();
+    expect(lifecycle.isDeviceActive).toBe(true);
+    const finalMetrics = await lifecycle.teardown();
+    expect(finalMetrics.destroyed).toBe(true);
+    expect(destroySecond).toHaveBeenCalledTimes(1);
+  });
 });

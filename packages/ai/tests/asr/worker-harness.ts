@@ -180,6 +180,7 @@ export function createTestHarness(options?: {
   return {
     client,
     getWorker: () => activeWorker,
+    getHost: () => workerHost,
     getStats: () => ({ gpuDestroyed, bufDestroyed, terminated }),
     getDeviceRequestCount: () => deviceRequests,
     gpuLifecycle,

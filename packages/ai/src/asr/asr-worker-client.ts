@@ -68,6 +68,7 @@ export class AsrWorkerClient {
   private activeTeardown: Promise<AsrTeardownMetrics> | null = null;
   private requestCounter = 0;
   private inFlightOps = 0;
+  private operationEpoch = 0;
 
   public constructor(options: AsrWorkerClientOptions) {
     this.enableLocalAsr = options.enableLocalAsr;
@@ -93,7 +94,6 @@ export class AsrWorkerClient {
     readonly cachedBytes: number;
   }> {
     this.assertEnabled();
-    await this.awaitActiveTeardown();
     return this.runTracked(async () => {
       const payload = await this.sendRequest({
         type: "load_model",
@@ -112,26 +112,34 @@ export class AsrWorkerClient {
   }
 
   /**
-   * Track a GPU-using operation; idle teardown is armed only once no load/transcribe remains
-   * in flight, so a fast `ASR_BUSY` rejection never tears down a concurrently running job.
+   * Register a GPU-using operation synchronously before any await so an immediately following
+   * `teardownNow()` bumps the epoch and cancels it before it can dispatch.
+   * Idle teardown is armed only once no load/transcribe remains in flight.
    */
-  private async runTracked<T>(operation: () => Promise<T>): Promise<T> {
+  private runTracked<T>(operation: () => Promise<T>): Promise<T> {
     this.clearIdleTimer();
     this.inFlightOps += 1;
-    try {
-      return await operation();
-    } finally {
-      this.inFlightOps -= 1;
-      if (this.inFlightOps === 0) {
-        this.scheduleIdleTeardown();
+    const epoch = this.operationEpoch;
+    const run = async (): Promise<T> => {
+      try {
+        await this.awaitActiveTeardown();
+        if (epoch !== this.operationEpoch) {
+          throw new AsrError("ASR_ABORTED", "ASR operation aborted by teardown.");
+        }
+        return await operation();
+      } finally {
+        this.inFlightOps -= 1;
+        if (this.inFlightOps === 0) {
+          this.scheduleIdleTeardown();
+        }
       }
-    }
+    };
+    return run();
   }
 
   /** Run a transcription job on Worker 7 and schedule bounded idle GPU teardown after completion. */
   public async transcribe(params: TranscribeJobParams): Promise<AsrTranscriptDocument> {
     this.assertEnabled();
-    await this.awaitActiveTeardown();
     const request: AsrWorkerRequest = {
       type: "transcribe",
       requestId: this.nextRequestId(),
@@ -185,6 +193,7 @@ export class AsrWorkerClient {
    */
   public teardownNow(): Promise<AsrTeardownMetrics> {
     this.clearIdleTimer();
+    this.operationEpoch += 1;
     if (this.activeTeardown !== null) {
       return this.activeTeardown;
     }
@@ -284,7 +293,7 @@ export class AsrWorkerClient {
 
   private scheduleIdleTeardown(): void {
     this.clearIdleTimer();
-    if (this.worker === null) {
+    if (this.worker === null || this.activeTeardown !== null) {
       return;
     }
     this.idleTimer = setTimeout(() => {

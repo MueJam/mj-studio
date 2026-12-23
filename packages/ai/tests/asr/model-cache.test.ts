@@ -251,4 +251,45 @@ describe("AsrModelCacheManager", () => {
     expect(store.metadata.size).toBe(1);
     expect(store.openHandleCount).toBe(0);
   });
+
+  it("enforces maxCacheBytes across separate manager instances sharing one store", async () => {
+    const store = new InMemoryModelCacheStore();
+    const makeManifest = (id: string, fill: number): AsrModelManifest => {
+      const data = new Uint8Array(100).fill(fill);
+      return {
+        modelId: id,
+        version: "v1",
+        files: [
+          {
+            fileName: "shard.onnx",
+            downloadUrl: `https://cdn.muejam.studio/models/${id}.onnx`,
+            expectedBytes: 100,
+            sha256: sha256Hex(data),
+          },
+        ],
+      };
+    };
+    const fetchMock = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      const fill = url.includes("model-a") ? 1 : 2;
+      return makeResponse(new Uint8Array(100).fill(fill), url);
+    });
+    const options = {
+      store,
+      allowedHosts: ["cdn.muejam.studio"],
+      maxCacheBytes: 150,
+      fetchImpl: fetchMock,
+    };
+    const managerA = new AsrModelCacheManager(options);
+    const managerB = new AsrModelCacheManager(options);
+    await Promise.all([
+      managerA.ensureModel(makeManifest("model-a", 1)),
+      managerB.ensureModel(makeManifest("model-b", 2)),
+    ]);
+    const total = Array.from(store.metadata.values()).reduce((sum, e) => sum + e.bytes, 0);
+    expect(total).toBeLessThanOrEqual(150);
+    expect(store.metadata.size).toBe(1);
+    expect(store.files.size).toBe(1);
+    expect(store.openHandleCount).toBe(0);
+  });
 });

@@ -145,6 +145,7 @@ export class AsrGpuLifecycle {
       return this.activeTeardown;
     }
     this.sessionEpoch += 1;
+    this.pendingAcquire = null;
     const run = this.executeTeardown(disposeBackend);
     this.activeTeardown = run;
     const clear = (): void => {
