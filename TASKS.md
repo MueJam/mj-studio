@@ -1,13 +1,13 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **24/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **26/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 10 | **0** | 10 |
 | **`media-gpu`** | `media-gpu` | 9 | **2** | 7 |
-| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **3** | 7 |
+| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **2** | 9 |
 
 ---
 
@@ -49,8 +49,8 @@
 | Task | State | Window | Deliverable | Deps | SRS Reqs | Owned Paths |
 | :--- | :-: | :-: | :--- | :--- | :--- | :--- |
 | [x] `T-020` | `PASS` | Wk 1 | Unified @muejam/sdk SemVer types, Transaction builders & discover() manifest | — | `REQ-INT-02` `REQ-AGT-01` `REQ-PERF-06` | `packages/sdk/**` |
-| [ ] `T-021` | **READY** | Wk 3 | ts-blank-space (~5 KB) + patched @jitl/quickjs-ng Sandbox Worker | T-020, T-008 | `REQ-AGT-02` `REQ-PERF-06` `REQ-SEC-05` | `packages/sandbox/src/runtime/**`<br>`packages/sandbox/tests/runtime/**` |
-| [ ] `T-022` | WAIT | Wk 4 | Pure execute() + GenerateIntent spend firewall & 3 direct read helpers | T-021 | `REQ-AGT-01` `REQ-AGT-03` `REQ-SEC-05` | `packages/sandbox/src/firewall/**`<br>`packages/sandbox/tests/firewall/**` |
+| [x] `T-021` | `PASS` | Wk 3 | ts-blank-space (~5 KB) + patched @jitl/quickjs-ng Sandbox Worker | T-020, T-008 | `REQ-AGT-02` `REQ-PERF-06` `REQ-SEC-05` | `packages/sandbox/src/runtime/**`<br>`packages/sandbox/tests/runtime/**` |
+| [x] `T-022` | `PASS` | Wk 4 | Pure execute() + GenerateIntent spend firewall & 3 direct read helpers | T-021 | `REQ-AGT-01` `REQ-AGT-03` `REQ-SEC-05` | `packages/sandbox/src/firewall/**`<br>`packages/sandbox/tests/firewall/**` |
 | [x] `T-023` | `PASS` | Wk 4 | Stateless AI provider adapters (ILLM, ITTS, IGenMedia) in packages/ai/src/providers | T-020 | `REQ-INT-04` | `packages/ai/src/providers/**`<br>`packages/ai/tests/providers/**` |
 | [x] `T-024` | `PASS` | Wk 2 | Drizzle Postgres schema (tenant assets, subscriptions, wallets, recipes, BIGINT->int53) | T-020 | `REQ-DATA-03` | `packages/db/src/schema/**`<br>`packages/db/tests/schema/**` |
 | [x] `T-025` | `PASS` | Wk 3 | Single-statement PL/pgSQL atomic wallet & webhook functions (READ COMMITTED + FOR UPDATE) | T-024 | `REQ-PUB-03` `REQ-SEC-07` `REQ-DATA-03` | `packages/db/src/ledger/**`<br>`packages/db/sql/**`<br>`packages/db/tests/ledger/**` |
