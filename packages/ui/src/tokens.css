@@ -1,0 +1,156 @@
+/*
+ * Muejam Studio — Canonical OKLCH Design Tokens (`@muejam/ui`).
+ * Default (`:root` / `[data-theme="dark"]`): Calm Tactile Darkroom (`docs/STYLE_GUIDE.md`).
+ * Optional (`[data-theme="light"]`): Neo-Cairo Paper / Iris light theme.
+ * Strictly bundled CSS (zero inline `<style>` tags; satisfies `T-029` nonce CSP).
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #121110;
+  --bg-surface: #1b1a18;
+  --bg-elevated: #262422;
+  --bg-stage: #0d0d0f;
+  --border-hair: #383532;
+  --border-strong: #57524c;
+
+  --text-primary: #f2efe9;
+  --text-muted: #a8a29a;
+  --text-on-accent: #121110;
+
+  --accent-clay: #e37444;
+  --accent-cobalt: #6da0d4;
+  --accent-sage: #63bd8c;
+  --accent-iris: #a792ff;
+  --status-warn: #e6b350;
+  --status-danger: #f07167;
+
+  --track-main: #2d4359;
+  --track-overlay: #4a3759;
+  --track-audio: #1f4c39;
+  --track-caption: #59431f;
+  --diff-add: #63bd8c;
+  --diff-remove: #f08a66;
+
+  --focus-ring: var(--accent-cobalt);
+  --focus-offset: var(--bg-canvas);
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-pill: 999px;
+
+  --dur-fast: 140ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #f6f0e6;
+  --bg-surface: #fbf8f2;
+  --bg-elevated: #efe7da;
+  --bg-stage: #111113;
+  --border-hair: #d6cbb9;
+  --border-strong: #9c9183;
+
+  --text-primary: #1b1714;
+  --text-muted: #635a53;
+  --text-on-accent: #ffffff;
+
+  --accent-clay: #9a3b1a;
+  --accent-cobalt: #1f408a;
+  --accent-sage: #1f5a45;
+  --accent-iris: #4300db;
+  --status-warn: #8a5a00;
+  --status-danger: #a52420;
+
+  --track-main: #d8e4f2;
+  --track-overlay: #e8def5;
+  --track-audio: #d7ede3;
+  --track-caption: #f5ebd1;
+  --diff-add: #1f5a45;
+  --diff-remove: #9a3b1a;
+
+  --focus-ring: var(--accent-iris);
+  --focus-offset: var(--bg-canvas);
+}
+
+@supports (color: oklch(0 0 0)) {
+  :root,
+  [data-theme="dark"] {
+    --bg-canvas: oklch(0.155 0.006 75);
+    --bg-surface: oklch(0.195 0.007 75);
+    --bg-elevated: oklch(0.24 0.008 75);
+    --bg-stage: oklch(0.13 0.004 285);
+    --border-hair: oklch(0.32 0.008 75);
+    --border-strong: oklch(0.45 0.01 75);
+    --text-primary: oklch(0.95 0.006 90);
+    --text-muted: oklch(0.71 0.01 80);
+    --accent-clay: oklch(0.66 0.155 38);
+    --accent-cobalt: oklch(0.68 0.105 230);
+    --accent-sage: oklch(0.72 0.115 155);
+    --status-warn: oklch(0.78 0.145 75);
+    --status-danger: oklch(0.68 0.185 25);
+  }
+
+  [data-theme="light"] {
+    --bg-canvas: oklch(95.7% 0.015 81);
+    --bg-surface: oklch(98% 0.009 85);
+    --bg-elevated: oklch(93.1% 0.019 80);
+    --bg-stage: oklch(17.9% 0.004 286);
+    --text-primary: oklch(20.8% 0.009 59);
+    --text-muted: oklch(47.2% 0.016 60);
+    --accent-iris: oklch(43.2% 0.265 278);
+    --accent-cobalt: oklch(39.2% 0.13 263);
+    --accent-sage: oklch(43% 0.08 162);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --dur-fast: 0.01ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
