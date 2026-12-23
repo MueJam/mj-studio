@@ -659,7 +659,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "3",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-020",
         "T-008"
@@ -679,8 +679,15 @@
         "Fuzz suite confirms 0 sandbox escapes or infinite-loop hangs"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/sandbox/tests/runtime",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (Biome 272 files, 0 errors; Turbo tsc 10/10 packages)",
+        "bun run test -- packages/sandbox/tests/runtime (9 files, 35/35 tests incl. 256-case deterministic fuzz suite, 500 ms fuel abort, 32 MiB cap, <=25 ms warmed cold-start gate, isolation + WAL-synced worker integration)",
+        "bun run test -- --maxWorkers=1 (74 files, 426/426 tests)",
+        "bun run rust:check && bun run rust:test (0 warnings/errors, 119/119 workspace tests; Rust unchanged; CARGO_TARGET_DIR reused)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent ses_d5bece0adffezvcIaM2QGRIhq0; 3 read-only rounds; parser/worker/prelude/schema/cold-start minor findings fixed; final verdict PASS with 0 findings)"
+      ]
     },
     {
       "id": "T-022",
