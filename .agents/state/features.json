@@ -417,7 +417,7 @@
       "track": "media-gpu",
       "tier": "P0",
       "week": "5",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-013",
         "T-007",
@@ -439,8 +439,13 @@
         "Golden-frame compositor unit tests pass"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/media-engine/tests/gpu",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (126 Biome files, 10/10 Turbo tsc PASS)",
+        "bun run test -- packages/media-engine/tests/gpu (3 files, 16 tests PASS incl. multi-mask, multi-caption, 512B alignment, blend state, 120-frame zero-alloc, device.lost & dispose-during-recover race)",
+        "bun run test -- packages/media-engine/tests/decode/seek-benchmark-audit.test.ts (3/3 PASS) && bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent cd396f32; all 11 prior findings from 9ebf26a9 verified resolved; minor polish applied & re-verified)"
+      ]
     },
     {
       "id": "T-015",

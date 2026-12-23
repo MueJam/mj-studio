@@ -105,3 +105,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Verification:** `cargo fmt --check`, `cargo test -p muejam-kernel ripple` (`12/12`), `cargo test --workspace` (`74/74`), native & `wasm32` `cargo clippy -- -D warnings` (`0` warnings), `bun run check`, `bun run test` (`29` files / `217` tests), `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`a04ba33f`) `PASS` (1 minor test-guard addition applied & re-verified).
 - **Ledger:** `13/32` `P0` tasks `PASS` (`T-006` unlocked!).
 - **Next Unblocked:** `T-006` (`core-rust`); `T-014` (`media-gpu`); `T-023`, `T-024` (`app-edge`).
+
+### 2026-12-23 — Session 14 (`T-014` WebGPU WGSL Compositor: `Eq. 2`, HDR Toggle, `JFA+1`, Captions, `device.lost`)
+- **Completed:** `T-014` (`PASS` — `packages/media-engine/src/gpu/**`, `packages/media-engine/tests/gpu/**`, `src/index.ts`) on `feat/t-014-compositor`.
+- **Implementation:** Explicit bind-group/pipeline layouts (`hasDynamicOffset: true`, dynamic alignment stride), `PREMULTIPLIED_OVER_BLEND`, zero-alloc `Eq. 2` `3×vec4` affine parity (`T-007`), zero double-gamma BT.2100 PQ/HLG → ACES/Hable toggle, `rgba16uint` `textureLoad`-only `JFA+1` (boundary sign, uniform-mask fix, interleaved multi-mask safety), lazy `T-009` `9+12*N` MTSDF/emoji caption pass (instance vertex layout, clamped `msd.a` outline, `256 B` row padding, multi-caption cursors, deferred atlas destroy), and generation-guarded `device.lost` recovery.
+- **Verification:** `bun run check` (`126` Biome files, `10/10` Turbo `tsc`), `bun run test -- packages/media-engine/tests/gpu` (`3/3` files, `16/16` tests), `seek-benchmark-audit` (`3/3`), `bun run guard:test`, `bun run tasks --validate`, initial verifier `9ebf26a9` (`4` blockers + `4` majors + `3` minors all fixed), and re-verifier `cd396f32` `PASS` (3 tiny polish items applied & re-verified).
+- **Ledger:** `14/32` `P0` tasks `PASS` (`T-017` unlocked!).
+- **Next Unblocked:** `T-006` (`core-rust`); `T-017` (`media-gpu`); `T-023`, `T-024` (`app-edge`).

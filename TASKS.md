@@ -1,12 +1,12 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **13/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **14/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 10 | **1** | 7 |
-| **`media-gpu`** | `media-gpu` | 9 | **1** | 5 |
+| **`media-gpu`** | `media-gpu` | 9 | **1** | 6 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **2** | 1 |
 
 ---
@@ -35,10 +35,10 @@
 | [x] `T-011` | `PASS` | Wk 1 | Startup browser capability probe & Section 7.2 fallback router | — | `REQ-INT-03` | `packages/media-engine/src/capabilities/**`<br>`packages/media-engine/tests/capabilities/**` |
 | [x] `T-012` | `PASS` | Wk 2 | Mediabunny VFR demuxer + throttled short-GOP proxy & peak mipmap writer | T-011 | `REQ-TIM-07` `REQ-MED-06` `REQ-MED-07` `REQ-PERF-02` | `packages/media-engine/src/ingest/**`<br>`packages/media-engine/tests/ingest/**` |
 | [x] `T-013` | `PASS` | Wk 3 | DPB-safe WebCodecs video decode & tiered GPUTexture cache | T-012 | `REQ-MED-03` `REQ-PERF-02` `REQ-PERF-05` | `packages/media-engine/src/decode/**`<br>`packages/media-engine/tests/decode/**` |
-| [ ] `T-014` | **READY** | Wk 5 | WebGPU WGSL compositor (Eq. 2 affine, optional HDR toggle, JFA+1, device.lost) | T-013, T-007, T-009 | `REQ-MED-04` `REQ-MED-05` `REQ-MED-08` `REQ-PERF-01` | `packages/media-engine/src/gpu/**`<br>`packages/media-engine/tests/gpu/**` |
+| [x] `T-014` | `PASS` | Wk 5 | WebGPU WGSL compositor (Eq. 2 affine, optional HDR toggle, JFA+1, device.lost) | T-013, T-007, T-009 | `REQ-MED-04` `REQ-MED-05` `REQ-MED-08` `REQ-PERF-01` | `packages/media-engine/src/gpu/**`<br>`packages/media-engine/tests/gpu/**` |
 | [x] `T-015` | `PASS` | Wk 5 | Chunked 2-4s audio decode (AudioData.close) & Eq. 4 soft-knee ducking | T-012 | `REQ-MED-03` `REQ-MED-06` `REQ-PERF-05` | `packages/media-engine/src/audio/dsp/**`<br>`packages/media-engine/tests/audio/dsp/**` |
 | [x] `T-016` | `PASS` | Wk 6 | Main-thread AudioContext + zero-alloc AudioWorklet stereo SAB ring & master clock | T-015 | `REQ-MED-01` `REQ-MED-02` | `packages/media-engine/src/audio/worklet/**`<br>`packages/media-engine/tests/audio/worklet/**` |
-| [ ] `T-017` | WAIT | Wk 7 | Audio-master video PTS slaving (+-15 ms) & constant-speed pitch-preserving playback | T-014, T-016 | `REQ-MED-02` `REQ-TIM-07` `REQ-PERF-01` | `packages/media-engine/src/playback/**`<br>`packages/media-engine/tests/playback/**` |
+| [ ] `T-017` | **READY** | Wk 7 | Audio-master video PTS slaving (+-15 ms) & constant-speed pitch-preserving playback | T-014, T-016 | `REQ-MED-02` `REQ-TIM-07` `REQ-PERF-01` | `packages/media-engine/src/playback/**`<br>`packages/media-engine/tests/playback/**` |
 | [ ] `T-018` | WAIT | Wk 8 | Hardware export (encodeQueueSize backpressure, 2-pass BS.1770-4, OPFS stream) | T-017, T-010 | `REQ-MED-06` `REQ-MED-07` `REQ-PERF-04` | `packages/media-engine/src/export/**`<br>`packages/media-engine/tests/export/**` |
 | [ ] `T-019` | WAIT | Wk 9 | Isolated Parakeet TDT 0.6B WebGPU ASR Worker (<=2s teardown, <=1.5 GiB cache) | T-010, T-015 | `REQ-SEM-01` `REQ-PERF-07` | `packages/ai/src/asr/**`<br>`packages/ai/tests/asr/**` |
 
