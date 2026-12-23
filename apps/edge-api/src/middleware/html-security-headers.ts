@@ -50,7 +50,7 @@ export function createHtmlSecurityHeaders(
 }
 
 function applyHtmlHeaders(c: Context<EdgeEnv>, fallback: HtmlFallback, nonce: string): void {
-  c.header("Content-Security-Policy", buildCsp(nonce));
+  c.header("Content-Security-Policy", buildCsp(nonce, fallback));
   c.header("Cache-Control", HTML_CACHE_CONTROL);
   c.header("X-Content-Type-Options", "nosniff");
   c.header("Referrer-Policy", "no-referrer");
@@ -63,18 +63,23 @@ function applyHtmlHeaders(c: Context<EdgeEnv>, fallback: HtmlFallback, nonce: st
   c.header("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
 }
 
-export function buildCsp(nonce: string): string {
+export function buildCsp(nonce: string, fallback: HtmlFallback = "app"): string {
+  const scriptSource =
+    fallback === "studio"
+      ? `script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval'`
+      : `script-src 'self' 'nonce-${nonce}'`;
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
+    scriptSource,
     `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
     "font-src 'self'",
     "connect-src 'self'",
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
-    "form-action 'self'",
+    fallback === "studio" ? "form-action 'self'" : "form-action 'self' https://checkout.stripe.com",
   ].join("; ");
 }

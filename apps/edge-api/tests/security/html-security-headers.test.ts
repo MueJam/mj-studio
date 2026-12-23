@@ -40,11 +40,15 @@ describe("dual-HTML security headers (T-029 seam)", () => {
     expect(studio.headers.get("cache-control")).toBe("private, no-cache");
     const studioCsp = studio.headers.get("content-security-policy") ?? "";
     expect(studioCsp).toContain("default-src 'self'");
-    expect(studioCsp).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9_-]+'/);
-    expect(studioCsp).not.toContain("unsafe-inline");
-    expect(studioCsp).not.toContain("unsafe-eval");
+    expect(studioCsp).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9_-]+' 'wasm-unsafe-eval'/);
+    expect(studioCsp).toContain("'wasm-unsafe-eval'");
+    expect(studioCsp).toContain("worker-src 'self'");
+    expect(studioCsp).not.toContain("'unsafe-inline'");
+    expect(studioCsp).not.toContain("'unsafe-eval'");
     expect(studioCsp).toContain("object-src 'none'");
     expect(studioCsp).toContain("frame-ancestors 'none'");
+    expect(studioCsp).toContain("form-action 'self'");
+    expect(studioCsp).not.toContain("checkout.stripe.com");
     expect(studio.headers.get("x-content-type-options")).toBe("nosniff");
     const studioHtml = await studio.text();
     const nonceMatch = /nonce="([A-Za-z0-9_-]+)"/.exec(studioHtml);
@@ -57,8 +61,11 @@ describe("dual-HTML security headers (T-029 seam)", () => {
     expect(auth.headers.get("cache-control")).toBe("private, no-cache");
     const authCsp = auth.headers.get("content-security-policy") ?? "";
     expect(authCsp).toMatch(/nonce-[A-Za-z0-9_-]+/);
-    expect(authCsp).not.toContain("unsafe-inline");
-    expect(authCsp).not.toContain("unsafe-eval");
+    expect(authCsp).not.toContain("'unsafe-inline'");
+    expect(authCsp).not.toContain("'unsafe-eval'");
+    expect(authCsp).not.toContain("wasm-unsafe-eval");
+    expect(authCsp).toContain("worker-src 'self'");
+    expect(authCsp).toContain("form-action 'self' https://checkout.stripe.com");
 
     const billing = await app.fetch(new Request(`${TEST_APP_ORIGIN}/billing/checkout`));
     expect(billing.headers.get("cross-origin-opener-policy")).toBe("same-origin-allow-popups");
