@@ -1,13 +1,13 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **22/32 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **23/32 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
-| **`core-rust`** | `core-rust` | 10 | **1** | 8 |
+| **`core-rust`** | `core-rust` | 10 | **1** | 9 |
 | **`media-gpu`** | `media-gpu` | 9 | **0** | 7 |
-| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **0** | 7 |
+| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 13 | **2** | 7 |
 
 ---
 
@@ -22,9 +22,9 @@
 | [x] `T-005` | `PASS` | Wk 3 | Ordered magnetic-sequence ripple with Gap items & delete base case | T-003 | `REQ-TIM-04` | `crates/muejam-kernel/src/ripple/**` |
 | [x] `T-006` | `PASS` | Wk 3 | Speed-exact content-locked anchors (Eq. 3) & orphan policy | T-005 | `REQ-TIM-04` `REQ-TIM-07` | `crates/muejam-kernel/src/anchor.rs` |
 | [x] `T-007` | `PASS` | Wk 3 | Proxy-invariant affine matrix (Eq. 2), tkhd/PAR bake & FitMode | T-002 | `REQ-TIM-05` | `crates/muejam-kernel/src/spatial/**` |
-| [ ] `T-008` | **READY** | Wk 4 | Stage 1 deterministic Rust verifier (<10 ms) & 100k proptest + WASM cap | T-004, T-006, T-007 | `REQ-AGT-04` `REQ-TIM-03` | `crates/muejam-kernel/src/verifier.rs`<br>`crates/muejam-kernel/src/wasm.rs`<br>`crates/muejam-kernel/tests/**` |
+| [x] `T-008` | `PASS` | Wk 4 | Stage 1 deterministic Rust verifier (<10 ms) & 100k proptest + WASM cap | T-004, T-006, T-007 | `REQ-AGT-04` `REQ-TIM-03` | `crates/muejam-kernel/src/verifier.rs`<br>`crates/muejam-kernel/src/wasm.rs`<br>`crates/muejam-kernel/tests/**` |
 | [x] `T-009` | `PASS` | Wk 5 | Lazy crates/muejam-text WASM (HarfRust + Swash/MSDF + RGBA bitmap emoji) | T-001 | `REQ-MED-05` | `crates/muejam-text/**` |
-| [ ] `T-010` | WAIT | Wk 6 | Storage Worker OPFS WAL, LRU quota, IBlobStore & clip_id 409 rebase | T-008 | `REQ-DATA-01` `REQ-DATA-04` `REQ-DATA-05` `REQ-PERF-08` | `packages/storage/**` |
+| [ ] `T-010` | **READY** | Wk 6 | Storage Worker OPFS WAL, LRU quota, IBlobStore & clip_id 409 rebase | T-008 | `REQ-DATA-01` `REQ-DATA-04` `REQ-DATA-05` `REQ-PERF-08` | `packages/storage/**` |
 
 ---
 
@@ -49,7 +49,7 @@
 | Task | State | Window | Deliverable | Deps | SRS Reqs | Owned Paths |
 | :--- | :-: | :-: | :--- | :--- | :--- | :--- |
 | [x] `T-020` | `PASS` | Wk 1 | Unified @muejam/sdk SemVer types, Transaction builders & discover() manifest | — | `REQ-INT-02` `REQ-AGT-01` `REQ-PERF-06` | `packages/sdk/**` |
-| [ ] `T-021` | WAIT | Wk 3 | ts-blank-space (~5 KB) + patched @jitl/quickjs-ng Sandbox Worker | T-020, T-008 | `REQ-AGT-02` `REQ-PERF-06` `REQ-SEC-05` | `packages/sandbox/src/runtime/**`<br>`packages/sandbox/tests/runtime/**` |
+| [ ] `T-021` | **READY** | Wk 3 | ts-blank-space (~5 KB) + patched @jitl/quickjs-ng Sandbox Worker | T-020, T-008 | `REQ-AGT-02` `REQ-PERF-06` `REQ-SEC-05` | `packages/sandbox/src/runtime/**`<br>`packages/sandbox/tests/runtime/**` |
 | [ ] `T-022` | WAIT | Wk 4 | Pure execute() + GenerateIntent spend firewall & 3 direct read helpers | T-021 | `REQ-AGT-01` `REQ-AGT-03` `REQ-SEC-05` | `packages/sandbox/src/firewall/**`<br>`packages/sandbox/tests/firewall/**` |
 | [x] `T-023` | `PASS` | Wk 4 | Stateless AI provider adapters (ILLM, ITTS, IGenMedia) in packages/ai/src/providers | T-020 | `REQ-INT-04` | `packages/ai/src/providers/**`<br>`packages/ai/tests/providers/**` |
 | [x] `T-024` | `PASS` | Wk 2 | Drizzle Postgres schema (tenant assets, subscriptions, wallets, recipes, BIGINT->int53) | T-020 | `REQ-DATA-03` | `packages/db/src/schema/**`<br>`packages/db/tests/schema/**` |
@@ -58,6 +58,6 @@
 | [ ] `T-027` | WAIT | Wk 6 | Direct R2 presigned uploads (CORP), LocalOnly->CloudBacked promotion & PNG/WebP logos | T-026, T-010 | `REQ-DATA-02` `REQ-SEC-03` | `apps/edge-api/src/routes/media.ts`<br>`apps/edge-api/src/routes/brand-kits.ts`<br>`apps/edge-api/tests/routes/**` |
 | [x] `T-028` | `PASS` | Wk 7 | Hosted Stripe Checkout redirect & HMAC-SHA256 idempotent webhook settlement | T-025, T-026 | `REQ-SEC-06` `REQ-SEC-07` `REQ-PUB-03` | `apps/edge-api/src/routes/billing.ts`<br>`apps/edge-api/src/routes/billing/**`<br>`apps/edge-api/tests/routes/billing.test.ts`<br>`apps/edge-api/tests/routes/billing/**` |
 | [x] `T-029` | `PASS` | Wk 7 | Dual-HTML Vite entrypoints (studio.html strict COOP/COEP vs app.html, hard nav, no-cache) | T-026 | `REQ-SEC-04` | `apps/web/vite.config.ts`<br>`apps/web/studio.html`<br>`apps/web/app.html`<br>`apps/web/tsconfig.node.json`<br>`apps/web/src/routes/**`<br>`apps/web/tests/routes/**`<br>`apps/edge-api/src/middleware/html-security-headers.ts`<br>`apps/edge-api/tests/security/html-security-headers.test.ts` |
-| [ ] `T-030` | WAIT | Wk 8 | Thin React 19 OKLCH UI shell & Canvas Timeline reading SAB Atomics (0 re-renders/s) | T-029, T-017, T-008 | `REQ-INT-01` `REQ-MED-02` `REQ-PERF-01` | `packages/ui/**`<br>`apps/web/src/features/timeline/**`<br>`apps/web/src/features/viewport/**`<br>`apps/web/tests/features/**` |
+| [ ] `T-030` | **READY** | Wk 8 | Thin React 19 OKLCH UI shell & Canvas Timeline reading SAB Atomics (0 re-renders/s) | T-029, T-017, T-008 | `REQ-INT-01` `REQ-MED-02` `REQ-PERF-01` | `packages/ui/**`<br>`apps/web/src/features/timeline/**`<br>`apps/web/src/features/viewport/**`<br>`apps/web/tests/features/**` |
 | [ ] `T-031` | WAIT | Wk 10 | Transcript rough-cut UI, Public JSON Recipe (/r/:slug) & Brand Kit UI (Dev A/B assist) | T-030, T-019, T-027 | `REQ-SEM-02` `REQ-EXT-01` | `apps/web/src/features/transcript/**`<br>`apps/web/src/features/recipes/**`<br>`apps/web/tests/features/**` |
 | [ ] `T-032` | WAIT | Wk 11-12 | Visual Timeline Diff drawer & full Playwright E2E/Security CI proof (Dev A/B assist) | T-031, T-022, T-023, T-018, T-028 | `REQ-AGT-03` `REQ-PERF-01` `REQ-PERF-04` `REQ-PERF-05` `REQ-PERF-08` `REQ-SEC-01` `REQ-SEC-04` | `apps/web/src/features/diff/**`<br>`tests/**` |

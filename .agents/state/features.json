@@ -246,7 +246,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "4",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-004",
         "T-006",
@@ -267,8 +267,16 @@
         "Compiled wasm-pack release gzip size <= 250 KB"
       ],
       "verify_cmd": "cargo test -p muejam-kernel && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p muejam-kernel --target wasm32-unknown-unknown --lib -- -D warnings (0 warnings)",
+        "cargo test --workspace (119/119 Rust tests: 109 muejam-kernel incl. 17 new T-008 tests across verifier_unit, verifier_audio, wasm_abi, kernel_proptest_100k + 10 muejam-text)",
+        "cargo test -p muejam-kernel --release --test verifier_unit -- --nocapture (Stage 1 10k verify elapsed: 3.55ms < 10 ms SLA)",
+        "cargo test -p muejam-kernel --release --test kernel_proptest_100k -- --nocapture (100000 cases passed in 31.59s: deletes, trims, slips, moves, inserts, splits, gaps, speed-exact anchors, 409 clip_id rebase, BLAKE3 undo parity)",
+        "wasm-pack build crates/muejam-kernel --target web --release (raw: 264,672 B; gzip level 9: 106,574 B = 104.08 KiB <= 250 KiB cap)",
+        "fresh-context-verifier PASS (agent 497d1e5d after resolving all 5 findings from initial audit b3663f92; 0 blockers, 0 majors; both minor polish items applied & re-verified)"
+      ]
     },
     {
       "id": "T-009",

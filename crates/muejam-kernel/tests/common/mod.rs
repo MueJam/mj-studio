@@ -4,9 +4,9 @@ use std::num::NonZeroU32;
 
 use muejam_kernel::model::{
     AssetSha256, AudioPayload, AudioStemRole, CaptionPayload, Clip, ClipId, ColorSpaceId,
-    ContentAnchor, GainLinear, Gap, GeneratorPayload, ImagePayload, MediaPayload, SpatialTransform,
-    SpeedMultiplier, StoreError, TimelineConfig, TrackId, TrackItem, TrackKind, VideoPayload,
-    VideoPayloadSpec, VisualGeneratorPayload,
+    ContentAnchor, FitMode, GainLinear, Gap, GeneratorPayload, ImagePayload, MediaPayload,
+    SpatialTransform, SpatialTransformSpec, SpeedMultiplier, StoreError, TimelineConfig, TrackId,
+    TrackItem, TrackKind, VideoPayload, VideoPayloadSpec, VisualGeneratorPayload,
 };
 use muejam_kernel::store::TimelineSnapshot;
 use muejam_kernel::{DurationFlicks, FLICKS_PER_SECOND, NonNegativeFlicks, RationalRate};
@@ -162,12 +162,11 @@ pub fn caption_clip(
     dur: DurationFlicks,
     anchor: Option<ContentAnchor>,
 ) -> Result<Clip, StoreError> {
-    let payload = MediaPayload::Caption(CaptionPayload::try_new(
-        "hello world",
-        "Inter",
-        48.0,
-        SpatialTransform::identity(),
-    )?);
+    let tf = SpatialTransform::try_new(SpatialTransformSpec {
+        fit_mode: FitMode::Native,
+        ..SpatialTransformSpec::identity()
+    })?;
+    let payload = MediaPayload::Caption(CaptionPayload::try_new("hello world", "Inter", 48.0, tf)?);
     Clip::try_new(cid(id)?, start, dur, payload, anchor)
 }
 

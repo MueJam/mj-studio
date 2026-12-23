@@ -113,6 +113,95 @@ impl<'a> CborReader<'a> {
         Ok(arg)
     }
 
+    pub(crate) fn read_i64(&mut self, field: &'static str) -> Result<i64, HashError> {
+        let (major, arg) = self.read_head()?;
+        match major {
+            0 => i64::try_from(arg).map_err(|_| HashError::InvalidFieldValue { field }),
+            1 if arg == i64::MAX as u64 => Ok(i64::MIN),
+            1 => i64::try_from(arg)
+                .map(|v| -1 - v)
+                .map_err(|_| HashError::InvalidFieldValue { field }),
+            _ => Err(HashError::InvalidFieldType { field }),
+        }
+    }
+
+    pub(crate) fn read_bool(&mut self, field: &'static str) -> Result<bool, HashError> {
+        self.charge_item()?;
+        match self.read_byte()? {
+            0xf4 => Ok(false),
+            0xf5 => Ok(true),
+            _ => Err(HashError::InvalidFieldType { field }),
+        }
+    }
+
+    pub(crate) fn peek_is_null(&self) -> Result<bool, HashError> {
+        Ok(*self.buf.get(self.pos).ok_or(HashError::UnexpectedEof)? == 0xf6)
+    }
+
+    pub(crate) fn consume_null(&mut self, field: &'static str) -> Result<(), HashError> {
+        self.charge_item()?;
+        if self.read_byte()? == 0xf6 {
+            Ok(())
+        } else {
+            Err(HashError::InvalidFieldType { field })
+        }
+    }
+
+    /// Reads canonical fixed-width finite `f32` (`0xfa`, rejecting `NaN`, `±∞`, and `-0.0`).
+    pub(crate) fn read_f32(&mut self, field: &'static str) -> Result<f32, HashError> {
+        self.charge_item()?;
+        if self.read_byte()? != 0xfa {
+            return Err(HashError::InvalidFieldType { field });
+        }
+        let b = self.read_exact_slice(4)?;
+        let val = f32::from_be_bytes([b[0], b[1], b[2], b[3]]);
+        if !val.is_finite() {
+            return Err(HashError::NonFiniteFloat);
+        }
+        if val.to_bits() == (-0.0_f32).to_bits() {
+            return Err(HashError::InvalidFieldValue { field });
+        }
+        Ok(val)
+    }
+
+    /// Reads canonical fixed-width finite `f64` (`0xfb`, rejecting `NaN`, `±∞`, and `-0.0`).
+    pub(crate) fn read_f64(&mut self, field: &'static str) -> Result<f64, HashError> {
+        self.charge_item()?;
+        if self.read_byte()? != 0xfb {
+            return Err(HashError::InvalidFieldType { field });
+        }
+        let b = self.read_exact_slice(8)?;
+        let val = f64::from_be_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
+        if !val.is_finite() {
+            return Err(HashError::NonFiniteFloat);
+        }
+        if val.to_bits() == (-0.0_f64).to_bits() {
+            return Err(HashError::InvalidFieldValue { field });
+        }
+        Ok(val)
+    }
+
+    pub(crate) fn read_array_len(&mut self, field: &'static str) -> Result<usize, HashError> {
+        let (major, arg) = self.read_head()?;
+        if major != 4 {
+            return Err(HashError::InvalidFieldType { field });
+        }
+        usize::try_from(arg).map_err(|_| HashError::MaxItemsExceeded {
+            max: MAX_CBOR_ITEMS,
+        })
+    }
+
+    pub(crate) fn check_key_order(prev: Option<&[u8]>, cur: &[u8]) -> Result<(), HashError> {
+        if let Some(p) = prev {
+            match p.cmp(cur) {
+                Ordering::Equal => return Err(HashError::DuplicateCborKey),
+                Ordering::Greater => return Err(HashError::NonCanonicalKeyOrder),
+                Ordering::Less => {}
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn read_bytes(&mut self, field: &'static str) -> Result<&'a [u8], HashError> {
         let (major, arg) = self.read_head()?;
         if major != 2 {

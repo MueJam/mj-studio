@@ -448,6 +448,7 @@ dependencies = [
  "blake3",
  "criterion",
  "proptest",
+ "wasm-bindgen",
 ]
 
 [[package]]

@@ -10,6 +10,8 @@ pub mod ripple;
 pub mod spatial;
 pub mod store;
 pub mod time;
+pub mod verifier;
+pub mod wasm;
 
 pub use anchor::{
     AnchorError, AnchorEval, AnchorReconciliationPlan, AnchorResolutionAction, AnchoredRipplePlan,
@@ -57,4 +59,16 @@ pub use store::TimelineSnapshot;
 pub use time::{
     DurationFlicks, FLICKS_PER_MILLISECOND, FLICKS_PER_SECOND, Flicks, MAX_JS_INT53, MIN_JS_INT53,
     NonNegativeFlicks, RationalRate, TimeError, Timecode,
+};
+pub use verifier::{
+    AudioLoudnessProbe, AvSyncProbe, CaptionBoxHint, DEFAULT_LUFS_TOLERANCE,
+    DEFAULT_MAX_CLIP_GAIN_LINEAR, DEFAULT_MAX_PAUSE_FLICKS, DEFAULT_MAX_TRUE_PEAK_DBTP,
+    DEFAULT_MIN_LUMA_VARIANCE, DEFAULT_MIN_PAUSE_FLICKS, DEFAULT_TARGET_LUFS, FrameLumaInput,
+    MAX_LUMA_FRAMES, MAX_LUMA_SAMPLES_PER_FRAME, MAX_VERIFIER_VIOLATIONS, PauseGapBounds,
+    SafeZoneNorm, Stage1Report, Stage1VerifyConfig, Stage1VerifyInput, VerifierCode,
+    VerifierFinding, VerifierSeverity, verify_stage1, verify_stage1_with_index,
+};
+pub use wasm::{
+    AudioInsertSpec, CaptionInsertSpec, KernelAbiError, KernelSession, Stage1FlatInput,
+    VideoInsertSpec, decode_ops_cbor, decode_snapshot_cbor,
 };
