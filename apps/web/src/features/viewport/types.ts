@@ -1,0 +1,38 @@
+import type { IAudioClockReader } from "@muejam/media-engine/audio-worklet";
+import type { TimelineViewModel } from "../timeline/types";
+
+export const STUDIO_ASPECT_IDS = ["16:9", "9:16", "1:1", "4:5"] as const;
+export type StudioAspectId = (typeof STUDIO_ASPECT_IDS)[number];
+
+export type StudioBinTab = "media" | "transcript" | "recipes";
+export type StudioTheme = "dark" | "light";
+
+export interface StudioMediaBinItem {
+  readonly id: string;
+  readonly title: string;
+  readonly kind: "video" | "image" | "audio" | "caption";
+  readonly durationFlicks: number;
+  readonly fitMode: "contain" | "cover" | "native";
+  readonly speedMultiplier: number;
+}
+
+export interface IStudioPlaybackBridge {
+  readonly clockReader: IAudioClockReader;
+  readonly sab?: SharedArrayBuffer;
+  play(): void;
+  pause(): void;
+  togglePlay(): void;
+  isPlaying(): boolean;
+  seekToFlicks(flicks: number): void;
+  subscribePlaying?(listener: (playing: boolean) => void): () => void;
+  attachViewportOffscreen?(offscreen: OffscreenCanvas): void;
+  dispose(): void;
+}
+
+export interface StudioWorkspaceProps {
+  readonly projectTitle?: string;
+  readonly model?: TimelineViewModel;
+  readonly binItems?: readonly StudioMediaBinItem[];
+  readonly bridge?: IStudioPlaybackBridge;
+  readonly onNavigateBilling?: () => void;
+}
