@@ -181,7 +181,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "3",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-005"
       ],
@@ -198,8 +198,15 @@
         "Parent deletion or out-of-range trim applies explicit detach (default) or cascade_delete orphan policy"
       ],
       "verify_cmd": "cargo test -p muejam-kernel anchor && cargo clippy -p muejam-kernel --all-targets -- -D warnings",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "cargo fmt --all -- --check (PASS)",
+        "cargo test -p muejam-kernel anchor (anchor_unit: 5, anchor_guards: 5, anchor_split_guards: 4, anchor_ripple_ops: 6, anchor_integration: 5, anchor_proptest: 3 => 28/28 new + 4 existing = 32/32)",
+        "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p muejam-kernel --target wasm32-unknown-unknown --lib -- -D warnings (0 warnings)",
+        "cargo test --workspace (102/102 Rust tests) && bun run check (114 Biome files, 10/10 tsc) && bun run test (29 files, 217 tests)",
+        "bun run guard:test && bun run tasks --validate (32 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS (agent b1482dda; 0 blockers, 0 majors; all 3 minor polish items applied & re-verified)"
+      ]
     },
     {
       "id": "T-007",

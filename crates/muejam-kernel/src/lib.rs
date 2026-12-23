@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(not(test), deny(clippy::panic))]
 
+pub mod anchor;
 pub mod hash;
 pub mod history;
 pub mod index;
@@ -10,6 +11,15 @@ pub mod spatial;
 pub mod store;
 pub mod time;
 
+pub use anchor::{
+    AnchorError, AnchorEval, AnchorReconciliationPlan, AnchorResolutionAction, AnchoredRipplePlan,
+    OrphanReason, SourceTimeRange, apply_anchored_clip_delete, apply_anchored_clip_update,
+    apply_anchored_ripple_edit, build_content_anchor, compile_anchored_clip_delete_op,
+    compile_anchored_clip_update_op, compile_anchored_ripple_op, evaluate_anchor_start,
+    parent_source_range, plan_anchor_reconciliation, plan_anchored_clip_delete,
+    plan_anchored_clip_update, plan_anchored_ripple_edit, plan_reconcile_anchors,
+    reconcile_anchors, source_pts_from_timeline_start,
+};
 pub use hash::{
     DocHash, HashError, MAX_CBOR_BYTES, MAX_CBOR_DEPTH, MAX_CBOR_ITEMS, SCHEMA_VERSION,
     WalEnvelope, canonical_snapshot_cbor, compute_cbor_blake3, compute_doc_hash,

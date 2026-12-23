@@ -162,3 +162,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Notes:** Browser proof uses playwright-core@1.66.0 + system Chrome channel (no bundled browser download; T-032 CI must ensure Chrome); @vitejs/plugin-react@5.1.4 pinned because 6.x requires Vite 8; Vite cors: false prevents preflight bypass; T-030 can mount into #studio-root/#app-root and reuse hard-nav helpers.
 - **Ledger:** 21/32 P0 tasks PASS.
 - **Next Unblocked:** T-006 (core-rust); T-027 awaits T-010; T-030 waits T-008; T-028/T-029 complete.
+
+### 2026-12-23 — Session 22 (`T-006` Speed-Exact Content-Locked Anchors `Eq. 3` & Orphan Policy)
+- **Completed:** `T-006` (`PASS` — `crates/muejam-kernel/src/anchor.rs`, `src/anchor/{eval,state,resolve}.rs`, `src/lib.rs`, `tests/common/mod.rs`, `tests/anchor_{unit,guards,split_guards,ripple_ops,integration,proptest}.rs`) rebased onto `origin/main` (`a50d127`).
+- **Implementation:** Exact Eq. (3) evaluator (`1.0x` integer path + `[0.0625, 64.0]` slow-speed clamp & non-time-based parent support), rounding-safe `SplitRecord` handoff, bounded `<= 4`-hop iterative reconciliation with pre/post DAG checks, `Detach`/`CascadeDelete` orphan policies, locked-track atomicity, `Arc::ptr_eq` preservation, and symmetric `plan`/`compile`/`apply` APIs over `T-005`/`T-003`/`T-004`.
+- **Verification:** `cargo fmt --check`, `cargo test -p muejam-kernel anchor` (`28/28` new / `32/32` total), `cargo test --workspace` (`102/102`), native + `wasm32 --lib` `cargo clippy -- -D warnings` (`0` warnings), `bun run check`, `bun run test -- --maxWorkers=1`, `bun run guard:test`, `bun run tasks --validate`, and `Fresh-Context Verifier` (`b1482dda`) `PASS` (3 minor polish items fixed & re-verified).
+- **Ledger:** `22/32` `P0` tasks `PASS` (`T-008` unlocked!).
+- **Next Unblocked:** `T-008` (`core-rust`); `T-027`/`T-018` await `T-010`; `T-030` awaits `T-008`.
