@@ -1038,6 +1038,7 @@
       "owned_paths": [
         "apps/web/src/features/transcript/**",
         "apps/web/src/features/recipes/**",
+        "apps/web/src/features/brand-kits/**",
         "apps/web/tests/features/**"
       ],
       "acceptance": [
@@ -1082,6 +1083,389 @@
         "Security suite verifies 401/403 cross-tenant isolation, 0 SSRF bypasses, 0 prompt-injection spend, and atomic wallet/webhook races"
       ],
       "verify_cmd": "bun run check && bun run test && bun run rust:check && bun run rust:test",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-033",
+      "title": "MJw Neo-Cairo design system, public assets, two-profile routing & prerender foundation",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "12",
+      "status": "PASS",
+      "depends_on": [
+        "T-029",
+        "T-030"
+      ],
+      "req_ids": [],
+      "owned_paths": [
+        "apps/web/public/**",
+        "apps/web/vite.config.ts",
+        "apps/web/scripts/prerender-site.tsx",
+        "apps/web/src/routes/dual-html-policy.ts",
+        "apps/web/src/routes/app-entry.tsx",
+        "apps/web/src/routes/app-root.tsx",
+        "apps/web/src/routes/hard-navigation.ts",
+        "packages/ui/src/tokens.css",
+        "packages/ui/src/primitives.css",
+        "packages/ui/src/styles/site.css",
+        "packages/ui/src/styles/global.css",
+        "packages/ui/src/styles/fonts.css",
+        "packages/ui/src/styles/site-overrides.css",
+        "packages/ui/src/styles/scoped/**",
+        "packages/ui/package.json",
+        "docs/STYLE_GUIDE.md",
+        "docs/MJW_WEB_PORT_MATRIX.md",
+        "biome.json",
+        ".gitignore"
+      ],
+      "acceptance": [
+        "MJw Neo-Cairo tokens, fonts, art plates, webm/webp media and pre-rendered OG/brand assets live in apps/web with zero files > 500 KiB and zero committed .mp4 files",
+        "Public routes share the app/public CSP/COOP profile while /studio/* keeps strict COOP/COEP; apps/web and apps/edge-api header policies stay byte-for-byte aligned",
+        "Build-time prerender emits clean-URL HTML with metadata, JSON-LD nonces and static content; architecture/CSP/legacy guards pass"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/routes apps/edge-api/tests/security/html-security-headers.test.ts",
+      "verified_by": "build-session verification (fresh-context review fixes applied)",
+      "evidence": [
+        "MJw assets: 27 public files, 0 files > 500 KiB, 3 webm clips + webp posters, 0 mp4/mov/mkv",
+        "Build-time prerender emits 13 route HTML files + app.html + studio.html with nonces/metadata/JSON-LD",
+        "PASS: bun run test -- apps/web/tests/routes apps/edge-api/tests/security/html-security-headers.test.ts apps/web/tests/site/site-pages.test.ts packages/ui/tests/contrast.test.ts",
+        "PASS: final full suite bun run test -- --maxWorkers=1 (106 files / 581 tests); bun run check + bun run --cwd apps/web build clean"
+      ]
+    },
+    {
+      "id": "T-034",
+      "title": "Port all 14 MJw routes and components to React with frozen-reference visual parity",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "12",
+      "status": "PASS",
+      "depends_on": [
+        "T-033"
+      ],
+      "req_ids": [],
+      "owned_paths": [
+        "apps/web/src/features/site/components/**",
+        "apps/web/src/features/site/pages/**",
+        "apps/web/src/features/site/data/**",
+        "apps/web/src/features/site/lib/cx.ts",
+        "apps/web/src/features/site/lib/demo-machine.ts",
+        "apps/web/src/features/site/lib/format.ts",
+        "apps/web/src/features/site/lib/video-sync.ts",
+        "apps/web/src/features/site/lib/studio-keys.ts",
+        "apps/web/src/features/site/lib/studio-state.ts",
+        "apps/web/src/features/site/lib/studio-drawer.ts",
+        "apps/web/src/features/site/routes-jsonld.ts",
+        "apps/web/src/features/site/routes-lookup.ts",
+        "apps/web/src/features/site/routes-table.tsx",
+        "apps/web/src/features/site/routes-types.ts",
+        "apps/web/src/features/site/routes.tsx",
+        "apps/web/src/features/site/site-root.tsx",
+        "apps/web/tests/site/site-pages.test.ts",
+        "packages/ui/src/components/**",
+        "packages/ui/src/cx.ts",
+        "packages/ui/src/index.ts",
+        "packages/ui/src/styles/demo.css",
+        "packages/ui/src/styles/waitlist.css"
+      ],
+      "acceptance": [
+        "Home, recipes, pricing, for-agencies, early-access, privacy, terms, design-system, 404, 405, sign-in, sign-up, forgot-password and studio render React equivalents with MJw markup, copy, CSS and assets",
+        "Reference screenshot diff passes at 390/768/1440 for every route and key interactive state",
+        "CutRoom demo, waitlist preview fallback, mobile nav, auth validation and a11y checks pass without inline style attributes"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/site",
+      "verified_by": "build-session verification (fresh-context review fixes applied)",
+      "evidence": [
+        "All 13 public/utility routes + studio ported to React with MJw markup/copy; oversize site TSX split into cohesive components and data modules",
+        "PASS: apps/web/tests/site/site-pages.test.ts (prerender metadata/JSON-LD/nonces + CutRoom, pricing toggle, auth validation without CSP/console errors)",
+        "0 JSX > 150 LOC, 0 hooks > 60 LOC, 0 TS > 450 LOC across features; architecture guard PASS"
+      ]
+    },
+    {
+      "id": "T-035",
+      "title": "Wire MJw auth previews to T-026 httpOnly cookie/OAuth endpoints and waitlist to PUBLIC_WAITLIST_ENDPOINT",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "12",
+      "status": "PASS",
+      "depends_on": [
+        "T-026",
+        "T-034"
+      ],
+      "req_ids": [
+        "REQ-SEC-01",
+        "REQ-SEC-02"
+      ],
+      "owned_paths": [
+        "apps/web/src/features/site/lib/auth.ts",
+        "apps/web/src/features/site/lib/auth-client.ts",
+        "apps/web/src/features/site/lib/waitlist.ts",
+        "apps/web/src/features/site/lib/waitlist-form-utils.ts",
+        "apps/web/src/features/site/data/auth.ts",
+        "apps/web/src/features/site/data/waitlist.ts",
+        "apps/web/src/features/site/components/sections/auth-preview.tsx",
+        "apps/web/src/features/site/components/sections/auth-preview-copy.tsx",
+        "apps/web/src/features/site/components/sections/auth-preview-art.tsx",
+        "apps/web/src/features/site/components/sections/auth-preview-form.tsx",
+        "apps/web/src/features/site/components/sections/auth-preview-parts.tsx",
+        "apps/web/src/features/site/components/interactive/waitlist-form.tsx",
+        "apps/web/src/features/site/components/interactive/waitlist-form-view.tsx",
+        "apps/web/src/features/site/components/interactive/waitlist-feedback.tsx",
+        "apps/web/src/features/site/components/interactive/waitlist-fields.tsx",
+        "apps/web/src/features/site/components/interactive/waitlist-note-submit.tsx",
+        "apps/web/src/features/site/pages/sign-in.tsx",
+        "apps/web/src/features/site/pages/sign-up.tsx",
+        "apps/web/src/features/site/pages/forgot-password.tsx",
+        "apps/web/src/features/site/pages/early-access.tsx",
+        "apps/edge-api/src/auth/**",
+        "apps/edge-api/tests/security/auth-handlers.test.ts",
+        "apps/edge-api/tests/security/credential-handlers.test.ts",
+        "apps/web/tests/site/auth-waitlist.test.ts"
+      ],
+      "acceptance": [
+        "Sign-in, sign-up and forgot-password use the exact MJw UI and call real T-026 endpoints/cookies; no local-only fake auth paths ship alongside /auth",
+        "/auth and /auth/* redirects/aliases are clean, and success/error states remain accessible",
+        "Early-access waitlist posts to PUBLIC_WAITLIST_ENDPOINT and labels the local preview fallback clearly when unset"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/site apps/edge-api/tests/security",
+      "verified_by": "build-session verification (fresh-context review fixes applied)",
+      "evidence": [
+        "Auth forms POST /api/auth/sign-in|sign-up|forgot-password with credentials include; edge handlers issue httpOnly Secure access+refresh cookies via SessionService and never return tokens",
+        "Waitlist POSTs PUBLIC_WAITLIST_ENDPOINT when set, maps 429/5xx/timeouts, and labels browser-only preview mode when unset",
+        "PASS: apps/web/tests/site/auth-waitlist.test.ts (6/6), apps/edge-api/tests/security/credential-handlers.test.ts (3/3), auth-handlers.test.ts (5/5)"
+      ]
+    },
+    {
+      "id": "T-036",
+      "title": "MJw Neo-Cairo Studio shell over the SAB canvas timeline and playback bridge",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "12",
+      "status": "PASS",
+      "depends_on": [
+        "T-030",
+        "T-033"
+      ],
+      "req_ids": [
+        "REQ-PERF-01",
+        "REQ-SEC-04"
+      ],
+      "owned_paths": [
+        "apps/web/src/features/studio/studio-shell.tsx",
+        "apps/web/src/features/studio/studio-bar.tsx",
+        "apps/web/src/features/studio/studio-foot.tsx",
+        "apps/web/src/features/studio/studio-chrome.tsx",
+        "apps/web/src/features/studio/studio-stage-panel.tsx",
+        "apps/web/src/features/studio/studio-timeline-panel.tsx",
+        "apps/web/src/features/studio/studio-tools-panel.tsx",
+        "apps/web/src/features/studio/studio-icons.tsx",
+        "apps/web/src/features/studio/studio-bin-tabs.tsx",
+        "apps/web/src/features/studio/studio-media-panel.tsx",
+        "apps/web/src/features/studio/studio-media-column.tsx",
+        "apps/web/src/features/studio/use-bridge-playing.ts",
+        "apps/web/src/features/viewport/default-bridge.ts",
+        "apps/web/src/features/viewport/use-studio-shell.ts",
+        "apps/web/src/features/viewport/use-studio-shortcuts.ts",
+        "apps/web/src/features/viewport/types.ts",
+        "apps/web/src/features/timeline/canvas-renderer.ts",
+        "apps/web/src/features/timeline/time-format.ts",
+        "apps/web/src/features/timeline/timeline-engine.ts",
+        "apps/web/src/features/timeline/types.ts",
+        "apps/web/src/features/timeline/use-canvas-timeline.ts",
+        "apps/web/src/routes/studio-root.tsx",
+        "apps/web/tests/features/studio-browser.test.ts",
+        "apps/web/tests/routes/studio-isolation.browser.test.ts",
+        "packages/ui/src/styles/studio.css",
+        "packages/ui/src/styles/studio-neo.css"
+      ],
+      "acceptance": [
+        "Studio uses the MJw Neo-Cairo shell, panels, tools and responsive drawers over the SAB canvas timeline and playback bridge with zero React re-renders/s during playback",
+        "CSP stays violation-free under strict studio nonce profile; keyboard/WAI-ARIA and COOP/COEP isolation tests pass",
+        "Theme toggle, aspect controls, transport/shortcuts and hard navigation to /billing work without inline styles or regressions"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features apps/web/tests/routes",
+      "verified_by": "build-session verification (fresh-context review fixes applied)",
+      "evidence": [
+        "PASS: studio-browser.test.ts (non-vacuous render count, +0 React re-renders/s over 1.2 s SAB Atomics playback, CSP clean, keyboard a11y)",
+        "PASS: studio-isolation.browser.test.ts (crossOriginIsolated true on /studio/*, false on /auth|/billing) and architecture-guards.test.ts",
+        "MJw Neo-Cairo light default + optional dark scope; stage remains dark poster/canvas placeholder until T-039"
+      ]
+    },
+    {
+      "id": "T-037",
+      "title": "Tier-1 studio projects, OPFS persistence, editor store and real media import/proxies/peaks bin",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "13",
+      "status": "PASS",
+      "depends_on": [
+        "T-010",
+        "T-012",
+        "T-036"
+      ],
+      "req_ids": [
+        "REQ-DATA-01",
+        "REQ-DATA-04",
+        "REQ-MED-06"
+      ],
+      "owned_paths": [
+        "apps/web/src/features/projects/**",
+        "apps/web/src/features/media-bin/**",
+        "apps/web/src/features/studio/editor-asset-urls.ts",
+        "apps/web/src/features/studio/editor-store.ts",
+        "apps/web/src/features/studio/editor-store-base.ts",
+        "apps/web/src/features/studio/editor-store-types.ts",
+        "apps/web/src/features/studio/use-editor-store.ts",
+        "apps/web/src/features/studio/use-media-drop.ts",
+        "apps/web/src/features/studio/use-timeline-drop.ts",
+        "apps/web/src/features/studio/studio-shell.tsx",
+        "apps/web/src/features/studio/studio-bar.tsx",
+        "apps/web/src/features/studio/studio-chrome.tsx",
+        "apps/web/src/features/studio/studio-media-panel.tsx",
+        "apps/web/src/features/studio/studio-media-column.tsx",
+        "apps/web/src/features/studio/studio-bin-tabs.tsx",
+        "apps/web/src/features/studio/studio-timeline-panel.tsx",
+        "apps/web/src/features/studio/studio-stage-panel.tsx",
+        "apps/web/src/features/timeline/types.ts",
+        "apps/web/src/features/viewport/types.ts",
+        "apps/web/src/features/site/data/studio.ts",
+        "apps/edge-api/src/middleware/html-security-headers.ts",
+        "apps/edge-api/tests/security/html-security-headers.test.ts",
+        "apps/web/vite.config.ts",
+        "apps/web/tests/routes/vite-build-preview.test.ts",
+        "apps/web/tests/features/project-document.test.ts",
+        "apps/web/tests/features/media-import.test.ts",
+        "apps/web/tests/features/editor-store.test.ts",
+        "apps/web/tests/features/studio-projects.browser.test.ts",
+        "packages/ui/src/styles/studio-neo.css",
+        "packages/media-engine/package.json",
+        "apps/web/package.json"
+      ],
+      "acceptance": [
+        "Projects create/rename/delete/save/load through OPFS with schema versioning/migration and untrusted JSON import validation (byte cap, strict Zod schema, finite int53 Flicks)",
+        "Dead parallel editor modules are replaced by one wired editor store; no unused useStudioEditor/studio-media-import state layer remains",
+        "Local file picker and drag-drop ingest media via dynamic-imported T-012 worker (mediabunny never eager) to metadata/thumbnail/waveform peaks persisted in OPFS; reload restores project, media bin and timeline clips",
+        "No temporary stage video player is added in this task; synced WebGPU playback remains T-039"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features packages/media-engine/tests/ingest packages/storage/tests",
+      "verified_by": "build-session verification (fresh-context review fixes applied)",
+      "evidence": [
+        "Strict Zod import boundary: 256 KiB cap before File.text(), schema version check, finite int53 Flicks, duplicate/unknown-key rejection, legacy localStorage migration",
+        "OPFS ProjectRepository + MediaAssetStore persist project JSON, originals, peaks, proxies and thumbnails; serialized project-operation queue + persistVersion save state, pre-init edits, dispose flush, switch-during-import and multi-file batch targeting, delete-during-save and remove timing hardened",
+        "Dynamic-imported T-012 worker returns metadata/proxy/peaks/bounded waveform; studio entry chunk 147 KiB contains no mediabunny, worker chunk 550 KiB loads lazily",
+        "PASS: project-document (6/6), media-import (5/5), editor-store (10/10) unit tests + Chromium studio-projects.browser.test.ts (real bloom.webm import -> OPFS reload -> drag-to-timeline -> create/rename/delete project, 0 CSP/console errors, thumbnail naturalWidth > 0)",
+        "COEP require-corp + CORP same-origin added to /assets/* in Vite dev/preview and edge middleware so module workers load inside strict studio profile"
+      ]
+    },
+    {
+      "id": "T-038",
+      "title": "Tier-1 canvas timeline editing commands, tracks, clipboard, undo/redo & kernel WASM ABI",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "13",
+      "status": "FAIL",
+      "depends_on": [
+        "T-005",
+        "T-008",
+        "T-036",
+        "T-037"
+      ],
+      "req_ids": [
+        "REQ-TIM-04",
+        "REQ-TIM-02"
+      ],
+      "owned_paths": [
+        "crates/muejam-kernel/src/wasm/**",
+        "crates/muejam-kernel/src/wasm.rs",
+        "crates/muejam-kernel/tests/**",
+        "apps/web/src/features/timeline/**",
+        "apps/web/src/features/studio/**",
+        "apps/web/scripts/**",
+        "apps/web/public/wasm/**",
+        "apps/web/tests/features/**",
+        "packages/sdk/**"
+      ],
+      "acceptance": [
+        "WasmTimelineKernel exposes flat typed mutations for non-Main free-clip reposition, transform/speed/gain/caption updates, duplication, anchor edits and track removal; track hide and audio fades are audited against T-002/T-015 and either implemented cleanly or explicitly deferred to Phase 6",
+        "Kernel remains zero serde_json and <= 250 KiB gzipped; UI snapshots hydrate from canonical CBOR; wasm-pack staging goes to gitignored apps/web/public/wasm via build script with deterministic in-memory port fallback for Vitest (no committed .wasm)",
+        "Canvas timeline supports selection, drag/move, trim, split, ripple/lift delete, duplicate, copy/cut/paste, snapping, bookmarks, zoom, add/remove/mute/lock tracks and keyboard commands",
+        "Accessible DOM timeline mirror updates only on discrete document/selection edits and never subscribes to rAF/SAB playhead; 0 React re-renders/s proof remains non-vacuous",
+        "Every edit compiles through SDK transactions/kernel ops with exact O(1) undo/redo restoration; browser tests prove interaction geometry without inline styles or CSP violations"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features packages/sdk/tests && cargo test -p muejam-kernel wasm",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-039",
+      "title": "Tier-1 WebGPU stage playback, T-016/T-017 audio sync, inspector, clip properties & T-011 capability fallback",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "14",
+      "status": "FAIL",
+      "depends_on": [
+        "T-011",
+        "T-014",
+        "T-016",
+        "T-017",
+        "T-037",
+        "T-038"
+      ],
+      "req_ids": [
+        "REQ-MED-04",
+        "REQ-MED-06",
+        "REQ-PERF-04",
+        "REQ-MED-01",
+        "REQ-MED-02",
+        "REQ-INT-03"
+      ],
+      "owned_paths": [
+        "apps/web/src/features/viewport/**",
+        "apps/web/src/features/inspector/**",
+        "apps/web/src/features/studio/studio-stage-panel.tsx",
+        "apps/web/src/features/studio/studio-shell.tsx",
+        "apps/web/src/features/studio/use-bridge-playing.ts",
+        "apps/web/tests/features/viewport*.test.ts",
+        "apps/web/tests/features/playback*.test.ts",
+        "packages/media-engine/src/playback/**"
+      ],
+      "acceptance": [
+        "Viewport renders real T-013/T-014 WebGPU compositor playback driven by T-016/T-017 audio master clock with transform handles, snap guides and aspect/fit/fullscreen controls",
+        "Inspector edits speed, opacity, gain, ducking and caption properties with exact unit suffixes and undoable transactions; audio fades either implemented cleanly or explicitly deferred per T-002/T-015 audit",
+        "T-011 capability probe routes unsupported browsers to an honest fallback UI; real-browser proof shows synced playback/scrub within +-15 ms, 0 React re-renders/s and no leaked VideoFrame/AudioData handles"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features packages/media-engine/tests/playback packages/media-engine/tests/gpu",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-040",
+      "title": "Tier-1 export dialog, lazy T-018 pipeline, presets and progress/cancel",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "14",
+      "status": "FAIL",
+      "depends_on": [
+        "T-018",
+        "T-039"
+      ],
+      "req_ids": [
+        "REQ-MED-06",
+        "REQ-MED-07",
+        "REQ-PERF-04"
+      ],
+      "owned_paths": [
+        "apps/web/src/features/export/**",
+        "apps/web/src/features/studio/studio-export*.tsx",
+        "apps/web/tests/features/export*.test.ts",
+        "packages/media-engine/src/export/**"
+      ],
+      "acceptance": [
+        "Export dialog exposes container/codec/resolution/fps/bitrate presets and full-timeline vs range selection wired to T-018 with 2-pass BS.1770-4 mastering and encodeQueueSize backpressure",
+        "Progress/ETA/cancel flow aborts cleanly with zero leaked handles/streams; exported file is playable and passes post-mux validation",
+        "mediabunny/export code stays lazy-loaded behind dynamic import and does not regress eager /studio bundle budgets"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features packages/media-engine/tests/export",
       "verified_by": null,
       "evidence": []
     }

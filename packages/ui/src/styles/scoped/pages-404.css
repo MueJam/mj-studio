@@ -1,0 +1,116 @@
+.notfound {
+  padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(3.5rem, 7vw, 6rem);
+  background: var(--gradient-paper);
+}
+
+.notfound__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: center;
+}
+
+.notfound__copy {
+  display: grid;
+  justify-items: start;
+  gap: 1.15rem;
+  min-inline-size: 0;
+}
+
+.notfound__number {
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 16vw, 12rem);
+  line-height: 0.72;
+  letter-spacing: -0.05em;
+  color: var(--iris);
+}
+
+.notfound__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5.4vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.024em;
+  color: var(--ink);
+  max-inline-size: 14ch;
+}
+
+.notfound__title em {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.notfound__lede {
+  color: var(--ink-muted);
+  font-size: clamp(1.06rem, 1.2vw, 1.18rem);
+  line-height: 1.64;
+  max-inline-size: 48ch;
+}
+
+.notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-block-start: 0.3rem;
+}
+
+.notfound__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.35rem;
+  margin-block-start: 0.45rem;
+  padding-block-start: 1.05rem;
+  border-block-start: var(--line-hair) solid var(--color-line);
+  inline-size: 100%;
+}
+
+.notfound__links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--ink-soft);
+  font-size: 0.93rem;
+  font-weight: 500;
+  text-decoration-color: var(--color-line-strong);
+}
+
+.notfound__links a:hover {
+  color: var(--iris);
+}
+
+.notfound__art {
+  display: flex;
+  justify-content: center;
+}
+
+.notfound__art .art-plate {
+  inline-size: min(100%, 26rem);
+}
+
+@media (max-width: 900px) {
+  .notfound__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notfound__art {
+    order: -1;
+    justify-content: flex-start;
+  }
+
+  .notfound__art .art-plate {
+    inline-size: min(68%, 19rem);
+  }
+}
+
+@media (max-width: 540px) {
+  .notfound__actions {
+    inline-size: 100%;
+  }
+
+  .notfound__actions .btn {
+    inline-size: 100%;
+  }
+
+  .notfound__art .art-plate {
+    inline-size: min(100%, 17rem);
+  }
+}

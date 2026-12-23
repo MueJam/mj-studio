@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -114,7 +114,7 @@ describe("Vite dual-HTML build and preview headers", () => {
     }
   });
 
-  it("blocks direct .html access, redirects root to /auth, and passes hashed assets through", async () => {
+  it("serves public app-document routes, blocks raw HTML access, and passes hashed assets through", async () => {
     const directPaths = [
       "/studio.html",
       "/app.html",
@@ -136,8 +136,44 @@ describe("Vite dual-HTML build and preview headers", () => {
     );
 
     const root = await fetchPage("/");
-    expect(root.status).toBe(302);
-    expect(root.headers.get("location")).toBe("/auth");
+    expect(root.status).toBe(200);
+    expect(root.headers.get("cross-origin-opener-policy")).toBe("same-origin-allow-popups");
+    expect(root.headers.get("cross-origin-embedder-policy")).toBeNull();
+    const rootHtml = await root.text();
+    expect(rootHtml).toContain('id="app-root"');
+    expect(rootHtml).toContain("Cut the dead air.");
+    expect(rootHtml).toContain("https://muejam.com/");
+
+    for (const path of [
+      "/recipes",
+      "/pricing",
+      "/for-agencies",
+      "/early-access",
+      "/privacy",
+      "/terms",
+      "/design-system",
+      "/sign-in",
+      "/sign-up",
+      "/forgot-password",
+    ]) {
+      const response = await fetchPage(path);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get("cross-origin-opener-policy"), path).toBe(
+        "same-origin-allow-popups",
+      );
+      expect(response.headers.get("cross-origin-embedder-policy"), path).toBeNull();
+      const csp = response.headers.get("content-security-policy") ?? "";
+      expect(csp, path).toContain("form-action 'self' https://checkout.stripe.com");
+      const html = await response.text();
+      expect(html, path).toContain('id="app-root"');
+      expect(html, path).toMatch(/<h1[\s>]/);
+    }
+    const notFound = await fetchPage("/404");
+    expect(notFound.status).toBe(404);
+    expect(await notFound.text()).toContain("cutting-room floor");
+    const methodNotAllowed = await fetchPage("/405");
+    expect(methodNotAllowed.status).toBe(405);
+    expect(await methodNotAllowed.text()).toContain("wrong door");
 
     const unmatched = await fetchPage("/api/projects");
     expect(unmatched.status).toBe(404);
@@ -148,6 +184,17 @@ describe("Vite dual-HTML build and preview headers", () => {
     const asset = await fetchPage(assetPath ?? "");
     expect(asset.status).toBe(200);
     expect(asset.headers.get("content-type")).toContain("javascript");
+    expect(asset.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(asset.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+
+    const assetFiles = await readdir(join(server.outDir, "assets"));
+    const studioChunk = assetFiles.find((name) => /^studio-.*\.js$/.test(name));
+    const workerChunk = assetFiles.find((name) => /^media-ingest\.worker-.*\.js$/.test(name));
+    expect(studioChunk).toBeTruthy();
+    expect(workerChunk).toBeTruthy();
+    const studioCode = await readFile(join(server.outDir, "assets", studioChunk ?? ""), "utf8");
+    expect(studioCode).not.toContain("mediabunny");
+    expect(studioCode.length).toBeLessThan(300_000);
   });
 
   it("blocks direct and encoded HTML access on the Vite dev server while serving route headers", async () => {

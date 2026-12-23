@@ -1,0 +1,34 @@
+.faq-section {
+  background: var(--gradient-paper);
+  border-block-start: var(--line-hair) solid var(--color-line);
+}
+
+.faq-section__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: start;
+}
+
+.faq-section__intro {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  position: sticky;
+  inset-block-start: calc(var(--header-h) + 1.5rem);
+}
+
+.faq-section__intro h2 {
+  font-size: var(--display-sm);
+  max-inline-size: 11ch;
+}
+
+@media (max-width: 900px) {
+  .faq-section__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq-section__intro {
+    position: static;
+  }
+}

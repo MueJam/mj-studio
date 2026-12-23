@@ -1,0 +1,421 @@
+/* Static state variants replacing MJw inline styles (strict nonce CSP: zero style attributes). */
+
+/* Header mobile drawer stagger: data-index replaces the style="--i:n" attribute. */
+.mobile-nav__link[data-index="0"] {
+  --i: 0;
+}
+.mobile-nav__link[data-index="1"] {
+  --i: 1;
+}
+.mobile-nav__link[data-index="2"] {
+  --i: 2;
+}
+.mobile-nav__link[data-index="3"] {
+  --i: 3;
+}
+.mobile-nav__link[data-index="4"] {
+  --i: 4;
+}
+
+/* CutRoom / Studio accent and aspect data states. */
+.cutroom[data-accent="iris"],
+.studio[data-accent="iris"] {
+  --caption-accent: var(--cap-iris);
+}
+.cutroom[data-accent="amber"],
+.studio[data-accent="amber"] {
+  --caption-accent: var(--cap-amber);
+}
+.cutroom[data-accent="sage"],
+.studio[data-accent="sage"] {
+  --caption-accent: var(--cap-sage);
+}
+.cutroom[data-accent="paper"],
+.studio[data-accent="paper"] {
+  --caption-accent: var(--cap-paper);
+}
+.cutroom__accent-swatch[data-accent="iris"],
+.studio__accent-swatch[data-accent="iris"] {
+  --swatch-color: var(--cap-iris);
+}
+.cutroom__accent-swatch[data-accent="amber"],
+.studio__accent-swatch[data-accent="amber"] {
+  --swatch-color: var(--cap-amber);
+}
+.cutroom__accent-swatch[data-accent="sage"],
+.studio__accent-swatch[data-accent="sage"] {
+  --swatch-color: var(--cap-sage);
+}
+.cutroom__accent-swatch[data-accent="paper"],
+.studio__accent-swatch[data-accent="paper"] {
+  --swatch-color: var(--cap-paper);
+}
+
+.cutroom[data-aspect="16:9"] .cutroom__ratio,
+.studio[data-aspect="16:9"] .studio__ratio {
+  --ratio: 1.7777777777777777;
+}
+.cutroom[data-aspect="9:16"] .cutroom__ratio,
+.studio[data-aspect="9:16"] .studio__ratio {
+  --ratio: 0.5625;
+}
+.cutroom[data-aspect="1:1"] .cutroom__ratio,
+.studio[data-aspect="1:1"] .studio__ratio {
+  --ratio: 1;
+}
+
+.cutroom[data-aspect="16:9"] .cutroom__video[data-clip="bloom"] {
+  object-position: 50% 42%;
+}
+.cutroom[data-aspect="9:16"] .cutroom__video[data-clip="bloom"] {
+  object-position: 50% 46%;
+}
+.cutroom[data-aspect="1:1"] .cutroom__video[data-clip="bloom"] {
+  object-position: 50% 50%;
+}
+.cutroom[data-aspect="16:9"] .cutroom__video[data-clip="tide"] {
+  object-position: 50% 56%;
+}
+.cutroom[data-aspect="9:16"] .cutroom__video[data-clip="tide"] {
+  object-position: 50% 46%;
+}
+.cutroom[data-aspect="1:1"] .cutroom__video[data-clip="tide"] {
+  object-position: 50% 52%;
+}
+.cutroom[data-aspect="16:9"] .cutroom__video[data-clip="city"] {
+  object-position: 50% 50%;
+}
+.cutroom[data-aspect="9:16"] .cutroom__video[data-clip="city"] {
+  object-position: 50% 50%;
+}
+.cutroom[data-aspect="1:1"] .cutroom__video[data-clip="city"] {
+  object-position: 50% 50%;
+}
+
+/* CutRoom timeline geometry without inline styles. */
+.cutroom__timeline[data-phase="raw"] [data-clip="bloom"] {
+  inset-inline-start: 0%;
+  inline-size: 23.703703703703706%;
+}
+.cutroom__timeline[data-phase="raw"] [data-clip="gap-bloom"] {
+  inset-inline-start: 23.703703703703706%;
+  inline-size: 16.296296296296298%;
+}
+.cutroom__timeline[data-phase="raw"] [data-clip="tide"] {
+  inset-inline-start: 40%;
+  inline-size: 28.148148148148145%;
+}
+.cutroom__timeline[data-phase="raw"] [data-clip="gap-tide"] {
+  inset-inline-start: 68.14814814814815%;
+  inline-size: 13.333333333333334%;
+}
+.cutroom__timeline[data-phase="raw"] [data-clip="city"] {
+  inset-inline-start: 81.48148148148148%;
+  inline-size: 18.51851851851852%;
+}
+.cutroom__timeline[data-phase="raw"] .cutroom__caption-block[data-clip="bloom"] {
+  inset-inline-start: 1.3333333333333333%;
+  inline-size: 21.185185185185183%;
+}
+.cutroom__timeline[data-phase="raw"] .cutroom__caption-block[data-clip="tide"] {
+  inset-inline-start: 41.333333333333336%;
+  inline-size: 25.629629629629626%;
+}
+.cutroom__timeline[data-phase="raw"] .cutroom__caption-block[data-clip="city"] {
+  inset-inline-start: 82.81481481481481%;
+  inline-size: 15.999999999999998%;
+}
+.cutroom__timeline[data-phase="raw"] .cutroom__caption-block[data-clip="bloom"] {
+  inset-inline-start: 1.3333333333333333%;
+  inline-size: 21.185185185185183%;
+}
+.cutroom__timeline[data-phase="raw"] .cutroom__caption-block[data-clip="tide"] {
+  inset-inline-start: 41.333333333333336%;
+  inline-size: 25.629629629629626%;
+}
+.cutroom__timeline[data-phase="raw"] .cutroom__caption-block[data-clip="city"] {
+  inset-inline-start: 82.81481481481481%;
+  inline-size: 15.999999999999998%;
+}
+.cutroom__timeline[data-phase="review"] [data-clip="bloom"] {
+  inset-inline-start: 0%;
+  inline-size: 23.703703703703706%;
+}
+.cutroom__timeline[data-phase="review"] [data-clip="gap-bloom"] {
+  inset-inline-start: 23.703703703703706%;
+  inline-size: 16.296296296296298%;
+}
+.cutroom__timeline[data-phase="review"] [data-clip="tide"] {
+  inset-inline-start: 40%;
+  inline-size: 28.148148148148145%;
+}
+.cutroom__timeline[data-phase="review"] [data-clip="gap-tide"] {
+  inset-inline-start: 68.14814814814815%;
+  inline-size: 13.333333333333334%;
+}
+.cutroom__timeline[data-phase="review"] [data-clip="city"] {
+  inset-inline-start: 81.48148148148148%;
+  inline-size: 18.51851851851852%;
+}
+.cutroom__timeline[data-phase="review"] .cutroom__caption-block[data-clip="bloom"] {
+  inset-inline-start: 1.3333333333333333%;
+  inline-size: 21.185185185185183%;
+}
+.cutroom__timeline[data-phase="review"] .cutroom__caption-block[data-clip="tide"] {
+  inset-inline-start: 41.333333333333336%;
+  inline-size: 25.629629629629626%;
+}
+.cutroom__timeline[data-phase="review"] .cutroom__caption-block[data-clip="city"] {
+  inset-inline-start: 82.81481481481481%;
+  inline-size: 15.999999999999998%;
+}
+.cutroom__timeline[data-phase="review"] .cutroom__caption-block[data-clip="bloom"] {
+  inset-inline-start: 1.3333333333333333%;
+  inline-size: 21.185185185185183%;
+}
+.cutroom__timeline[data-phase="review"] .cutroom__caption-block[data-clip="tide"] {
+  inset-inline-start: 41.333333333333336%;
+  inline-size: 25.629629629629626%;
+}
+.cutroom__timeline[data-phase="review"] .cutroom__caption-block[data-clip="city"] {
+  inset-inline-start: 82.81481481481481%;
+  inline-size: 15.999999999999998%;
+}
+.cutroom__timeline[data-phase="tightened"] [data-clip="bloom"] {
+  inset-inline-start: 0%;
+  inline-size: 33.68421052631579%;
+}
+.cutroom__timeline[data-phase="tightened"] [data-clip="tide"] {
+  inset-inline-start: 33.68421052631579%;
+  inline-size: 40%;
+}
+.cutroom__timeline[data-phase="tightened"] [data-clip="city"] {
+  inset-inline-start: 73.68421052631578%;
+  inline-size: 26.31578947368421%;
+}
+.cutroom__timeline[data-phase="tightened"] .cutroom__caption-block[data-clip="bloom"] {
+  inset-inline-start: 1.8947368421052628%;
+  inline-size: 30.105263157894736%;
+}
+.cutroom__timeline[data-phase="tightened"] .cutroom__caption-block[data-clip="tide"] {
+  inset-inline-start: 35.578947368421055%;
+  inline-size: 36.421052631578945%;
+}
+.cutroom__timeline[data-phase="tightened"] .cutroom__caption-block[data-clip="city"] {
+  inset-inline-start: 75.57894736842104%;
+  inline-size: 22.736842105263154%;
+}
+.cutroom__clip,
+.cutroom__gap-block {
+  position: absolute;
+  inset-block: 0.24rem;
+}
+.cutroom__clip {
+  display: flex;
+  align-items: center;
+  padding-inline: 0.55rem;
+  overflow: hidden;
+  min-inline-size: 0;
+}
+.cutroom__tick[data-index="0"] {
+  inset-inline-start: 0%;
+}
+.cutroom__tick[data-index="1"] {
+  inset-inline-start: 25%;
+}
+.cutroom__tick[data-index="2"] {
+  inset-inline-start: 50%;
+}
+.cutroom__tick[data-index="3"] {
+  inset-inline-start: 75%;
+}
+.cutroom__tick[data-index="4"] {
+  inset-inline-start: 100%;
+}
+
+/* Range progress: replaces inline --fill with a native <progress> layer. */
+.cutroom__range-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.cutroom__range-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  z-index: 0;
+  inline-size: 100%;
+  block-size: 4px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgb(27 23 20 / 0.14);
+  overflow: hidden;
+  pointer-events: none;
+}
+.cutroom__range-progress::-webkit-progress-bar {
+  background: rgb(27 23 20 / 0.14);
+  border-radius: 999px;
+}
+.cutroom__range-progress::-webkit-progress-value {
+  background: var(--cut-action);
+  border-radius: 999px;
+}
+.cutroom__range-progress::-moz-progress-bar {
+  background: var(--cut-action);
+  border-radius: 999px;
+}
+.cutroom__range-wrap .cutroom__range {
+  position: relative;
+  z-index: 1;
+}
+.cutroom__range-wrap .cutroom__range::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.cutroom__range-wrap .cutroom__range::-moz-range-track {
+  background: transparent;
+}
+.cutroom__range-wrap .cutroom__range::-moz-range-progress {
+  background: transparent;
+}
+.cutroom__playhead-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+/* Proof mock bars widths replacing inline style="inline-size:n%". */
+.mock__seg[data-w="26"] {
+  inline-size: 26%;
+}
+.mock__seg[data-w="14"] {
+  inline-size: 14%;
+}
+.mock__seg[data-w="30"] {
+  inline-size: 30%;
+}
+.mock__seg[data-w="10"] {
+  inline-size: 10%;
+}
+.mock__seg[data-w="20"] {
+  inline-size: 20%;
+}
+
+/* Design-system swatch chips and stamps. */
+.swatch__chip[data-token="--paper"] {
+  background: var(--paper);
+}
+.swatch__chip[data-token="--paper-raised"] {
+  background: var(--paper-raised);
+}
+.swatch__chip[data-token="--paper-deep"] {
+  background: var(--paper-deep);
+}
+.swatch__chip[data-token="--ink"] {
+  background: var(--ink);
+}
+.swatch__chip[data-token="--ink-muted"] {
+  background: var(--ink-muted);
+}
+.swatch__chip[data-token="--iris"] {
+  background: var(--iris);
+}
+.swatch__chip[data-token="--iris-soft"] {
+  background: var(--iris-soft);
+}
+.swatch__chip[data-token="--cobalt"] {
+  background: var(--cobalt);
+}
+.swatch__chip[data-token="--cobalt-deep"] {
+  background: var(--cobalt-deep);
+}
+.swatch__chip[data-token="--cobalt-soft"] {
+  background: var(--cobalt-soft);
+}
+.swatch__chip[data-token="--oxblood"] {
+  background: var(--oxblood);
+}
+.swatch__chip[data-token="--on-oxblood-muted"] {
+  background: var(--on-oxblood-muted);
+}
+.swatch__chip[data-token="--stage"] {
+  background: var(--stage);
+}
+.swatch__chip[data-token="--on-dark"] {
+  background: var(--on-dark);
+}
+.badge--ink {
+  background: #1b1714;
+  color: var(--paper);
+}
+.stamp--tilt-left {
+  --stamp-rotate: -2.5deg;
+}
+.stamp--tilt-right {
+  --stamp-rotate: 1.5deg;
+}
+.contrast-list__sample[data-pair="Ink on paper"] {
+  color: #1b1714;
+  background: #f6f0e6;
+}
+.contrast-list__sample[data-pair="Muted ink on paper"] {
+  color: #6b625b;
+  background: #f6f0e6;
+}
+.contrast-list__sample[data-pair="Iris on paper"] {
+  color: #4300db;
+  background: #f6f0e6;
+}
+.contrast-list__sample[data-pair="White on iris"] {
+  color: #ffffff;
+  background: #4300db;
+}
+.contrast-list__sample[data-pair="Cobalt on paper"] {
+  color: #1f408a;
+  background: #f6f0e6;
+}
+.contrast-list__sample[data-pair="Cobalt on raised paper"] {
+  color: #1f408a;
+  background: #fbf8f2;
+}
+.contrast-list__sample[data-pair="Cobalt on deep paper"] {
+  color: #1f408a;
+  background: #efe7da;
+}
+.contrast-list__sample[data-pair="Cobalt deep on cobalt soft"] {
+  color: #16306a;
+  background: #e4ebf6;
+}
+.contrast-list__sample[data-pair="White on cobalt"] {
+  color: #ffffff;
+  background: #1f408a;
+}
+.contrast-list__sample[data-pair="Paper on stage"] {
+  color: #f6f0e6;
+  background: #111113;
+}
+.contrast-list__sample[data-pair="Muted paper on stage"] {
+  color: #beb4a9;
+  background: #111113;
+}
+.contrast-list__sample[data-pair="Paper on oxblood"] {
+  color: #f6f0e6;
+  background: #5c1b21;
+}
+.contrast-list__sample[data-pair="Rose paper on oxblood"] {
+  color: #f3e2d6;
+  background: #5c1b21;
+}
+.contrast-list__sample[data-pair="Iris on ink - never use"] {
+  color: #4300db;
+  background: #1b1714;
+}
+.contrast-list__sample[data-pair="Cobalt on ink - never use"] {
+  color: #1f408a;
+  background: #1b1714;
+}

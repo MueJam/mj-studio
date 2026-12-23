@@ -19,6 +19,7 @@ export interface TimelineItemView {
   readonly startFlicks: number;
   readonly durationFlicks: number;
   readonly peaks?: readonly number[];
+  readonly sourceId?: string;
 }
 
 export interface TimelineTrackView {

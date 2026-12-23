@@ -1,0 +1,130 @@
+.page-hero {
+  position: relative;
+  padding-block: clamp(3rem, 6.5vw, 5.75rem) clamp(2.5rem, 5vw, 4.25rem);
+  background: var(--gradient-paper);
+}
+
+.page-hero--deep {
+  background: var(--gradient-deep);
+}
+
+.page-hero--compact {
+  padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(2rem, 3.5vw, 3rem);
+}
+
+.page-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 4.75rem);
+  align-items: center;
+}
+
+.page-hero--split .page-hero__grid {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+}
+
+.page-hero__copy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(1.2rem, 2.2vw, 1.65rem);
+  max-inline-size: 54rem;
+  min-inline-size: 0;
+}
+
+.page-hero--center .page-hero__copy {
+  justify-items: center;
+  margin-inline: auto;
+  text-align: center;
+  max-inline-size: 48rem;
+}
+
+.page-hero--center .page-hero__lede {
+  margin-inline: auto;
+}
+
+.page-hero__title {
+  font-family: var(--font-display);
+  font-size: var(--display-lg);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.026em;
+  color: var(--ink);
+  max-inline-size: 18ch;
+  text-wrap: balance;
+}
+
+.page-hero--center .page-hero__title {
+  max-inline-size: 22ch;
+}
+
+.page-hero__accent {
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.page-hero__accent em {
+  font-style: italic;
+}
+
+.page-hero__lede {
+  color: var(--ink-muted);
+  font-size: clamp(1.1rem, 1.3vw, 1.24rem);
+  line-height: 1.65;
+  max-inline-size: 47ch;
+}
+
+.page-hero--center .page-hero__lede {
+  max-inline-size: 54ch;
+}
+
+.page-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.35rem;
+  margin-block-start: 0.3rem;
+}
+
+.page-hero__note {
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.page-hero__aside {
+  min-inline-size: 0;
+}
+
+@media (max-width: 900px) {
+  .page-hero--split .page-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-hero__aside {
+    order: -1;
+    inline-size: min(100%, 27rem);
+  }
+}
+
+@media (max-width: 540px) {
+  .page-hero__title {
+    font-size: clamp(2.55rem, 11.4vw, 3.45rem);
+  }
+
+  /* Keep the split hero title at a stable three-line height before webfonts swap in. */
+  .page-hero--split .page-hero__title {
+    max-inline-size: 12ch;
+  }
+
+  .page-hero__accent {
+    white-space: normal;
+  }
+
+  .page-hero__actions {
+    inline-size: 100%;
+  }
+
+  .page-hero__actions .btn {
+    flex: 1 1 100%;
+  }
+}

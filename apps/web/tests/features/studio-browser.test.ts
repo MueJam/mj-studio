@@ -87,9 +87,10 @@ describe("Studio UI shell & Canvas Timeline (real Chromium + SAB Atomics)", () =
     const countAfterTab = Number(await workspace.getAttribute("data-render-count"));
     expect(countAfterTab).toBeGreaterThan(countAfterAspect);
 
-    // Toggle light theme scope cleanly (MJw Neo-Cairo Paper/Iris).
-    await page.getByTestId("theme-toggle").click();
+    // Neo-Cairo Paper/Iris is the default; the toggle switches to the optional dark scope.
     expect(await workspace.getAttribute("data-theme")).toBe("light");
+    await page.getByTestId("theme-toggle").click();
+    expect(await workspace.getAttribute("data-theme")).toBe("dark");
     const baselinePlaybackCount = Number(await workspace.getAttribute("data-render-count"));
 
     // 2. Start real SAB Atomics playback, let the single discrete "Playing" announcement

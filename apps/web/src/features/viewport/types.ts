@@ -14,6 +14,18 @@ export interface StudioMediaBinItem {
   readonly durationFlicks: number;
   readonly fitMode: "contain" | "cover" | "native";
   readonly speedMultiplier: number;
+  readonly assetId?: string;
+  readonly fileName?: string;
+  readonly mimeType?: string;
+  readonly widthPx?: number;
+  readonly heightPx?: number;
+  readonly hasAudio?: boolean;
+  readonly waveform?: readonly number[];
+  readonly proxyStatus?: "none" | "written" | "skipped";
+  /** Runtime-only preview URL (never persisted). */
+  readonly thumbnailUrl?: string;
+  /** Runtime-only media URL (never persisted). */
+  readonly sourceUrl?: string;
 }
 
 export interface IStudioPlaybackBridge {

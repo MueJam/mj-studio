@@ -2,8 +2,24 @@ export type HtmlDocument = "studio" | "app";
 
 export interface HtmlDocumentResolution {
   readonly document: HtmlDocument;
-  readonly filename: "studio.html" | "app.html";
+  readonly filename: string;
 }
+
+const PUBLIC_ROUTE_FILES: Readonly<Record<string, string>> = {
+  "/": "index.html",
+  "/recipes": "recipes.html",
+  "/pricing": "pricing.html",
+  "/for-agencies": "for-agencies.html",
+  "/early-access": "early-access.html",
+  "/privacy": "privacy.html",
+  "/terms": "terms.html",
+  "/design-system": "design-system.html",
+  "/404": "404.html",
+  "/405": "405.html",
+  "/sign-in": "sign-in.html",
+  "/sign-up": "sign-up.html",
+  "/forgot-password": "forgot-password.html",
+};
 
 export const HTML_CACHE_CONTROL = "private, no-cache";
 export const HTML_NONCE_BYTES = 16;
@@ -22,9 +38,19 @@ export function resolveHtmlDocument(pathname: string): HtmlDocumentResolution | 
     canonical === "/auth" ||
     canonical.startsWith("/auth/") ||
     canonical === "/billing" ||
-    canonical.startsWith("/billing/")
+    canonical.startsWith("/billing/") ||
+    canonical === "/projects" ||
+    canonical.startsWith("/projects/") ||
+    canonical === "/brand-kits" ||
+    canonical.startsWith("/brand-kits/") ||
+    canonical.startsWith("/r/")
   ) {
     return { document: "app", filename: "app.html" };
+  }
+  const normalized = canonical.length > 1 ? canonical.replace(/\/+$/, "") : canonical;
+  const publicFile = PUBLIC_ROUTE_FILES[normalized];
+  if (publicFile !== undefined) {
+    return { document: "app", filename: publicFile };
   }
   return null;
 }

@@ -1,0 +1,29 @@
+.demo-section {
+  padding-block-start: clamp(3.75rem, 6.5vw, 5.75rem);
+  background: var(--gradient-deep);
+}
+
+.demo-section .section-head {
+  margin-block-end: clamp(2rem, 3.8vw, 3rem);
+}
+
+.demo-section__noscript {
+  margin-block-end: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.demo-section__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  margin-block-start: 1.35rem;
+  color: var(--ink-muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}

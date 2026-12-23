@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -13,6 +14,53 @@ import {
 } from "./src/routes/dual-html-policy";
 
 const WEB_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
+
+function prerenderSitePlugin(): Plugin {
+  let outDir = resolve(WEB_ROOT, "dist");
+  return {
+    name: "muejam-site-prerender",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      execFileSync("bun", [resolve(WEB_ROOT, "scripts/prerender-site.tsx"), outDir], {
+        cwd: WEB_ROOT,
+        stdio: "pipe",
+        env: { ...process.env, NODE_ENV: "development" },
+      });
+    },
+  };
+}
+
+function assetCorpPlugin(): Plugin {
+  type Middleware = (req: IncomingMessage, res: ServerResponse, next: () => void) => void;
+  const register = (middlewares: { use(handler: Middleware): void }): void => {
+    middlewares.use((req, res, next) => {
+      const rawUrl = req.url ?? "";
+      const pathname = rawUrl.split("?")[0] ?? "";
+      const isAsset =
+        pathname.startsWith("/assets/") ||
+        pathname.startsWith("/@vite/") ||
+        pathname.startsWith("/src/") ||
+        pathname.startsWith("/node_modules/") ||
+        /\.(?:js|mjs|css|wasm|json|webp|png|svg|woff2?|webm)$/i.test(pathname);
+      if (isAsset) {
+        res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+        res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+      }
+      next();
+    });
+  };
+  return {
+    name: "muejam-asset-corp",
+    configureServer(server) {
+      register(server.middlewares);
+    },
+    configurePreviewServer(server) {
+      register(server.middlewares);
+    },
+  };
+}
 
 interface HtmlServeContext {
   readonly rootDir: string;
@@ -91,9 +139,6 @@ function classifyHtmlRequest(req: IncomingMessage): HtmlRequestTarget {
 
 function classifyNormalizedRequest(normalized: string, method: string): HtmlRequestTarget {
   const isReadMethod = method === "GET" || method === "HEAD";
-  if (normalized === "/") {
-    return isReadMethod ? { kind: "redirect", location: "/auth" } : { kind: "not_found" };
-  }
   const resolution = resolveHtmlDocument(normalized);
   if (resolution !== null) {
     return isReadMethod ? { kind: "document", resolution } : { kind: "not_found" };
@@ -191,12 +236,15 @@ async function sendHtmlDocument(
   const nonce = randomBytes(HTML_NONCE_BYTES).toString("base64url");
   const headers = buildHtmlHeaders(resolution.document, nonce, context.dev ? { dev: true } : {});
   for (const [name, value] of Object.entries(headers)) res.setHeader(name, value);
-  let html = readFileSync(join(context.rootDir, resolution.filename), "utf8");
+  const sourceFile =
+    context.dev && resolution.document === "app" ? "app.html" : resolution.filename;
+  let html = readFileSync(join(context.rootDir, sourceFile), "utf8");
   if (context.transformIndexHtml !== undefined) {
-    html = await context.transformIndexHtml(req.url ?? resolution.filename, html);
+    html = await context.transformIndexHtml("/app.html", html);
   }
   html = injectNonceIntoHtml(html, nonce);
-  res.statusCode = 200;
+  res.statusCode =
+    resolution.filename === "404.html" ? 404 : resolution.filename === "405.html" ? 405 : 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Content-Length", String(Buffer.byteLength(html, "utf8")));
   if (req.method === "HEAD") {
@@ -231,7 +279,8 @@ function sendText(res: ServerResponse, status: number, body: string): void {
 export default defineConfig({
   root: WEB_ROOT,
   appType: "mpa",
-  plugins: [react(), dualHtmlIsolationPlugin()],
+  plugins: [react(), assetCorpPlugin(), dualHtmlIsolationPlugin(), prerenderSitePlugin()],
+  envPrefix: ["VITE_", "PUBLIC_"],
   build: {
     outDir: "dist",
     emptyOutDir: true,

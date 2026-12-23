@@ -2,9 +2,14 @@
 
 Design contract for `packages/ui` (`T-030`), `apps/web` (`T-030..T-032`), and deterministic `crates/muejam-text` caption presets (`T-009`), implementing `REQ-INT-01` and `REQ-MED-05`.
 
+> **Canonical default (2026-12-23):** The web site and `/studio` now use the MJw **Neo-Cairo Paper / Iris** design system (`docs/design/DESIGN.md`, `packages/ui/src/tokens.css`, `@muejam/ui` styles) as the default light scope. The darkroom palette in this guide remains available as the optional `[data-theme="dark"]` studio scope. Video stages keep the dark `--stage: #111113` backdrop.
+
+
 ---
 
-## 1. Design Philosophy: Calm Tactile Darkroom
+## 1. Design Philosophy: Neo-Cairo Paper / Iris (default) & optional Calm Tactile Darkroom
+
+> Default scope: warm paper `#f6f0e6`, ink `#1b1714`, iris `#4300DB` for actions/focus, cobalt `#1F408A` for editorial accents on paper only, Instrument Serif/Sans + JetBrains Mono. Darkroom remains under `[data-theme="dark"]`.
 1. **The Footage Is Hero:** Studio chrome stays matte, low-saturation charcoal/obsidian (`OKLCH` neutral ramp) so skin tones, color grades, and 10-bit video previews read accurately without neon UI color cast.
 2. **Warm Editorial Craft (Not Generic AI Purple):** Muejam's signature accents pair **Terracotta Clay** (playhead, active AI diff, cuts), **Steel Cobalt** (selection, links, cloud status), and **Studio Sage** (verified pass, audio waveforms, ready status) — matching our documentation & brand identity.
 3. **Zero Layout Clutter:** 4 fixed workspace zones only — Left Bin (Media / Transcript / Recipes), Center WebGPU Viewport (16:9 / 9:16), Right Context Inspector / Co-Director Diff Drawer, Bottom Canvas Timeline. Never float modal toolbars over video.

@@ -17,6 +17,15 @@ describe("dual-HTML security headers (T-029 seam)", () => {
     expect(resolveHtmlFallback("/auth")).toBe("app");
     expect(resolveHtmlFallback("/auth/login")).toBe("app");
     expect(resolveHtmlFallback("/billing/checkout")).toBe("app");
+    expect(resolveHtmlFallback("/")).toBe("app");
+    expect(resolveHtmlFallback("/recipes")).toBe("app");
+    expect(resolveHtmlFallback("/design-system")).toBe("app");
+    expect(resolveHtmlFallback("/sign-in")).toBe("app");
+    expect(resolveHtmlFallback("/r/founder-explainer")).toBe("app");
+    expect(resolveHtmlFallback("/projects")).toBe("app");
+    expect(resolveHtmlFallback("/projects/abc")).toBe("app");
+    expect(resolveHtmlFallback("/brand-kits")).toBe("app");
+    expect(resolveHtmlFallback("/brand-kits/abc")).toBe("app");
     expect(resolveHtmlFallback("/api/projects")).toBeNull();
     expect(resolveHtmlFallback("/studioevil")).toBeNull();
   });
@@ -32,6 +41,7 @@ describe("dual-HTML security headers (T-029 seam)", () => {
     );
     app.get("/billing/*", (c) => c.html("<html></html>"));
     app.get("/other", (c) => c.text("plain"));
+    app.get("/assets/*", (c) => c.body("console.log(1)"));
 
     const studio = await app.fetch(new Request(`${TEST_APP_ORIGIN}/studio/home`));
     expect(studio.headers.get("cross-origin-opener-policy")).toBe("same-origin");
@@ -73,6 +83,14 @@ describe("dual-HTML security headers (T-029 seam)", () => {
     const other = await app.fetch(new Request(`${TEST_APP_ORIGIN}/other`));
     expect(other.headers.get("content-security-policy")).toBeNull();
     expect(other.headers.get("cross-origin-opener-policy")).toBeNull();
+    expect(other.headers.get("cross-origin-embedder-policy")).toBeNull();
+
+    const worker = await app.fetch(
+      new Request(`${TEST_APP_ORIGIN}/assets/media-ingest.worker-abc.js`),
+    );
+    expect(worker.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(worker.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    expect(worker.headers.get("content-security-policy")).toBeNull();
 
     const studioAgain = await app.fetch(new Request(`${TEST_APP_ORIGIN}/studio/home`));
     const secondNonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(

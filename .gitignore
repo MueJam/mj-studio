@@ -19,6 +19,7 @@ coverage/
 *.mov
 *.mkv
 *.webm
+!apps/web/public/assets/video/*.webm
 *.wav
 *.pdf
 

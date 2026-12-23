@@ -9,7 +9,7 @@ export function useStudioShell(initialClipId: string | null) {
   const [aspectId, setAspectId] = useState<StudioAspectId>("16:9");
   const [zoomPxPerSec, setZoomPxPerSec] = useState<ZoomPresetPxPerSec>(96);
   const [shortcutsOn, setShortcutsOn] = useState<boolean>(true);
-  const [theme, setTheme] = useState<StudioTheme>("dark");
+  const [theme, setTheme] = useState<StudioTheme>("light");
   const [announcement, setAnnouncement] = useState<string>("");
 
   const announce = useCallback((msg: string) => {

@@ -1,0 +1,99 @@
+.art-plate {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.art-plate__frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-deep);
+  border-radius: var(--radius-lg);
+  aspect-ratio: 4 / 5;
+}
+
+.art-plate--framed .art-plate__frame {
+  padding: 0.45rem;
+  background: var(--paper-raised);
+  border: var(--line-hair) solid var(--color-line);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Dark-tone plates can sit on any surface: re-bind the accent locally so the
+     index never falls back to paper-only cobalt on a dark frame. */
+.art-plate--dark {
+  --color-accent: var(--on-dark);
+  --color-accent-strong: var(--on-dark);
+}
+
+.art-plate--dark .art-plate__frame {
+  background: var(--oxblood-deep);
+  border-color: rgb(246 240 230 / 0.18);
+}
+
+.art-plate__frame picture,
+.art-plate__frame img {
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+}
+
+.art-plate__frame img {
+  object-fit: cover;
+  border-radius: calc(var(--radius-lg) - 0.3rem);
+}
+
+.art-plate--arch .art-plate__frame {
+  aspect-ratio: 4 / 5.1;
+  border-radius:
+    50% 50% var(--radius-lg) var(--radius-lg) / 34% 34% var(--radius-lg) var(--radius-lg);
+}
+
+.art-plate--arch .art-plate__frame img {
+  border-radius:
+    50% 50% calc(var(--radius-lg) - 0.3rem) calc(var(--radius-lg) - 0.3rem) / 34% 34%
+    calc(var(--radius-lg) - 0.3rem) calc(var(--radius-lg) - 0.3rem);
+}
+
+.art-plate--portrait .art-plate__frame {
+  aspect-ratio: 3 / 4;
+}
+
+.art-plate--landscape .art-plate__frame {
+  aspect-ratio: 4 / 3;
+}
+
+.art-plate--square .art-plate__frame {
+  aspect-ratio: 1;
+}
+
+/* Museum-style plate label: hairline rule, cobalt index, quiet caption. */
+.art-plate__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.65rem;
+  padding-block-start: 0.55rem;
+  border-block-start: var(--line-hair) solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.art-plate--dark .art-plate__caption {
+  border-block-start-color: rgb(246 240 230 / 0.2);
+  color: var(--on-dark-muted);
+}
+
+.art-plate__index {
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.art-plate--dark .art-plate__index {
+  color: var(--on-dark);
+}

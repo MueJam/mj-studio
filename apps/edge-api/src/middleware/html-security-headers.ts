@@ -13,13 +13,38 @@ export interface HtmlSecurityHeadersOptions {
   readonly generateNonce?: () => string;
 }
 
+const PUBLIC_APP_ROUTES = new Set([
+  "/",
+  "/recipes",
+  "/pricing",
+  "/for-agencies",
+  "/early-access",
+  "/privacy",
+  "/terms",
+  "/design-system",
+  "/404",
+  "/405",
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/projects",
+  "/brand-kits",
+]);
+
 export function resolveHtmlFallback(pathname: string): HtmlFallback | null {
   if (pathname === "/studio" || pathname.startsWith("/studio/")) return "studio";
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   if (
-    pathname === "/auth" ||
-    pathname.startsWith("/auth/") ||
-    pathname === "/billing" ||
-    pathname.startsWith("/billing/")
+    normalized === "/auth" ||
+    normalized.startsWith("/auth/") ||
+    normalized === "/billing" ||
+    normalized.startsWith("/billing/") ||
+    normalized === "/projects" ||
+    normalized.startsWith("/projects/") ||
+    normalized === "/brand-kits" ||
+    normalized.startsWith("/brand-kits/") ||
+    PUBLIC_APP_ROUTES.has(normalized) ||
+    normalized.startsWith("/r/")
   ) {
     return "app";
   }
@@ -35,6 +60,10 @@ export function createHtmlSecurityHeaders(
     if (pathname === null) return jsonError(400, "invalid_path", "Request path is invalid.");
     const fallback = resolveHtmlFallback(pathname);
     if (fallback === null) {
+      if (pathname.startsWith("/assets/")) {
+        c.header("Cross-Origin-Embedder-Policy", "require-corp");
+        c.header("Cross-Origin-Resource-Policy", "same-origin");
+      }
       await next();
       return undefined;
     }

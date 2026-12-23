@@ -1,0 +1,2079 @@
+/* CutRoom demo — OpenCut-style light editing shell matching the /studio preview. */
+
+.cutroom {
+  --cut-window: var(--paper-raised);
+  --cut-canvas: var(--paper);
+  --cut-well: var(--paper-deep);
+  --cut-line: rgb(27 23 20 / 0.1);
+  --cut-line-strong: rgb(27 23 20 / 0.22);
+  --cut-text: var(--ink);
+  --cut-ink-soft: var(--ink-soft);
+  --cut-muted: var(--ink-muted);
+  --cut-action: var(--iris);
+  --cut-action-hover: var(--iris-pressed);
+  --cut-action-soft: var(--iris-soft);
+  --cut-remove: #9a3b1a;
+  --cut-remove-soft: #fbeae1;
+  --cut-remove-line: #dda98f;
+  --cut-add: #1f5a45;
+  --cut-add-soft: #ddf1e7;
+  --cut-add-line: #9ccdb9;
+  --cut-on-video-text: #f6f0e6;
+  --cut-on-video-muted: #d8cfc4;
+  --cut-on-video-remove: #ffb08f;
+  --cap-iris: #cfc4ff;
+  --cap-amber: #f2b84b;
+  --cap-sage: #79d6a4;
+  --cap-paper: #ffffff;
+  --caption-accent: var(--cap-iris);
+  --cut-dur-fast: 140ms;
+  --cut-dur-base: 200ms;
+  --cut-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --cut-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --cut-panel-radius: 1rem;
+  --cut-left-w: clamp(20rem, 24vw, 22rem);
+  --cut-right-w: clamp(17rem, 19vw, 18.5rem);
+  --cut-stage-h: clamp(14rem, 25vw, 23rem);
+  --cut-row-h: calc(var(--cut-stage-h) + 8.45rem);
+  --focus-ring: var(--iris);
+  color-scheme: light;
+  position: relative;
+  display: grid;
+  gap: 0.65rem;
+  min-inline-size: 0;
+  color: var(--cut-text);
+}
+
+.cutroom :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cutroom button,
+.cutroom a,
+.cutroom input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* App header — bare on the section backdrop, like /studio. */
+.cutroom__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.15rem;
+  padding: 0.25rem 0.15rem 0.1rem;
+}
+
+.cutroom__identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  min-inline-size: 0;
+}
+
+.cutroom__app {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--cut-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.cutroom__app-mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.65rem;
+  block-size: 1.65rem;
+  flex: none;
+  border-radius: 0.42rem;
+  background: var(--cut-action);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cutroom__app-mark::before {
+  content: "M";
+}
+
+.cutroom__divider {
+  inline-size: var(--line-hair);
+  block-size: 1.15rem;
+  flex: none;
+  background: var(--cut-line-strong);
+}
+
+.cutroom__project {
+  color: var(--cut-text);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.cutroom__project-note {
+  color: var(--cut-muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.cutroom__status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.45rem;
+}
+
+.cutroom__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 2.15rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--cut-window);
+  box-shadow: inset 0 0 0 1px rgb(27 23 20 / 0.07);
+  color: var(--cut-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--cut-dur-base) var(--cut-ease),
+    color var(--cut-dur-base) var(--cut-ease);
+}
+
+.cutroom__badge::before {
+  content: "";
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cut-muted);
+  transition: background-color var(--cut-dur-base) var(--cut-ease);
+}
+
+.cutroom__badge--review {
+  background: var(--cut-remove-soft);
+  color: #7f331a;
+}
+
+.cutroom__badge--review::before {
+  background: #c2572b;
+}
+
+.cutroom__badge--tightened {
+  background: var(--cut-add-soft);
+  color: var(--cut-add);
+}
+
+.cutroom__badge--tightened::before {
+  background: #2f8a6a;
+}
+
+.cutroom__reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 2.6rem;
+  padding-inline: 0.8rem;
+  border-radius: 0.6rem;
+  color: var(--cut-ink-soft);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--cut-dur-fast) var(--cut-ease),
+    color var(--cut-dur-fast) var(--cut-ease),
+    transform var(--cut-dur-fast) var(--cut-ease-out);
+}
+
+.cutroom__reset:active {
+  transform: scale(0.97);
+}
+
+/* Workspace: steps + preview + sequence on top, timeline full width below. */
+.cutroom__work {
+  display: grid;
+  grid-template-columns: var(--cut-left-w) minmax(0, 1fr) var(--cut-right-w);
+  grid-template-areas:
+    "panel viewer sequence"
+    "timeline timeline timeline";
+  grid-template-rows: var(--cut-row-h) auto;
+  gap: 0.65rem;
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.cutroom__panel,
+.cutroom__viewer,
+.cutroom__sequence,
+.cutroom__timeline {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  border: var(--line-hair) solid var(--cut-line);
+  border-radius: var(--cut-panel-radius);
+  background: linear-gradient(180deg, #fdfbf7 0%, var(--cut-window) 68%, #f9f5ee 100%);
+  box-shadow:
+    0 1px 2px rgb(27 23 20 / 0.05),
+    0 18px 36px -26px rgb(27 23 20 / 0.32);
+  overflow: hidden;
+}
+
+.cutroom__panel {
+  grid-area: panel;
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.cutroom__viewer {
+  grid-area: viewer;
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  padding: 0.85rem 1rem 0.8rem;
+}
+
+.cutroom__sequence {
+  grid-area: sequence;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.cutroom__timeline {
+  grid-area: timeline;
+}
+
+/* Step rail (left panel): vertical on desktop, horizontal switcher below 1200 px. */
+.cutroom__steps {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  inline-size: 4.35rem;
+  padding: 0.75rem 0.4rem;
+  border-inline-end: var(--line-hair) solid var(--cut-line);
+  background: var(--cut-canvas);
+}
+
+.cutroom__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  inline-size: 100%;
+  min-block-size: 3.6rem;
+  padding: 0.45rem 0.15rem;
+  border-radius: 0.7rem;
+  color: var(--cut-muted);
+  transition:
+    background-color var(--cut-dur-fast) var(--cut-ease),
+    color var(--cut-dur-fast) var(--cut-ease),
+    box-shadow var(--cut-dur-fast) var(--cut-ease),
+    transform var(--cut-dur-fast) var(--cut-ease-out);
+}
+
+.cutroom__step:active {
+  transform: scale(0.97);
+}
+
+.cutroom__step-index {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cutroom__step-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.cutroom__step[aria-current="step"] {
+  background: var(--cut-window);
+  color: var(--iris);
+  box-shadow:
+    0 1px 2px rgb(27 23 20 / 0.12),
+    0 0 0 1px var(--cut-line);
+}
+
+.cutroom__step[aria-current="step"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -0.4rem;
+  inline-size: 0.2rem;
+  block-size: 1.3rem;
+  border-start-end-radius: 0.18rem;
+  border-end-end-radius: 0.18rem;
+  background: var(--iris);
+}
+
+.cutroom__panel-scroll {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(27 23 20 / 0.18) transparent;
+}
+
+.cutroom__panel-body {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  padding: 1rem 1.15rem 1.25rem;
+  animation: cutroom-panel-in 180ms var(--cut-ease-out);
+}
+
+@keyframes cutroom-panel-in {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.cutroom__panel-head {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.cutroom__panel-title {
+  margin: 0;
+  color: var(--cut-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2vw, 2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+.cutroom__panel-text {
+  margin: 0;
+  color: var(--cut-muted);
+  font-size: 0.92rem;
+  line-height: 1.62;
+}
+
+.cutroom__stat {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  color: var(--cut-ink-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.cutroom__stat::before {
+  content: "";
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--iris);
+}
+
+.cutroom__actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-inline: -1.15rem;
+  padding: 0.8rem 1.15rem 0.35rem;
+  background: linear-gradient(
+    to top,
+    var(--cut-window) 0%,
+    var(--cut-window) 72%,
+    rgb(251 248 242 / 0) 100%
+  );
+}
+
+.cutroom__note {
+  margin: 0;
+  color: var(--cut-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+/* Buttons inside the demo match the studio's rounded-rectangle controls. */
+.cutroom .btn {
+  min-block-size: 2.9rem;
+  padding-inline: 1.05rem;
+  border-radius: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.cutroom__text-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.5rem;
+  padding-inline: 0.4rem;
+  border-radius: 0.55rem;
+  color: var(--cut-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgb(107 98 91 / 0.45);
+  text-underline-offset: 0.22em;
+  transition: color var(--cut-dur-fast) var(--cut-ease);
+}
+
+/* Ledger — a flat band, not a nested card. */
+.cutroom__ledger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  padding-block: 0.7rem;
+  border-block: var(--line-hair) solid var(--cut-line);
+}
+
+.cutroom__ledger-col {
+  display: grid;
+  gap: 0.08rem;
+}
+
+.cutroom__ledger-col span {
+  color: var(--cut-muted);
+  font-size: 0.77rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cutroom__ledger-col strong {
+  color: var(--cut-text);
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cutroom__ledger-arrow {
+  color: var(--cut-muted);
+}
+
+.cutroom__ledger-saved {
+  margin-inline-start: auto;
+  padding: 0.3rem 0.58rem;
+  border-radius: 0.45rem;
+  background: var(--cut-add-soft);
+  color: var(--cut-add);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Diff rows — hairline-separated list, no cards inside the panel. */
+.cutroom__diff-list {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cutroom__diff-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+  padding-block: 0.65rem;
+  border-block-end: var(--line-hair) solid rgb(27 23 20 / 0.07);
+}
+
+.cutroom__diff-item:first-child {
+  padding-block-start: 0;
+}
+
+.cutroom__diff-item:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.cutroom__diff-sign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.cutroom__diff-item--remove .cutroom__diff-sign {
+  background: var(--cut-remove-soft);
+  color: var(--cut-remove);
+}
+
+.cutroom__diff-item--add .cutroom__diff-sign {
+  background: var(--cut-add-soft);
+  color: var(--cut-add);
+}
+
+.cutroom__diff-text {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.cutroom__diff-text strong {
+  color: var(--cut-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cutroom__diff-text span {
+  color: var(--cut-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+/* Sequence panel (right): rough-cut inventory as a flat list. */
+.cutroom__sequence-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem 1.15rem 0.7rem;
+  border-block-end: var(--line-hair) solid var(--cut-line);
+}
+
+.cutroom__sequence-title {
+  margin: 0;
+  color: var(--cut-text);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+
+.cutroom__sequence-count {
+  color: var(--cut-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cutroom__inventory {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  padding: 0.4rem 1.15rem 1.1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(27 23 20 / 0.18) transparent;
+}
+
+.cutroom__inv-head,
+.cutroom__inv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin: 0;
+  padding-block: 0.75rem;
+  color: var(--cut-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cutroom__inv-head {
+  border-block-end: var(--line-hair) solid var(--cut-line);
+}
+
+.cutroom__inv-foot {
+  margin-block-start: auto;
+  border-block-start: var(--line-hair) solid var(--cut-line);
+}
+
+.cutroom__inv-value {
+  color: var(--cut-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.cutroom__inv-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cutroom__inv-row {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 0.68rem;
+  border-block-end: var(--line-hair) solid rgb(27 23 20 / 0.07);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.cutroom__inv-row:last-child {
+  border-block-end: 0;
+}
+
+.cutroom__inv-index {
+  color: var(--cut-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cutroom__inv-name {
+  color: var(--cut-text);
+  font-weight: 500;
+}
+
+.cutroom__inv-dur {
+  color: var(--cut-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cutroom__inv-row--gap .cutroom__inv-index,
+.cutroom__inv-row--gap .cutroom__inv-name {
+  color: var(--cut-remove);
+}
+
+.cutroom__inv-row--gap .cutroom__inv-dur {
+  color: #7f3a20;
+}
+
+.cutroom__inv-row--gap.is-cut .cutroom__inv-index,
+.cutroom__inv-row--gap.is-cut .cutroom__inv-dur {
+  color: var(--cut-muted);
+}
+
+.cutroom__inv-row--gap.is-cut .cutroom__inv-name {
+  color: var(--cut-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.cutroom__inv-foot strong {
+  color: var(--cut-add);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Style + frame controls */
+.cutroom__fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cutroom__legend-label {
+  display: block;
+  margin-block-end: 0.45rem;
+  padding: 0;
+  color: var(--cut-ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cutroom__recipe-options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cutroom__recipe-option,
+.cutroom__accent-option,
+.cutroom__aspect-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cutroom__recipe-option input,
+.cutroom__accent-option input,
+.cutroom__aspect-option input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cutroom__recipe-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 3.15rem;
+  padding: 0.5rem 2.1rem 0.5rem 0.6rem;
+  border: var(--line-hair) solid var(--cut-line);
+  border-radius: 0.75rem;
+  background: var(--cut-canvas);
+  transition:
+    border-color var(--cut-dur-fast) var(--cut-ease),
+    background-color var(--cut-dur-fast) var(--cut-ease),
+    box-shadow var(--cut-dur-fast) var(--cut-ease);
+}
+
+.cutroom__recipe-index {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border: var(--line-hair) solid var(--cut-line);
+  border-radius: 0.4rem;
+  background: var(--cut-window);
+  color: var(--cut-muted);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1;
+}
+
+.cutroom__recipe-text {
+  display: grid;
+  gap: 0.1rem;
+  min-inline-size: 0;
+}
+
+.cutroom__recipe-option input:checked + .cutroom__recipe-body {
+  border-color: var(--cut-action);
+  background: var(--cut-action-soft);
+  box-shadow: 0 0 0 1px var(--cut-action);
+}
+
+.cutroom__recipe-option input:checked + .cutroom__recipe-body .cutroom__recipe-index {
+  border-color: transparent;
+  background: #fff;
+  color: var(--cut-action);
+}
+
+.cutroom__recipe-option input:checked + .cutroom__recipe-body::after {
+  content: "✓";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.65rem;
+  color: var(--cut-action);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transform: translateY(-50%);
+}
+
+.cutroom__recipe-option input:focus-visible + .cutroom__recipe-body {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cutroom__recipe-name {
+  color: var(--cut-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cutroom__recipe-meta {
+  color: var(--cut-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.cutroom__accent-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cutroom__accent-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.65rem;
+  padding-inline: 0.8rem;
+  border: var(--line-hair) solid var(--cut-line);
+  border-radius: 0.7rem;
+  background: var(--cut-canvas);
+  color: var(--cut-text);
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition:
+    border-color var(--cut-dur-fast) var(--cut-ease),
+    background-color var(--cut-dur-fast) var(--cut-ease),
+    box-shadow var(--cut-dur-fast) var(--cut-ease);
+}
+
+.cutroom__accent-option:has(input:checked) {
+  border-color: var(--cut-action);
+  background: var(--cut-action-soft);
+  box-shadow: 0 0 0 1px var(--cut-action);
+}
+
+.cutroom__accent-option:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cutroom__accent-swatch {
+  inline-size: 0.86rem;
+  block-size: 0.86rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--swatch-color);
+  box-shadow: 0 0 0 1px rgb(27 23 20 / 0.28);
+}
+
+.cutroom__aspect-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.cutroom__aspect-body {
+  display: grid;
+  grid-template-rows: 1.6rem auto 1fr;
+  justify-items: center;
+  align-content: start;
+  gap: 0.28rem;
+  min-block-size: 6.35rem;
+  padding: 0.7rem 0.35rem 0.75rem;
+  border: var(--line-hair) solid var(--cut-line);
+  border-radius: 0.75rem;
+  background: var(--cut-canvas);
+  text-align: center;
+  transition:
+    border-color var(--cut-dur-fast) var(--cut-ease),
+    background-color var(--cut-dur-fast) var(--cut-ease),
+    box-shadow var(--cut-dur-fast) var(--cut-ease);
+}
+
+.cutroom__aspect-option input:checked + .cutroom__aspect-body {
+  border-color: var(--cut-action);
+  background: var(--cut-action-soft);
+  box-shadow: 0 0 0 1px var(--cut-action);
+}
+
+.cutroom__aspect-option input:focus-visible + .cutroom__aspect-body {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cutroom__aspect-icon {
+  display: grid;
+  place-items: center;
+  block-size: 1.6rem;
+  inline-size: 100%;
+}
+
+.cutroom__aspect-shape {
+  display: block;
+  border: 1.5px solid currentColor;
+  border-radius: 0.2rem;
+  color: var(--cut-ink-soft);
+}
+
+.cutroom__aspect-option input:checked + .cutroom__aspect-body .cutroom__aspect-shape {
+  color: var(--cut-action);
+}
+
+.cutroom__aspect-shape--16x9 {
+  inline-size: 1.45rem;
+  block-size: 0.82rem;
+}
+
+.cutroom__aspect-shape--9x16 {
+  inline-size: 0.76rem;
+  block-size: 1.34rem;
+}
+
+.cutroom__aspect-shape--1x1 {
+  inline-size: 1.02rem;
+  block-size: 1.02rem;
+}
+
+.cutroom__aspect-label {
+  color: var(--cut-text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.cutroom__aspect-hint {
+  color: var(--cut-muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* Export block — divider section rather than a nested card. */
+.cutroom__export {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-start: 1.1rem;
+  border-block-start: var(--line-hair) solid var(--cut-line);
+}
+
+.cutroom__export-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--cut-add);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.cutroom__export-line::before {
+  content: "";
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  flex: none;
+  border-radius: 50%;
+  background: #2f8a6a;
+}
+
+/* Preview panel: monitor bar, ratio frame, transport toolbar. */
+.cutroom__stage {
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+  min-inline-size: 0;
+}
+
+.cutroom__monitor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.15rem;
+  color: var(--cut-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.cutroom__monitor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  color: var(--cut-ink-soft);
+}
+
+.cutroom__monitor-dot {
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  flex: none;
+  border-radius: 50%;
+  background: #c2572b;
+  box-shadow: 0 0 0 3px rgb(194 87 43 / 0.13);
+}
+
+.cutroom__monitor-meta {
+  color: var(--cut-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cutroom__stage-shell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: var(--cut-stage-h);
+  overflow: hidden;
+}
+
+.cutroom__ratio {
+  position: relative;
+  inline-size: min(100%, calc(var(--cut-stage-h) * var(--ratio)));
+  max-inline-size: 100%;
+  aspect-ratio: var(--ratio);
+  border-radius: 1rem;
+  background: #0b0b0d;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgb(27 23 20 / 0.08),
+    0 22px 46px -24px rgb(27 23 20 / 0.45);
+  transition: inline-size var(--dur-base) var(--ease-out);
+}
+
+.cutroom__video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 140ms linear;
+}
+
+.cutroom__video.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cutroom__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(5 5 8 / 0.74) 0%, rgb(5 5 8 / 0) 42%);
+}
+
+.cutroom__now {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
+  max-inline-size: calc(100% - 1.2rem);
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: rgb(17 17 19 / 0.72);
+  color: var(--cut-on-video-text);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.cutroom__gap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 1.25rem;
+  text-align: center;
+  background: #1d1512;
+}
+
+.cutroom__gap-eyebrow {
+  color: var(--cut-on-video-remove);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cutroom__gap-time {
+  color: var(--cut-on-video-text);
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  line-height: 0.95;
+}
+
+.cutroom__gap-sub {
+  color: var(--cut-on-video-muted);
+  font-size: 0.84rem;
+}
+
+.cutroom__guides {
+  position: absolute;
+  inset: 7%;
+  z-index: 2;
+  border: 1px dashed rgb(255 255 255 / 0.46);
+  border-radius: 0.25rem;
+  pointer-events: none;
+}
+
+.cutroom__guides-label {
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-start: 0.4rem;
+  padding: 0.18rem 0.36rem;
+  border-radius: 0.25rem;
+  background: rgb(13 13 15 / 0.74);
+  color: var(--cut-on-video-text);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* DOM captions — never burned into the video. */
+.cutroom__caption {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 7%;
+  inset-block-end: 7%;
+  margin: 0;
+  color: #fff;
+  pointer-events: none;
+  text-wrap: balance;
+}
+
+.cutroom__caption mark {
+  background: transparent;
+  color: var(--caption-accent);
+}
+
+.cutroom__caption--founder-explainer {
+  inline-size: fit-content;
+  max-inline-size: 88%;
+  padding: 0.52em 0.72em;
+  border: var(--line-hair) solid rgb(255 255 255 / 0.16);
+  border-radius: 0.45em;
+  background: rgb(13 13 15 / 0.82);
+  font-family: var(--font-sans);
+  font-size: clamp(0.9rem, 1.5vw, 1.06rem);
+  font-weight: 600;
+  line-height: 1.32;
+  text-align: start;
+}
+
+.cutroom__caption--fast-shorts {
+  inset-inline: 8%;
+  inset-block-end: 11%;
+  font-family: var(--font-sans);
+  font-size: clamp(1.12rem, 2.35vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 2px 16px rgb(0 0 0 / 0.72);
+}
+
+.cutroom__caption--editorial {
+  inset-inline: 8%;
+  inset-block-end: 9%;
+  font-family: var(--font-display);
+  font-size: clamp(1.28rem, 2.3vw, 2rem);
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 2px 16px rgb(0 0 0 / 0.72);
+}
+
+.cutroom__caption--editorial mark {
+  font-style: italic;
+}
+
+.cutroom__ratio--9x16 .cutroom__caption {
+  inset-block-end: 12%;
+}
+
+.cutroom__ratio--9x16 .cutroom__caption--founder-explainer {
+  font-size: clamp(0.82rem, 1.2vw, 0.98rem);
+}
+
+.cutroom__ratio--9x16 .cutroom__caption--fast-shorts {
+  font-size: clamp(1.05rem, 1.8vw, 1.55rem);
+}
+
+.cutroom__ratio--9x16 .cutroom__caption--editorial {
+  font-size: clamp(1.15rem, 1.9vw, 1.65rem);
+}
+
+/* Transport toolbar: timecode left, playback centered, scrubber underneath. */
+.cutroom__transport {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.cutroom__transport-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cutroom__time {
+  justify-self: start;
+  color: var(--cut-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cutroom__btns {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cutroom__transport-side {
+  justify-self: end;
+  min-inline-size: 0;
+}
+
+.cutroom__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  flex: none;
+  border: var(--line-hair) solid var(--cut-line);
+  border-radius: 50%;
+  background: var(--cut-window);
+  color: var(--cut-ink-soft);
+  transition:
+    background-color var(--cut-dur-fast) var(--cut-ease),
+    border-color var(--cut-dur-fast) var(--cut-ease),
+    color var(--cut-dur-fast) var(--cut-ease),
+    transform var(--cut-dur-fast) var(--cut-ease-out);
+}
+
+.cutroom__icon-btn:active {
+  transform: scale(0.97);
+}
+
+.cutroom__play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding-inline: 1.1rem 1.2rem;
+  border-radius: 0.75rem;
+  background: var(--cut-action);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--cut-dur-fast) var(--cut-ease),
+    transform var(--cut-dur-fast) var(--cut-ease-out);
+}
+
+.cutroom__play-btn:active {
+  transform: scale(0.97);
+}
+
+.cutroom__play-btn svg {
+  animation: cutroom-icon-swap 160ms var(--cut-ease-out) both;
+}
+
+@keyframes cutroom-icon-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.cutroom__range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 2rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cutroom__range::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--cut-action) 0 var(--fill, 0%),
+    rgb(27 23 20 / 0.14) var(--fill, 0%) 100%
+  );
+}
+
+.cutroom__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-block-start: -0.375rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--cut-action);
+  box-shadow:
+    0 0 0 1px var(--cut-action),
+    0 2px 4px rgb(27 23 20 / 0.2);
+  transition: transform var(--cut-dur-fast) var(--cut-ease-out);
+}
+
+.cutroom__range:active::-webkit-slider-thumb {
+  transform: scale(1.12, 1);
+  transition: none;
+}
+
+.cutroom__range::-moz-range-track {
+  block-size: 4px;
+  border-radius: 999px;
+  background: rgb(27 23 20 / 0.14);
+}
+
+.cutroom__range::-moz-range-progress {
+  block-size: 4px;
+  border-radius: 999px;
+  background: var(--cut-action);
+}
+
+.cutroom__range::-moz-range-thumb {
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--cut-action);
+  box-shadow:
+    0 0 0 1px var(--cut-action),
+    0 2px 4px rgb(27 23 20 / 0.2);
+  transition: transform var(--cut-dur-fast) var(--cut-ease-out);
+}
+
+.cutroom__range:hover::-moz-range-thumb {
+  transform: scale(1.08);
+}
+
+.cutroom__range:active::-moz-range-thumb {
+  transform: scale(1.12, 1);
+  transition: none;
+}
+
+.cutroom__range:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-pill);
+}
+
+/* Timeline panel — always LTR so time reads left to right. physical-ltr-ok */
+.cutroom__timeline {
+  display: grid;
+  gap: 0.55rem;
+  min-inline-size: 0;
+  padding: 0.75rem 1rem 0.85rem;
+}
+
+.cutroom__timeline-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  min-block-size: 2.15rem;
+  padding-block-end: 0.65rem;
+  border-block-end: var(--line-hair) solid var(--cut-line);
+}
+
+.cutroom__timeline-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  min-inline-size: 0;
+  justify-self: start;
+}
+
+.cutroom__track-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--cut-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cutroom__track-title::before {
+  content: "";
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  border-radius: 0.12rem;
+  background: var(--cut-action);
+}
+
+.cutroom__scene-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-self: center;
+  min-block-size: 2.05rem;
+  padding-inline: 0.75rem 0.85rem;
+  border: var(--line-hair) solid var(--cut-line);
+  border-radius: 0.6rem;
+  background: var(--cut-window);
+  color: var(--cut-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    0 1px 2px rgb(27 23 20 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.6);
+}
+
+.cutroom__scene-pill::before {
+  content: "";
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  flex: none;
+  border-radius: 0.14rem;
+  background: var(--cut-action);
+}
+
+.cutroom__timeline-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  min-inline-size: 0;
+  justify-self: end;
+}
+
+.cutroom__timeline-meta {
+  color: var(--cut-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cutroom__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  color: var(--cut-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.cutroom__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.cutroom__legend-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-style: normal;
+  line-height: 1;
+}
+
+.cutroom__legend-mark--remove {
+  background: var(--cut-remove-soft);
+  color: var(--cut-remove);
+}
+
+.cutroom__legend-mark--add {
+  background: var(--cut-add-soft);
+  color: var(--cut-add);
+}
+
+.cutroom__timeline-body {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.85rem;
+  min-inline-size: 0;
+}
+
+.cutroom__track-labels {
+  display: grid;
+  grid-template-rows: 1.25rem 3.3rem 1.95rem;
+  gap: 0.45rem;
+  align-items: center;
+  padding-block-end: 0.55rem;
+  padding-inline-end: 0.65rem;
+  border-inline-end: var(--line-hair) solid var(--cut-line);
+  color: var(--cut-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.cutroom__track-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  white-space: nowrap;
+}
+
+.cutroom__track-label i {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.45rem;
+  block-size: 1.2rem;
+  flex: none;
+  border-radius: 0.34rem;
+  background: var(--cut-well);
+  color: var(--cut-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-style: normal;
+  line-height: 1;
+}
+
+.cutroom__track-label--captions i {
+  background: var(--cut-add-soft);
+  color: var(--cut-add);
+}
+
+.cutroom__tracks {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1.25rem 3.3rem 1.95rem;
+  gap: 0.45rem;
+  min-inline-size: 0;
+  padding-block-end: 0.1rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cutroom__ruler {
+  position: relative;
+  block-size: 1.25rem;
+}
+
+.cutroom__ruler::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 1px;
+  block-size: 3px;
+  background-image: linear-gradient(to right, rgb(27 23 20 / 0.16) 0 1px, transparent 1px);
+  background-size: 5% 100%;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.cutroom__tick {
+  position: absolute;
+  inset-block-start: 0;
+  color: var(--cut-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.cutroom__tick[data-edge="start"] {
+  transform: none;
+}
+
+.cutroom__tick[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+/* Flat lanes: clips and caption bars carry their own shape, with no nested card wells. */
+.cutroom__track {
+  position: relative;
+  min-inline-size: 0;
+  box-shadow: inset 0 -1px 0 rgb(27 23 20 / 0.06);
+}
+
+.cutroom__clip,
+.cutroom__gap-block {
+  position: absolute;
+  inset-block: 0.24rem;
+  display: flex;
+  align-items: center;
+  border-radius: 0.48rem;
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+.cutroom__clip {
+  border: var(--line-hair) solid rgb(27 23 20 / 0.09);
+  background: var(--cut-well);
+  color: var(--cut-text);
+  transition:
+    border-color var(--cut-dur-fast) var(--cut-ease),
+    box-shadow var(--cut-dur-fast) var(--cut-ease);
+}
+
+.cutroom__clip[data-clip="bloom"] {
+  background: #f7e6de;
+}
+
+.cutroom__clip[data-clip="tide"] {
+  background: #e4edf8;
+}
+
+.cutroom__clip[data-clip="city"] {
+  background: #ece8fa;
+}
+
+.cutroom__clip.is-current {
+  border-color: var(--cut-action);
+  box-shadow: inset 0 0 0 1px var(--cut-action);
+}
+
+.cutroom__clip-label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  inline-size: 100%;
+  padding: 0.25rem 0.6rem;
+  color: var(--cut-text);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cutroom__gap-block {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  border: var(--line-hair) dashed var(--cut-remove-line);
+  background: var(--cut-remove-soft);
+  color: var(--cut-remove);
+  text-align: center;
+}
+
+.cutroom__gap-sign {
+  position: relative;
+  z-index: 1;
+  color: var(--cut-remove);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.cutroom__gap-block .cutroom__clip-label {
+  inline-size: auto;
+  padding: 0.05rem 0.35rem;
+  color: var(--cut-remove);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+  overflow: visible;
+}
+
+.cutroom__gap-block.is-removing {
+  border-style: solid;
+  border-color: #c2572b;
+  background: #f7ddd0;
+}
+
+.cutroom__gap-block.is-removing .cutroom__clip-label {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.cutroom__track-empty {
+  display: inline-flex;
+  align-items: center;
+  block-size: 100%;
+  padding-inline: 0.7rem;
+  color: var(--cut-muted);
+  font-size: 0.78rem;
+}
+
+.cutroom__caption-block {
+  position: absolute;
+  inset-block: 0.22rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding-inline: 0.3rem;
+  border: var(--line-hair) solid var(--cut-add-line);
+  border-radius: 0.4rem;
+  background: var(--cut-add-soft);
+  color: var(--cut-add);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cutroom__caption-block.is-ghost {
+  border-style: dashed;
+  background: #eef8f3;
+}
+
+.cutroom__caption-block.is-preview {
+  background: #eef8f3;
+}
+
+.cutroom__playhead {
+  position: absolute;
+  inset-block-start: calc(1.2rem + 0.4rem);
+  inset-block-end: 0.15rem;
+  z-index: 5;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--iris);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+
+.cutroom__playhead-dot {
+  position: absolute;
+  inset-block-start: -0.32rem;
+  inset-inline-start: 50%;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border-radius: 50%;
+  background: var(--iris);
+  box-shadow: 0 0 0 2px var(--cut-window);
+  transform: translateX(-50%);
+}
+
+.cutroom__disclosure {
+  margin: 0;
+  padding-block: 0.1rem 0.2rem;
+  color: var(--cut-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  max-inline-size: 100ch;
+}
+
+/* Desktop: let the top row grow with the tallest panel so every step CTA stays visible. */
+@media (min-width: 1200px) {
+  .cutroom__sequence {
+    align-self: stretch;
+  }
+}
+
+/* Hover-only polish */
+@media (hover: hover) and (pointer: fine) {
+  .cutroom__reset:hover {
+    background: rgb(251 248 242 / 0.75);
+    color: var(--cut-text);
+  }
+
+  .cutroom__step:hover {
+    background: rgb(27 23 20 / 0.05);
+    color: var(--cut-text);
+  }
+
+  .cutroom__step[aria-current="step"]:hover {
+    background: var(--cut-window);
+    color: var(--iris);
+  }
+
+  .cutroom__icon-btn:hover {
+    background: #fff;
+    border-color: var(--cut-line-strong);
+    color: var(--cut-text);
+  }
+
+  .cutroom__play-btn:hover {
+    background: var(--cut-action-hover);
+  }
+
+  .cutroom__text-btn:hover {
+    color: var(--cut-text);
+    text-decoration-color: currentColor;
+  }
+
+  .cutroom__recipe-option:hover .cutroom__recipe-body,
+  .cutroom__accent-option:hover,
+  .cutroom__aspect-option:hover .cutroom__aspect-body {
+    border-color: var(--cut-line-strong);
+  }
+
+  .cutroom__clip:hover {
+    border-color: rgb(27 23 20 / 0.28);
+  }
+
+  .cutroom__clip.is-current:hover {
+    border-color: var(--cut-action);
+  }
+
+  .cutroom__range:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+}
+
+/* Below 1200 px: viewer -> timeline -> step switcher + panel -> sequence. */
+@media (max-width: 1199px) {
+  .cutroom {
+    --cut-stage-h: clamp(16rem, 42vw, 23rem);
+  }
+
+  .cutroom__actions {
+    position: static;
+    margin-inline: 0;
+    padding: 0.15rem 0 0;
+    background: none;
+  }
+
+  .cutroom__work {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "viewer"
+      "timeline"
+      "panel"
+      "sequence";
+    grid-template-rows: auto;
+  }
+
+  .cutroom__panel {
+    flex-direction: column;
+  }
+
+  .cutroom__steps {
+    flex-direction: row;
+    inline-size: auto;
+    gap: 0.35rem;
+    padding: 0.4rem;
+    border-inline-end: 0;
+    border-block-end: var(--line-hair) solid var(--cut-line);
+  }
+
+  .cutroom__step {
+    flex: 1;
+    flex-direction: row;
+    gap: 0.4rem;
+    min-block-size: 3.15rem;
+    padding: 0.4rem 0.55rem;
+    border-radius: 0.65rem;
+  }
+
+  .cutroom__step[aria-current="step"]::before {
+    display: none;
+  }
+
+  .cutroom__panel-scroll,
+  .cutroom__inventory {
+    overflow: visible;
+  }
+}
+
+/* Mobile: compact header, centered transport, compact timeline labels and full-width steps. */
+@media (max-width: 767px) {
+  .cutroom {
+    --cut-stage-h: clamp(12.25rem, 62vw, 22rem);
+    gap: 0.45rem;
+  }
+
+  .cutroom__top {
+    gap: 0.4rem 0.5rem;
+    padding-block-start: 0.1rem;
+  }
+
+  .cutroom__project-note,
+  .cutroom__divider {
+    display: none;
+  }
+
+  .cutroom__project {
+    font-size: 1.3rem;
+  }
+
+  .cutroom__reset {
+    min-block-size: 2.75rem;
+  }
+
+  .cutroom .btn {
+    min-block-size: 2.75rem;
+  }
+
+  .cutroom__accent-option,
+  .cutroom__recipe-body {
+    min-block-size: 2.75rem;
+  }
+
+  .cutroom__text-btn {
+    min-block-size: 2.75rem;
+  }
+
+  .cutroom__viewer {
+    padding: 0.65rem 0.7rem;
+  }
+
+  .cutroom__ratio {
+    border-radius: 0.75rem;
+  }
+
+  .cutroom__icon-btn {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  .cutroom__play-btn {
+    min-block-size: 2.75rem;
+    padding-inline: 0.8rem 0.9rem;
+    font-size: 0.82rem;
+  }
+
+  .cutroom__transport-row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0.35rem;
+  }
+
+  .cutroom__time {
+    justify-self: center;
+    font-size: 0.78rem;
+  }
+
+  .cutroom__btns {
+    justify-self: center;
+  }
+
+  .cutroom__transport-side {
+    display: none;
+  }
+
+  .cutroom__timeline {
+    padding: 0.55rem 0.65rem 0.65rem;
+  }
+
+  .cutroom__timeline-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .cutroom__scene-pill,
+  .cutroom__timeline-meta {
+    display: none;
+  }
+
+  .cutroom__timeline-tools {
+    justify-self: end;
+  }
+
+  .cutroom__timeline-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .cutroom__track-labels {
+    display: none;
+  }
+
+  .cutroom__step {
+    min-block-size: 2.9rem;
+  }
+
+  .cutroom__step-index {
+    display: none;
+  }
+
+  .cutroom__panel-body {
+    padding: 0.95rem 1rem 1.15rem;
+  }
+
+  .cutroom__sequence-head {
+    padding: 0.9rem 1rem 0.65rem;
+  }
+
+  .cutroom__inventory {
+    padding: 0.35rem 1rem 1rem;
+  }
+
+  .cutroom__clip-label {
+    padding-inline: 0.35rem;
+  }
+
+  .cutroom__gap-block {
+    padding-inline: 0.1rem;
+  }
+
+  .cutroom__gap-sign {
+    display: none;
+  }
+
+  .cutroom__gap-block .cutroom__clip-label {
+    padding: 0.05rem 0.1rem;
+    line-height: 1.12;
+  }
+
+  .cutroom__aspect-body {
+    min-block-size: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cutroom *,
+  .cutroom *::before,
+  .cutroom *::after {
+    scroll-behavior: auto;
+  }
+
+  .cutroom__panel-body,
+  .cutroom__play-btn svg {
+    animation: none;
+  }
+
+  .cutroom__ratio,
+  .cutroom__video,
+  .cutroom__icon-btn,
+  .cutroom__play-btn,
+  .cutroom__step,
+  .cutroom__reset,
+  .cutroom__badge,
+  .cutroom__badge::before,
+  .cutroom__text-btn,
+  .cutroom__recipe-body,
+  .cutroom__accent-option,
+  .cutroom__aspect-body,
+  .cutroom__clip,
+  .cutroom__range::-webkit-slider-thumb {
+    transition: none;
+  }
+}

@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./audio-worklet": "./src/audio/worklet/index.ts"
+    "./audio-worklet": "./src/audio/worklet/index.ts",
+    "./ingest": "./src/ingest/index.ts",
+    "./audio-dsp": "./src/audio/dsp/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"

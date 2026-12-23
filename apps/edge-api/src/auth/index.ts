@@ -66,6 +66,9 @@ export {
   AUTH_PUBLIC_ROUTES,
   type AuthHandlers,
   type AuthHandlersOptions,
+  type CredentialAuthFailureCode,
+  type CredentialAuthResult,
+  type CredentialAuthService,
   createAuthHandlers,
   type OAuthTokensContext,
 } from "./handlers";

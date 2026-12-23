@@ -27,6 +27,14 @@ describe("dual-HTML route policy and CSP headers", () => {
       document: "app",
       filename: "app.html",
     });
+    expect(resolveHtmlDocument("/")).toEqual({ document: "app", filename: "index.html" });
+    expect(resolveHtmlDocument("/recipes")).toEqual({ document: "app", filename: "recipes.html" });
+    expect(resolveHtmlDocument("/sign-in")).toEqual({ document: "app", filename: "sign-in.html" });
+    expect(resolveHtmlDocument("/404")).toEqual({ document: "app", filename: "404.html" });
+    expect(resolveHtmlDocument("/r/founder-explainer")).toEqual({
+      document: "app",
+      filename: "app.html",
+    });
 
     for (const rejected of [
       "/studio.html",
