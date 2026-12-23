@@ -83,6 +83,10 @@
     "packages/storage": {
       "name": "@muejam/storage",
       "version": "0.1.0",
+      "dependencies": {
+        "@muejam/sdk": "workspace:*",
+        "zod": "3.24.4",
+      },
     },
     "packages/ui": {
       "name": "@muejam/ui",

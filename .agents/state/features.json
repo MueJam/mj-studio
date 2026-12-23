@@ -317,7 +317,7 @@
       "track": "core-rust",
       "tier": "P0",
       "week": "6",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-008"
       ],
@@ -336,8 +336,13 @@
         "HTTP 409 Conflict operational rebase replays ops by clip_id and re-evaluates Eq. 3 ripple (zero media-engine import)"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/storage",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check (273 Biome files, 0 warnings/errors; 10/10 Turbo tsc)",
+        "bun run test -- packages/storage (7 files, 36/36 tests in 274 ms: foundation, wal-store, blob-store-lru, conflict-rebase, conflict-rebase-guards, storage-worker-host, storage-worker-guards)",
+        "packages/storage ⊥ packages/media-engine & zero node: imports in src/** enforced by static guard test; all src/ files <= 379 LOC",
+        "fresh-context-verifier PASS (agent c47f600a on worktree commit 22ba171 after fixing all findings from audits 133df0da, e11ee4b6, and 171ff349; 0 findings remaining)"
+      ]
     },
     {
       "id": "T-011",
