@@ -5,6 +5,7 @@ import { AUTH_PUBLIC_ROUTES, type AuthHandlersOptions, createAuthHandlers } from
 import type { PublicRouteRule } from "./middleware/public-routes";
 import { createEdgeSecurityApp } from "./middleware/security-pipeline";
 import type { EdgeEnv } from "./middleware/types";
+import { type AiPlanDeps, registerAiRoutes } from "./routes/ai";
 import { type AssetProxyDeps, registerAssetProxyRoutes } from "./routes/asset-proxy";
 import {
   AUTH_EXTRAS_PUBLIC_ROUTES,
@@ -42,6 +43,7 @@ export interface MuejamEdgeAppDeps {
   readonly securityConfig: EdgeSecurityConfig;
   readonly nowFn?: () => number;
   readonly betterAuth?: BetterAuthBridge;
+  readonly ai?: AiPlanDeps;
   readonly auth?: AuthHandlersOptions;
   readonly authExtras?: AuthExtrasDeps;
   readonly profile?: ProfileHandlerDeps;
@@ -107,6 +109,7 @@ function registerFeatureRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): voi
   if (deps.billing !== undefined) registerBillingRoutes(app, deps.billing);
   if (deps.usageReader !== undefined) registerUsageRoutes(app, deps.usageReader);
   registerGraphqlRoutes(app, deps);
+  if (deps.ai !== undefined) registerAiRoutes(app, deps.ai);
   if (deps.cron !== undefined) registerInternalCronRoutes(app, deps.cron);
 }
 

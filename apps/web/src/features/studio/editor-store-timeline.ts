@@ -1,4 +1,4 @@
-import { MAX_FLICKS_INT53 } from "@muejam/sdk";
+import { type ComponentDefinition, MAX_FLICKS_INT53, validateComponentLibrary } from "@muejam/sdk";
 import { nextBookmarkColorIndex } from "../timeline/timeline-bookmarks";
 import {
   buildClipboardEntry,
@@ -93,6 +93,31 @@ export class StudioEditorStoreTimeline extends StudioEditorStoreClipProps {
       this.commitDocument(nextDoc, true, { keepKernel: true });
       await this.persistChain;
       return bookmarkId;
+    });
+  }
+
+  public saveComponentsAction(components: readonly ComponentDefinition[]): Promise<boolean> {
+    return this.runProjectOperation(async () => {
+      await this.ensurePersistence();
+      const validation = validateComponentLibrary(components);
+      if (!validation.ok) {
+        this.setSnapshot({
+          notice: {
+            tone: "error",
+            message: validation.errors[0] ?? "Component library is invalid.",
+          },
+        });
+        return false;
+      }
+      const doc = this.snapshot.project;
+      const nextDoc = {
+        ...doc,
+        components: components.map((component) => component),
+        updatedAtMs: this.now(),
+      };
+      this.commitDocument(nextDoc, true, { keepKernel: true });
+      await this.persistChain;
+      return true;
     });
   }
 

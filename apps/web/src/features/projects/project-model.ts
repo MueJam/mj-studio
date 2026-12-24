@@ -38,6 +38,7 @@ export function createSeedProject(nowMs: number): StudioProjectDocument {
     timeline: DEFAULT_TIMELINE_MODEL,
     binItems: DEFAULT_BIN_ITEMS,
     bookmarks: [],
+    components: [],
   };
 }
 
@@ -75,6 +76,7 @@ export function createEmptyProject(
     },
     binItems: [],
     bookmarks: [],
+    components: [],
   };
 }
 

@@ -83,6 +83,14 @@ export default function StudioMediaColumn(p: StudioMediaColumnProps) {
       onApplyBrandKit={(kit) => p.store.applyBrandKitAction(kit)}
       onSeekFlicks={p.onSeekFlicks ?? (() => undefined)}
       onAnnounce={p.onAnnounce}
+      codeMode={{
+        projectId: p.editor.project.id,
+        revision: p.editor.timelineRev,
+        components: p.editor.project.components ?? [],
+        selectedClipIds: p.selectedMediaId !== null ? [p.selectedMediaId] : [],
+        getPlayheadFlicks: p.getPlayheadFlicks,
+        onSaveComponents: (components) => p.store.saveComponentsAction(components),
+      }}
     />
   );
 }

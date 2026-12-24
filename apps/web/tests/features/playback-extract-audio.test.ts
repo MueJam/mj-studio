@@ -179,7 +179,7 @@ describe("T-039 Extract Audio from Video (WASM + Memory parity) & WAV encoding",
     await assertExtractRoundTrip("wasm");
   });
 
-  it("persists optional audioDucking in ProjectDocument schema v2", async () => {
+  it("persists optional audioDucking in ProjectDocument schema v3", async () => {
     const persistence = createMemoryPersistence(() => 1_800_000_000_000);
     const store = new StudioEditorStore({
       openPersistence: async () => persistence,

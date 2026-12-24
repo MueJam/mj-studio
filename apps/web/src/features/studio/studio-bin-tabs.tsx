@@ -5,6 +5,7 @@ const BIN_TABS: readonly { readonly id: StudioBinTab; readonly label: string }[]
   { id: "media", label: "Media" },
   { id: "transcript", label: "Transcript" },
   { id: "recipes", label: "Recipes" },
+  { id: "code", label: "Code" },
 ];
 
 function nextTabIndex(key: string, current: number, count: number): number | null {

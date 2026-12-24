@@ -4,7 +4,7 @@ import type { TimelineViewModel } from "../timeline/types";
 export const STUDIO_ASPECT_IDS = ["16:9", "9:16", "1:1", "4:5"] as const;
 export type StudioAspectId = (typeof STUDIO_ASPECT_IDS)[number];
 
-export type StudioBinTab = "media" | "transcript" | "recipes";
+export type StudioBinTab = "media" | "transcript" | "recipes" | "code";
 export type StudioTheme = "dark" | "light";
 export const STUDIO_TIMELINE_SIZES = ["compact", "comfort", "tall"] as const;
 export type StudioTimelineSize = (typeof STUDIO_TIMELINE_SIZES)[number];

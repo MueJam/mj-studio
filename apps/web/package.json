@@ -13,12 +13,14 @@
   "dependencies": {
     "@muejam/graphql": "workspace:*",
     "@muejam/media-engine": "workspace:*",
+    "@muejam/sandbox": "workspace:*",
     "@muejam/sdk": "workspace:*",
     "@muejam/ui": "workspace:*",
     "better-auth": "^1.7.30",
     "lucide-react": "1.93.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
     "three": "0.187.0",
     "zod": "3.24.4"
   },

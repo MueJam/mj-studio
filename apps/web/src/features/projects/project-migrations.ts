@@ -1,3 +1,4 @@
+import type { ComponentDefinition } from "@muejam/sdk";
 import type { AudioDuckingConfig } from "../inspector/ducking-config";
 import type { TimelineBookmark, TimelineViewModel } from "../timeline/types";
 import type { StudioMediaBinItem } from "../viewport/types";
@@ -5,6 +6,7 @@ import {
   MAX_PROJECT_IMPORT_BYTES,
   PROJECT_SCHEMA_VERSION,
   PROJECT_SCHEMA_VERSION_V1,
+  PROJECT_SCHEMA_VERSION_V2,
 } from "./project-schema-constants";
 
 export { MAX_PROJECT_IMPORT_BYTES } from "./project-schema-constants";
@@ -20,6 +22,7 @@ export interface StudioProjectDocument {
   readonly bookmarks?: readonly TimelineBookmark[];
   /** Persisted project-level bus setting (outside kernel CBOR undo history). */
   readonly audioDucking?: AudioDuckingConfig;
+  readonly components?: readonly ComponentDefinition[];
 }
 
 export type ProjectParseResult =
@@ -87,6 +90,7 @@ export function stripRuntimeFields(doc: StudioProjectDocument): StudioProjectDoc
     binItems: doc.binItems.map(stripRuntimeBinItem),
     ...(doc.bookmarks !== undefined ? { bookmarks: doc.bookmarks } : {}),
     ...(doc.audioDucking !== undefined ? { audioDucking: doc.audioDucking } : {}),
+    ...(doc.components !== undefined ? { components: doc.components } : {}),
   };
 }
 
@@ -101,15 +105,23 @@ export async function serializeProjectDocument(doc: StudioProjectDocument): Prom
 }
 
 function isSupportedSchemaVersion(version: unknown): boolean {
-  return version === PROJECT_SCHEMA_VERSION || version === PROJECT_SCHEMA_VERSION_V1;
+  return (
+    version === PROJECT_SCHEMA_VERSION ||
+    version === PROJECT_SCHEMA_VERSION_V2 ||
+    version === PROJECT_SCHEMA_VERSION_V1
+  );
 }
 
 function prepareVersionedRecord(record: Record<string, unknown>): Record<string, unknown> {
-  if (record.schemaVersion !== PROJECT_SCHEMA_VERSION_V1) return record;
+  if (record.schemaVersion === PROJECT_SCHEMA_VERSION) return record;
+  if (record.schemaVersion === PROJECT_SCHEMA_VERSION_V2) {
+    return { ...record, schemaVersion: PROJECT_SCHEMA_VERSION, components: [] };
+  }
   return {
     ...record,
     schemaVersion: PROJECT_SCHEMA_VERSION,
     bookmarks: Array.isArray(record.bookmarks) ? record.bookmarks : [],
+    components: [],
   };
 }
 
@@ -123,6 +135,7 @@ async function parseCurrentRecord(
     ...parsed.data,
     binItems: parsed.data.binItems as readonly StudioMediaBinItem[],
     bookmarks: parsed.data.bookmarks ?? [],
+    components: parsed.data.components ?? [],
   };
 }
 
@@ -158,7 +171,12 @@ export async function parseProjectImport(raw: string): Promise<ProjectParseResul
   }
   return {
     ok: true,
-    project: { ...parsed.data, binItems: parsed.data.binItems as readonly StudioMediaBinItem[] },
+    project: {
+      ...parsed.data,
+      binItems: parsed.data.binItems as readonly StudioMediaBinItem[],
+      bookmarks: parsed.data.bookmarks ?? [],
+      components: parsed.data.components ?? [],
+    },
   };
 }
 

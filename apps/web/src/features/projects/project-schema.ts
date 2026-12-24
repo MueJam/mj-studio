@@ -1,4 +1,4 @@
-import { MAX_FLICKS_INT53 } from "@muejam/sdk";
+import { type ComponentDefinition, MAX_FLICKS_INT53, validateComponentLibrary } from "@muejam/sdk";
 import { z } from "zod";
 import {
   MAX_BOOKMARKS,
@@ -205,9 +205,21 @@ export const projectDocumentSchema = z
     binItems: z.array(storedBinItemSchema).max(MAX_PROJECT_BIN_ITEMS),
     bookmarks: z.array(bookmarkSchema).max(MAX_BOOKMARKS).optional(),
     audioDucking: audioDuckingSchema.optional(),
+    components: z.array(z.custom<ComponentDefinition>()).max(100).optional(),
   })
   .strict()
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: cross-field project invariants
   .superRefine((doc, ctx) => {
+    if (doc.components !== undefined) {
+      const componentResult = validateComponentLibrary(doc.components);
+      if (!componentResult.ok) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: componentResult.errors[0] ?? "Invalid component library",
+          path: ["components"],
+        });
+      }
+    }
     const ids = new Set<string>();
     for (const item of doc.binItems) {
       if (ids.has(item.id)) {

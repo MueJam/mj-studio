@@ -116,7 +116,7 @@ describe("project document schema and migration", () => {
     const parsed = await parseProjectImport(JSON.stringify(v1));
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(parsed.project.schemaVersion).toBe(2);
+    expect(parsed.project.schemaVersion).toBe(3);
     expect(parsed.project.bookmarks).toEqual([]);
     expect(parsed.project.timeline.tracks.length).toBe(seed.timeline.tracks.length);
 
@@ -142,7 +142,7 @@ describe("project document schema and migration", () => {
     };
     const migrated = await parseStoredProject(JSON.stringify(legacy), "launch-reel", NOW);
     expect(migrated).not.toBeNull();
-    expect(migrated?.schemaVersion).toBe(2);
+    expect(migrated?.schemaVersion).toBe(3);
     expect(migrated?.bookmarks).toEqual([]);
     expect(migrated?.title).toBe("Old reel");
     expect(migrated?.binItems).toHaveLength(3);

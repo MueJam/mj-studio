@@ -349,7 +349,7 @@ describe("T-038 kernel-backed timeline commands", () => {
     const parsed = await parseProjectImport(serialized);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(parsed.project.schemaVersion).toBe(2);
+    expect(parsed.project.schemaVersion).toBe(3);
     expect(parsed.project.bookmarks?.[0]).toMatchObject({
       id: bookmarkId,
       label: "Intro hook",

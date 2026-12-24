@@ -6,6 +6,7 @@ import { createDrizzleProfileRepository } from "./repositories/profile";
 import { createDrizzleProjectsRepository } from "./repositories/projects";
 import { createDrizzleRecipesRepository } from "./repositories/recipes";
 import { createDrizzleUsageReader } from "./repositories/usage";
+import type { AiPlanDeps } from "./routes/ai";
 import type { BillingHandlerDeps } from "./routes/billing";
 import { createDrizzleBillingAccountReader } from "./routes/billing/account-reader";
 import { createPaymobBillingAdapter } from "./routes/billing/adapter";
@@ -30,6 +31,7 @@ function hasAll(env: Record<string, string | undefined>, names: readonly string[
  * - Hasura handles allowlisted app-data GraphQL reads when configured.
  * - Wasabi handles media and brand-kit logos; Paymob checkout is enabled only when configured.
  */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: composition root wires all optional subsystems explicitly
 export function createEdgeRuntime(env: Record<string, string | undefined>): EdgeRuntime {
   const securityConfig = loadEdgeSecurityConfig(env);
   const databaseUrl = env.DATABASE_URL?.trim() ?? "";
@@ -75,6 +77,15 @@ export function createEdgeRuntime(env: Record<string, string | undefined>): Edge
     };
   }
 
+  const ai: AiPlanDeps | undefined =
+    (env.AI_API_KEY?.trim().length ?? 0) > 0 && (env.AI_MODEL?.trim().length ?? 0) > 0
+      ? {
+          apiKey: env.AI_API_KEY?.trim() ?? "",
+          baseUrl: env.AI_API_BASE_URL?.trim() || "https://api.openai.com/v1",
+          model: env.AI_MODEL?.trim() ?? "",
+        }
+      : undefined;
+
   const deps: MuejamEdgeAppDeps = {
     securityConfig,
     betterAuth: betterAuthBridge,
@@ -98,6 +109,7 @@ export function createEdgeRuntime(env: Record<string, string | undefined>): Edge
     },
     ...(graphql !== undefined ? { graphql } : {}),
     ...(billing !== undefined ? { billing } : {}),
+    ...(ai !== undefined ? { ai } : {}),
   };
 
   return { app: createMuejamEdgeApp(deps) };
