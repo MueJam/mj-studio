@@ -3,9 +3,9 @@ use std::sync::Arc;
 use crate::time::{DurationFlicks, NonNegativeFlicks};
 
 use super::error::StoreError;
-use super::generator::MediaPayload;
 use super::ids::{ClipId, SpeedMultiplier, TrackId};
 use super::media::{MediaKind, TrackKind};
+use super::media_payload::MediaPayload;
 use super::transform::{ContentAnchor, SpatialTransform};
 
 fn checked_end_flicks(
@@ -284,18 +284,21 @@ pub struct Track {
     name: Arc<str>,
     muted: bool,
     locked: bool,
+    hidden: bool,
     track_rev: u64,
     items: Arc<[TrackItem]>,
     end_flicks: NonNegativeFlicks,
 }
 
 impl Track {
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn from_validated(
         track_id: TrackId,
         kind: TrackKind,
         name: Arc<str>,
         muted: bool,
         locked: bool,
+        hidden: bool,
         track_rev: u64,
         items: Arc<[TrackItem]>,
     ) -> Self {
@@ -310,6 +313,7 @@ impl Track {
             name,
             muted,
             locked,
+            hidden,
             track_rev,
             items,
             end_flicks,
@@ -351,6 +355,11 @@ impl Track {
     #[must_use]
     pub const fn locked(&self) -> bool {
         self.locked
+    }
+
+    #[must_use]
+    pub const fn hidden(&self) -> bool {
+        self.hidden
     }
 
     #[must_use]

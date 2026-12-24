@@ -494,3 +494,333 @@
   flex: 1;
   min-block-size: 0;
 }
+
+/* T-038: interactive canvas timeline, CSP-safe DOM track headers & edit toolbar. */
+.studio__timeline-body {
+  display: flex;
+  align-items: flex-start;
+  block-size: 16rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.6rem;
+  background: var(--st-well);
+}
+
+.studio__tl-headers {
+  flex: 0 0 9.25rem;
+  display: flex;
+  flex-direction: column;
+  border-inline-end: var(--line-hair) solid var(--st-line);
+  background: var(--st-canvas);
+}
+
+.studio-tl-ruler-spacer {
+  flex: none;
+  block-size: 24px;
+  border-block-end: var(--line-hair) solid var(--st-line);
+  background: var(--st-canvas);
+}
+
+.studio-tl-header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 0.3rem;
+  box-sizing: border-box;
+  border-block-end: var(--line-hair) solid var(--st-line);
+  min-inline-size: 0;
+}
+
+.studio-tl-header--main {
+  block-size: 48px;
+}
+
+.studio-tl-header--overlay {
+  block-size: 36px;
+}
+
+.studio-tl-header--audio {
+  block-size: 32px;
+}
+
+.studio-tl-header--caption {
+  block-size: 28px;
+}
+
+.studio-tl-header[data-hidden="true"] {
+  opacity: 0.55;
+}
+
+.studio-tl-header[data-muted="true"] .studio-tl-header__name,
+.studio-tl-header[data-locked="true"] .studio-tl-header__name {
+  text-decoration: underline dotted;
+}
+
+.studio-tl-header__name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--st-text);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.studio-tl-header__controls {
+  display: flex;
+  flex: none;
+  gap: 1px;
+}
+
+.studio-tl-header__btn {
+  inline-size: 1.35rem;
+  block-size: 1.2rem;
+  padding: 0;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.25rem;
+  background: var(--st-canvas);
+  color: var(--st-muted);
+  font-size: 0.6rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.studio-tl-header__btn[aria-pressed="true"] {
+  background: var(--st-action);
+  border-color: var(--st-action);
+  color: var(--paper-raised, #fff);
+}
+
+.studio-tl-header__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.studio-tl-header__btn:focus-visible,
+.studio-tl-btn:focus-visible,
+.studio-tl-mirror__clip:focus-visible {
+  outline: 2px solid var(--st-action);
+  outline-offset: 1px;
+}
+
+.studio__tl-lanes {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.studio__tl-lanes .studio-timeline-canvas {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+}
+
+.studio__tl-lanes .studio-timeline-canvas[data-scrubbing="true"] {
+  cursor: ew-resize;
+}
+
+.studio__timeline-editbar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.studio-tl-btn {
+  min-block-size: 1.65rem;
+  padding-inline: 0.5rem;
+  padding-block: 0.15rem;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.4rem;
+  background: var(--st-canvas);
+  color: var(--st-text);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.studio-tl-btn[aria-pressed="true"] {
+  background: var(--st-action);
+  border-color: var(--st-action);
+  color: var(--paper-raised, #fff);
+}
+
+.studio-tl-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.studio-tl-mirror {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.studio-tl-mirror:focus-within {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0.5rem 0 0;
+  padding: 0.55rem 0.65rem;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.55rem;
+  background: var(--st-canvas);
+}
+
+.studio-tl-mirror__heading {
+  margin: 0 0 0.35rem;
+  color: var(--st-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.studio-tl-mirror__tracks,
+.studio-tl-mirror__clips,
+.studio-tl-mirror__bookmarks {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-tl-mirror__track-label {
+  color: var(--st-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.studio-tl-mirror__clip {
+  min-block-size: 1.75rem;
+  margin-block-start: 0.15rem;
+  padding-inline: 0.5rem;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.35rem;
+  background: var(--st-canvas);
+  color: var(--st-text);
+  font-size: 0.7rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.studio-tl-mirror__clip[aria-pressed="true"] {
+  border-color: var(--st-action);
+  box-shadow: inset 0 0 0 1px var(--st-action);
+}
+
+.studio__timeline-bookmarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-tl-bookmark {
+  --bookmark-color: #4300db;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  border: var(--line-hair) solid var(--st-line);
+  border-inline-start: 3px solid var(--bookmark-color);
+  border-radius: 0.45rem;
+  background: var(--st-canvas);
+}
+
+.studio-tl-bookmark[data-color="0"] {
+  --bookmark-color: #4300db;
+}
+
+.studio-tl-bookmark[data-color="1"] {
+  --bookmark-color: #1f408a;
+}
+
+.studio-tl-bookmark[data-color="2"] {
+  --bookmark-color: #d95d39;
+}
+
+.studio-tl-bookmark[data-color="3"] {
+  --bookmark-color: #2f855a;
+}
+
+.studio-tl-bookmark[data-color="4"] {
+  --bookmark-color: #b7791f;
+}
+
+.studio-tl-bookmark[data-color="5"] {
+  --bookmark-color: #805ad5;
+}
+
+.studio-tl-bookmark__jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 1.65rem;
+  padding-inline: 0.4rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--st-text);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.studio-tl-bookmark__dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 999px;
+  background: var(--bookmark-color);
+}
+
+.studio-tl-bookmark__time {
+  color: var(--st-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-tl-bookmark__delete {
+  min-inline-size: 1.65rem;
+  min-block-size: 1.65rem;
+  padding: 0;
+  border: 0;
+  border-inline-start: var(--line-hair) solid var(--st-line);
+  border-radius: 0 0.4rem 0.4rem 0;
+  background: transparent;
+  color: var(--st-muted);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.studio-tl-bookmark__delete:hover,
+.studio-tl-bookmark__delete:focus-visible {
+  color: var(--st-remove, #b42318);
+  background: var(--st-well);
+}
+
+.studio-tl-bookmark__jump:focus-visible,
+.studio-tl-bookmark__delete:focus-visible {
+  outline: 2px solid var(--st-action);
+  outline-offset: 1px;
+}

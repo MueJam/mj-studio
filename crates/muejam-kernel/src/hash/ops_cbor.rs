@@ -44,13 +44,16 @@ fn write_kernel_op(w: &mut CborWriter<Vec<u8>>, op: &KernelOp) -> Result<(), Has
             kind,
             name,
             muted,
+            locked,
+            hidden,
             items,
-        } => write_restore_track_op(w, track_id, *kind, name, *muted, items)?,
+        } => write_restore_track_op(w, track_id, *kind, name, *muted, *locked, *hidden, items)?,
         KernelOp::SetTrackState {
             track_id,
             muted,
             locked,
-        } => write_track_state_op(w, track_id, *muted, *locked),
+            hidden,
+        } => write_track_state_op(w, track_id, *muted, *locked, *hidden),
         KernelOp::InsertClip { track_id, clip } => write_clip_op(w, "insert_clip", track_id, clip)?,
         KernelOp::UpdateClip { track_id, clip } => write_clip_op(w, "update_clip", track_id, clip)?,
         KernelOp::InsertGap { track_id, gap } => write_gap_op(w, track_id, gap),
@@ -85,16 +88,19 @@ fn write_add_track_op(
     w.write_text(track_id.as_str());
 }
 
+#[allow(clippy::too_many_arguments)]
 fn write_restore_track_op(
     w: &mut CborWriter<Vec<u8>>,
     track_id: &TrackId,
     kind: TrackKind,
     name: &str,
     muted: bool,
+    locked: bool,
+    hidden: bool,
     items: &[TrackItem],
 ) -> Result<(), HashError> {
-    // Keys sorted: "op"(2) < "kind"(4) < "name"(4) < "items"(5) < "muted"(5) < "track_id"(8).
-    w.write_map_header(6);
+    // Keys sorted: "op"(2) < "kind"/"name"(4) < "items"/"muted"(5) < "hidden"/"locked"(6) < "track_id"(8).
+    w.write_map_header(8);
     w.write_text("op");
     w.write_text("restore_track");
     w.write_text("kind");
@@ -108,6 +114,10 @@ fn write_restore_track_op(
     }
     w.write_text("muted");
     w.write_bool(muted);
+    w.write_text("hidden");
+    w.write_bool(hidden);
+    w.write_text("locked");
+    w.write_bool(locked);
     w.write_text("track_id");
     w.write_text(track_id.as_str());
     Ok(())
@@ -126,12 +136,15 @@ fn write_track_state_op(
     track_id: &TrackId,
     muted: Option<bool>,
     locked: Option<bool>,
+    hidden: Option<bool>,
 ) {
-    w.write_map_header(4);
+    w.write_map_header(5);
     w.write_text("op");
     w.write_text("set_track_state");
     w.write_text("muted");
     write_opt_bool(w, muted);
+    w.write_text("hidden");
+    write_opt_bool(w, hidden);
     w.write_text("locked");
     write_opt_bool(w, locked);
     w.write_text("track_id");

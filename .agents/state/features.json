@@ -1363,7 +1363,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "13",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-005",
         "T-008",
@@ -1375,26 +1375,45 @@
         "REQ-TIM-02"
       ],
       "owned_paths": [
+        "crates/muejam-kernel/src/model/**",
+        "crates/muejam-kernel/src/hash/**",
+        "crates/muejam-kernel/src/history/**",
+        "crates/muejam-kernel/src/store/**",
         "crates/muejam-kernel/src/wasm/**",
         "crates/muejam-kernel/src/wasm.rs",
         "crates/muejam-kernel/tests/**",
+        "packages/sdk/**",
         "apps/web/src/features/timeline/**",
         "apps/web/src/features/studio/**",
+        "apps/web/src/features/projects/**",
+        "apps/web/src/features/viewport/studio-keys.ts",
+        "apps/web/src/features/viewport/use-studio-shortcuts.ts",
         "apps/web/scripts/**",
         "apps/web/public/wasm/**",
         "apps/web/tests/features/**",
-        "packages/sdk/**"
+        "apps/web/tests/routes/vite-build-preview.test.ts",
+        "apps/web/vite.config.ts",
+        "apps/web/package.json",
+        "packages/ui/src/styles/studio-neo.css",
+        ".gitignore"
       ],
       "acceptance": [
-        "WasmTimelineKernel exposes flat typed mutations for non-Main free-clip reposition, transform/speed/gain/caption updates, duplication, anchor edits and track removal; track hide and audio fades are audited against T-002/T-015 and either implemented cleanly or explicitly deferred to Phase 6",
-        "Kernel remains zero serde_json and <= 250 KiB gzipped; UI snapshots hydrate from canonical CBOR; wasm-pack staging goes to gitignored apps/web/public/wasm via build script with deterministic in-memory port fallback for Vitest (no committed .wasm)",
-        "Canvas timeline supports selection, drag/move, trim, split, ripple/lift delete, duplicate, copy/cut/paste, snapping, bookmarks, zoom, add/remove/mute/lock tracks and keyboard commands",
-        "Accessible DOM timeline mirror updates only on discrete document/selection edits and never subscribes to rAF/SAB playhead; 0 React re-renders/s proof remains non-vacuous",
+        "WasmTimelineKernel exposes flat typed mutations for non-Main free-clip reposition, transform/speed/gain/caption updates, duplication, anchor edits and track removal, plus single-transaction apply_command_cbor batching; T-006 anchor rules enforced (free move detaches anchors and reconciles dependents when parent moves; speed update reconciles anchored children atomically; duplicate clears anchor on Main); transform array length validated before indexing; track hidden added cleanly across model/CBOR/ops/WASM with v1 CBOR default false; audio fades audited against T-002/T-015 and explicitly deferred to Phase 6",
+        "Kernel remains zero serde_json and <= 250 KiB gzipped (exact gzipSync gate <= 256_000 bytes); RFC 8949 canonical map key order (encoded length then lexicographic) cross-tested byte-for-byte Rust<->TS with identical doc_hash_hex and v1 fixture decode; wasm-pack staging goes to gitignored apps/web/public/wasm via build script with deterministic in-memory port fallback for Vitest (no committed .wasm)",
+        "Canvas timeline supports selection, drag/move, trim, split, ripple/lift delete, duplicate, copy/cut/paste, snapping, bookmarks, zoom, add/remove/mute/lock/hide tracks and keyboard commands; bare arrows stay playhead stepping and Alt+arrows nudge selected clips; CSP-safe static CSS track-row classes and shared vertical scroll wrapper",
+        "Accessible DOM timeline mirror updates only on discrete document/selection edits and never subscribes to rAF/SAB playhead; 0 React re-renders/s proof remains non-vacuous; toolbar/headers/mirror split under 150-line JSX cap",
         "Every edit compiles through SDK transactions/kernel ops with exact O(1) undo/redo restoration; browser tests prove interaction geometry without inline styles or CSP violations"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features packages/sdk/tests && cargo test -p muejam-kernel wasm",
-      "verified_by": null,
-      "evidence": []
+      "verify_cmd": "bun run check && bun run --cwd apps/web build:wasm && bun run test -- apps/web/tests/features packages/sdk/tests && cargo test -p muejam-kernel wasm",
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "WASM ABI: flat typed mutations for non-Main free move/trim/split/remove, transform length-8 validation, video/audio speed reconciliation, gain/mute, caption text/style, duplication (Main anchor cleared), anchor edits, track state/removal and single-transaction apply_command_cbor batches; Track.hidden across model/CBOR/ops/WASM with v1 default false; anchor guard tests (free move detach/reconcile, speed child atomic, split handoff to right clip, trim preserves anchor when start unchanged, detach on moved start) in crates/muejam-kernel/tests/wasm_abi_t038.rs (9 tests).",
+        "Canonical CBOR & WASM staging: TS RFC 8949 encoder/decoder (length-first key order, shortest ints/f64) cross-tested byte-for-byte against Rust canonical_snapshot_cbor with identical doc_hash_hex and v1 fixture hidden=false; build:wasm (wasm-pack with cargo+wasm-bindgen fallback, fail-closed cargo tree --target wasm32-unknown-unknown zero-serde_json check, exact gzipSync <=256000 gate, gitignored public/wasm) staged 287.4 KiB raw / 114.45 KiB gzipped; tests fail loudly when staging is missing (no committed .wasm).",
+        "Timeline editing & UX: interactive canvas supports selection, mouse-drag playhead scrubbing (ruler + pointer line), Main-track magnetic drag reorder via ripple_move, non-Main drag move with non-overlap resolution, trim handles (overlap rejection), real Snap on/off behavior, colored bookmarks with delete chips, split, ripple/lift delete, duplicate, copy/cut/paste (non-overlapping paste, Main anchor strip), zoom, add/remove/mute/lock/hide tracks; CSP-safe static track-header classes/shared vertical scroll wrapper; accessible DOM mirror never subscribes to playhead; mouse scrub, snap-off, workspace playback and 0-react-render proofs in Chromium.",
+        "Import & metadata: addImportedMediaToProject/addBinItemToTimeline use buildClipItemFromBin (mediaKind/assetId/transform/peaks/sourceId) so imported images/audio are trimmable on Main (NaN source-in sentinel for rippleTrim) and exported/project-imported documents round-trip; WASM store test covers image import, trim, export and importProjectFile.",
+        "Hardening & fresh verification (ec80d2d7 PASS, 0 blockers / 4 minor notes): right_split_source_in uses exact integer addition at speed==1.0, checked add, <=MAX_JS_INT53, and Err(StoreError::TimeOverflow) for video/audio (crates/muejam-kernel/tests/wasm_abi_t038_guards.rs 2/2); build-wasm.mjs fails closed on missing/empty cargo tree --target wasm32-unknown-unknown. Gates: bun run check (623 files, 10/10 tsc), bun run --cwd apps/web build:wasm (287.4 KiB raw / 114.45 KiB gz), bun run test -- --maxWorkers=1 (112/112 files, 607/607 tests incl. sandbox/sdk/ui/routes/Chromium), bun run --cwd apps/web build, cargo fmt --check, cargo clippy --workspace --all-targets -- -D warnings, cargo clippy -p muejam-kernel --target wasm32-unknown-unknown --lib -- -D warnings, cargo test --workspace --jobs 1 (wasm_abi 6/6, wasm_abi_t038 9/9, wasm_abi_t038_guards 2/2), bun run tasks --validate, bun run guard:test."
+      ],
+      "notes": "T-038: track hidden implemented; audio fades deferred to Phase 6 (T-015 AudioPayload carries gain+role+speed only). Main-track clips are magnetic and drag-reorder through kernel ripple_move (free move_clip_free still rejects Main); non-Main move/duplicate/paste/bin-add resolve first-fit non-overlapping slots and free trims reject overlaps; bookmarks persist a distinct colorIndex and have visible jump/delete chips plus colored canvas markers; imported and bin-placed clips build complete clip metadata so imported images trim on Main and project/media import round-trips; staged WASM under apps/web/public/wasm is required by T-038 tests (build:wasm)."
     },
     {
       "id": "T-039",

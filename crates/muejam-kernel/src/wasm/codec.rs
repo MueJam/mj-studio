@@ -4,7 +4,9 @@ use std::num::NonZeroU32;
 use crate::anchor::AnchorError;
 use crate::hash::HashError;
 use crate::history::HistoryError;
-use crate::model::{AudioStemRole, ColorSpaceId, OrphanAnchorPolicy, StoreError, TrackKind};
+use crate::model::{
+    AudioStemRole, ColorSpaceId, FitMode, OrphanAnchorPolicy, StoreError, TrackKind,
+};
 use crate::ripple::RippleError;
 use crate::spatial::{MasterDimensions, SpatialError};
 use crate::store::TimelineSnapshot;
@@ -142,6 +144,17 @@ pub(crate) fn code_to_color_space(code: u32) -> Result<ColorSpaceId, KernelAbiEr
         2 => Ok(ColorSpaceId::Bt2020Hlg),
         _ => Err(KernelAbiError::invalid(format!(
             "unknown color_space code {code}"
+        ))),
+    }
+}
+
+pub(crate) fn code_to_fit_mode(code: u32) -> Result<FitMode, KernelAbiError> {
+    match code {
+        0 => Ok(FitMode::Contain),
+        1 => Ok(FitMode::Cover),
+        2 => Ok(FitMode::Native),
+        _ => Err(KernelAbiError::invalid(format!(
+            "unknown fit_mode code {code}"
         ))),
     }
 }

@@ -116,17 +116,23 @@ export function SiteStudioShell({ onNavigateBilling }: SiteStudioShellProps) {
             </div>
             <div className="studio__timeline-col">
               <SiteStudioTimelinePanel
-                model={timeline}
+                editor={editor}
+                store={store}
                 clockReader={bridge.clockReader}
                 selectedClipId={shell.selectedClipId}
+                onSelectClip={shell.setSelectedClipId}
                 zoomPxPerSec={shell.zoomPxPerSec}
                 theme={shell.theme}
                 onZoomChange={shell.setZoomPxPerSec}
                 onSeekFlicks={(flicks) => bridge.seekToFlicks(flicks)}
                 onDropMedia={(itemId, startFlicks) => {
-                  store.addBinItemToTimelineAction(itemId, startFlicks);
-                  shell.announce("Added clip to timeline.");
+                  void store.addBinItemToTimelineAction(itemId, startFlicks).then((ok) => {
+                    shell.announce(
+                      ok ? "Added clip to timeline." : "Could not add clip to timeline.",
+                    );
+                  });
                 }}
+                onAnnounce={shell.announce}
               />
             </div>
           </div>

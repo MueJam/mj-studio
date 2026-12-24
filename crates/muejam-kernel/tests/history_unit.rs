@@ -111,6 +111,7 @@ fn history_ring_200_step_eviction_and_redo_truncation() {
             track_id: ov_id,
             muted: Some(true),
             locked: None,
+            hidden: None,
         }],
     )
     .expect("tx");
@@ -151,6 +152,7 @@ fn history_10k_clip_o1_undo_redo_under_0_2_ms_sla() {
                 track_id: ov_id.clone(),
                 muted: Some(step % 2 == 0),
                 locked: None,
+                hidden: None,
             }],
         )
         .expect("tx");
@@ -269,6 +271,7 @@ fn history_multi_op_inverse_lock_unlock_and_streaming_hash_parity() {
             track_id: ov_id,
             muted: Some(true),
             locked: Some(true),
+            hidden: None,
         },
     ];
 
@@ -291,7 +294,7 @@ fn history_remove_track_batch_inverse_update_draft_and_rev_mismatch() {
         .expect("ov")
         .insert_clip(&ov_id, make_overlay_clip("o1", 2).expect("o1"))
         .expect("o1")
-        .set_track_state(&ov_id, Some(true), None)
+        .set_track_state(&ov_id, Some(true), None, None)
         .expect("mute");
     let base_hash = compute_doc_hash(&base).expect("hash");
 
@@ -338,6 +341,7 @@ fn history_remove_track_batch_inverse_update_draft_and_rev_mismatch() {
             track_id: ov_id,
             muted: Some(false),
             locked: None,
+            hidden: None,
         }],
     )
     .expect("tx");

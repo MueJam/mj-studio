@@ -302,7 +302,7 @@ fn store_structural_sharing_track_rev_and_overlapping_end_flicks() {
     assert_eq!(s2.duration_flicks(), sec(11));
     assert_eq!(s2.tracks_by_kind(TrackKind::Overlay).count(), 1);
     assert_eq!(
-        s2.set_track_state(&ov_id, None, None)
+        s2.set_track_state(&ov_id, None, None, None)
             .expect("noop")
             .snapshot_rev(),
         s2.snapshot_rev()

@@ -119,7 +119,7 @@ describe("canonicalizeJson", () => {
 });
 
 describe("TransactionBuilder", () => {
-  it("records all 16 TimelineOp kinds including orphanPolicy and deterministic intent IDs", () => {
+  it("records all 18 TimelineOp kinds including orphanPolicy, tracks and deterministic intent IDs", () => {
     const mainTrack = trackId("trk-main");
     const overlayTrack = trackId("trk-ovl");
     const c1 = clipId("clip-1");
@@ -148,7 +148,7 @@ describe("TransactionBuilder", () => {
 
     const tx = builder
       .addTrack(mainTrack, TrackKind.Main, "Main Video")
-      .setTrackState(mainTrack, { muted: false, locked: true })
+      .setTrackState(mainTrack, { muted: false, locked: true, hidden: true })
       .addClip({
         clipId: c1,
         trackId: mainTrack,
@@ -175,6 +175,8 @@ describe("TransactionBuilder", () => {
         startFlicks: nonNegativeFlicks(352_800_000),
         durationFlicks: durationFlicks(705_600),
       })
+      .duplicateClip(c1, clipId("dup-1"), overlayTrack, nonNegativeFlicks(705_600_000))
+      .removeTrack(overlayTrack)
       .setTransform(c1, createDefaultTransform(FitMode.Cover))
       .setSpeed(c1, 1.5)
       .setAnchor(c1, { clipId: c2, sourcePtsFlicks: nonNegativeFlicks(42) })
@@ -185,10 +187,28 @@ describe("TransactionBuilder", () => {
 
     expect(tx.schemaVersion).toBe(SCHEMA_VERSION);
     expect("inverseOps" in tx).toBe(false);
-    expect(tx.ops).toHaveLength(17);
+    expect(tx.ops).toHaveLength(19);
 
     const opNames = new Set(tx.ops.map((entry) => entry.op));
-    expect(opNames.size).toBe(16);
+    expect(opNames.size).toBe(18);
+    expect(tx.ops.find((entry) => entry.op === "set_track_state")).toMatchObject({
+      op: "set_track_state",
+      trackId: mainTrack,
+      muted: false,
+      locked: true,
+      hidden: true,
+    });
+    expect(tx.ops.find((entry) => entry.op === "duplicate_clip")).toEqual({
+      op: "duplicate_clip",
+      clipId: c1,
+      newClipId: clipId("dup-1"),
+      targetTrackId: overlayTrack,
+      startFlicks: nonNegativeFlicks(705_600_000),
+    });
+    expect(tx.ops.find((entry) => entry.op === "remove_track")).toEqual({
+      op: "remove_track",
+      trackId: overlayTrack,
+    });
 
     const removeOp = tx.ops.find((entry) => entry.op === "remove_clip");
     expect(removeOp).toEqual({

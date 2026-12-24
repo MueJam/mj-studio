@@ -220,7 +220,7 @@ fn anchor_reconcile_locked_dependent_track_atomicity() {
         .expect("ic2")
         .insert_clip(&ov_id, o1)
         .expect("io1")
-        .set_track_state(&ov_id, None, Some(true))
+        .set_track_state(&ov_id, None, Some(true), None)
         .expect("lock");
     let ov_before = Arc::clone(snap.track(&ov_id).expect("ov"));
 

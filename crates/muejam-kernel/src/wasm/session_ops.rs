@@ -1,17 +1,16 @@
-use crate::anchor::{compile_anchored_ripple_op, plan_reconcile_anchors};
-use crate::history::KernelOp;
-use crate::model::{
-    AssetSha256, AudioPayload, CaptionPayload, Clip, ClipId, ContentAnchor, FitMode, GainLinear,
-    Gap, MediaPayload, SpatialTransform, SpatialTransformSpec, SpeedMultiplier, TrackId,
-    VideoPayload, VideoPayloadSpec,
-};
-use crate::ripple::RippleEdit;
-
 use super::codec::{
     KernelAbiError, code_to_audio_role, code_to_color_space, code_to_orphan_policy,
     code_to_track_kind, f64_to_dur_flicks, f64_to_non_neg_flicks, non_zero_u32,
 };
 use super::session::KernelSession;
+use crate::anchor::compile_anchored_ripple_op;
+use crate::history::KernelOp;
+use crate::model::{
+    AssetSha256, AudioPayload, CaptionPayload, Clip, ClipId, ContentAnchor, FitMode, GainLinear,
+    Gap, MediaPayload, SpatialTransform, SpatialTransformSpec, SpeedMultiplier, StoreError,
+    TrackId, VideoPayload, VideoPayloadSpec,
+};
+use crate::ripple::RippleEdit;
 
 /// Flat descriptor for inserting a `Video` clip across the WASM/ABI boundary.
 #[derive(Copy, Clone, Debug)]
@@ -77,11 +76,13 @@ impl KernelSession {
         track_id: &str,
         muted: Option<bool>,
         locked: Option<bool>,
+        hidden: Option<bool>,
     ) -> Result<Vec<u8>, KernelAbiError> {
         let op = KernelOp::SetTrackState {
             track_id: TrackId::try_new(track_id)?,
             muted,
             locked,
+            hidden,
         };
         self.commit_ops("set_track_state", vec![op])
     }
@@ -293,12 +294,48 @@ impl KernelSession {
         self.commit_anchored_ripple("replace_clip_with_gap", &edit, policy_code)
     }
 
-    pub fn reconcile_anchors(&mut self, policy_code: u32) -> Result<Vec<u8>, KernelAbiError> {
-        let policy = code_to_orphan_policy(policy_code)?;
-        let plan = plan_reconcile_anchors(self.history.committed_snapshot(), policy)?;
+    pub(super) fn find_clip_parts<'a>(
+        snapshot: &'a crate::store::TimelineSnapshot,
+        clip_id: &ClipId,
+    ) -> Result<(&'a TrackId, &'a Clip), KernelAbiError> {
+        let (track, item) = snapshot
+            .find_item(clip_id)
+            .ok_or(StoreError::ItemNotFound)?;
+        let clip = item.as_clip().ok_or(StoreError::ExpectedClipFoundGap)?;
+        Ok((track.track_id(), clip))
+    }
+
+    pub(super) fn commit_anchor_plan(
+        &mut self,
+        label: &str,
+        plan: crate::anchor::AnchorReconciliationPlan,
+    ) -> Result<Vec<u8>, KernelAbiError> {
         let Some(op) = plan.to_kernel_op() else {
             return Ok(Vec::new());
         };
-        self.commit_ops("reconcile_anchors", vec![op])
+        self.commit_ops(label, vec![op])
+    }
+
+    pub(super) fn commit_update_clip_payload(
+        &mut self,
+        label: &str,
+        track_id: &TrackId,
+        clip: &Clip,
+        payload: MediaPayload,
+    ) -> Result<Vec<u8>, KernelAbiError> {
+        let updated = Clip::try_new(
+            clip.clip_id().clone(),
+            clip.start_flicks(),
+            clip.duration_flicks(),
+            payload,
+            clip.anchor().cloned(),
+        )?;
+        self.commit_ops(
+            label,
+            vec![KernelOp::UpdateClip {
+                track_id: track_id.clone(),
+                clip: updated,
+            }],
+        )
     }
 }

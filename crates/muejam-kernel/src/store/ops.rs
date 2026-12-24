@@ -56,6 +56,7 @@ impl TimelineSnapshot {
             old.name_arc(),
             old.muted(),
             old.locked(),
+            old.hidden(),
             next_rev,
             Arc::from(next_items),
         ));
@@ -96,6 +97,7 @@ impl TimelineSnapshot {
             name,
             false,
             false,
+            false,
             next_rev,
             Arc::from([]),
         ));
@@ -110,18 +112,20 @@ impl TimelineSnapshot {
         ))
     }
 
-    /// Updates track `muted` and/or `locked` flags (permits unlocking a locked track).
+    /// Updates track `muted`, `locked` and/or `hidden` flags (permits unlocking a locked track).
     pub fn set_track_state(
         &self,
         track_id: &TrackId,
         muted: Option<bool>,
         locked: Option<bool>,
+        hidden: Option<bool>,
     ) -> Result<Self, StoreError> {
         let idx = self.track_index(track_id)?;
         let old = &self.tracks[idx];
         let next_muted = muted.unwrap_or(old.muted());
         let next_locked = locked.unwrap_or(old.locked());
-        if next_muted == old.muted() && next_locked == old.locked() {
+        let next_hidden = hidden.unwrap_or(old.hidden());
+        if next_muted == old.muted() && next_locked == old.locked() && next_hidden == old.hidden() {
             return Ok(self.clone());
         }
         let next_rev = self.next_rev()?;
@@ -131,6 +135,7 @@ impl TimelineSnapshot {
             old.name_arc(),
             next_muted,
             next_locked,
+            next_hidden,
             next_rev,
             old.items_arc(),
         ));
@@ -329,6 +334,7 @@ impl TimelineSnapshot {
             old.name_arc(),
             old.muted(),
             old.locked(),
+            old.hidden(),
             next_rev,
             new_items,
         ));
@@ -374,6 +380,7 @@ impl TimelineSnapshot {
                 old.name_arc(),
                 old.muted(),
                 old.locked(),
+                old.hidden(),
                 next_rev,
                 Arc::from(items),
             ));

@@ -1,8 +1,9 @@
-import type { TimelineViewModel } from "../timeline/types";
+import type { TimelineBookmark, TimelineViewModel } from "../timeline/types";
 import type { StudioMediaBinItem } from "../viewport/types";
 import {
   MAX_PROJECT_IMPORT_BYTES,
   PROJECT_SCHEMA_VERSION,
+  PROJECT_SCHEMA_VERSION_V1,
   projectDocumentSchema,
   storedBinItemSchema,
   timelineViewModelSchema,
@@ -18,6 +19,7 @@ export interface StudioProjectDocument {
   readonly updatedAtMs: number;
   readonly timeline: TimelineViewModel;
   readonly binItems: readonly StudioMediaBinItem[];
+  readonly bookmarks?: readonly TimelineBookmark[];
 }
 
 export type ProjectParseResult =
@@ -73,6 +75,7 @@ export function stripRuntimeFields(doc: StudioProjectDocument): StudioProjectDoc
     updatedAtMs: doc.updatedAtMs,
     timeline: doc.timeline,
     binItems: doc.binItems.map(stripRuntimeBinItem),
+    ...(doc.bookmarks !== undefined ? { bookmarks: doc.bookmarks } : {}),
   };
 }
 
@@ -83,6 +86,29 @@ export function serializeProjectDocument(doc: StudioProjectDocument): string {
     throw new Error(`Refusing to serialize invalid project: ${formatZodError(parsed.error)}`);
   }
   return JSON.stringify(parsed.data);
+}
+
+function isSupportedSchemaVersion(version: unknown): boolean {
+  return version === PROJECT_SCHEMA_VERSION || version === PROJECT_SCHEMA_VERSION_V1;
+}
+
+function prepareVersionedRecord(record: Record<string, unknown>): Record<string, unknown> {
+  if (record.schemaVersion !== PROJECT_SCHEMA_VERSION_V1) return record;
+  return {
+    ...record,
+    schemaVersion: PROJECT_SCHEMA_VERSION,
+    bookmarks: Array.isArray(record.bookmarks) ? record.bookmarks : [],
+  };
+}
+
+function parseCurrentRecord(record: Record<string, unknown>): StudioProjectDocument | null {
+  const parsed = projectDocumentSchema.safeParse(prepareVersionedRecord(record));
+  if (!parsed.success) return null;
+  return {
+    ...parsed.data,
+    binItems: parsed.data.binItems as readonly StudioMediaBinItem[],
+    bookmarks: parsed.data.bookmarks ?? [],
+  };
 }
 
 export function parseProjectImport(raw: string): ProjectParseResult {
@@ -102,15 +128,15 @@ export function parseProjectImport(raw: string): ProjectParseResult {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return { ok: false, code: "invalid_schema", message: "Project file must be a JSON object." };
   }
-  const version = (value as Record<string, unknown>).schemaVersion;
-  if (version !== PROJECT_SCHEMA_VERSION) {
+  const record = value as Record<string, unknown>;
+  if (!isSupportedSchemaVersion(record.schemaVersion)) {
     return {
       ok: false,
       code: "unsupported_version",
-      message: `Unsupported project schema version: ${String(version ?? "missing")}.`,
+      message: `Unsupported project schema version: ${String(record.schemaVersion ?? "missing")}.`,
     };
   }
-  const parsed = projectDocumentSchema.safeParse(value);
+  const parsed = projectDocumentSchema.safeParse(prepareVersionedRecord(record));
   if (!parsed.success) {
     return { ok: false, code: "invalid_schema", message: formatZodError(parsed.error) };
   }
@@ -148,10 +174,24 @@ export function migrateLegacyProject(
     updatedAtMs: nowMs,
     timeline: timeline.data,
     binItems,
+    bookmarks: [],
   };
   const parsed = projectDocumentSchema.safeParse(candidate);
   if (!parsed.success) return null;
   return { ...parsed.data, binItems: parsed.data.binItems as readonly StudioMediaBinItem[] };
+}
+
+function parseLegacyRecord(
+  record: Record<string, unknown>,
+  fallbackId: string,
+  nowMs: number,
+): StudioProjectDocument | null {
+  if (typeof record.model !== "object" || !Array.isArray(record.binItems)) return null;
+  return migrateLegacyProject(fallbackId, nowMs, {
+    title: typeof record.title === "string" ? record.title : "Launch reel",
+    model: record.model as TimelineViewModel,
+    binItems: record.binItems as StudioMediaBinItem[],
+  });
 }
 
 /** Migrates the old unversioned localStorage project shape, or parses a current document. */
@@ -168,21 +208,9 @@ export function parseStoredProject(
   }
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
-  if (
-    record.schemaVersion === undefined &&
-    typeof record.model === "object" &&
-    Array.isArray(record.binItems)
-  ) {
-    const legacy: LegacyProjectShape = {
-      title: typeof record.title === "string" ? record.title : "Launch reel",
-      model: record.model as TimelineViewModel,
-      binItems: record.binItems as StudioMediaBinItem[],
-    };
-    return migrateLegacyProject(fallbackId, nowMs, legacy);
-  }
-  const parsed = projectDocumentSchema.safeParse(value);
-  if (!parsed.success) return null;
-  return { ...parsed.data, binItems: parsed.data.binItems as readonly StudioMediaBinItem[] };
+  return record.schemaVersion === undefined
+    ? parseLegacyRecord(record, fallbackId, nowMs)
+    : parseCurrentRecord(record);
 }
 
 export function parseLegacyLocalStorageProject(

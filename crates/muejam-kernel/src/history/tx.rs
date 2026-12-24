@@ -185,12 +185,15 @@ pub enum KernelOp {
         kind: TrackKind,
         name: Arc<str>,
         muted: bool,
+        locked: bool,
+        hidden: bool,
         items: Arc<[TrackItem]>,
     },
     SetTrackState {
         track_id: TrackId,
         muted: Option<bool>,
         locked: Option<bool>,
+        hidden: Option<bool>,
     },
     InsertClip {
         track_id: TrackId,

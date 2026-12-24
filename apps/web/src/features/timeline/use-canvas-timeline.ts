@@ -1,15 +1,17 @@
 import { useEffect, useRef } from "react";
-import { canvasXToFlicks } from "./time-format";
 import { CanvasTimelineEngine } from "./timeline-engine";
 import type { UseCanvasTimelineParams } from "./types";
 
-/** Thin hook (`<= 60` LOC) binding `CanvasTimelineEngine` with zero React playback state. */
-export function useCanvasTimeline(p: UseCanvasTimelineParams): {
-  readonly handlePointerDown: (clientX: number) => void;
-} {
-  const engineRef = useRef<CanvasTimelineEngine | null>(null);
-  const { canvasRef, timecodeRef, clockReader, model, options, theme, onDiscreteSeek } = p;
+export interface UseCanvasTimelineResult {
+  readonly cancelDrag: () => void;
+}
 
+/** Thin hook (`<= 60` LOC) binding `CanvasTimelineEngine` with zero React playback state. */
+export function useCanvasTimeline(p: UseCanvasTimelineParams): UseCanvasTimelineResult {
+  const engineRef = useRef<CanvasTimelineEngine | null>(null);
+  const callbacksRef = useRef(p.callbacks);
+  callbacksRef.current = p.callbacks;
+  const { canvasRef, timecodeRef, clockReader, model, options, theme } = p;
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
@@ -19,18 +21,26 @@ export function useCanvasTimeline(p: UseCanvasTimelineParams): {
       clockReader,
       model,
       renderOptions: options,
+      callbacks: {
+        onSelectClip: (clipId) => callbacksRef.current.onSelectClip(clipId),
+        onSeekFlicks: (flicks) => callbacksRef.current.onSeekFlicks(flicks),
+        onMoveClip: (clipId, trackId, start) =>
+          callbacksRef.current.onMoveClip(clipId, trackId, start),
+        onTrimClip: (clipId, edge, start, duration, sourceIn) =>
+          callbacksRef.current.onTrimClip(clipId, edge, start, duration, sourceIn),
+      },
     });
     engineRef.current = engine;
     return () => {
       engine.dispose();
       engineRef.current = null;
     };
+    // Engine is created once per canvas element; model/options update via effects below.
   }, [canvasRef, timecodeRef, clockReader]);
 
   useEffect(() => {
     engineRef.current?.updateModel(model);
   }, [model]);
-
   useEffect(() => {
     engineRef.current?.updateOptions(options);
   }, [options]);
@@ -40,19 +50,9 @@ export function useCanvasTimeline(p: UseCanvasTimelineParams): {
     engineRef.current?.refreshPalette();
   }, [theme]);
 
-  const handlePointerDown = (clientX: number): void => {
-    const canvas = canvasRef.current;
-    if (canvas === null) return;
-    const rect = canvas.getBoundingClientRect();
-    const target = canvasXToFlicks(
-      clientX - rect.left,
-      options.zoomPxPerSec,
-      options.scrollLeftPx,
-      model.durationFlicks,
-    );
-    canvas.setAttribute("aria-valuenow", String(target));
-    onDiscreteSeek(target);
+  const cancelDrag = (): void => {
+    engineRef.current?.cancelDrag();
   };
 
-  return { handlePointerDown };
+  return { cancelDrag };
 }

@@ -115,7 +115,7 @@ fn all_variants_snapshot() -> Result<TimelineSnapshot, StoreError> {
         .insert_clip(&aud_id, agen)?
         .insert_clip(&cap_id, cap)?
         .insert_clip(&cap_id, cgen)?
-        .set_track_state(&ov_id, Some(true), Some(true))?;
+        .set_track_state(&ov_id, Some(true), Some(true), None)?;
     Ok(snap)
 }
 
@@ -128,7 +128,9 @@ fn abi_int53_wire_bounds_and_locked_track_rejections() {
     assert!(s.query_frame_plan_flat(0.5).is_err());
     assert!(s.query_frame_plan_flat(-1.0).is_err());
 
-    let _ = s.set_track_state("t_main", None, Some(true)).expect("lock");
+    let _ = s
+        .set_track_state("t_main", None, Some(true), None)
+        .expect("lock");
     let err = s.insert_video_clip(VideoInsertSpec {
         track_id: "t_main",
         clip_id: "v1",
@@ -225,7 +227,7 @@ fn abi_wal_replay_roundtrip_and_precommit_corrupt_rollback() {
 
     // Subsequent local commit on dst after WAL replay must NOT collide with replayed tx_1..tx_5.
     let next_env = dst
-        .set_track_state("t_cap", Some(true), None)
+        .set_track_state("t_cap", Some(true), None, None)
         .expect("local");
     let next_dec = WalEnvelope::decode_cbor(&next_env).expect("dec2");
     let first_dec = WalEnvelope::decode_cbor(&env1).expect("dec1");

@@ -133,7 +133,7 @@ fn anchor_reconcile_primary_batch_and_main_anchor_guards() {
         Err(AnchorError::Store(StoreError::TrackNotFound))
     );
     let locked = snap
-        .set_track_state(&main_id, None, Some(true))
+        .set_track_state(&main_id, None, Some(true), None)
         .expect("lock");
     assert_eq!(
         plan_anchor_reconciliation(

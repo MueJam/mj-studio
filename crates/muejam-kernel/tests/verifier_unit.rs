@@ -247,7 +247,7 @@ fn verifier_catches_muted_main_track_blank_visual_coverage() {
             video_clip("v1", sec(0), dur_sec(4), sec(0), 1.0, None).expect("v1"),
         )
         .expect("i")
-        .set_track_state(&m2, Some(true), None)
+        .set_track_state(&m2, Some(true), None, None)
         .expect("mute");
     let rep_m = verify_stage1(
         &s_muted,

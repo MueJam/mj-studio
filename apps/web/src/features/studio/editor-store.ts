@@ -9,7 +9,6 @@ import {
   stripRuntimeFields,
 } from "../projects/project-migrations";
 import {
-  addBinItemToTimeline,
   addImportedMediaToProject,
   type BinSortKey,
   createEmptyProject,
@@ -17,7 +16,7 @@ import {
   summarizeProject,
 } from "../projects/project-model";
 import type { StudioMediaBinItem } from "../viewport/types";
-import { StudioEditorStoreBase } from "./editor-store-base";
+import { StudioEditorStoreTimeline } from "./editor-store-timeline";
 import type { ImportTaskStatus, StudioEditorStoreDeps } from "./editor-store-types";
 
 export type {
@@ -28,7 +27,7 @@ export type {
   StudioEditorStoreDeps,
 } from "./editor-store-types";
 
-export class StudioEditorStore extends StudioEditorStoreBase {
+export class StudioEditorStore extends StudioEditorStoreTimeline {
   public constructor(deps: StudioEditorStoreDeps = {}) {
     super(deps);
   }
@@ -48,6 +47,7 @@ export class StudioEditorStore extends StudioEditorStoreBase {
         saveState: "saving",
       });
       await this.queuePersist(doc);
+      await this.refreshKernelState();
       return id;
     });
   }
@@ -71,6 +71,7 @@ export class StudioEditorStore extends StudioEditorStoreBase {
         notice: null,
         saveState: "saved",
       });
+      await this.refreshKernelState();
     });
   }
 
@@ -79,7 +80,9 @@ export class StudioEditorStore extends StudioEditorStoreBase {
       await this.ensurePersistence();
       const title = rawTitle.trim().slice(0, 80) || "Untitled project";
       if (title === this.snapshot.project.title) return;
-      this.commitDocument({ ...this.snapshot.project, title, updatedAtMs: this.now() }, true);
+      this.commitDocument({ ...this.snapshot.project, title, updatedAtMs: this.now() }, true, {
+        keepKernel: true,
+      });
       await this.persistChain;
     });
   }
@@ -114,6 +117,7 @@ export class StudioEditorStore extends StudioEditorStoreBase {
         notice: { tone: "info", message: "Project deleted." },
         saveState: "saved",
       });
+      await this.refreshKernelState();
       return true;
     });
   }
@@ -144,6 +148,7 @@ export class StudioEditorStore extends StudioEditorStoreBase {
         saveState: "saving",
       });
       await this.queuePersist(doc);
+      await this.refreshKernelState();
       return true;
     });
   }
@@ -234,6 +239,7 @@ export class StudioEditorStore extends StudioEditorStoreBase {
         const nextDoc = addImportedMediaToProject(this.snapshot.project, item, this.now());
         this.commitDocument(nextDoc, true);
         await this.persistChain;
+        await this.refreshKernelState();
         return true;
       }
       const loaded = await persistence.repository.load(targetProjectId);
@@ -292,16 +298,6 @@ export class StudioEditorStore extends StudioEditorStoreBase {
     this.setSnapshot({ imports });
   }
 
-  public addBinItemToTimelineAction(binItemId: string, startFlicks?: number): Promise<void> {
-    return this.runProjectOperation(async () => {
-      await this.ensurePersistence();
-      const next = addBinItemToTimeline(this.snapshot.project, binItemId, startFlicks, this.now());
-      if (next === this.snapshot.project) return;
-      this.commitDocument(next, true);
-      await this.persistChain;
-    });
-  }
-
   public removeBinItem(itemId: string): Promise<void> {
     return this.runProjectOperation(async () => {
       const persistence = await this.ensurePersistence();
@@ -317,6 +313,7 @@ export class StudioEditorStore extends StudioEditorStoreBase {
       if (!stillReferenced && removed.assetId !== undefined) {
         await persistence.assetStore.deleteAsset(doc.id, removed.assetId);
       }
+      await this.refreshKernelState();
     });
   }
 

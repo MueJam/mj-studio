@@ -1,3 +1,4 @@
+import type { Transaction } from "@muejam/sdk";
 import { type BrowserPersistence, openBrowserPersistence } from "../projects/persistence";
 import {
   parseLegacyLocalStorageProject,
@@ -9,8 +10,10 @@ import {
   type ProjectSummary,
   summarizeProject,
 } from "../projects/project-model";
+import { materializeTimelineModel } from "../timeline/materialize";
 import { EditorAssetUrls } from "./editor-asset-urls";
 import type { EditorSnapshot, StudioEditorStoreDeps } from "./editor-store-types";
+import { TimelineKernelBridge } from "./timeline-kernel-bridge";
 
 const LEGACY_STORAGE_KEY = "muejam:studio-project-v1";
 const ACTIVE_PROJECT_STORAGE_KEY = "muejam:studio:active-project";
@@ -38,6 +41,8 @@ export class StudioEditorStoreBase {
   protected snapshot: EditorSnapshot;
   protected persistence: BrowserPersistence | null = null;
   protected persistChain: Promise<void> = Promise.resolve();
+  protected readonly kernel: TimelineKernelBridge;
+  protected lastTransaction: Transaction | null = null;
   private projectOpChain: Promise<void> = Promise.resolve();
   private persistVersion = 0;
   protected disposed = false;
@@ -51,6 +56,7 @@ export class StudioEditorStoreBase {
     this.deps = deps;
     this.now = deps.now ?? (() => Date.now());
     this.openPersistence = deps.openPersistence ?? (() => openBrowserPersistence(this.now));
+    this.kernel = new TimelineKernelBridge(deps.kernelPortFactory);
     const storage = safeLocalStorage();
     this.legacyStorage = deps.legacyStorage !== undefined ? deps.legacyStorage : storage;
     this.activeStorage =
@@ -65,6 +71,10 @@ export class StudioEditorStoreBase {
       imports: [],
       notice: null,
       saveState: "saved",
+      kernelKind: "memory",
+      timelineRev: 0,
+      canUndo: false,
+      canRedo: false,
     };
   }
 
@@ -191,9 +201,28 @@ export class StudioEditorStoreBase {
     const summaries = await persistence.repository.list();
     if (summaries.length === 0) {
       await this.initializeEmptyRepository(persistence, this.now());
-      return;
+    } else {
+      await this.openSavedProject(persistence, summaries);
     }
-    await this.openSavedProject(persistence, summaries);
+    await this.refreshKernelState();
+  }
+
+  protected async refreshKernelState(): Promise<void> {
+    const doc = this.snapshot.project;
+    const timeline = materializeTimelineModel(doc.timeline, doc.binItems);
+    try {
+      const port = await this.kernel.ensure(doc.id, timeline, doc.binItems);
+      const current = this.snapshot.project;
+      this.setSnapshot({
+        ...(current.id === doc.id ? { project: { ...current, timeline } } : {}),
+        kernelKind: port.kind,
+        timelineRev: port.snapshotRev(),
+        canUndo: port.canUndo(),
+        canRedo: port.canRedo(),
+      });
+    } catch {
+      this.setSnapshot({ kernelKind: "memory", timelineRev: 0, canUndo: false, canRedo: false });
+    }
   }
 
   protected runProjectOperation<T>(operation: () => Promise<T>): Promise<T> {
@@ -214,14 +243,22 @@ export class StudioEditorStoreBase {
     return this.persistence;
   }
 
-  protected commitDocument(nextDoc: StudioProjectDocument, persist: boolean): void {
+  protected commitDocument(
+    nextDoc: StudioProjectDocument,
+    persist: boolean,
+    options: { readonly keepKernel?: boolean } = {},
+  ): void {
     const summary = summarizeProject(nextDoc);
     const projects = this.upsertSummary(summary, this.snapshot.projects);
+    const resetFlags =
+      options.keepKernel === true ? {} : { timelineRev: 0, canUndo: false, canRedo: false };
+    if (options.keepKernel !== true) this.kernel.reset();
     this.setSnapshot({
       project: nextDoc,
       projects,
       notice: null,
       saveState: persist ? "saving" : this.snapshot.saveState,
+      ...resetFlags,
     });
     if (persist) void this.queuePersist(nextDoc);
   }
@@ -252,6 +289,7 @@ export class StudioEditorStoreBase {
 
   public dispose(): void {
     this.disposed = true;
+    this.kernel.reset();
     this.assetUrls.revokeAll();
     this.subscribers.clear();
   }

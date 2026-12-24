@@ -72,6 +72,7 @@ Tier 2 (deferred; requires new Rust/WGSL/CBOR/WASM work + RFC):
 - Shared UI components (`Icon`, `Logo`, `ArtPlate`, `FaqList`, `Picture`, `cx`) and all site/studio CSS live in `packages/ui/src/{components,styles,styles/scoped}`.
 - Site feature code lives in `apps/web/src/features/site/**`; studio code in `apps/web/src/features/studio/**`, `features/projects/**`, `features/media-bin/**`, `features/timeline/**`, and `features/viewport/**`; prerender script in `apps/web/scripts/prerender-site.tsx`.
 - `T-037` wires the studio editor store, OPFS project/asset persistence and lazy T-012 media ingest worker. `/assets/*` responses now carry `COEP: require-corp` + `CORP: same-origin` so module workers load inside the isolated studio profile.
+- `T-038` makes the Rust kernel the timeline edit authority via staged (gitignored) WASM `muejam_kernel` with a deterministic in-memory fallback: flat typed edits + `apply_command_cbor` batches, canonical RFC 8949 snapshot CBOR parity, interactive canvas drag/trim/split/clipboard/snap/bookmarks/zoom/tracks (mouse-drag playhead scrub, Main magnetic reorder, colored deletable bookmarks, non-overlap placement and complete imported-clip metadata), track `hidden` state, schema v2 migration and CSP-safe static track headers/accessible mirror. Audio fades remain deferred to Phase 6.
 
 ## Auth, waitlist, and endpoint map
 

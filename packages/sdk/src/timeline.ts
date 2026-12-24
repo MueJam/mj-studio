@@ -156,6 +156,7 @@ export interface TrackSummary {
   readonly name: string;
   readonly muted: boolean;
   readonly locked: boolean;
+  readonly hidden?: boolean;
   readonly clipCount: number;
 }
 

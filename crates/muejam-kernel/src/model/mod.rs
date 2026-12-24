@@ -3,12 +3,12 @@ pub mod generator;
 pub mod ids;
 pub mod item;
 pub mod media;
+pub mod media_payload;
 pub mod transform;
 
 pub use error::StoreError;
 pub use generator::{
-    AudioGeneratorPayload, CaptionGeneratorPayload, GeneratorPayload, MediaPayload,
-    VisualGeneratorPayload,
+    AudioGeneratorPayload, CaptionGeneratorPayload, GeneratorPayload, VisualGeneratorPayload,
 };
 pub use ids::{
     AssetSha256, ClipId, GainLinear, MAX_CAPTION_TEXT_BYTES, MAX_GAIN_LINEAR, MAX_ID_LEN_BYTES,
@@ -19,6 +19,7 @@ pub use media::{
     AudioPayload, AudioStemRole, CaptionPayload, ColorSpaceId, FitMode, ImagePayload, MediaKind,
     OrphanAnchorPolicy, TrackKind, VectorPayload, VideoPayload, VideoPayloadSpec,
 };
+pub use media_payload::MediaPayload;
 pub use transform::{ContentAnchor, SpatialTransform, SpatialTransformSpec, TimelineConfig};
 
 /// Maximum tracks permitted in a single timeline (`crates/AGENTS.md` Rule 3).

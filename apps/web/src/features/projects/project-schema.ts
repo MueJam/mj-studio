@@ -1,18 +1,19 @@
 import { MAX_FLICKS_INT53 } from "@muejam/sdk";
 import { z } from "zod";
 
-export const PROJECT_SCHEMA_VERSION = 1 as const;
+export const PROJECT_SCHEMA_VERSION = 2 as const;
+export const PROJECT_SCHEMA_VERSION_V1 = 1 as const;
 export const MAX_PROJECT_IMPORT_BYTES = 262_144;
 export const MAX_PROJECT_BIN_ITEMS = 500;
 export const MAX_PROJECT_TRACKS = 32;
 export const MAX_TRACK_ITEMS = 1_000;
 export const MAX_WAVEFORM_POINTS = 256;
+export const MAX_BOOKMARKS = 500;
 
 const SAFE_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 
 export const projectIdSchema = z.string().regex(SAFE_ID_RE, "Invalid project id");
-
 const idSchema = z.string().regex(SAFE_ID_RE, "Invalid identifier");
 
 const flicksSchema = z
@@ -33,13 +34,36 @@ const timestampSchema = z
 
 const waveformSchema = z.array(z.number().finite().min(0).max(1)).max(MAX_WAVEFORM_POINTS);
 
+const finiteNumberSchema = z.number().finite();
+const unitNumberSchema = finiteNumberSchema.min(0).max(1);
+const fitModeSchema = z.enum(["contain", "cover", "native"]);
+const colorSpaceSchema = z.enum(["rec709", "bt2020_pq", "bt2020_hlg"]);
+
+export const transformViewSchema = z
+  .object({
+    positionNorm: z.object({ xNorm: finiteNumberSchema, yNorm: finiteNumberSchema }).strict(),
+    anchorNorm: z.object({ xNorm: unitNumberSchema, yNorm: unitNumberSchema }).strict(),
+    scale: z.object({ x: finiteNumberSchema, y: finiteNumberSchema }).strict(),
+    rotationRad: finiteNumberSchema,
+    fitMode: fitModeSchema,
+    opacityNorm: unitNumberSchema,
+  })
+  .strict();
+
+export const anchorViewSchema = z
+  .object({
+    clipId: idSchema,
+    sourcePtsFlicks: flicksSchema,
+  })
+  .strict();
+
 export const storedBinItemSchema = z
   .object({
     id: idSchema,
     title: z.string().trim().min(1).max(80),
     kind: z.enum(["video", "image", "audio", "caption"]),
     durationFlicks: positiveFlicksSchema,
-    fitMode: z.enum(["contain", "cover", "native"]),
+    fitMode: fitModeSchema,
     speedMultiplier: z.number().finite().min(0.0625).max(64),
     assetId: z.string().regex(SHA256_RE).optional(),
     fileName: z.string().min(1).max(255).optional(),
@@ -61,6 +85,23 @@ export const timelineItemSchema = z
     durationFlicks: positiveFlicksSchema,
     peaks: waveformSchema.optional(),
     sourceId: idSchema.optional(),
+    mediaKind: z.enum(["video", "image", "audio", "vector", "caption", "generator"]).optional(),
+    assetId: z.string().regex(SHA256_RE).optional(),
+    masterWidthPx: z.number().int().positive().max(16_384).optional(),
+    masterHeightPx: z.number().int().positive().max(16_384).optional(),
+    sourceInFlicks: flicksSchema.optional(),
+    speedMultiplier: z.number().finite().min(0.0625).max(64).optional(),
+    gainLinear: z.number().finite().min(0).max(16).optional(),
+    audioMuted: z.boolean().optional(),
+    hasEmbeddedAudio: z.boolean().optional(),
+    sampleRateHz: z.number().int().positive().max(384_000).optional(),
+    audioRole: z.enum(["voice", "music", "other"]).optional(),
+    colorSpace: colorSpaceSchema.optional(),
+    transform: transformViewSchema.optional(),
+    anchor: anchorViewSchema.optional(),
+    captionText: z.string().trim().min(1).max(4_096).optional(),
+    captionFontFamily: z.string().trim().min(1).max(128).optional(),
+    captionFontSizePx: z.number().finite().positive().max(1_024).optional(),
   })
   .strict()
   .superRefine((item, ctx) => {
@@ -80,6 +121,9 @@ export const timelineTrackSchema = z
     kind: z.enum(["main", "overlay", "audio", "caption"]),
     label: z.string().trim().min(1).max(80),
     items: z.array(timelineItemSchema).max(MAX_TRACK_ITEMS),
+    muted: z.boolean().optional(),
+    locked: z.boolean().optional(),
+    hidden: z.boolean().optional(),
   })
   .strict();
 
@@ -89,6 +133,10 @@ export const timelineViewModelSchema = z
     fpsNum: z.number().int().positive().max(240),
     fpsDen: z.number().int().positive().max(10_001),
     tracks: z.array(timelineTrackSchema).max(MAX_PROJECT_TRACKS),
+    widthPx: z.number().int().positive().max(16_384).optional(),
+    heightPx: z.number().int().positive().max(16_384).optional(),
+    colorSpace: colorSpaceSchema.optional(),
+    audioSampleRateHz: z.number().int().positive().max(384_000).optional(),
   })
   .strict()
   .superRefine((timeline, ctx) => {
@@ -116,6 +164,15 @@ export const timelineViewModelSchema = z
     }
   });
 
+export const bookmarkSchema = z
+  .object({
+    id: idSchema,
+    flicks: flicksSchema,
+    label: z.string().trim().min(1).max(80).optional(),
+    colorIndex: z.number().int().min(0).max(5).optional(),
+  })
+  .strict();
+
 export const projectDocumentSchema = z
   .object({
     schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
@@ -125,6 +182,7 @@ export const projectDocumentSchema = z
     updatedAtMs: timestampSchema,
     timeline: timelineViewModelSchema,
     binItems: z.array(storedBinItemSchema).max(MAX_PROJECT_BIN_ITEMS),
+    bookmarks: z.array(bookmarkSchema).max(MAX_BOOKMARKS).optional(),
   })
   .strict()
   .superRefine((doc, ctx) => {
@@ -138,6 +196,17 @@ export const projectDocumentSchema = z
         });
       }
       ids.add(item.id);
+    }
+    const bookmarkIds = new Set<string>();
+    for (const bookmark of doc.bookmarks ?? []) {
+      if (bookmarkIds.has(bookmark.id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Duplicate bookmark id: ${bookmark.id}`,
+          path: ["bookmarks"],
+        });
+      }
+      bookmarkIds.add(bookmark.id);
     }
   });
 

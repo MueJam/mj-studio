@@ -70,13 +70,16 @@ fn apply_single_op(
             kind,
             name,
             muted,
+            locked,
+            hidden,
             items,
-        } => apply_restore_track(snap, track_id, *kind, name, *muted, items),
+        } => apply_restore_track(snap, track_id, *kind, name, *muted, *locked, *hidden, items),
         KernelOp::SetTrackState {
             track_id,
             muted,
             locked,
-        } => apply_set_track_state(snap, track_id, *muted, *locked),
+            hidden,
+        } => apply_set_track_state(snap, track_id, *muted, *locked, *hidden),
         KernelOp::InsertClip { track_id, clip } => apply_insert_clip(snap, track_id, clip),
         KernelOp::InsertGap { track_id, gap } => apply_insert_gap(snap, track_id, gap),
         KernelOp::UpdateClip { track_id, clip } => apply_update_clip(snap, track_id, clip),
@@ -113,14 +116,16 @@ fn apply_set_track_state(
     track_id: &TrackId,
     muted: Option<bool>,
     locked: Option<bool>,
+    hidden: Option<bool>,
 ) -> Result<(TimelineSnapshot, KernelOp), HistoryError> {
     let old = snap.track(track_id).ok_or(StoreError::TrackNotFound)?;
     let inv = KernelOp::SetTrackState {
         track_id: track_id.clone(),
         muted: Some(old.muted()),
         locked: Some(old.locked()),
+        hidden: Some(old.hidden()),
     };
-    let next = snap.set_track_state(track_id, muted, locked)?;
+    let next = snap.set_track_state(track_id, muted, locked, hidden)?;
     Ok((next, inv))
 }
 
@@ -203,26 +208,31 @@ fn apply_remove_track(
         kind: old.kind(),
         name: old.name_arc(),
         muted: old.muted(),
+        locked: old.locked(),
+        hidden: old.hidden(),
         items: old.items_arc(),
     };
     let next = snap.remove_track(track_id)?;
     Ok((next, inv))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn apply_restore_track(
     snap: &TimelineSnapshot,
     track_id: &TrackId,
     kind: TrackKind,
     name: &str,
     muted: bool,
+    locked: bool,
+    hidden: bool,
     items: &[TrackItem],
 ) -> Result<(TimelineSnapshot, KernelOp), HistoryError> {
     let mut next = snap.add_track(track_id.clone(), kind, name)?;
     if !items.is_empty() {
         next = next.replace_track_items(track_id, items.to_vec())?;
     }
-    if muted {
-        next = next.set_track_state(track_id, Some(true), None)?;
+    if muted || locked || hidden {
+        next = next.set_track_state(track_id, Some(muted), Some(locked), Some(hidden))?;
     }
     Ok((
         next,

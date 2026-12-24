@@ -272,7 +272,7 @@ fn ripple_rejects_non_magnetic_locked_source_in_and_split_bounds() {
         })
     );
     let locked = snap
-        .set_track_state(&main_id, None, Some(true))
+        .set_track_state(&main_id, None, Some(true), None)
         .expect("lock");
     let on_locked = plan_ripple_edit(
         &locked,

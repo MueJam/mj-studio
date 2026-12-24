@@ -153,6 +153,7 @@ fn history_all_payloads_and_ops_pass_strict_rfc8949_validator() {
                 track_id: TrackId::try_new("ov").expect("ov"),
                 muted: Some(true),
                 locked: None,
+                hidden: None,
             },
             KernelOp::RemoveTrack {
                 track_id: TrackId::try_new("ca").expect("ca"),
@@ -162,6 +163,8 @@ fn history_all_payloads_and_ops_pass_strict_rfc8949_validator() {
                 kind: TrackKind::Caption,
                 name: Arc::from("Ca"),
                 muted: false,
+                locked: false,
+                hidden: false,
                 items: Arc::from([]),
             },
         ],

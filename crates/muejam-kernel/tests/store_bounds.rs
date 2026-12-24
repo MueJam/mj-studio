@@ -94,7 +94,7 @@ fn store_enforces_max_tracks_duplicate_main_and_track_lock() {
 
     // Lock blocks edits and remove_track; unlocking restores edits.
     let locked = snap
-        .set_track_state(&main_id, Some(true), Some(true))
+        .set_track_state(&main_id, Some(true), Some(true), None)
         .expect("lock");
     let clip = Clip::try_new(
         ClipId::try_new("c1").expect("c1"),
@@ -120,7 +120,7 @@ fn store_enforces_max_tracks_duplicate_main_and_track_lock() {
     );
 
     let unlocked = locked
-        .set_track_state(&main_id, None, Some(false))
+        .set_track_state(&main_id, None, Some(false), None)
         .expect("unlock");
     assert!(unlocked.insert_clip(&main_id, clip).is_ok());
 }

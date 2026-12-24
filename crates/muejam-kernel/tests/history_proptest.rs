@@ -117,6 +117,7 @@ fn build_op(
             track_id: ov_id.clone(),
             muted: Some(muted),
             locked: None,
+            hidden: None,
         }),
         PropAction::RemoveMainTail => Some(KernelOp::RemoveItem {
             track_id: main_id.clone(),

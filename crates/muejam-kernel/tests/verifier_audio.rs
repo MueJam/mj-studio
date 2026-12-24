@@ -188,7 +188,9 @@ fn verifier_catches_pause_gaps_overlaps_dramatic_beats_and_muted_audio() {
         1
     );
 
-    let muted = snap.set_track_state(&aud_id, Some(true), None).expect("m");
+    let muted = snap
+        .set_track_state(&aud_id, Some(true), None, None)
+        .expect("m");
     let rep_m = verify_stage1(&muted, &cfg, &Stage1VerifyInput::default());
     assert!(rep_m.passed());
 }

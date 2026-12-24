@@ -68,7 +68,7 @@ describe("project document schema and migration", () => {
     expect(oversized).toMatchObject({ ok: false, code: "too_large" });
 
     expect(parseProjectImport("{")).toMatchObject({ ok: false, code: "invalid_json" });
-    expect(parseProjectImport(JSON.stringify({ ...base, schemaVersion: 2 }))).toMatchObject({
+    expect(parseProjectImport(JSON.stringify({ ...base, schemaVersion: 99 }))).toMatchObject({
       ok: false,
       code: "unsupported_version",
     });
@@ -106,6 +106,33 @@ describe("project document schema and migration", () => {
     });
   });
 
+  it("migrates v1 documents and v1 track state fields to schema v2", () => {
+    const seed = createSeedProject(NOW);
+    const v1 = {
+      ...JSON.parse(serializeProjectDocument(seed)),
+      schemaVersion: 1,
+      bookmarks: undefined,
+    } as Record<string, unknown>;
+    const parsed = parseProjectImport(JSON.stringify(v1));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.project.schemaVersion).toBe(2);
+    expect(parsed.project.bookmarks).toEqual([]);
+    expect(parsed.project.timeline.tracks.length).toBe(seed.timeline.tracks.length);
+
+    const withHidden = JSON.parse(serializeProjectDocument(seed)) as Record<string, unknown>;
+    const timeline = withHidden.timeline as { tracks: Array<Record<string, unknown>> };
+    timeline.tracks[0] = { ...timeline.tracks[0], hidden: true, muted: true, locked: true };
+    const hiddenParsed = parseProjectImport(JSON.stringify(withHidden));
+    expect(hiddenParsed.ok).toBe(true);
+    if (!hiddenParsed.ok) return;
+    expect(hiddenParsed.project.timeline.tracks[0]).toMatchObject({
+      hidden: true,
+      muted: true,
+      locked: true,
+    });
+  });
+
   it("migrates the unversioned legacy project shape", () => {
     const seed = createSeedProject(NOW);
     const legacy = {
@@ -115,7 +142,8 @@ describe("project document schema and migration", () => {
     };
     const migrated = parseStoredProject(JSON.stringify(legacy), "launch-reel", NOW);
     expect(migrated).not.toBeNull();
-    expect(migrated?.schemaVersion).toBe(1);
+    expect(migrated?.schemaVersion).toBe(2);
+    expect(migrated?.bookmarks).toEqual([]);
     expect(migrated?.title).toBe("Old reel");
     expect(migrated?.binItems).toHaveLength(3);
     expect(parseStoredProject("not json", "launch-reel", NOW)).toBeNull();

@@ -10,7 +10,8 @@ use crate::store::TimelineSnapshot;
 use crate::time::RationalRate;
 use crate::verifier::{Stage1VerifyInput, verify_stage1_with_index};
 
-use super::cbor_decode::{decode_ops_cbor, decode_snapshot_cbor};
+use super::cbor_decode::decode_snapshot_cbor;
+use super::cbor_decode_ops::decode_ops_cbor;
 use super::codec::{
     KernelAbiError, code_to_color_space, encode_stage1_report, f64_to_non_neg_flicks,
     i64_to_js_f64, non_zero_u32, parse_caption_boxes_u32, parse_luma_inputs,
@@ -214,6 +215,14 @@ impl KernelSession {
     #[must_use]
     pub fn redo_depth(&self) -> u32 {
         u32::try_from(self.history.redo_depth()).unwrap_or(u32::MAX)
+    }
+
+    pub fn apply_ops_cbor(&mut self, bytes: &[u8], label: &str) -> Result<Vec<u8>, KernelAbiError> {
+        let ops = decode_ops_cbor(bytes)?;
+        if ops.is_empty() {
+            return Err(KernelAbiError::invalid("ops_cbor must not be empty"));
+        }
+        self.commit_ops(label, ops)
     }
 
     pub fn sync_index(&mut self) -> u32 {

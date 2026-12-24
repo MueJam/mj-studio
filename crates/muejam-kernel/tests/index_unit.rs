@@ -73,7 +73,7 @@ fn build_boundary_fixture() -> Result<TimelineSnapshot, StoreError> {
             Gap::try_new(ClipId::try_new("g1")?, sec(3), dur(2)?)?,
         )?
         .insert_clip(&ov_id, make_clip("o1", 2, 4)?)?
-        .set_track_state(&ov_id, Some(true), None)
+        .set_track_state(&ov_id, Some(true), None, None)
 }
 
 #[test]
@@ -136,7 +136,7 @@ fn index_rebuilds_only_dirty_tracks_and_zero_on_mute_clean_or_undo() {
 
     // Toggling mute/lock shares items_arc -> 0 rebuilds!
     let muted = snap
-        .set_track_state(&tids[2], Some(true), Some(true))
+        .set_track_state(&tids[2], Some(true), Some(true), None)
         .expect("mute");
     let s_mute = index.sync(&muted);
     assert_eq!((s_mute.rebuilt_tracks(), s_mute.reused_tracks()), (0, 6));

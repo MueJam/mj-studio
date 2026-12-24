@@ -65,7 +65,7 @@ fn write_config<S: CborSink>(w: &mut CborWriter<S>, cfg: &TimelineConfig) {
 }
 
 fn write_track<S: CborSink>(w: &mut CborWriter<S>, track: &Track) -> Result<(), HashError> {
-    w.write_map_header(6);
+    w.write_map_header(7);
     w.write_text("kind");
     w.write_text(track_kind_str(track.kind()));
     w.write_text("name");
@@ -83,6 +83,8 @@ fn write_track<S: CborSink>(w: &mut CborWriter<S>, track: &Track) -> Result<(), 
     }
     w.write_text("muted");
     w.write_bool(track.muted());
+    w.write_text("hidden");
+    w.write_bool(track.hidden());
     w.write_text("locked");
     w.write_bool(track.locked());
     w.write_text("track_id");

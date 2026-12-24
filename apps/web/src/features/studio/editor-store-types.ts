@@ -2,6 +2,7 @@ import type { prepareImportedMedia } from "../media-bin/import-media";
 import type { BrowserPersistence } from "../projects/persistence";
 import type { StudioProjectDocument } from "../projects/project-migrations";
 import type { BinSortKey, ProjectSummary } from "../projects/project-model";
+import type { KernelPortFactory } from "./timeline-kernel-bridge";
 
 export type ImportTaskState = "queued" | "ingesting" | "done" | "error";
 
@@ -27,6 +28,10 @@ export interface EditorSnapshot {
   readonly imports: readonly ImportTaskStatus[];
   readonly notice: EditorNotice | null;
   readonly saveState: "saved" | "saving" | "error";
+  readonly kernelKind: "wasm" | "memory";
+  readonly timelineRev: number;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
 }
 
 export interface StudioEditorStoreDeps {
@@ -36,4 +41,5 @@ export interface StudioEditorStoreDeps {
   readonly createProjectId?: () => string;
   readonly legacyStorage?: Pick<Storage, "getItem" | "removeItem"> | null;
   readonly activeProjectStorage?: Pick<Storage, "getItem" | "setItem"> | null;
+  readonly kernelPortFactory?: KernelPortFactory;
 }

@@ -1,5 +1,7 @@
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
+import { fallbackAssetId } from "../timeline/materialize";
 import type { TimelineItemView, TimelineTrackView, TimelineViewModel } from "../timeline/types";
+import { createIdentityTransform } from "../timeline/types";
 import { DEFAULT_BIN_ITEMS, DEFAULT_TIMELINE_MODEL } from "../viewport/default-bridge";
 import type { StudioMediaBinItem } from "../viewport/types";
 import type { StudioProjectDocument } from "./project-migrations";
@@ -35,6 +37,7 @@ export function createSeedProject(nowMs: number): StudioProjectDocument {
     updatedAtMs: nowMs,
     timeline: DEFAULT_TIMELINE_MODEL,
     binItems: DEFAULT_BIN_ITEMS,
+    bookmarks: [],
   };
 }
 
@@ -71,6 +74,7 @@ export function createEmptyProject(
       ],
     },
     binItems: [],
+    bookmarks: [],
   };
 }
 
@@ -81,6 +85,62 @@ function quantizeToFrame(flicks: number, fpsNum: number, fpsDen: number): number
     Math.round((FLICKS_PER_SECOND * Math.max(1, fpsDen)) / Math.max(1, fpsNum)),
   );
   return Math.round(safeFlicks / frameFlicks) * frameFlicks;
+}
+
+export function buildClipItemFromBin(
+  binItem: StudioMediaBinItem,
+  clipId: string,
+  startFlicks: number,
+  existingSourceId?: string,
+): TimelineItemView {
+  const mediaKind = binItem.kind;
+  const captionText = binItem.title;
+  const base = {
+    id: clipId,
+    kind: "clip" as const,
+    label: binItem.title,
+    startFlicks,
+    durationFlicks: binItem.durationFlicks,
+    sourceId: existingSourceId ?? binItem.id,
+    mediaKind,
+    assetId: binItem.assetId ?? fallbackAssetId(binItem.id),
+    sourceInFlicks: 0,
+    gainLinear: 1,
+    audioMuted: false,
+    colorSpace: "rec709" as const,
+    transform: createIdentityTransform(binItem.fitMode),
+  };
+  const common = {
+    ...base,
+    ...(binItem.waveform !== undefined && binItem.waveform.length > 0
+      ? { peaks: binItem.waveform }
+      : {}),
+  };
+  if (binItem.kind === "caption") {
+    return {
+      ...common,
+      captionText,
+      captionFontFamily: "Inter",
+      captionFontSizePx: 48,
+      hasEmbeddedAudio: false,
+    };
+  }
+  if (binItem.kind === "audio") {
+    return {
+      ...common,
+      speedMultiplier: binItem.speedMultiplier,
+      sampleRateHz: 48_000,
+      audioRole: "other",
+      hasEmbeddedAudio: true,
+    };
+  }
+  return {
+    ...common,
+    speedMultiplier: binItem.kind === "video" ? binItem.speedMultiplier : 1,
+    masterWidthPx: binItem.widthPx ?? 1920,
+    masterHeightPx: binItem.heightPx ?? 1080,
+    hasEmbeddedAudio: binItem.hasAudio ?? binItem.kind === "video",
+  };
 }
 
 function trackKindForMedia(kind: StudioMediaBinItem["kind"]): TimelineTrackView["kind"] {
@@ -160,15 +220,8 @@ export function addImportedMediaToProject(
   return withClipOnTrack(
     withItem,
     trackKind,
-    (targetTrack, startFlicks) => ({
-      id: uniqueItemId(targetTrack, item.id, allIds),
-      kind: "clip",
-      label: item.title,
-      startFlicks,
-      durationFlicks: item.durationFlicks,
-      sourceId: item.id,
-      ...(item.waveform !== undefined && item.waveform.length > 0 ? { peaks: item.waveform } : {}),
-    }),
+    (targetTrack, startFlicks) =>
+      buildClipItemFromBin(item, uniqueItemId(targetTrack, item.id, allIds), startFlicks, item.id),
     undefined,
     nowMs,
   );
@@ -187,15 +240,13 @@ export function addBinItemToTimeline(
   return withClipOnTrack(
     doc,
     trackKind,
-    (targetTrack, computedStart) => ({
-      id: uniqueItemId(targetTrack, item.id, allIds),
-      kind: "clip",
-      label: item.title,
-      startFlicks: computedStart,
-      durationFlicks: item.durationFlicks,
-      sourceId: item.id,
-      ...(item.waveform !== undefined && item.waveform.length > 0 ? { peaks: item.waveform } : {}),
-    }),
+    (targetTrack, computedStart) =>
+      buildClipItemFromBin(
+        item,
+        uniqueItemId(targetTrack, item.id, allIds),
+        computedStart,
+        item.id,
+      ),
     startFlicks,
     nowMs,
   );

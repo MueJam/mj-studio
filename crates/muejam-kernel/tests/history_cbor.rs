@@ -78,9 +78,9 @@ fn history_canonical_hash_is_independent_of_order_and_revisions() {
         .expect("c2")
         .insert_clip(&t_a, make_clip("c1", 1).expect("c1"))
         .expect("c1")
-        .set_track_state(&t_a, Some(true), None)
+        .set_track_state(&t_a, Some(true), None, None)
         .expect("mute")
-        .set_track_state(&t_a, Some(false), None)
+        .set_track_state(&t_a, Some(false), None, None)
         .expect("unmute");
 
     assert_ne!(s1.snapshot_rev(), s2.snapshot_rev());
