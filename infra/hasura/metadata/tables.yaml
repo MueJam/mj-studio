@@ -1,6 +1,5 @@
 # Hasura v3 tables metadata for Muejam Studio (`ADR-0009`).
-# Apply to the existing hosted instance (`https://graphql.muejam.com/v1/graphql`)
-# with row-level `X-Hasura-User-Id` isolation and public read strictly for `recipes`.
+# Columns strictly match `packages/db/drizzle/0000_init.sql` (+ `0002_app_endpoints.sql`).
 
 - table:
     name: recipes
@@ -8,14 +7,14 @@
   select_permissions:
     - role: anonymous
       permission:
-        columns: [id, slug, title, description, preset_json, created_at]
+        columns: [slug, name, description, preset_json, is_public, created_at, updated_at]
         filter:
           is_public:
             _eq: true
         limit: 50
     - role: user
       permission:
-        columns: [id, slug, title, description, preset_json, created_at]
+        columns: [slug, owner_id, name, description, preset_json, is_public, created_at, updated_at]
         filter:
           _or:
             - is_public:
@@ -30,7 +29,7 @@
   select_permissions:
     - role: user
       permission:
-        columns: [id, owner_id, title, aspect_ratio, fps_num, fps_den, updated_at]
+        columns: [id, owner_id, workspace_id, title, timeline_rev, fps_num, fps_den, width, height, color_space, audio_sample_rate, created_at, updated_at]
         filter:
           owner_id:
             _eq: X-Hasura-User-Id
@@ -66,11 +65,23 @@
   select_permissions:
     - role: user
       permission:
-        columns: [id, user_id, status, delta_credits, provider, created_at]
+        columns: [id, user_id, status, delta_credits, provider, amount_cents, currency, billing_period, created_at]
         filter:
           user_id:
             _eq: X-Hasura-User-Id
         limit: 100
+
+- table:
+    name: subscriptions
+    schema: public
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, user_id, plan_tier, billing_period, status, provider, monthly_credit_grant, rollover_cap_credits, amount_cents, currency, current_period_start, current_period_end, updated_at]
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+        limit: 10
 
 - table:
     name: brand_kits
@@ -90,7 +101,7 @@
   select_permissions:
     - role: user
       permission:
-        columns: [id, owner_id, project_id, status, capability, created_at, updated_at]
+        columns: [id, owner_id, project_id, workspace_id, status, provider, model_id, lease_until, created_at, updated_at]
         filter:
           owner_id:
             _eq: X-Hasura-User-Id

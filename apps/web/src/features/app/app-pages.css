@@ -1,0 +1,132 @@
+.mjs-app {
+  min-block-size: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper, #f6f0e6);
+  color: var(--ink, #171411);
+}
+
+.mjs-app__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-block-end: 1px solid var(--line, rgba(23, 20, 17, 0.12));
+  background: var(--paper, #f6f0e6);
+}
+
+.mjs-app__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+}
+
+.mjs-app__links a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.mjs-app__links a[aria-current="page"] {
+  color: var(--iris, #4300db);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.mjs-app__main {
+  flex: 1;
+  inline-size: min(72rem, 100% - 2rem);
+  margin: 2rem auto 4rem;
+}
+
+.mjs-app__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.mjs-app__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.mjs-app__card {
+  border: 1px solid var(--line, rgba(23, 20, 17, 0.12));
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  background: #fffdf9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.mjs-app__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-inline-size: 32rem;
+}
+
+.mjs-app__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.mjs-app__field input,
+.mjs-app__field select,
+.mjs-app__field textarea {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line, rgba(23, 20, 17, 0.2));
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.mjs-app__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.mjs-app__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.mjs-app__table th,
+.mjs-app__table td {
+  text-align: start;
+  padding: 0.65rem 0.5rem;
+  border-block-end: 1px solid var(--line, rgba(23, 20, 17, 0.1));
+}
+
+.mjs-app__notice {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: rgba(67, 0, 219, 0.08);
+  color: var(--ink, #171411);
+}
+
+.mjs-app__error {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: rgba(180, 35, 24, 0.1);
+  color: #8a1c14;
+}
+
+.mjs-app__muted {
+  color: rgba(23, 20, 17, 0.68);
+  font-size: 0.9rem;
+}

@@ -43,6 +43,8 @@ export function resolveHtmlDocument(pathname: string): HtmlDocumentResolution | 
     canonical.startsWith("/projects/") ||
     canonical === "/brand-kits" ||
     canonical.startsWith("/brand-kits/") ||
+    canonical === "/settings" ||
+    canonical.startsWith("/settings/") ||
     canonical.startsWith("/r/")
   ) {
     return { document: "app", filename: "app.html" };

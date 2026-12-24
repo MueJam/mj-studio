@@ -6,24 +6,37 @@
         query: |
           query ListPublishedRecipes($limit: Int = 24) {
             recipes(where: { is_public: { _eq: true } }, order_by: { created_at: desc }, limit: $limit) {
-              id
               slug
-              title
+              name
               description
               preset_json
               created_at
+              updated_at
             }
           }
       - name: GetPublishedRecipeBySlug
         query: |
           query GetPublishedRecipeBySlug($slug: String!) {
             recipes(where: { slug: { _eq: $slug }, is_public: { _eq: true } }, limit: 1) {
-              id
               slug
-              title
+              name
               description
               preset_json
               created_at
+              updated_at
+            }
+          }
+      - name: ListMyRecipes
+        query: |
+          query ListMyRecipes($limit: Int = 50) {
+            recipes(order_by: { updated_at: desc }, limit: $limit) {
+              slug
+              name
+              description
+              preset_json
+              is_public
+              created_at
+              updated_at
             }
           }
       - name: ListMyProjects
@@ -32,9 +45,29 @@
             projects(order_by: { updated_at: desc }, limit: $limit) {
               id
               title
-              aspect_ratio
+              width
+              height
               fps_num
               fps_den
+              color_space
+              timeline_rev
+              updated_at
+            }
+          }
+      - name: GetProjectById
+        query: |
+          query GetProjectById($id: uuid!) {
+            projects(where: { id: { _eq: $id } }, limit: 1) {
+              id
+              title
+              width
+              height
+              fps_num
+              fps_den
+              color_space
+              audio_sample_rate
+              timeline_rev
+              created_at
               updated_at
             }
           }
@@ -46,11 +79,35 @@
               reserved
               updated_at
             }
+            subscriptions(where: { status: { _in: ["trialing", "active", "past_due", "paused"] } }, limit: 1) {
+              id
+              plan_tier
+              billing_period
+              status
+              amount_cents
+              currency
+              monthly_credit_grant
+              current_period_end
+            }
             credit_ledger(order_by: { created_at: desc }, limit: 25) {
               id
               status
               delta_credits
               provider
+              created_at
+            }
+          }
+      - name: GetCreditLedger
+        query: |
+          query GetCreditLedger($limit: Int = 50) {
+            credit_ledger(order_by: { created_at: desc }, limit: $limit) {
+              id
+              status
+              delta_credits
+              provider
+              amount_cents
+              currency
+              billing_period
               created_at
             }
           }

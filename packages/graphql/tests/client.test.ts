@@ -16,10 +16,9 @@ describe("@muejam/graphql client", () => {
           data: {
             recipes: [
               {
-                id: "r1",
                 slug: "cut-dead-air",
-                title: "Cut dead air",
-                description: null,
+                name: "Cut dead air",
+                description: "",
                 preset_json: {},
                 created_at: "2026-12-24T00:00:00Z",
               },
