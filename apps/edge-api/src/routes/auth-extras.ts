@@ -232,7 +232,11 @@ async function handleResetPassword(c: Context<EdgeEnv>, deps: AuthExtrasDeps): P
   return jsonResponse(200, { reset: true, success: true });
 }
 
-export function registerAuthExtrasRoutes(app: Hono<EdgeEnv>, deps: AuthExtrasDeps): void {
+/**
+ * Registers OTP + `/api/auth/me` routes WITHOUT shadowing Better Auth's
+ * link-based `POST /api/auth/reset-password` endpoint.
+ */
+export function registerAuthOtpRoutes(app: Hono<EdgeEnv>, deps: AuthExtrasDeps): void {
   app.get("/api/auth/me", async (c) => {
     const userId = getOwnerId(c);
     const me = await deps.store.getMe(userId);
@@ -242,5 +246,9 @@ export function registerAuthExtrasRoutes(app: Hono<EdgeEnv>, deps: AuthExtrasDep
   });
   app.post("/api/auth/send-otp", (c) => handleSendOtp(c, deps));
   app.post("/api/auth/verify-otp", (c) => handleVerifyOtp(c, deps));
+}
+
+export function registerAuthExtrasRoutes(app: Hono<EdgeEnv>, deps: AuthExtrasDeps): void {
+  registerAuthOtpRoutes(app, deps);
   app.post("/api/auth/reset-password", (c) => handleResetPassword(c, deps));
 }

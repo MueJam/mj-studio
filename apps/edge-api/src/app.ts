@@ -39,6 +39,7 @@ import {
   AUTH_EXTRAS_PUBLIC_ROUTES,
   type AuthExtrasDeps,
   registerAuthExtrasRoutes,
+  registerAuthOtpRoutes,
 } from "./routes/auth-extras";
 import {
   BILLING_PUBLIC_ROUTES,
@@ -190,12 +191,13 @@ function registerLegacyAuthRoutes(app: Hono<EdgeEnv>, auth: AuthHandlersOptions)
 function registerAuthGroup(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   registerMfaRouteGroup(app, deps);
   registerAuthCompatGroup(app, deps);
-  if (deps.authExtras !== undefined) registerAuthExtrasRoutes(app, deps.authExtras);
   const betterAuth = deps.betterAuth;
   if (betterAuth !== undefined) {
+    if (deps.authExtras !== undefined) registerAuthOtpRoutes(app, deps.authExtras);
     app.all("/api/auth/*", (c) => betterAuth.handler(c.req.raw));
-  } else if (deps.auth !== undefined) {
-    registerLegacyAuthRoutes(app, deps.auth);
+  } else {
+    if (deps.auth !== undefined) registerLegacyAuthRoutes(app, deps.auth);
+    if (deps.authExtras !== undefined) registerAuthExtrasRoutes(app, deps.authExtras);
   }
   if (deps.profile !== undefined) {
     registerProfileRoutes(app, {

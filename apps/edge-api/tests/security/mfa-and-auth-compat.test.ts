@@ -267,7 +267,7 @@ describe("MFA routes, Studio OTP/Auth compat, and Profile POST aliases", () => {
     expect(sendOtp).toHaveBeenCalledWith("creator@muejam.test", "654321", "verify_email");
     expect(await postStatus("/api/verify-otp", { ...otpBase, code: "111111" })).toBe(400);
     expect(await postStatus("/api/verify-otp", { ...otpBase, code: "654321" })).toBe(200);
-    const newPassword = "new-strong-password-123";
+    const newPassword = "New-Strong-Password-123";
     expect(
       await postStatus("/api/reset-password", { token: "wrong-reset-token-1234", newPassword }),
     ).toBe(400);
