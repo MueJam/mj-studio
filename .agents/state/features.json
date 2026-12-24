@@ -1543,6 +1543,494 @@
       "verify_cmd": "bun run check && bun run test -- apps/web/tests/features packages/media-engine/tests/export",
       "verified_by": null,
       "evidence": []
+    },
+    {
+      "id": "T-041",
+      "title": "Studio parity PostgreSQL schema (0004_studio_parity.sql), Drizzle repos, cron wiring & Hasura allowlist",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "15",
+      "status": "FAIL",
+      "depends_on": [
+        "T-024",
+        "T-025",
+        "T-026"
+      ],
+      "req_ids": [
+        "REQ-DATA-03",
+        "REQ-SEC-01",
+        "REQ-SEC-07"
+      ],
+      "owned_paths": [
+        "packages/db/drizzle/0004_studio_parity.sql",
+        "packages/db/src/schema/studio-parity.ts",
+        "packages/db/src/schema/youtube.ts",
+        "packages/db/src/schema/admin.ts",
+        "packages/db/src/schema/index.ts",
+        "packages/db/src/index.ts",
+        "packages/db/tests/schema/studio-parity.test.ts",
+        "packages/graphql/src/operations.ts",
+        "packages/graphql/tests/**",
+        "apps/edge-api/src/runtime.ts",
+        "apps/edge-api/tests/repositories/runtime.test.ts"
+      ],
+      "acceptance": [
+        "Additive migration 0004_studio_parity.sql creates all 15 Studio parity tables (admin_roles, admin_audit_log, manual_payment_sessions, project_folders, project_blocks, templates, ai_tool_generations, ai_generation_jobs, ai_generation_outputs, creation_production_jobs, creative_plan_requests, egyptian_voice_catalog, transcript_jobs, youtube_channels, youtube_publish_jobs) with tenant-scoped composite FKs, CHECK constraints, and zero hardcoded admin UUIDs",
+        "Drizzle schemas compile cleanly under strict TypeScript and live PGlite tests verify schema migrations, constraints, and cross-tenant isolation",
+        "POST /api/internal/cron/recover-reservations is wired into apps/edge-api/src/runtime.ts and packages/graphql allowlist covers Studio read queries without exposing HASURA_GRAPHQL_ADMIN_SECRET"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/db/tests packages/graphql/tests apps/edge-api/tests/repositories/runtime.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-042",
+      "title": "Auth, WebCrypto RFC 6238 TOTP MFA, OTP & Profile Studio endpoint parity",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "15",
+      "status": "FAIL",
+      "depends_on": [
+        "T-041"
+      ],
+      "req_ids": [
+        "REQ-SEC-01",
+        "REQ-SEC-02",
+        "REQ-SEC-03",
+        "REQ-SEC-08"
+      ],
+      "owned_paths": [
+        "apps/edge-api/src/auth/totp.ts",
+        "apps/edge-api/src/routes/mfa.ts",
+        "apps/edge-api/src/routes/auth-compat.ts",
+        "apps/edge-api/src/routes/profile.ts",
+        "apps/edge-api/src/app.ts",
+        "apps/edge-api/tests/security/mfa-and-auth-compat.test.ts"
+      ],
+      "acceptance": [
+        "Exposes POST /api/auth/mfa/enroll and POST /api/auth/mfa/verify using pure WebCrypto RFC 6238 TOTP with AES-256-GCM encrypted mfa_secret_enc and zero Node-only deps",
+        "Wires POST /api/send-otp, /api/verify-otp, /api/reset-password plus Studio compat aliases POST /api/auth/token, /api/auth/logout, /api/register (httpOnly rotating cookies) and POST /api/profile/update-data, /api/profile/upload-avatar",
+        "All endpoints enforce default-deny auth, CSRF origin checks, magic-byte PNG/WebP validation, and <= 256 KiB JSON limits"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/security",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-043",
+      "title": "Projects, blocks, voice settings, direct upload & SSRF-safe audio/asset proxy Studio endpoints",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "15",
+      "status": "FAIL",
+      "depends_on": [
+        "T-041"
+      ],
+      "req_ids": [
+        "REQ-DATA-02",
+        "REQ-SEC-01",
+        "REQ-SEC-05",
+        "REQ-SEC-06"
+      ],
+      "owned_paths": [
+        "apps/edge-api/src/routes/project-compat.ts",
+        "apps/edge-api/src/routes/upload-compat.ts",
+        "apps/edge-api/src/routes/audio-proxy.ts",
+        "apps/edge-api/src/routes/asset-proxy.ts",
+        "apps/edge-api/tests/routes/project-compat.test.ts"
+      ],
+      "acceptance": [
+        "Implements GET/PUT /api/projects/:projectId/voice-settings, POST /api/projects/update-blocks, GET /api/project/get-records, POST /api/project/{manage-assets,save-editor-blocks,save-merged-block,save-timeline,upload-asset,upload-audio}, and POST /api/upload{/presign,/complete}",
+        "save-timeline converts float-second payloads cleanly to exact int53 Flicks via secondsToFlicks() and preserves tenant ownership",
+        "GET/HEAD /api/asset-proxy, GET /api/audio, and GET /api/proxy-audio enforce strict Wasabi/allowlist egress with Range support, CORP: cross-origin, <= 50 MiB cap, and zero open-URL SSRF"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/project-compat.test.ts apps/edge-api/tests/routes/asset-proxy.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-044",
+      "title": "Central Pay, manual payments, shared wallet & RBAC+MFA admin payment review endpoints",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "16",
+      "status": "FAIL",
+      "depends_on": [
+        "T-041",
+        "T-042"
+      ],
+      "req_ids": [
+        "REQ-PUB-03",
+        "REQ-SEC-01",
+        "REQ-SEC-07"
+      ],
+      "owned_paths": [
+        "apps/edge-api/src/routes/billing/central-pay.ts",
+        "apps/edge-api/src/routes/billing/manual-payments.ts",
+        "apps/edge-api/src/routes/admin-payments.ts",
+        "apps/edge-api/src/routes/usage.ts",
+        "apps/edge-api/tests/routes/admin-payments.test.ts"
+      ],
+      "acceptance": [
+        "Implements GET /api/user/payments, GET /api/user/shared-wallet, POST /api/payments/central/initiate, POST /api/payments/central/webhook (HMAC verified), and POST /api/payments/manual (magic-byte PNG/WebP receipt proof)",
+        "Implements GET /api/admin/payments and POST /api/admin/payments/:sessionId/review failing closed (403) without active admin_roles grant AND verified MFA session",
+        "Approved manual and central payments settle strictly via single-statement PL/pgSQL settle_billing_webhook and record immutable admin_audit_log rows"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/billing apps/edge-api/tests/routes/admin-payments.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-045",
+      "title": "Voice Studio, Egyptian voice catalog, ElevenLabs TTS & Cloud STT bridge endpoints",
+      "track": "media-gpu",
+      "tier": "P1",
+      "week": "16",
+      "status": "FAIL",
+      "depends_on": [
+        "T-041",
+        "T-019"
+      ],
+      "req_ids": [
+        "REQ-SEM-01",
+        "REQ-SEC-06",
+        "REQ-SEC-07"
+      ],
+      "owned_paths": [
+        "packages/ai/src/providers/elevenlabs-tts.ts",
+        "packages/ai/src/providers/cloud-stt.ts",
+        "packages/ai/src/providers/index.ts",
+        "packages/ai/tests/providers/voice-stt.test.ts",
+        "apps/edge-api/src/routes/voice.ts",
+        "apps/edge-api/src/routes/transcript.ts",
+        "apps/edge-api/tests/routes/voice-transcript.test.ts"
+      ],
+      "acceptance": [
+        "Implements Web-standard ElevenLabs ITTS and multi-provider Cloud STT (AssemblyAI/RunPod/Kimi) adapters with hardened fetch, SSRF protection, and API key redaction",
+        "Implements all 7 /api/voice/* endpoints (library, preview, generate, history GET/DELETE, egyptian-catalog GET/PATCH, audition) backed by Wasabi storage and atomic PL/pgSQL credit reserve/settle",
+        "Implements all 5 /api/transcript/* endpoints (GET/POST, status/:jobId, result/:jobId, cancel/:jobId, HMAC-verified webhook) emitting canonical Flicks AsrTranscriptDocument interchangeable with Worker 7 T-019"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/ai/tests/providers/voice-stt.test.ts apps/edge-api/tests/routes/voice-transcript.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-046",
+      "title": "Kernel/SDK creative timeline ops (keyframes, transitions, effects, fades, components), 6 motion packs & Templates/Effects endpoints",
+      "track": "core-rust",
+      "tier": "P1",
+      "week": "16",
+      "status": "FAIL",
+      "depends_on": [
+        "T-041",
+        "T-008",
+        "T-038"
+      ],
+      "req_ids": [
+        "REQ-TIM-01",
+        "REQ-TIM-02",
+        "REQ-EXT-01"
+      ],
+      "owned_paths": [
+        "crates/muejam-kernel/src/model/**",
+        "crates/muejam-kernel/src/hash/**",
+        "crates/muejam-kernel/src/wasm/**",
+        "crates/muejam-kernel/tests/creative_ops.rs",
+        "packages/sdk/src/motion-packs.ts",
+        "packages/sdk/src/caption-templates.ts",
+        "packages/sdk/src/transitions.ts",
+        "packages/sdk/src/thumbnail-presets.ts",
+        "packages/sdk/src/tools-registry.ts",
+        "packages/sdk/src/index.ts",
+        "packages/sdk/tests/studio-primitives.test.ts",
+        "apps/edge-api/src/routes/templates.ts",
+        "apps/edge-api/src/routes/effects.ts",
+        "apps/edge-api/tests/routes/templates-effects.test.ts"
+      ],
+      "acceptance": [
+        "Adds backward-compatible CBOR/WASM kernel support for clip transitions, effects, keyframes, audio fades, and component-AST payloads while keeping gzipped WASM <= 250 KiB and zero serde_json",
+        "Ports 6 Motion Packs (Business, Education, Finance, Gaming, Marketing, Podcast), Caption Templates, Transitions, Thumbnail Presets, and 11-entry TOOLS_REGISTRY into zero-dependency QuickJS-safe @muejam/sdk",
+        "Implements GET/POST /api/templates, GET/PATCH/DELETE /api/templates/:id, POST /api/templates/:id/{duplicate,use}, and GET/POST /api/effects"
+      ],
+      "verify_cmd": "bun run rust:check && bun run rust:test && bun run check && bun run test -- packages/sdk/tests apps/edge-api/tests/routes/templates-effects.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-047",
+      "title": "Standalone AI Tools Hub backend (/api/tools/*) & Stock/SFX/LLM/Media provider adapters",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "17",
+      "status": "FAIL",
+      "depends_on": [
+        "T-041",
+        "T-045",
+        "T-046"
+      ],
+      "req_ids": [
+        "REQ-AGT-03",
+        "REQ-SEC-06",
+        "REQ-SEC-07"
+      ],
+      "owned_paths": [
+        "packages/ai/src/providers/pixabay-stock.ts",
+        "packages/ai/src/providers/sfx-mint.ts",
+        "packages/ai/src/providers/deepseek-llm.ts",
+        "packages/ai/src/providers/deepinfra-media.ts",
+        "packages/ai/tests/providers/studio-providers.test.ts",
+        "apps/edge-api/src/routes/tools/**",
+        "apps/edge-api/tests/routes/tools.test.ts"
+      ],
+      "acceptance": [
+        "Implements Web-standard Pixabay stock, SFXMint SFX, DeepSeek LLM, and DeepInfra Image/Vision adapters with SSRF IP blocks, redirect:'error', and strict timeouts",
+        "Implements all 12 /api/tools/* endpoints (folders, projects, project folder move, project items, generations CRUD, jobs list/get/estimate/run/attach-project, ledger, stock-search)",
+        "Job execution reserves credits atomically via PL/pgSQL reserve_credits before provider dispatch and settles or releases cleanly on completion or failure"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/ai/tests/providers/studio-providers.test.ts apps/edge-api/tests/routes/tools.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-048",
+      "title": "AI Creative Brain & Scene Director backend (/api/ai/creative-brain/* & /api/ai/director/*) with idempotent jobs",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "17",
+      "status": "FAIL",
+      "depends_on": [
+        "T-045",
+        "T-046",
+        "T-047"
+      ],
+      "req_ids": [
+        "REQ-AGT-02",
+        "REQ-AGT-03",
+        "REQ-SEC-07"
+      ],
+      "owned_paths": [
+        "packages/ai/src/director/**",
+        "packages/ai/tests/director/**",
+        "apps/edge-api/src/routes/ai/creative-brain.ts",
+        "apps/edge-api/src/routes/ai/director.ts",
+        "apps/edge-api/src/routes/ai/director-jobs.ts",
+        "apps/edge-api/tests/routes/ai-director.test.ts"
+      ],
+      "acceptance": [
+        "Implements POST /api/ai/creative-brain/{plan,resolve-assets,compile} with persistent creative_plan_requests idempotency cache preventing duplicate LLM calls and duplicate billing",
+        "Implements all 10 /api/ai/director/* endpoints (voices, analyze-asset, analyze-reference-video, generate-plan, generate-scene-image, generate-voiceover, jobs CRUD + cancel/retry)",
+        "Compiled plans output pure @muejam/sdk DeltaBundle + Component AST payloads executable inside the QuickJS firewall"
+      ],
+      "verify_cmd": "bun run check && bun run test -- packages/ai/tests/director apps/edge-api/tests/routes/ai-director.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-049",
+      "title": "AI Editing Intelligence, Captions, Motion Graphics, Audit, Script & Thumbnail endpoints",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "18",
+      "status": "FAIL",
+      "depends_on": [
+        "T-046",
+        "T-047",
+        "T-048"
+      ],
+      "req_ids": [
+        "REQ-AGT-02",
+        "REQ-AGT-03",
+        "REQ-SEC-06"
+      ],
+      "owned_paths": [
+        "apps/edge-api/src/routes/ai/editing-plan.ts",
+        "apps/edge-api/src/routes/ai/editing-assets.ts",
+        "apps/edge-api/src/routes/ai/editing-text.ts",
+        "apps/edge-api/src/routes/ai/captions-motion.ts",
+        "apps/edge-api/src/routes/ai/audit-thumbnail.ts",
+        "apps/edge-api/src/routes/ai/compat.ts",
+        "apps/edge-api/tests/routes/ai-editing.test.ts"
+      ],
+      "acceptance": [
+        "Implements all 15 /api/ai/editing/* endpoints (analyze-plan, apply-suggestion, undo-suggestion, post-render-review/repair, search-assets/candidates/sfx, import-stock/sfx-asset, generate-image, preview-sfx, text/correct-transcript/suggest/suggest-title)",
+        "Implements /api/ai/captions/{design-plan,apply-design}, /api/ai/motion-graphics, /api/ai/{analyze-transcript,content-audit,audit-feedback,rewrite-script,thumbnail/brief}, /api/kimi, and /api/ai-demo",
+        "Stock/SFX imports enforce SSRF allowlist + Wasabi ingest, and all timeline edit suggestions compile to Flicks-exact DeltaBundles"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/ai-editing.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-050",
+      "title": "Creation Chat orchestration, SSE event stream & Voice-Led Demo handoff endpoints",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "18",
+      "status": "FAIL",
+      "depends_on": [
+        "T-045",
+        "T-048"
+      ],
+      "req_ids": [
+        "REQ-AGT-03",
+        "REQ-DATA-02",
+        "REQ-SEC-06"
+      ],
+      "owned_paths": [
+        "apps/edge-api/src/routes/creation-chat.ts",
+        "apps/edge-api/src/routes/demo-handoff.ts",
+        "apps/edge-api/tests/routes/creation-chat-demo.test.ts"
+      ],
+      "acceptance": [
+        "Implements all 7 /api/creation-chat/* endpoints (jobs GET/POST, job GET/DELETE, cancel, control, retry, SSE /events from ai_job_events, project assets) with idempotency keys and atomic billing",
+        "Implements all 6 /api/demo/* endpoints (handoff, local-asset/:projectId/:fileName, prompt-first/{prepare,tts,voices}, stock-media) backed by private Wasabi storage with zero local filesystem writes",
+        "SSE streams enforce bounded event counts and tenant ownership checks"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/creation-chat-demo.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-051",
+      "title": "YouTube OAuth, resumable upload proxy & declarative Render orchestration endpoints",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "19",
+      "status": "FAIL",
+      "depends_on": [
+        "T-041",
+        "T-040"
+      ],
+      "req_ids": [
+        "REQ-SEC-02",
+        "REQ-SEC-06",
+        "REQ-MED-06"
+      ],
+      "owned_paths": [
+        "apps/edge-api/src/youtube/**",
+        "apps/edge-api/src/routes/youtube.ts",
+        "apps/edge-api/src/routes/render.ts",
+        "apps/edge-api/tests/routes/youtube-render.test.ts"
+      ],
+      "acceptance": [
+        "Implements all 9 /api/youtube/* endpoints (auth, callback, channels, disconnect, jobs, upload-init, upload-chunk, upload-complete, upload-failed) using WebCrypto AES-256-GCM refresh-token encryption and HMAC OAuth state verification",
+        "Implements POST /api/render and POST /api/remotion/render returning validated client T-018 WebCodecs export plans or dispatching to an explicit IRenderWorkerPort with zero server ffmpeg-static binaries",
+        "Security tests prove tampered/expired YouTube OAuth states fail closed and cross-tenant channel/job access returns 403/404"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/youtube-render.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-052",
+      "title": "AR/EN RTL i18n, /[locale] routing, Studio marketing/docs/creators pages & MFA Admin Payments UI",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "19",
+      "status": "FAIL",
+      "depends_on": [
+        "T-042",
+        "T-044"
+      ],
+      "req_ids": [
+        "REQ-SEC-04",
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/features/i18n/**",
+        "apps/web/src/features/site/pages/about-page.tsx",
+        "apps/web/src/features/site/pages/compare-page.tsx",
+        "apps/web/src/features/site/pages/contact-page.tsx",
+        "apps/web/src/features/site/pages/docs-page.tsx",
+        "apps/web/src/features/site/pages/legal-page.tsx",
+        "apps/web/src/features/site/pages/product-pages.tsx",
+        "apps/web/src/features/site/pages/solution-pages.tsx",
+        "apps/web/src/features/site/pages/creators-pages.tsx",
+        "apps/web/src/features/app/checkout-page.tsx",
+        "apps/web/src/features/app/admin-payments-page.tsx",
+        "apps/web/tests/site/i18n-and-parity-routes.test.ts"
+      ],
+      "acceptance": [
+        "Supports full ar (RTL dir='rtl') and en (LTR) localization with /[locale]/... routes plus backwards-compatible unprefixed aliases under the dual-HTML COOP/COEP policy",
+        "Adds all 11 marketing/docs/products/solutions/creators pages plus /login, /register, /checkout, /payment-success, and /subscription aliases",
+        "Adds MFA-protected /admin/payments review dashboard wired to GET/POST /api/admin/payments* with Neo-Cairo UI parity and zero @muejam/db imports"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/site/i18n-and-parity-routes.test.ts apps/web/tests/routes",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-053",
+      "title": "AI Tools Hub (/tools, 11 /tools/:toolId), Creation Chat (/projects/:id/create), Project Detail, Demo & YouTube pages",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "20",
+      "status": "FAIL",
+      "depends_on": [
+        "T-047",
+        "T-050",
+        "T-051",
+        "T-052"
+      ],
+      "req_ids": [
+        "REQ-AGT-03",
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/features/tools/**",
+        "apps/web/src/features/creation-chat/**",
+        "apps/web/src/features/youtube/**",
+        "apps/web/src/features/demo/**",
+        "apps/web/src/routes/app-root.tsx",
+        "apps/web/tests/features/tools-and-creation-chat.test.ts"
+      ],
+      "acceptance": [
+        "Implements GlobalToolsRail, /tools home, and all 11 /tools/:toolId workspaces driven by @muejam/sdk TOOLS_REGISTRY with credit estimate, job history, and add-to-project handoff",
+        "Implements /projects/:id project detail, /projects/:id/create Creation Chat workspace (live SSE progress + storyboard approval + asset tray), /demo, /ai-demo, and /youtube channel/publish manager",
+        "All routes stay strictly inside app.html profile with hard navigation into /studio/:id and lazy chunk splitting"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features/tools-and-creation-chat.test.ts",
+      "verified_by": null,
+      "evidence": []
+    },
+    {
+      "id": "T-054",
+      "title": "Full Studio editor panels & modals (Voice, Director, Creative Brain, Motion Packs, Captions, Transitions, Thumbnail Studio, YouTube Publish, Credits) + E2E parity proof",
+      "track": "app-edge",
+      "tier": "P1",
+      "week": "20",
+      "status": "FAIL",
+      "depends_on": [
+        "T-039",
+        "T-040",
+        "T-046",
+        "T-048",
+        "T-049",
+        "T-051",
+        "T-053"
+      ],
+      "req_ids": [
+        "REQ-INT-01",
+        "REQ-PERF-01",
+        "REQ-AGT-03",
+        "REQ-EXT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/features/studio/panels/**",
+        "apps/web/src/features/studio/modals/**",
+        "apps/web/src/features/studio/studio-media-column.tsx",
+        "apps/web/src/features/studio/studio-shell-view.tsx",
+        "packages/ui/src/styles/studio/**",
+        "tests/e2e/studio-parity.browser.test.ts"
+      ],
+      "acceptance": [
+        "Adds lazy-loaded Studio panels & modals for Voice Studio, AI Director / Creative Brain / Audit / Review, AI Generation Center + Persistent Task Indicator, Motion Graphics & 6 Motion Packs, Caption Templates, Transitions & Effects/Filters, Thumbnail Studio PNG/WebP exporter, Template Save/Replace, YouTube Publish dialog, and Credits Dashboard / Limit modal",
+        "Preserves /studio initial JS < 300 kB gz, 0 React re-renders/s during 60 fps playback, and crossOriginIsolated === true",
+        "Playwright E2E suite proves Studio parity flows, CSP compliance, and zero leaked VideoFrame/AudioData handles"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/features tests/e2e/studio-parity.browser.test.ts",
+      "verified_by": null,
+      "evidence": []
     }
   ]
 }
