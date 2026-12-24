@@ -1,0 +1,236 @@
+/* Video Export Dialog (T-040) — lazy-loaded Neo-Cairo modal styles. */
+
+.studio-export-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(10 10 12 / 0.56);
+}
+
+.studio-export-dialog {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(36rem, 96vw);
+  max-block-size: min(90vh, 48rem);
+  overflow: hidden;
+  border: 1px solid var(--st-line-strong);
+  border-radius: var(--st-panel-radius, 1.15rem);
+  background: var(--st-panel);
+  color: var(--st-text);
+  box-shadow: var(--st-popover-shadow);
+}
+
+.studio-export-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-block-end: 1px solid var(--st-line);
+}
+
+.studio-export-dialog__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.studio-export-dialog__subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  color: var(--st-muted);
+}
+
+.studio-export-dialog__body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem 1.1rem;
+}
+
+.studio-export-dialog__section {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.studio-export-dialog__label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--st-ink-soft);
+}
+
+.studio-export-dialog__presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.8rem, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.studio-export-dialog__preset {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--st-line);
+  border-radius: var(--st-control-radius, 0.7rem);
+  background: var(--st-panel-2);
+  color: var(--st-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.studio-export-dialog__preset strong {
+  font-size: 0.78rem;
+}
+
+.studio-export-dialog__preset small {
+  font-size: 0.64rem;
+  color: var(--st-muted);
+}
+
+.studio-export-dialog__preset[aria-pressed="true"] {
+  border-color: var(--st-action);
+  background: var(--st-action-soft);
+  color: var(--st-on-action-soft);
+}
+
+.studio-export-dialog__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.studio-export-dialog__field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--st-muted);
+}
+
+.studio-export-dialog__input,
+.studio-export-dialog__select {
+  inline-size: 100%;
+  padding: 0.42rem 0.55rem;
+  border: 1px solid var(--st-line-strong);
+  border-radius: 0.55rem;
+  background: var(--st-field);
+  color: var(--st-text);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-export-dialog__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.46rem 0.85rem;
+  border: 1px solid var(--st-line-strong);
+  border-radius: var(--st-control-radius, 0.7rem);
+  background: var(--st-raised);
+  color: var(--st-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.studio-export-dialog__input:focus-visible,
+.studio-export-dialog__select:focus-visible,
+.studio-export-dialog__preset:focus-visible,
+.studio-export-dialog__btn:focus-visible {
+  outline: 2px solid var(--st-focus);
+  outline-offset: 2px;
+}
+
+.studio-export-dialog__range-toggle {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.studio-export-dialog__alert {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--st-danger);
+  border-radius: 0.55rem;
+  background: var(--st-danger-soft);
+  color: var(--st-danger);
+  font-size: 0.74rem;
+}
+
+.studio-export-dialog__progress {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--st-line);
+  border-radius: 0.65rem;
+  background: var(--st-panel-2);
+}
+
+.studio-export-dialog__progress-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-export-dialog__bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 0.5rem;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--st-well);
+}
+
+.studio-export-dialog__bar::-webkit-progress-bar {
+  background: var(--st-well);
+  border-radius: 999px;
+}
+
+.studio-export-dialog__bar::-webkit-progress-value {
+  background: var(--st-action);
+  border-radius: 999px;
+}
+
+.studio-export-dialog__bar::-moz-progress-bar {
+  background: var(--st-action);
+  border-radius: 999px;
+}
+
+.studio-export-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.85rem 1.1rem;
+  border-block-start: 1px solid var(--st-line);
+}
+
+.studio-export-dialog__btn--primary {
+  border-color: var(--st-action);
+  background: var(--st-action);
+  color: var(--st-action-ink);
+}
+
+.studio-export-dialog__btn--primary:hover:not(:disabled) {
+  background: var(--st-action-hover);
+}
+
+.studio-export-dialog__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

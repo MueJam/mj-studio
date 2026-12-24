@@ -57,6 +57,7 @@ import { type ProjectCompatDeps, registerProjectCompatRoutes } from "./routes/pr
 import { type IProjectsRepository, registerProjectsRoutes } from "./routes/projects";
 import { type IRecipesRepository, registerRecipesRoutes } from "./routes/recipes";
 import { registerTemplatesRoutes, type TemplatesRouteDeps } from "./routes/templates";
+import { registerToolsRoutes, type ToolsRouteDeps } from "./routes/tools";
 import {
   registerTranscriptRoutes,
   TRANSCRIPT_PUBLIC_ROUTES,
@@ -93,6 +94,7 @@ export interface MuejamEdgeAppDeps {
   readonly usageReader?: IUsageReader;
   readonly voice?: VoiceRouteDeps;
   readonly transcript?: TranscriptRouteDeps;
+  readonly tools?: ToolsRouteDeps;
   readonly graphql?: GraphqlProxyConfig;
   readonly health?: HealthRouteOptions;
   readonly cron?: InternalCronDeps;
@@ -196,6 +198,7 @@ function registerFeatureRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): voi
   if (deps.usageReader !== undefined) registerUsageRoutes(app, deps.usageReader);
   if (deps.voice !== undefined) registerVoiceRoutes(app, deps.voice);
   if (deps.transcript !== undefined) registerTranscriptRoutes(app, deps.transcript);
+  if (deps.tools !== undefined) registerToolsRoutes(app, deps.tools);
   registerGraphqlRoutes(app, deps);
   if (deps.ai !== undefined) registerAiRoutes(app, deps.ai);
   if (deps.cron !== undefined) registerInternalCronRoutes(app, deps.cron);

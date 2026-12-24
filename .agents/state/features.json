@@ -1524,7 +1524,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "14",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-018",
         "T-039"
@@ -1546,8 +1546,12 @@
         "mediabunny/export code stays lazy-loaded behind dynamic import and does not regress eager /studio bundle budgets"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/web/tests/features packages/media-engine/tests/export",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Implemented lazy export dialog (21.56 kB / 6.56 kB gz), presets (1080p30/60, 4k30, 9:16, 1:1), Flicks range validation, AbortSignal cancel + downloadUrl revoke/null, focus trap/restore, and lazy createBrowserExportRuntime wiring T-018 backend/validator (zero eager mediabunny)",
+        "bun run check (0 errors, 11/11 tsc), vitest export-dialog/runtime + media-engine/tests/export (7/7 files, 39/39 PASS), bun run --cwd apps/web build PASS (studio 307.46 kB / 87.51 kB gz)",
+        "fresh-context-verifier (373dca47) PASS on commit 8f286c4 (0 blockers, 0 majors, 2 minor notes)"
+      ]
     },
     {
       "id": "T-041",
@@ -1794,7 +1798,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "17",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-041",
         "T-045",
@@ -1820,8 +1824,12 @@
         "Job execution reserves credits atomically via PL/pgSQL reserve_credits before provider dispatch and settles or releases cleanly on completion or failure"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/ai/tests/providers/studio-providers.test.ts apps/edge-api/tests/routes/tools.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Implemented Pixabay, SFXMint, DeepSeek LLM, and DeepInfra Image/Vision Web-standard adapters (zero hardcoded vendor model prefixes, redirect:'error', SSRF guards) and all 12 /api/tools/* endpoints with credit hold release on create/run failure and projectId ownership checks; wired into app.ts",
+        "bun run check (0 errors, 11/11 turbo tsc) & vitest (9/9 files, 44/44 tests PASS incl. model-router.test.ts)",
+        "fresh-context-verifier (70ff0df5) PASS on commit 0d25e05 (0 blockers, 0 majors, 2 minor notes)"
+      ]
     },
     {
       "id": "T-048",
@@ -1959,7 +1967,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "19",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-042",
         "T-044"
@@ -1988,8 +1996,12 @@
         "Adds MFA-protected /admin/payments review dashboard wired to GET/POST /api/admin/payments* with Neo-Cairo UI parity and zero @muejam/db imports"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/web/tests/site/i18n-and-parity-routes.test.ts apps/web/tests/routes",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Added AR/EN RTL i18n subsystem, all 11 Studio marketing/docs/products/solutions/creators pages, CheckoutPage, and MFA-gated AdminPaymentsPage (16 new files, all <= 317 LOC, zero @muejam/db or dangerouslySetInnerHTML)",
+        "bun run check (0 errors, 11/11 turbo tsc) & vitest i18n-and-parity-routes.test.ts (19/19 PASS)",
+        "fresh-context-verifier (923f9d7f) PASS on commit b16de1d (0 blockers, 0 majors, 5 minor polish notes)"
+      ]
     },
     {
       "id": "T-053",
