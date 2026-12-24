@@ -7,6 +7,12 @@ import { createEdgeSecurityApp } from "./middleware/security-pipeline";
 import type { EdgeEnv } from "./middleware/types";
 import { type AiPlanDeps, registerAiRoutes } from "./routes/ai";
 import { type AssetProxyDeps, registerAssetProxyRoutes } from "./routes/asset-proxy";
+import { type AudioProxyDeps, registerAudioProxyRoutes } from "./routes/audio-proxy";
+import {
+  AUTH_COMPAT_PUBLIC_ROUTES,
+  type AuthCompatDeps,
+  registerAuthCompatRoutes,
+} from "./routes/auth-compat";
 import {
   AUTH_EXTRAS_PUBLIC_ROUTES,
   type AuthExtrasDeps,
@@ -34,10 +40,19 @@ import {
   registerInternalCronRoutes,
 } from "./routes/internal-cron";
 import { type MediaHandlerDeps, registerMediaRoutes } from "./routes/media";
+import { type MfaHandlerDeps, registerMfaRoutes } from "./routes/mfa";
 import { type ProfileHandlerDeps, registerProfileRoutes } from "./routes/profile";
+import { type ProjectCompatDeps, registerProjectCompatRoutes } from "./routes/project-compat";
 import { type IProjectsRepository, registerProjectsRoutes } from "./routes/projects";
 import { type IRecipesRepository, registerRecipesRoutes } from "./routes/recipes";
+import {
+  registerTranscriptRoutes,
+  TRANSCRIPT_PUBLIC_ROUTES,
+  type TranscriptRouteDeps,
+} from "./routes/transcript";
+import { registerUploadCompatRoutes, type UploadCompatDeps } from "./routes/upload-compat";
 import { type IUsageReader, registerUsageRoutes } from "./routes/usage";
+import { registerVoiceRoutes, type VoiceRouteDeps } from "./routes/voice";
 
 export interface MuejamEdgeAppDeps {
   readonly securityConfig: EdgeSecurityConfig;
@@ -46,14 +61,21 @@ export interface MuejamEdgeAppDeps {
   readonly ai?: AiPlanDeps;
   readonly auth?: AuthHandlersOptions;
   readonly authExtras?: AuthExtrasDeps;
+  readonly mfa?: MfaHandlerDeps;
+  readonly authCompat?: AuthCompatDeps;
   readonly profile?: ProfileHandlerDeps;
   readonly projectsRepo?: IProjectsRepository;
+  readonly projectCompat?: ProjectCompatDeps;
   readonly recipesRepo?: IRecipesRepository;
   readonly media?: MediaHandlerDeps;
+  readonly uploadCompat?: UploadCompatDeps;
   readonly assetProxy?: AssetProxyDeps;
+  readonly audioProxy?: AudioProxyDeps;
   readonly brandKits?: BrandKitHandlerDeps;
   readonly billing?: BillingHandlerDeps;
   readonly usageReader?: IUsageReader;
+  readonly voice?: VoiceRouteDeps;
+  readonly transcript?: TranscriptRouteDeps;
   readonly graphql?: GraphqlProxyConfig;
   readonly health?: HealthRouteOptions;
   readonly cron?: InternalCronDeps;
@@ -61,37 +83,78 @@ export interface MuejamEdgeAppDeps {
 
 function collectPublicRoutes(deps: MuejamEdgeAppDeps): PublicRouteRule[] {
   const routes: PublicRouteRule[] = [...HEALTH_PUBLIC_ROUTES];
-  if (deps.auth !== undefined) routes.push(...AUTH_PUBLIC_ROUTES);
-  if (deps.authExtras !== undefined) routes.push(...AUTH_EXTRAS_PUBLIC_ROUTES);
+  if (deps.auth !== undefined && deps.betterAuth === undefined) {
+    routes.push(...AUTH_PUBLIC_ROUTES);
+  }
+  if (deps.authExtras !== undefined && deps.betterAuth === undefined) {
+    routes.push(...AUTH_EXTRAS_PUBLIC_ROUTES);
+  }
+  if (deps.authCompat !== undefined) routes.push(...AUTH_COMPAT_PUBLIC_ROUTES);
   if (deps.billing !== undefined) routes.push(...BILLING_PUBLIC_ROUTES);
+  if (deps.transcript !== undefined) routes.push(...TRANSCRIPT_PUBLIC_ROUTES);
   if (deps.graphql !== undefined) routes.push(...GRAPHQL_PUBLIC_ROUTES);
   if (deps.cron !== undefined) routes.push(...CRON_PUBLIC_ROUTES);
   return routes;
 }
 
+function registerMfaRouteGroup(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
+  if (deps.mfa === undefined) return;
+  const resolveSession = deps.mfa.resolveSession ?? deps.betterAuth?.resolveSession;
+  registerMfaRoutes(app, {
+    ...deps.mfa,
+    appOrigin: deps.mfa.appOrigin ?? deps.securityConfig.appOrigin,
+    ...(resolveSession !== undefined ? { resolveSession } : {}),
+  });
+}
+
+function registerAuthCompatGroup(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
+  if (deps.authCompat === undefined) return;
+  registerAuthCompatRoutes(app, {
+    ...(deps.authExtras !== undefined ? { authExtras: deps.authExtras } : {}),
+    ...(deps.auth !== undefined ? { auth: deps.auth } : {}),
+    ...(deps.betterAuth !== undefined ? { betterAuth: deps.betterAuth } : {}),
+    ...deps.authCompat,
+    appOrigin: deps.authCompat.appOrigin ?? deps.securityConfig.appOrigin,
+  });
+}
+
+function registerLegacyAuthRoutes(app: Hono<EdgeEnv>, auth: AuthHandlersOptions): void {
+  const h = createAuthHandlers(auth);
+  app.post("/api/auth/refresh", h.refresh);
+  app.post("/api/auth/logout", h.logout);
+  app.post("/api/auth/sign-in", h.signIn);
+  app.post("/api/auth/sign-up", h.signUp);
+  app.post("/api/auth/forgot-password", h.forgotPassword);
+  app.get("/api/auth/oauth/:provider/start", h.oauthStart);
+  app.get("/api/auth/oauth/:provider/callback", h.oauthCallback);
+}
+
 function registerAuthGroup(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
+  registerMfaRouteGroup(app, deps);
+  registerAuthCompatGroup(app, deps);
   const betterAuth = deps.betterAuth;
   if (betterAuth !== undefined) {
     app.all("/api/auth/*", (c) => betterAuth.handler(c.req.raw));
-  } else if (deps.auth !== undefined) {
-    const h = createAuthHandlers(deps.auth);
-    app.post("/api/auth/refresh", h.refresh);
-    app.post("/api/auth/logout", h.logout);
-    app.post("/api/auth/sign-in", h.signIn);
-    app.post("/api/auth/sign-up", h.signUp);
-    app.post("/api/auth/forgot-password", h.forgotPassword);
-    app.get("/api/auth/oauth/:provider/start", h.oauthStart);
-    app.get("/api/auth/oauth/:provider/callback", h.oauthCallback);
+  } else {
+    if (deps.auth !== undefined) registerLegacyAuthRoutes(app, deps.auth);
+    if (deps.authExtras !== undefined) registerAuthExtrasRoutes(app, deps.authExtras);
   }
-  if (deps.authExtras !== undefined) registerAuthExtrasRoutes(app, deps.authExtras);
-  if (deps.profile !== undefined) registerProfileRoutes(app, deps.profile);
+  if (deps.profile !== undefined) {
+    registerProfileRoutes(app, {
+      ...deps.profile,
+      appOrigin: deps.profile.appOrigin ?? deps.securityConfig.appOrigin,
+    });
+  }
 }
 
 function registerContentRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   if (deps.projectsRepo !== undefined) registerProjectsRoutes(app, deps.projectsRepo);
+  if (deps.projectCompat !== undefined) registerProjectCompatRoutes(app, deps.projectCompat);
   if (deps.recipesRepo !== undefined) registerRecipesRoutes(app, deps.recipesRepo);
   if (deps.media !== undefined) registerMediaRoutes(app, deps.media);
+  if (deps.uploadCompat !== undefined) registerUploadCompatRoutes(app, deps.uploadCompat);
   if (deps.assetProxy !== undefined) registerAssetProxyRoutes(app, deps.assetProxy);
+  if (deps.audioProxy !== undefined) registerAudioProxyRoutes(app, deps.audioProxy);
   if (deps.brandKits !== undefined) registerBrandKitRoutes(app, deps.brandKits);
 }
 
@@ -108,6 +171,8 @@ function registerFeatureRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): voi
   registerContentRoutes(app, deps);
   if (deps.billing !== undefined) registerBillingRoutes(app, deps.billing);
   if (deps.usageReader !== undefined) registerUsageRoutes(app, deps.usageReader);
+  if (deps.voice !== undefined) registerVoiceRoutes(app, deps.voice);
+  if (deps.transcript !== undefined) registerTranscriptRoutes(app, deps.transcript);
   registerGraphqlRoutes(app, deps);
   if (deps.ai !== undefined) registerAiRoutes(app, deps.ai);
   if (deps.cron !== undefined) registerInternalCronRoutes(app, deps.cron);

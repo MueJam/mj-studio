@@ -1594,7 +1594,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "15",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-041"
       ],
@@ -1618,8 +1618,13 @@
         "All endpoints enforce default-deny auth, CSRF origin checks, magic-byte PNG/WebP validation, and <= 256 KiB JSON limits"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/security",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Pure WebCrypto RFC 6238 TOTP (totp.ts) + MFA enroll/verify routes (mfa.ts) with AES-256-GCM encrypted secrets, replay rejection, and 409 re-enroll block",
+        "Studio compat aliases (auth-compat.ts + profile.ts) for /api/send-otp, /api/verify-otp, /api/reset-password, /api/auth/token, /api/register, /api/auth/logout, /api/profile/update-data, /api/profile/upload-avatar with Better Auth cookie CSRF enforcement and strict PNG/WebP magic-byte checks",
+        "bun run check (0 errors, 11/11 turbo tsc) & bun run test -- apps/edge-api/tests/security (16/16 files, 75/75 tests PASS)",
+        "fresh-context-verifier (a14e742e) PASS on commit 76f28a8 (0 blockers, 0 majors, 1 minor note)"
+      ]
     },
     {
       "id": "T-043",
@@ -1627,7 +1632,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "15",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-041"
       ],
@@ -1650,8 +1655,12 @@
         "GET/HEAD /api/asset-proxy, GET /api/audio, and GET /api/proxy-audio enforce strict Wasabi/allowlist egress with Range support, CORP: cross-origin, <= 50 MiB cap, and zero open-URL SSRF"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/project-compat.test.ts apps/edge-api/tests/routes/asset-proxy.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Implemented all 16 Studio project, voice-settings, block, save-timeline (exact 705,600,000 Hz int53 Flicks), direct/presign upload (magic-byte + ISO-BMFF + markup polyglot guard + bounded stream cap), and SSRF-safe Range 206/416 asset/audio proxy endpoints; wired into app.ts",
+        "bun run check (0 errors, 11/11 turbo tsc) & bun run test -- apps/edge-api/tests/routes/project-compat*.test.ts apps/edge-api/tests/routes/asset-proxy.test.ts (3/3 files, 11/11 tests PASS)",
+        "fresh-context-verifier (9c9ea4be) PASS on commit 66e1e6f (0 blockers, 0 majors, 0 minors)"
+      ]
     },
     {
       "id": "T-044",
@@ -1691,7 +1700,7 @@
       "track": "media-gpu",
       "tier": "P1",
       "week": "16",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-041",
         "T-019"
@@ -1716,8 +1725,13 @@
         "Implements all 5 /api/transcript/* endpoints (GET/POST, status/:jobId, result/:jobId, cancel/:jobId, HMAC-verified webhook) emitting canonical Flicks AsrTranscriptDocument interchangeable with Worker 7 T-019"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/ai/tests/providers/voice-stt.test.ts apps/edge-api/tests/routes/voice-transcript.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Implemented Web-standard ElevenLabs ITTS (zero hardcoded vendor model prefixes) and AssemblyAI/RunPod/Kimi Cloud STT adapters normalizing to Worker 7 Flicks AsrTranscriptDocument",
+        "Implemented all 7 /api/voice/* and all 5 /api/transcript/* endpoints with atomic PL/pgSQL credit reserve/settle/release, url-policy SSRF protection, HMAC-SHA256 webhook verification, cancel race protection, and app.ts wiring",
+        "bun run check (0 errors, 11/11 turbo tsc) & bun run test -- packages/ai/tests/providers apps/edge-api/tests/routes/voice-transcript.test.ts (8/8 files, 36/36 tests PASS incl. model-router.test.ts 5/5)",
+        "fresh-context-verifier (51863d06) PASS on commit b9ad3e4 (0 blockers, 0 majors, 0 minors)"
+      ]
     },
     {
       "id": "T-046",
