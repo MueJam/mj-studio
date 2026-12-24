@@ -1,7 +1,4 @@
-// Generated from MJw Astro source (pages/index.astro).
-
 import BaseLayout from "../components/layout/base-layout";
-import DemoSection from "../components/sections/demo-section";
 import FaqSection from "../components/sections/faq-section";
 import FinalCta from "../components/sections/final-cta";
 import FounderNote from "../components/sections/founder-note";
@@ -24,10 +21,10 @@ const jsonLd = [
     description: SITE.description,
     featureList: [
       "Cut dead air from a transcript and remove pauses",
-      "AI Co-Director edits with visual diff approval",
+      "Visual diff review for proposed edits",
       "One-click Editing Recipes and Brand Kits",
-      "Captions, audio ducking, 16:9, 9:16 and 1:1 framing",
-      "Local editing with clean 1080p and 4K exports",
+      "Captions across 16:9, 9:16, 1:1 and 4:5 framing",
+      "Local editing with editable project file export",
     ],
   },
   {
@@ -51,7 +48,6 @@ export default function Index() {
     >
       <Hero />
       <OutcomeStrip />
-      <DemoSection />
       <ProofSections />
       <FounderNote />
       <PrivacyBand />

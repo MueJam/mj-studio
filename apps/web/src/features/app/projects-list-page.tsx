@@ -1,3 +1,4 @@
+import { EmptyState, Notice, PageHeader, Spinner } from "@muejam/ui";
 import { useEffect, useState } from "react";
 import { hardNavigate } from "../../routes/hard-navigation";
 
@@ -15,7 +16,7 @@ async function fetchProjects(): Promise<readonly ProjectSummary[]> {
   const res = await fetch("/api/projects", { credentials: "same-origin" });
   if (!res.ok) {
     throw new Error(
-      res.status === 401 ? "Sign in to view your cloud projects." : "Could not load projects.",
+      res.status === 401 ? "Sign in to view your projects." : "Could not load projects.",
     );
   }
   const data = (await res.json()) as { projects?: ProjectSummary[] };
@@ -47,77 +48,82 @@ export function ProjectsPage() {
     };
   }, []);
 
-  async function handleDelete(id: string) {
+  async function handleDelete(id: string): Promise<void> {
     const res = await fetch(`/api/projects/${encodeURIComponent(id)}`, {
       method: "DELETE",
       credentials: "same-origin",
     });
     if (res.ok) setProjects((prev) => prev.filter((p) => p.id !== id));
-    else setMessage("Failed to delete project.");
+    else setMessage("Could not delete that project. Try again.");
   }
 
   return (
-    <section>
-      <div className="mjs-app__header">
-        <div>
-          <h1>Projects</h1>
-          <p className="mjs-app__muted">Local-first timelines synced to Hasura &amp; Wasabi.</p>
-        </div>
-        <div className="mjs-app__row">
+    <>
+      <PageHeader
+        eyebrow="Workspace"
+        title="Projects"
+        description="Create a project, set its frame shape and open it in Studio."
+        actions={
           <a href="/projects/new" className="btn btn--primary" data-testid="new-project-link">
             New Project
           </a>
+        }
+      />
+      {message !== null ? <Notice tone="error">{message}</Notice> : null}
+      {status === "loading" ? (
+        <div className="app-gate" role="status">
+          <Spinner label="Loading projects" />
+          <p>Loading projects…</p>
         </div>
-      </div>
-      {message !== null ? (
-        <p className="mjs-app__error" role="alert">
-          {message}
-        </p>
       ) : null}
-      {status === "loading" ? <p className="mjs-app__muted">Loading projects…</p> : null}
       {status === "ready" && projects.length === 0 ? (
-        <div className="mjs-app__card">
-          <p>No cloud projects yet. Create one or jump straight into the local Studio.</p>
-          <div className="mjs-app__row">
-            <a href="/projects/new" className="btn btn--primary">
-              Create Project
-            </a>
-            <button
-              type="button"
-              className="btn btn--secondary"
-              onClick={() => hardNavigate("/studio")}
-            >
-              Open Local Studio
-            </button>
-          </div>
-        </div>
-      ) : null}
-      <div className="mjs-app__grid">
-        {projects.map((p) => (
-          <article key={p.id} className="mjs-app__card">
-            <h2>{p.title}</h2>
-            <p className="mjs-app__muted">
-              {p.width}×{p.height} · {Math.round(p.fpsNum / p.fpsDen)} fps
-            </p>
+        <EmptyState
+          title="No projects yet"
+          body="Create your first project or jump straight into Studio to import footage."
+          action={
             <div className="mjs-app__row">
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => hardNavigate(`/studio?project=${encodeURIComponent(p.id)}`)}
-              >
-                Open in Studio
-              </button>
+              <a href="/projects/new" className="btn btn--primary">
+                Create project
+              </a>
               <button
                 type="button"
                 className="btn btn--secondary"
-                onClick={() => void handleDelete(p.id)}
+                onClick={() => hardNavigate("/studio")}
               >
-                Delete
+                Open Studio
               </button>
             </div>
-          </article>
-        ))}
-      </div>
-    </section>
+          }
+        />
+      ) : null}
+      {projects.length > 0 ? (
+        <div className="mjs-app__grid">
+          {projects.map((project) => (
+            <article key={project.id} className="mjs-app__card">
+              <h2>{project.title}</h2>
+              <p className="mjs-app__muted">
+                {project.width}×{project.height} · {Math.round(project.fpsNum / project.fpsDen)} fps
+              </p>
+              <div className="mjs-app__row">
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={() => hardNavigate(`/studio?project=${encodeURIComponent(project.id)}`)}
+                >
+                  Open in Studio
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => void handleDelete(project.id)}
+                >
+                  Delete
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : null}
+    </>
   );
 }

@@ -1,5 +1,3 @@
-// Generated from MJw Astro source (components/sections/FaqSection.astro).
-
 import { FaqList, Icon } from "@muejam/ui";
 import { HOME_FAQS } from "../../data/faqs";
 
@@ -10,11 +8,10 @@ export default function FaqSection() {
         <div className="faq-section__intro" data-reveal>
           <h2 id="faq-title">Questions, answered.</h2>
           <p className="lede">
-            Straight answers about early access, privacy, pricing and what the AI can — and will not
-            — do on its own.
+            Straight answers about privacy, pricing and what the editor does on its own.
           </p>
-          <a className="arrow-link arrow-link--iris" href="/early-access">
-            <span>Join the early-access list</span>
+          <a className="arrow-link arrow-link--iris" href="/sign-up">
+            <span>Create your account</span>
             <Icon name="arrow-right" size={18} />
           </a>
         </div>

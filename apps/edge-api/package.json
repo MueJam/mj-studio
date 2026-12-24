@@ -8,11 +8,13 @@
   },
   "dependencies": {
     "@muejam/db": "workspace:*",
+    "better-auth": "^1.7.30",
     "drizzle-orm": "0.39.3",
     "hono": "4.13.27",
     "zod": "3.24.4"
   },
   "devDependencies": {
+    "@better-auth/cli": "^1.4.21",
     "@electric-sql/pglite": "0.2.17"
   }
 }

@@ -9,7 +9,7 @@ export default function ProofVisual({ rowId }: { readonly rowId: string }) {
         <div
           className="mock on-dark"
           role="img"
-          aria-label="Illustrative preview: a transcript where two pauses are struck out as removed, shortening the rough cut from thirteen and a half seconds to nine and a half seconds."
+          aria-label="Illustration: a transcript where two pauses are struck out as removed, shortening the rough cut from thirteen and a half seconds to nine and a half seconds."
         >
           <div className="mock__inner" aria-hidden="true">
             <div className="mock__top">
@@ -42,7 +42,7 @@ export default function ProofVisual({ rowId }: { readonly rowId: string }) {
         <div
           className="mock on-dark"
           role="img"
-          aria-label="Illustrative preview: a proposed edit that removes two pauses for four seconds shorter and adds three caption beats, waiting for Apply or Discard."
+          aria-label="Illustration: a proposed edit that removes two pauses for four seconds shorter and adds three caption beats, waiting for Apply or Discard."
         >
           <div className="mock__inner" aria-hidden="true">
             <div className="mock__top">

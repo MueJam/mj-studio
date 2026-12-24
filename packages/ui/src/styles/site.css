@@ -1,14 +1,14 @@
-/* MJw Neo-Cairo canonical site styles (owned by @muejam/ui). */
+/* Muejam Studio Neo-Cairo canonical site styles (owned by @muejam/ui). */
 @import "../tokens.css";
 @import "./fonts.css";
 @import "./global.css";
 @import "./app-t031.css";
+@import "./ui-primitives.css";
 @import "./scoped/components-brand-logo.css";
 @import "./scoped/components-layout-footer.css";
 @import "./scoped/components-layout-header.css";
 @import "./scoped/components-pricing-plancards.css";
 @import "./scoped/components-sections-authpreview.css";
-@import "./scoped/components-sections-demosection.css";
 @import "./scoped/components-sections-faqsection.css";
 @import "./scoped/components-sections-finalcta.css";
 @import "./scoped/components-sections-foundernote.css";
@@ -26,11 +26,6 @@
 @import "./scoped/layouts-studiolayout.css";
 @import "./scoped/pages-404.css";
 @import "./scoped/pages-405.css";
-@import "./scoped/pages-design-system.css";
-@import "./scoped/pages-early-access.css";
-@import "./scoped/pages-for-agencies.css";
 @import "./scoped/pages-pricing.css";
 @import "./scoped/pages-recipes.css";
-@import "./demo.css";
-@import "./waitlist.css";
 @import "./site-overrides.css";

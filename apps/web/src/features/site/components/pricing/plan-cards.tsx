@@ -40,7 +40,7 @@ function PlanCard({ plan, headingLevel }: PlanCardProps) {
         </div>
         <p className="plan-card__billed price-monthly">{monthly.billedNote}</p>
         <p className="plan-card__billed price-annual">{annual.billedNote}</p>
-        {plan.monthly > 0 && (
+        {plan.monthlyEgp > 0 && (
           <p className="plan-card__savings">
             <span className="price-monthly">{monthly.savingsNote}</span>
             <span className="price-annual">{annual.savingsNote}</span>
@@ -50,9 +50,9 @@ function PlanCard({ plan, headingLevel }: PlanCardProps) {
 
       <a
         className={cx(["btn", "btn--block", plan.featured ? "btn--primary" : "btn--secondary"])}
-        href={`/early-access?plan=${plan.planParam}`}
+        href={plan.ctaHref}
       >
-        {plan.cta}
+        Get started
         <Icon name="arrow-right" size={18} />
       </a>
 
@@ -66,8 +66,6 @@ function PlanCard({ plan, headingLevel }: PlanCardProps) {
           </li>
         ))}
       </ul>
-
-      {plan.later && <p className="plan-card__later">{plan.later}</p>}
     </article>
   );
 }
@@ -97,12 +95,12 @@ export function PlanCards({ defaultBilling = "monthly", headingLevel = "h3" }: P
             onClick={() => setBilling("annual")}
           >
             Annual
-            <span className="billing-toggle__save">Save up to $120</span>
+            <span className="billing-toggle__save">2 months free</span>
           </button>
         </div>
         <p className="plans__bar-note">
-          <span className="badge badge--iris">Planned launch pricing</span>
-          <span>USD · No card today</span>
+          <span className="badge badge--iris">Billed in EGP</span>
+          <span>Card or mobile wallet via Paymob</span>
         </p>
       </div>
 

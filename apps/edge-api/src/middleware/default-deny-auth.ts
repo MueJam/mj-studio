@@ -15,6 +15,8 @@ import { type EdgeEnv, getCanonicalPath, isApiPath } from "./types";
 export interface DefaultDenyAuthOptions {
   readonly config: EdgeSecurityConfig;
   readonly publicRoutes?: readonly PublicRouteRule[];
+  readonly publicPrefixes?: readonly string[];
+  readonly verifySession?: (headers: Headers) => Promise<{ sub: string; sid: string } | null>;
   readonly rateLimiter?: IRateLimiter;
   readonly nowFn?: () => number;
   readonly publicRecipeRateLimit?: {
@@ -48,6 +50,8 @@ export function createDefaultDenyAuth(options: DefaultDenyAuthOptions): Middlewa
       registry,
       rateLimiter,
       config: options.config,
+      ...(options.publicPrefixes !== undefined ? { publicPrefixes: options.publicPrefixes } : {}),
+      ...(options.verifySession !== undefined ? { verifySession: options.verifySession } : {}),
       nowMs: nowFn(),
     });
   };
@@ -59,11 +63,17 @@ async function handleApiRequest(
   params: {
     readonly pathname: string;
     readonly registry: ReturnType<typeof createPublicRouteRegistry>;
+    readonly publicPrefixes?: readonly string[];
+    readonly verifySession?: (headers: Headers) => Promise<{ sub: string; sid: string } | null>;
     readonly rateLimiter: IRateLimiter;
     readonly config: EdgeSecurityConfig;
     readonly nowMs: number;
   },
 ): Promise<Response | undefined> {
+  if (params.publicPrefixes?.some((prefix) => params.pathname.startsWith(prefix)) === true) {
+    await next();
+    return undefined;
+  }
   const match = params.registry.match(c.req.method, params.pathname);
   if (match !== null) {
     if (match.rule.kind === "public_recipe") {
@@ -72,7 +82,12 @@ async function handleApiRequest(
     await next();
     return undefined;
   }
-  const rejection = await authenticateAccessCookie(c, params.config, params.nowMs);
+  const rejection = await authenticateAccessCookie(
+    c,
+    params.config,
+    params.nowMs,
+    params.verifySession,
+  );
   if (rejection !== null) return rejection;
   await next();
   return undefined;
@@ -82,14 +97,27 @@ async function authenticateAccessCookie(
   c: Context<EdgeEnv>,
   config: EdgeSecurityConfig,
   nowMs: number,
+  verifySession?: (headers: Headers) => Promise<{ sub: string; sid: string } | null>,
 ): Promise<Response | null> {
   const cookie = readCookieStrict(c.req.header("cookie"), ACCESS_COOKIE_NAME);
-  if (cookie.status !== "ok") return jsonError(401, "unauthorized", "Authentication required.");
-  const claims = await verifyAccessToken(cookie.value, config.sessionSigningKey, nowMs);
-  if (claims === null) return jsonError(401, "unauthorized", "Authentication required.");
-  c.set("auth", claims);
-  c.set("ownerId", claims.sub);
-  return null;
+  if (cookie.status === "ok") {
+    const claims = await verifyAccessToken(cookie.value, config.sessionSigningKey, nowMs);
+    if (claims !== null) {
+      c.set("auth", claims);
+      c.set("ownerId", claims.sub);
+      return null;
+    }
+  }
+  if (verifySession !== undefined) {
+    const session = await verifySession(c.req.raw.headers);
+    if (session !== null) {
+      const nowSec = Math.floor(nowMs / 1_000);
+      c.set("auth", { ...session, iatSec: nowSec, expSec: nowSec + config.accessTtlSec });
+      c.set("ownerId", session.sub);
+      return null;
+    }
+  }
+  return jsonError(401, "unauthorized", "Authentication required.");
 }
 
 async function handlePublicRecipe(

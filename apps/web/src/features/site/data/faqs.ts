@@ -7,12 +7,12 @@ export const HOME_FAQS: readonly Faq[] = [
   {
     question: "Is Muejam available today?",
     answer:
-      "Not yet. We are finishing the first release and opening early access in small batches. Join the list or request a Founding seat and we will email you when your batch opens.",
+      "Yes. Create an account, verify your email, and open Studio in a current desktop version of Chrome or Edge. The editor runs in your browser on your own machine.",
   },
   {
     question: "What does the Free plan include?",
     answer:
-      "At launch: the full editing timeline, transcript cutting for up to 30 minutes a month, five AI Co-Director passes, and clean 1080p exports with no watermark.",
+      "The full editing timeline, transcript rough-cut tools, one-click Recipes and Brand Kits, and all four frame shapes. Your project files stay on your computer.",
   },
   {
     question: "Where do my files live?",
@@ -20,29 +20,24 @@ export const HOME_FAQS: readonly Faq[] = [
       "On your computer. Muejam edits in your browser, and your raw footage is not uploaded to us for editing. Syncing, AI requests and sharing happen only when you ask for them.",
   },
   {
-    question: "Does the AI edit my timeline on its own?",
+    question: "Can I undo a change?",
     answer:
-      "No. The AI Co-Director proposes changes as a visual diff, with any credit cost shown first. You apply, adjust or discard the edit — and you can undo in one click.",
-  },
-  {
-    question: "What is the Founding Creator Pass?",
-    answer:
-      "$99 for your first year of Creator, normally $180, plus a done-with-you rough cut for one video. We open 25 seats per batch. No card is charged today.",
+      "Yes. Every timeline edit is recorded by the local editing kernel, so undo and redo restore the exact previous state, including cuts, trims and source ranges.",
   },
   {
     question: "What do AI credits pay for?",
     answer:
-      "Optional cloud AI such as Co-Director passes, generated voice and stock B-roll. Cutting, captions, local transcription and local exports use zero credits.",
+      "Optional cloud AI steps such as generated voice and stock B-roll. Cutting, captions and local transcript tools use zero credits.",
   },
   {
     question: "Which browser works best?",
     answer:
-      "A current desktop version of Chrome or Edge is recommended at launch for the full local editing and export experience. Safari and Firefox work for browsing this site and joining early access.",
+      "A current desktop version of Chrome or Edge is required for the isolated Studio workspace. You can browse the site and manage your account from other modern browsers.",
   },
   {
-    question: "Is there a plan for teams?",
+    question: "How is billing handled?",
     answer:
-      "Yes. A founder-led Agency Pilot is $299 today. The three-seat Studio workspace, shared Brand Kits and timestamped client review links arrive with the full Studio plan.",
+      "Paid plans are billed in Egyptian pounds through Paymob using a card or mobile wallet. You can review your plan, credits and full ledger under Billing at any time.",
   },
 ];
 
@@ -50,12 +45,7 @@ export const PRICING_FAQS: readonly Faq[] = [
   {
     question: "Are these prices final?",
     answer:
-      "They are the planned prices for the first public release. We will confirm them in writing before any card is charged, and Founding Creator Pass members lock in $99 for their first year.",
-  },
-  {
-    question: "When will I be charged?",
-    answer:
-      "Not today. Requesting a Founding seat or joining the early-access list is free. When your batch opens, we will email you a secure link to confirm your seat and payment.",
+      "Yes. The prices shown are the current prices charged in Egyptian pounds through Paymob. Annual plans are billed once per year and save two months compared with monthly billing.",
   },
   {
     question: "Do unused AI credits roll over?",
@@ -68,26 +58,8 @@ export const PRICING_FAQS: readonly Faq[] = [
       "Your projects and local files stay on your computer. Cloud-synced files remain available for a short grace window so you can download anything you want to keep.",
   },
   {
-    question: "How does the Agency Pilot differ from Studio at launch?",
+    question: "Which payment methods are supported?",
     answer:
-      "The $299 pilot is a founder-led service with a real rough-cut sprint, 1,800 AI credits, 1 TB sync and custom client Recipes. At full launch, Studio becomes a $79/month three-seat workspace with shared spaces and client review links.",
-  },
-];
-
-export const AGENCY_FAQS: readonly Faq[] = [
-  {
-    question: "Do you sign NDAs?",
-    answer:
-      "Yes. The pilot is built around editing on your machine, so raw client footage does not need to leave your computer for the rough cut. We will agree on working terms before you share anything.",
-  },
-  {
-    question: "What do I get for $299?",
-    answer:
-      "A founder-led rough-cut sprint on one real client project, a custom client Recipe and Brand Kit set up with you, 1,800 AI credits and 1 TB private sync for the pilot period.",
-  },
-  {
-    question: "When do team seats and client review links arrive?",
-    answer:
-      "They are planned for the full Studio release at month six. Pilot agencies get first access and help shape how shared workspaces and review links work.",
+      "Paymob checkout supports Egyptian cards and mobile wallets. All payments are verified by the Muejam billing service before credits are added.",
   },
 ];

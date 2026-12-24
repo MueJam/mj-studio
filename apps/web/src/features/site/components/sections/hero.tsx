@@ -14,29 +14,29 @@ export function Hero() {
             </span>
           </h1>
           <p className="hero__lede">
-            Muejam treats video like language — clear, structured, fast. Cut the pauses, caption
+            Muejam treats video like language - clear, structured, fast. Cut the pauses, caption
             every beat, reuse your look in one click, and keep your footage private on your own
             computer.
           </p>
           <div className="hero__actions">
-            <a className="btn btn--primary btn--lg" href="/early-access">
-              Get early access
+            <a className="btn btn--primary btn--lg" href="/sign-up">
+              Start editing
               <Icon name="arrow-right" size={19} />
             </a>
-            <a className="btn btn--secondary btn--lg" href="#demo">
-              Try a 30-second cut
-              <Icon name="arrow-down" size={19} />
+            <a className="btn btn--secondary btn--lg" href="/studio">
+              Open Studio
+              <Icon name="arrow-right" size={19} />
             </a>
           </div>
-          <ul className="hero__trust" aria-label="Early access notes">
-            <li>Founding Creator Pass · $99</li>
-            <li>No card needed today</li>
-            <li>Free plan at launch, zero watermark</li>
+          <ul className="hero__trust" aria-label="Product notes">
+            <li>Runs locally in Chrome or Edge</li>
+            <li>Your footage stays on your computer</li>
+            <li>Free plan available</li>
           </ul>
         </div>
 
         <div className="hero__visual">
-          <span className="stamp hero__stamp">Early access · Open</span>
+          <span className="stamp hero__stamp">Browser video studio</span>
 
           <div className="hero__arch">
             <div className="hero__arch-frame">
@@ -61,11 +61,11 @@ export function Hero() {
           <div
             className="hero__cutcard on-dark"
             role="img"
-            aria-label="Illustration of a proposed AI edit: remove four seconds of dead air and add three caption beats, ready for you to apply or discard."
+            aria-label="Illustration of a timeline edit: remove dead air, tighten the rough cut and keep every take editable."
           >
             <div className="hero__cutcard-inner" aria-hidden="true">
               <div className="hero__cutcard-top">
-                <span className="hero__cutcard-label">Proposed edit</span>
+                <span className="hero__cutcard-label">Rough cut</span>
                 <span className="hero__cutcard-time">0:13.5 → 0:09.5</span>
               </div>
               <div className="hero__cutcard-row hero__cutcard-row--remove">
@@ -94,7 +94,7 @@ export function Hero() {
 
       <div className="container hero__cue">
         <a className="hero__cue-link" href="#why">
-          <span>Scroll for the 30-second version</span>
+          <span>See what is inside</span>
           <span className="hero__cue-line" aria-hidden="true" />
         </a>
       </div>

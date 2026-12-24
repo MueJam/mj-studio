@@ -33,9 +33,9 @@ export default function AuthPreviewCopy({
       </ul>
 
       <p className="auth__switch">
-        <span>{copy.waitlistLead}</span>
-        <a className="arrow-link arrow-link--iris" href={copy.waitlistHref}>
-          <span>{copy.waitlistCta}</span>
+        <span>Just browsing?</span>
+        <a className="arrow-link arrow-link--iris" href="/">
+          <span>Back to Muejam Studio</span>
           <Icon name="arrow-right" size={16} />
         </a>
       </p>

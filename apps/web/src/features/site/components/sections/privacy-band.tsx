@@ -1,5 +1,3 @@
-// Generated from MJw Astro source (components/sections/PrivacyBand.astro).
-
 import { ArtPlate, Icon } from "@muejam/ui";
 import { ART } from "../../data/art";
 
@@ -45,13 +43,13 @@ export default function PrivacyBand() {
           </ul>
 
           <div className="privacy__actions">
-            <a className="btn btn--primary" href="/early-access">
-              Get early access
+            <a className="btn btn--primary" href="/sign-up">
+              Create your account
               <Icon name="arrow-right" size={18} />
             </a>
-            <a className="arrow-link privacy__link" href="/#demo">
-              <span>See how it works</span>
-              <Icon name="arrow-down" size={18} />
+            <a className="arrow-link privacy__link" href="/recipes">
+              <span>Browse editing recipes</span>
+              <Icon name="arrow-right" size={18} />
             </a>
           </div>
         </div>

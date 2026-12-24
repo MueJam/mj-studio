@@ -13,6 +13,8 @@ import type { EdgeEnv } from "./types";
 export interface EdgeSecurityDeps {
   readonly config: EdgeSecurityConfig;
   readonly extraPublicRoutes?: readonly PublicRouteRule[];
+  readonly publicPrefixes?: readonly string[];
+  readonly verifySession?: (headers: Headers) => Promise<{ sub: string; sid: string } | null>;
   readonly rateLimiter?: IRateLimiter;
   readonly nowFn?: () => number;
   readonly nonceGenerator?: () => string;
@@ -46,6 +48,8 @@ function buildSecurityMiddleware(deps: EdgeSecurityDeps): readonly MiddlewareHan
     createDefaultDenyAuth({
       config: deps.config,
       ...(deps.extraPublicRoutes !== undefined ? { publicRoutes: deps.extraPublicRoutes } : {}),
+      ...(deps.publicPrefixes !== undefined ? { publicPrefixes: deps.publicPrefixes } : {}),
+      ...(deps.verifySession !== undefined ? { verifySession: deps.verifySession } : {}),
       ...(deps.rateLimiter !== undefined ? { rateLimiter: deps.rateLimiter } : {}),
       ...(deps.nowFn !== undefined ? { nowFn: deps.nowFn } : {}),
       ...(deps.publicRecipeRateLimit !== undefined

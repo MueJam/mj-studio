@@ -1,20 +1,18 @@
-// Generated from MJw Astro source (components/sections/FounderNote.astro).
-
 import { ArtPlate } from "@muejam/ui";
 import { ART, ART_ALTS } from "../../data/art";
 
 const log = [
   {
-    label: "Live now",
-    body: "The CutRoom demo and the Studio preview run in your browser on three sample clips. Nothing uploads.",
+    label: "Editing",
+    body: "A local timeline with trimming, splits, ripple edits, bookmarks, undo and a visual diff review drawer.",
   },
   {
-    label: "In progress",
-    body: "Core editing tools, local export and accounts. The waitlist is still a preview form — nothing is sent yet.",
+    label: "Look & feel",
+    body: "Transcript rough cuts, reusable Recipes and Brand Kits apply to the same project without uploading your footage.",
   },
   {
-    label: "Next",
-    body: "Invitations go out in small batches, in order. Founding seats are confirmed by email before any payment.",
+    label: "Your account",
+    body: "Email-verified accounts, project storage, billing and credits work together across every device you sign in from.",
   },
 ];
 
@@ -29,10 +27,10 @@ export default function FounderNote() {
 
           <blockquote className="founder__quote">
             <p>
-              “Editing shouldn't feel like wrestling software for three hours just to publish a
-              five-minute video. Muejam treats video like language — clear, structured, and fast —
+              "Editing shouldn't feel like wrestling software for three hours just to publish a
+              five-minute video. Muejam treats video like language - clear, structured, and fast -
               so creators cut the dead air, keep their footage private on their own machine, and
-              ship work that looks intentional.”
+              ship work that looks intentional."
             </p>
           </blockquote>
           <p className="founder__sig">Founder, Muejam Studio</p>
@@ -42,7 +40,7 @@ export default function FounderNote() {
             <span className="founder__arabic" lang="ar" dir="rtl">
               معجم
             </span>
-            (<em>muʿjam</em>) — a lexicon, a dictionary: a place where a language is gathered,
+            (<em>mu'jam</em>) - a lexicon, a dictionary: a place where a language is gathered,
             ordered and kept close at hand.
           </p>
         </div>
@@ -60,9 +58,9 @@ export default function FounderNote() {
           </div>
 
           <aside className="founder__log on-dark" aria-labelledby="build-log-title">
-            <span className="stamp founder__log-stamp">Build log · December 2026</span>
+            <span className="stamp founder__log-stamp">Inside Muejam</span>
             <h3 id="build-log-title" className="founder__log-title">
-              Where things stand.
+              Built for careful work.
             </h3>
             <dl className="founder__log-list">
               {log.map((item) => (
@@ -73,7 +71,7 @@ export default function FounderNote() {
               ))}
             </dl>
             <p className="founder__log-foot">
-              No countdowns, no invented launch dates. This log changes as each piece ships.
+              Every edit stays reversible, every project file is yours to export.
             </p>
           </aside>
         </div>

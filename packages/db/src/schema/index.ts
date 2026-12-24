@@ -1,3 +1,4 @@
+import { authAccounts, authSessions, authUsers, authVerifications } from "./auth";
 import { aiJobs, creditLedger, subscriptions, userWallets } from "./billing";
 import { brandKits, recipes } from "./creative";
 import {
@@ -23,6 +24,10 @@ export const muejamSchema = {
   aiJobStatusEnum,
   users,
   sessions,
+  authUsers,
+  authSessions,
+  authAccounts,
+  authVerifications,
   workspaces,
   projects,
   projectTxLog,
@@ -35,6 +40,13 @@ export const muejamSchema = {
   aiJobs,
 } as const;
 
+export {
+  authAccounts,
+  authSessions,
+  authUsers,
+  authVerifications,
+  betterAuthSchema,
+} from "./auth";
 export { aiJobs, creditLedger, subscriptions, userWallets } from "./billing";
 export { createDb, type MuejamDatabase } from "./client";
 export { brandKits, recipes } from "./creative";

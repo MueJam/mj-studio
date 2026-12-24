@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Field, Notice, PageHeader, Select, TextInput } from "@muejam/ui";
+import { type FormEvent, useState } from "react";
 import { hardNavigate } from "../../routes/hard-navigation";
 
 const PRESETS = [
@@ -15,11 +16,11 @@ export function NewProjectPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
     setError(null);
     setSubmitting(true);
-    const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
+    const preset = PRESETS.find((item) => item.id === presetId) ?? PRESETS[0];
     try {
       const res = await fetch("/api/projects", {
         method: "POST",
@@ -33,62 +34,74 @@ export function NewProjectPage() {
           fpsDen: 1,
         }),
       });
-      if (!res.ok) throw new Error("Sign in and try again to create a cloud project.");
+      if (!res.ok) throw new Error("Could not create the project. Sign in and try again.");
       const data = (await res.json()) as { project: { id: string } };
       hardNavigate(`/studio?project=${encodeURIComponent(data.project.id)}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create project.");
+      setError(err instanceof Error ? err.message : "Could not create the project.");
       setSubmitting(false);
     }
   }
 
   return (
-    <section>
-      <div className="mjs-app__header">
-        <h1>New Project</h1>
-        <a href="/projects" className="btn btn--secondary">
-          Back to Projects
-        </a>
-      </div>
-      {error !== null ? (
-        <p className="mjs-app__error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <form className="mjs-app__form mjs-app__card" onSubmit={(e) => void handleSubmit(e)}>
-        <label className="mjs-app__field">
-          <span>Project Title</span>
-          <input
+    <>
+      <PageHeader
+        eyebrow="Projects"
+        title="New project"
+        description="Name the project and choose its frame shape and frame rate."
+        actions={
+          <a href="/projects" className="btn btn--secondary">
+            Back to Projects
+          </a>
+        }
+      />
+      {error !== null ? <Notice tone="error">{error}</Notice> : null}
+      <form className="mjs-app__form mjs-app__card" onSubmit={(event) => void handleSubmit(event)}>
+        <Field label="Project title" htmlFor="project-title">
+          <TextInput
+            id="project-title"
+            name="title"
             type="text"
             required
             maxLength={160}
+            autoComplete="off"
             value={title}
             placeholder="Episode 12 — Cairo Launch"
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(event) => setTitle(event.target.value)}
           />
-        </label>
-        <label className="mjs-app__field">
-          <span>Aspect Ratio</span>
-          <select value={presetId} onChange={(e) => setPresetId(e.target.value)}>
-            {PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
+        </Field>
+        <Field label="Aspect ratio" htmlFor="project-aspect">
+          <Select
+            id="project-aspect"
+            name="aspect"
+            value={presetId}
+            onChange={(event) => setPresetId(event.target.value)}
+          >
+            {PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
               </option>
             ))}
-          </select>
-        </label>
-        <label className="mjs-app__field">
-          <span>Frame Rate</span>
-          <select value={fpsNum} onChange={(e) => setFpsNum(Number(e.target.value))}>
+          </Select>
+        </Field>
+        <Field label="Frame rate" htmlFor="project-fps">
+          <Select
+            id="project-fps"
+            name="fps"
+            value={fpsNum}
+            onChange={(event) => setFpsNum(Number(event.target.value))}
+          >
             <option value={24}>24 fps</option>
             <option value={30}>30 fps</option>
             <option value={60}>60 fps</option>
-          </select>
-        </label>
-        <button type="submit" className="btn btn--primary" disabled={submitting}>
-          {submitting ? "Creating…" : "Create & Open Studio"}
-        </button>
+          </Select>
+        </Field>
+        <div className="mjs-app__row">
+          <button type="submit" className="btn btn--primary" disabled={submitting}>
+            {submitting ? "Creating…" : "Create & Open Studio"}
+          </button>
+        </div>
       </form>
-    </section>
+    </>
   );
 }

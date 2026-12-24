@@ -1,4 +1,6 @@
+import { Field, Notice, PageHeader, TextInput } from "@muejam/ui";
 import { useEffect, useState } from "react";
+import { checkoutFailureMessage, requestCheckout } from "./billing-checkout-client";
 import { BillingLedgerTable, type LedgerEntry } from "./billing-ledger-table";
 import { BillingPlanGrid } from "./billing-plan-grid";
 
@@ -14,6 +16,7 @@ export function BillingPage() {
   const [method, setMethod] = useState<"card" | "wallet">("card");
   const [walletPhone, setWalletPhone] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -21,94 +24,109 @@ export function BillingPage() {
       fetch("/api/usage", { credentials: "same-origin" }),
       fetch("/api/usage/history", { credentials: "same-origin" }),
     ])
-      .then(async ([uRes, hRes]) => {
+      .then(async ([usageRes, historyRes]) => {
         if (!active) return;
-        if (uRes.ok) setUsage((await uRes.json()) as UsageSummary);
-        if (hRes.ok) {
-          const d = (await hRes.json()) as { entries?: LedgerEntry[] };
-          setLedger(d.entries ?? []);
+        if (usageRes.ok) setUsage((await usageRes.json()) as UsageSummary);
+        if (historyRes.ok) {
+          const data = (await historyRes.json()) as { entries?: LedgerEntry[] };
+          setLedger(data.entries ?? []);
         }
       })
-      .catch(() => {});
+      .catch(() => undefined);
     return () => {
       active = false;
     };
   }, []);
 
-  async function startCheckout(productKey: string) {
+  async function startCheckout(productKey: string): Promise<void> {
     setMessage(null);
-    const body =
-      method === "wallet"
-        ? { productKey, paymentMethod: "wallet", walletPhone: walletPhone.trim() }
-        : { productKey, paymentMethod: "card" };
-    const res = await fetch("/api/payments/paymob", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-      redirect: "manual",
-    });
-    const loc = res.headers.get("location");
-    if (res.status === 303 && loc !== null) {
-      window.location.assign(loc);
+    if (method === "wallet" && walletPhone.trim().length === 0) {
+      setMessage("Enter the mobile wallet number before continuing.");
       return;
     }
-    setMessage(res.status === 401 ? "Please sign in first." : "Checkout could not be started.");
+    setBusyKey(productKey);
+    try {
+      const location = await requestCheckout(productKey, method, walletPhone);
+      if (location !== null) {
+        window.location.assign(location);
+        return;
+      }
+      setMessage(checkoutFailureMessage());
+    } catch {
+      setMessage("Could not reach the billing service. Try again.");
+    } finally {
+      setBusyKey(null);
+    }
   }
 
   return (
-    <section>
-      <div className="mjs-app__header">
-        <div>
-          <h1>Billing &amp; Credits</h1>
-          <p className="mjs-app__muted">Powered by Paymob (EGP cards &amp; mobile wallets).</p>
-        </div>
-        {usage !== null ? (
-          <div className="mjs-app__notice">
-            Plan: <strong>{usage.planTier}</strong> · Available:{" "}
-            <strong>{usage.availableCredits}</strong> credits · Reserved:{" "}
-            <strong>{usage.reservedCredits}</strong>
-          </div>
-        ) : null}
-      </div>
-      {message !== null ? (
-        <p className="mjs-app__error" role="alert">
-          {message}
-        </p>
-      ) : null}
-      <div className="mjs-app__card">
-        <div className="mjs-app__row">
-          <label>
+    <>
+      <PageHeader
+        eyebrow="Account"
+        title="Billing & credits"
+        description="Choose a plan, review your credit balance and see every ledger entry. Payments are processed in EGP by Paymob."
+        actions={
+          usage !== null ? (
+            <div className="mjs-app__card">
+              <p className="mjs-app__muted">Current plan</p>
+              <p>
+                <strong>{usage.planTier}</strong>
+              </p>
+              <p className="mjs-app__muted">
+                {usage.availableCredits} available · {usage.reservedCredits} reserved
+              </p>
+            </div>
+          ) : undefined
+        }
+      />
+      {message !== null ? <Notice tone="error">{message}</Notice> : null}
+      <section className="mjs-app__card" aria-labelledby="payment-method-title">
+        <h2 id="payment-method-title">Payment method</h2>
+        <div className="mjs-app__row" role="radiogroup" aria-label="Payment method">
+          <label className="mjs-app__row">
             <input
               type="radio"
               name="paymob-method"
               checked={method === "card"}
               onChange={() => setMethod("card")}
-            />{" "}
-            Card
+            />
+            <span>Card</span>
           </label>
-          <label>
+          <label className="mjs-app__row">
             <input
               type="radio"
               name="paymob-method"
               checked={method === "wallet"}
               onChange={() => setMethod("wallet")}
-            />{" "}
-            Mobile Wallet
+            />
+            <span>Mobile wallet</span>
           </label>
-          {method === "wallet" ? (
-            <input
+        </div>
+        {method === "wallet" ? (
+          <Field label="Mobile wallet number" htmlFor="wallet-phone">
+            <TextInput
+              id="wallet-phone"
+              name="walletPhone"
               type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               placeholder="01012345678"
               value={walletPhone}
-              onChange={(e) => setWalletPhone(e.target.value)}
+              onChange={(event) => setWalletPhone(event.target.value)}
             />
-          ) : null}
-        </div>
-      </div>
+          </Field>
+        ) : null}
+        {busyKey !== null ? (
+          <p className="mjs-app__muted" role="status">
+            Opening secure Paymob checkout…
+          </p>
+        ) : null}
+      </section>
       <BillingPlanGrid onCheckout={(key) => void startCheckout(key)} />
-      <h2>Credit Ledger</h2>
-      <BillingLedgerTable ledger={ledger} />
-    </section>
+      <section className="mjs-app__card" aria-labelledby="ledger-title">
+        <h2 id="ledger-title">Credit ledger</h2>
+        <BillingLedgerTable ledger={ledger} />
+      </section>
+    </>
   );
 }

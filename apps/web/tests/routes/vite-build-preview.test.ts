@@ -147,11 +147,8 @@ describe("Vite dual-HTML build and preview headers", () => {
     for (const path of [
       "/recipes",
       "/pricing",
-      "/for-agencies",
-      "/early-access",
       "/privacy",
       "/terms",
-      "/design-system",
       "/sign-in",
       "/sign-up",
       "/forgot-password",

@@ -2,7 +2,7 @@ export const proofRows = [
   {
     id: "cut",
     title: "Cut the dead air. Keep the good stuff.",
-    body: "Edit from the words, not the waveform. Muejam finds the pauses, tightens the rough cut, and lets you cut whole sentences in a click — then shows exactly what changed before you apply it.",
+    body: "Edit from the words, not the waveform. Muejam finds pauses in the transcript, tightens the rough cut, and lets you cut whole sentences in a click - while keeping every take editable.",
     points: [
       "Transcript rough-cut and silence removal",
       "Every take stays editable",
@@ -11,8 +11,8 @@ export const proofRows = [
   },
   {
     id: "direct",
-    title: "AI that shows its work.",
-    body: "Ask for a tighter hook, a shorter intro, or clean captions. Muejam proposes the edit as a visual diff — cuts in clay, additions in sage — with any credit cost up front. You press Apply. Or Discard.",
+    title: "Every change shows its work.",
+    body: "Timeline suggestions arrive as a visual diff - cuts and additions are distinct, with any credit cost shown up front. Nothing lands on your timeline until you approve it, and one undo restores the exact previous state.",
     points: [
       "Nothing changes until you approve",
       "Undo in one click",
@@ -22,21 +22,21 @@ export const proofRows = [
   {
     id: "style",
     title: "Your look, applied in one click.",
-    body: "Save your caption style, pacing, ducking and brand colors as a Recipe. Apply it to every video your channel makes — or send one link so a collaborator's timeline looks exactly like yours.",
+    body: "Save your caption style, pacing, audio levels and brand colours as a Recipe. Apply it to every video your channel makes, or keep separate Brand Kits for each client.",
     points: [
       "Reusable Editing Recipes",
-      "Brand Kits for fonts, colors and logos",
-      "Share a recipe with one link",
+      "Brand Kits for fonts, colours and logos",
+      "Stored with your account",
     ],
   },
   {
     id: "publish",
     title: "One edit. Every screen.",
-    body: "Switch between 16:9, 9:16 and 1:1 without rebuilding the cut. Captions stay inside the safe zone, and you export clean 1080p or 4K — with no watermark on the Free plan.",
+    body: "Switch between 16:9, 9:16, 1:1 and 4:5 without rebuilding the cut. Captions stay inside the safe zone, and the same timeline adapts to YouTube, Shorts, Reels and square feeds.",
     points: [
-      "YouTube, Shorts, Reels and square",
-      "Clean exports, zero watermark",
-      "Local 1080p and 4K export on Creator",
+      "YouTube, Shorts, Reels, TikTok and square",
+      "Captions checked inside the safe zone",
+      "Project files export as editable JSON",
     ],
   },
 ];

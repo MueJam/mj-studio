@@ -1,0 +1,239 @@
+/* Shared component primitives shared by site, auth and workspace surfaces. */
+
+.app-shell,
+.mj-app,
+.mj-page-head,
+.mj-card,
+.mj-field,
+.mj-notice,
+.mj-empty,
+.mj-auth {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  min-block-size: var(--header-h);
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+}
+
+.site-header__signin {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.site-header__signin:hover {
+  color: var(--iris);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.mj-card {
+  display: grid;
+  gap: 0.85rem;
+  padding: clamp(1.15rem, 2.4vw, 1.65rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--paper-raised);
+  box-shadow: 0 1px 2px rgb(27 23 20 / 0.04);
+}
+
+.mj-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mj-card__title {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.mj-card__description {
+  margin-block-start: 0.25rem;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.mj-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding-block-end: 1.25rem;
+  border-block-end: 1px solid var(--color-line);
+}
+
+.mj-page-head__copy {
+  display: grid;
+  gap: 0.45rem;
+  max-inline-size: 62ch;
+}
+
+.mj-page-head__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.mj-page-head__title {
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  color: var(--ink);
+}
+
+.mj-page-head__description {
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.mj-page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.mj-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.mj-field__label {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.mj-field__hint {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.mj-field__error {
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.mj-input {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.mj-input:hover {
+  border-color: var(--ink-muted);
+}
+
+.mj-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-color: var(--iris);
+}
+
+.mj-notice {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-line);
+  background: var(--cobalt-soft);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.mj-notice[data-tone="success"] {
+  background: #e2f2e9;
+  border-color: rgb(31 111 77 / 0.25);
+  color: #164b35;
+}
+
+.mj-notice[data-tone="error"] {
+  background: #fbe9e5;
+  border-color: rgb(180 35 24 / 0.25);
+  color: #8a1c14;
+}
+
+.mj-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: clamp(2rem, 5vw, 3.5rem) 1.25rem;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-raised);
+  text-align: center;
+}
+
+.mj-empty__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  background: var(--iris-soft);
+  color: var(--iris);
+}
+
+.mj-empty__title {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.mj-empty__body {
+  max-inline-size: 46ch;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.mj-spinner {
+  display: inline-grid;
+  place-items: center;
+}
+
+.mj-spinner__dial {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-line);
+  border-block-start-color: var(--iris);
+  animation: mj-spin 700ms linear infinite;
+}
+
+@keyframes mj-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mj-spinner__dial {
+    animation-duration: 2s;
+  }
+}

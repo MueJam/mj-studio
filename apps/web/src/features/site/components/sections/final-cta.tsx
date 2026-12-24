@@ -1,5 +1,3 @@
-// Generated from MJw Astro source (components/sections/FinalCta.astro).
-
 import { ArtPlate, Icon } from "@muejam/ui";
 import { ART, ART_ALTS } from "../../data/art";
 
@@ -17,17 +15,17 @@ export default function FinalCta() {
             <em>Go make the video.</em>
           </h2>
           <div className="final-cta__actions">
-            <a className="btn btn--lg final-cta__btn" href="/early-access">
-              Get early access
+            <a className="btn btn--lg final-cta__btn" href="/sign-up">
+              Create your account
               <Icon name="arrow-right" size={19} />
             </a>
-            <a className="final-cta__link" href="/#demo">
-              <span>Try the 30-second cut</span>
-              <Icon name="arrow-down" size={18} />
+            <a className="final-cta__link" href="/studio">
+              <span>Open Studio</span>
+              <Icon name="arrow-right" size={18} />
             </a>
           </div>
           <p className="final-cta__note">
-            No card needed today · 25 Founding seats per batch · Free plan at launch, zero watermark
+            Free plan available · Runs locally in Chrome or Edge · Your footage stays yours
           </p>
         </div>
 
@@ -44,7 +42,7 @@ export default function FinalCta() {
               sizes="(max-width: 880px) 76vw, 22rem"
             />
           </div>
-          <span className="stamp final-cta__stamp">Early access · Open</span>
+          <span className="stamp final-cta__stamp">Muejam Studio</span>
         </div>
       </div>
     </section>

@@ -58,6 +58,9 @@
 
 41. **Studio Redesign, Lazy Validation & Smooth Preview (Session 32):** Keep studio tokens/shell CSS under `packages/ui/src/styles/studio/*.css` (light Neo-Cairo default, dark graphite/ice optional) with one `lucide-react` icon set and all JSX feature components `<= 150` LOC / hooks `<= 60` LOC. Keep the zod project validator behind dynamic `import("./project-schema")` from `project-migrations.ts` and import only `project-schema-constants.ts` eagerly so the `/studio` entry stays `< 300 kB` (no eager `mediabunny` or `zod`). Paused/scrub frames use lazy WebCodecs `scrub-frame-cache.ts`; timeline filmstrips use lazy `CanvasSink.canvasesAtTimestamps` in `filmstrip-frames.ts`; coalesce continuous timeline wheel/zoom/scroll with rAF and never rebuild `apps/web` while Chromium tests run.
 
+
+42. **Better Auth & Unified Workspace UI (Session 35):** Keep Better Auth as the sole browser/server auth system: `auth_*` tables are isolated from legacy `sessions`, UUID IDs sync to application `users` rows in `databaseHooks.user.create.after`, and `createMuejamEdgeApp` accepts a `betterAuth` bridge that mounts `/api/auth/*` as a validated public prefix and resolves protected API requests via `auth.api.getSession` fallback after legacy access cookies. Never add waitlist/early-access/CutRoom demo or "Soon"/preview placeholder surfaces; rendered site copy is guarded by tests. All app/auth pages share Neo-Cairo tokens + `AppShell` and `lucide-react` icons only; Better Auth password minimum is 10.
+
 ## Pruning Protocol
 - When adding a new durable fact, delete or consolidate any obsolete bullet so this file stays strictly under 200 lines.
 - Any architectural decision altering `SRS v1.2.2` must be recorded in `docs/adr/0009-*.md+` first.

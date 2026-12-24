@@ -64,7 +64,6 @@ export {
   Undo2,
   Upload,
   User,
-  Video,
   Volume2,
   VolumeX,
   X,

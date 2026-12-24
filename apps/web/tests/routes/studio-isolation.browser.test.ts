@@ -69,6 +69,30 @@ describe("real-browser crossOriginIsolated proof on dual HTML documents", () => 
         }),
       }),
     );
+    await page.route("**/api/auth/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          user: {
+            id: "11111111-1111-4111-8111-111111111111",
+            name: "Creator",
+            email: "creator@example.com",
+            emailVerified: true,
+            createdAt: "2026-12-24T00:00:00.000Z",
+            updatedAt: "2026-12-24T00:00:00.000Z",
+          },
+          session: {
+            id: "22222222-2222-4222-8222-222222222222",
+            token: "test-session",
+            userId: "11111111-1111-4111-8111-111111111111",
+            expiresAt: "2027-01-24T00:00:00.000Z",
+            createdAt: "2026-12-24T00:00:00.000Z",
+            updatedAt: "2026-12-24T00:00:00.000Z",
+          },
+        }),
+      }),
+    );
 
     const studioResponse = await page.goto(`${server.origin}/studio/workspace`, {
       waitUntil: "load",

@@ -1,5 +1,3 @@
-// Generated from MJw Astro source (pages/405.astro).
-
 import { ArtPlate, Icon } from "@muejam/ui";
 import BaseLayout from "../components/layout/base-layout";
 import { ART, ART_ALTS } from "../data/art";
@@ -9,8 +7,8 @@ const heroArtSizes = "(max-width: 900px) 80vw, 26rem";
 export default function MethodNotAllowedPage() {
   return (
     <BaseLayout
-      title="Method not allowed — Muejam Studio"
-      description="This address only answers simple page visits. Head back to the studio or join the early-access list for Muejam Studio."
+      title="Method not allowed - Muejam Studio"
+      description="This address only answers simple page visits. Head back to the studio or sign in to your account."
       path="/405"
       noindex
     >
@@ -32,13 +30,13 @@ export default function MethodNotAllowedPage() {
                 Back to the studio
                 <Icon name="arrow-right" size={19} />
               </a>
-              <a className="btn btn--secondary btn--lg" href="/early-access">
-                Join early access
+              <a className="btn btn--secondary btn--lg" href="/sign-in">
+                Sign in
                 <Icon name="arrow-right" size={19} />
               </a>
             </div>
             <nav className="method__links" aria-label="Useful pages">
-              <a href="/#demo">Try the demo</a>
+              <a href="/studio">Open Studio</a>
               <a href="/recipes">Recipes</a>
               <a href="/pricing">Pricing</a>
             </nav>

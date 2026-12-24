@@ -1,82 +1,82 @@
 export type Billing = "monthly" | "annual";
 
 export interface Plan {
-  id: "free" | "creator" | "pro";
-  name: string;
-  tagline: string;
-  monthly: number;
-  annualMonthly: number;
-  annualTotal: number;
-  annualSavings: number;
-  featured: boolean;
-  cta: string;
-  planParam: "free" | "creator" | "pro";
-  features: readonly string[];
-  later?: string;
+  readonly id: "free" | "creator" | "pro" | "studio";
+  readonly name: string;
+  readonly tagline: string;
+  readonly monthlyEgp: number;
+  readonly annualEgp: number;
+  readonly featured: boolean;
+  readonly ctaHref: string;
+  readonly features: readonly string[];
 }
+
+const SIGN_UP = "/sign-up";
 
 export const PLANS: readonly Plan[] = [
   {
     id: "free",
     name: "Free",
     tagline: "For your first uploads and a clean start.",
-    monthly: 0,
-    annualMonthly: 0,
-    annualTotal: 0,
-    annualSavings: 0,
+    monthlyEgp: 0,
+    annualEgp: 0,
     featured: false,
-    cta: "Get early access",
-    planParam: "free",
+    ctaHref: SIGN_UP,
     features: [
-      "Full editing timeline",
-      "Clean 1080p exports, zero watermark",
-      "30 min / month of transcript cutting",
-      "5 AI Co-Director passes / month",
-      "Apply public one-click Recipes",
-      "Editing happens on your computer",
+      "Full editing timeline in the browser",
+      "Transcript rough-cut tools",
+      "One-click Recipes and Brand Kits",
+      "16:9, 9:16, 1:1 and 4:5 framing",
+      "Project files stay on your computer",
     ],
   },
   {
     id: "creator",
     name: "Creator",
     tagline: "For people who publish every week.",
-    monthly: 19,
-    annualMonthly: 15,
-    annualTotal: 180,
-    annualSavings: 48,
+    monthlyEgp: 499,
+    annualEgp: 4_990,
     featured: true,
-    cta: "Get early access",
-    planParam: "creator",
+    ctaHref: SIGN_UP,
     features: [
       "Everything in Free",
-      "Unlimited transcript cutting & silence removal",
-      "250 AI credits / month",
-      "4K local exports",
-      "3 Brand Kits & saved Recipes",
-      "50 GB private sync",
+      "250 AI credits every month",
+      "Private cloud project sync",
+      "Saved Recipes and Brand Kits",
+      "Priority email support",
     ],
   },
   {
     id: "pro",
     name: "Pro",
-    tagline: "For bigger libraries and heavier AI weeks.",
-    monthly: 39,
-    annualMonthly: 29,
-    annualTotal: 348,
-    annualSavings: 120,
+    tagline: "For bigger libraries and heavier weeks.",
+    monthlyEgp: 999,
+    annualEgp: 9_990,
     featured: false,
-    cta: "Get early access",
-    planParam: "pro",
+    ctaHref: SIGN_UP,
     features: [
       "Everything in Creator",
-      "750 AI credits / month",
-      "Priority AI Co-Director",
+      "750 AI credits every month",
+      "Larger private sync allowance",
       "Unlimited Brand Kits",
-      "250 GB private sync",
-      "First access to new tools as they ship",
+      "First access to new tools",
     ],
-    later:
-      "Later, included on Pro: Auto-Reframe, Highlight Clipper and 20 cloud 4K exports a month.",
+  },
+  {
+    id: "studio",
+    name: "Studio",
+    tagline: "For teams working on client videos together.",
+    monthlyEgp: 1_999,
+    annualEgp: 19_990,
+    featured: false,
+    ctaHref: SIGN_UP,
+    features: [
+      "Everything in Pro",
+      "1,800 AI credits every month",
+      "Shared Brand Kits and Recipes",
+      "Workspace billing",
+      "Priority support",
+    ],
   },
 ];
 
@@ -84,74 +84,10 @@ export const PLAN_BY_ID: Record<Plan["id"], Plan> = Object.fromEntries(
   PLANS.map((plan) => [plan.id, plan]),
 ) as Record<Plan["id"], Plan>;
 
-export const FOUNDING_PASS = {
-  name: "Founding Creator Pass",
-  price: 99,
-  normalPrice: 180,
-  seatsPerBatch: 25,
-  cta: "Request a Founding seat",
-  href: "/early-access?plan=founder",
-  points: [
-    "A full year of Creator — normally $180",
-    "A done-with-you rough cut for one of your videos",
-    "25 seats per batch, opened in order",
-    "No card charged today",
-  ],
-} as const;
-
-export const AGENCY_PILOT = {
-  name: "Agency Pilot",
-  price: 299,
-  cta: "Apply for an agency pilot",
-  href: "/early-access?plan=agency",
-  studioMonthly: 79,
-  studioAnnualMonthly: 59,
-  studioAnnualTotal: 708,
-  seats: 3,
-  extraSeatMonthly: 22,
-  credits: 1800,
-  sync: "1 TB",
-  now: [
-    "Founder-led pilot with one real client project",
-    "1,800 AI credits and 1 TB private sync",
-    "Custom client Recipes and Brand Kits",
-    "NDA-friendly, zero-retention working agreement",
-  ],
-  atFullLaunch: [
-    "Three-seat Studio workspace",
-    "Shared workspaces and Brand Kits",
-    "Timestamped client review links",
-    "Extra seats for $22 / month each",
-  ],
-} as const;
-
-export const CREDIT_RATES = [
-  {
-    action: "Local cut, silence removal, captions & local export",
-    cost: "0 credits",
-    note: "Runs on your computer.",
-  },
-  {
-    action: "One AI Co-Director edit pass",
-    cost: "2 credits",
-    note: "You see the diff and cost before applying.",
-  },
-  {
-    action: "One minute of AI voiceover + stock B-roll search",
-    cost: "10 credits",
-    note: "Optional cloud voice and stock.",
-  },
-  {
-    action: "One 5-second generated B-roll clip",
-    cost: "40 credits",
-    note: "Optional generative video.",
-  },
-] as const;
-
-export function formatUsd(amount: number): string {
-  return new Intl.NumberFormat("en-US", {
+export function formatEgp(amount: number): string {
+  return new Intl.NumberFormat("en-EG", {
     style: "currency",
-    currency: "USD",
+    currency: "EGP",
     maximumFractionDigits: 0,
   }).format(amount);
 }
@@ -165,48 +101,28 @@ export function getPlanPrice(
   billedNote: string;
   savingsNote: string;
 } {
-  if (plan.monthly === 0) {
+  if (plan.monthlyEgp === 0) {
     return {
-      display: formatUsd(0),
+      display: formatEgp(0),
       cadence: "forever",
-      billedNote: "No card needed to join the early-access list.",
+      billedNote: "Create an account and start editing.",
       savingsNote: "",
     };
   }
-
+  const annualMonthlyEgp = Math.round(plan.annualEgp / 12);
+  const annualSavings = plan.monthlyEgp * 12 - plan.annualEgp;
   if (billing === "annual") {
     return {
-      display: formatUsd(plan.annualMonthly),
+      display: formatEgp(annualMonthlyEgp),
       cadence: "/ month",
-      billedNote: `${formatUsd(plan.annualTotal)} billed yearly`,
-      savingsNote: `Save ${formatUsd(plan.annualSavings)} a year`,
+      billedNote: `${formatEgp(plan.annualEgp)} billed yearly`,
+      savingsNote: `Save ${formatEgp(annualSavings)} a year`,
     };
   }
-
   return {
-    display: formatUsd(plan.monthly),
+    display: formatEgp(plan.monthlyEgp),
     cadence: "/ month",
-    billedNote: "Billed monthly at launch",
-    savingsNote: `Or ${formatUsd(plan.annualMonthly)} / mo billed yearly`,
+    billedNote: "Billed monthly in EGP",
+    savingsNote: `Or ${formatEgp(annualMonthlyEgp)} / mo billed yearly`,
   };
-}
-
-export function getPlanInterest(planParam: string | null | undefined): {
-  intent: "founder" | "agency" | "updates";
-  interestLabel: string;
-} {
-  switch (planParam) {
-    case "founder":
-      return { intent: "founder", interestLabel: "Founding Creator Pass" };
-    case "agency":
-      return { intent: "agency", interestLabel: "Agency Pilot" };
-    case "creator":
-      return { intent: "updates", interestLabel: "Creator plan" };
-    case "pro":
-      return { intent: "updates", interestLabel: "Pro plan" };
-    case "free":
-      return { intent: "updates", interestLabel: "Free plan" };
-    default:
-      return { intent: "updates", interestLabel: "" };
-  }
 }

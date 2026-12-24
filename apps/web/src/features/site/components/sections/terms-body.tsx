@@ -1,87 +1,88 @@
 import { SITE } from "../../data/site";
-import TermsBodyPartTwo from "./terms-body-part-two";
 
 export default function TermsBody() {
   return (
     <>
       <div className="legal-note">
-        <strong>No paid service is being sold on this site.</strong>
-        Requesting a Founding Creator Pass or an Agency Pilot is an expression of interest. No
-        payment is collected here, and no seat is confirmed until we invite you and you accept the
-        final terms.
+        <strong>Using Muejam Studio</strong>
+        These terms apply to your account, the browser editor and any paid plan. Payments are
+        processed in Egyptian pounds through Paymob.
       </div>
 
       <h2>1. What these terms cover</h2>
       <p>
-        These terms apply when you browse <a href={SITE.url}>muejam.com</a>, use the interactive
-        CutRoom preview, or send an early-access request. By using the site, you agree to them. If
-        you do not agree, please do not use the site.
+        These terms apply when you browse <a href={SITE.url}>muejam.com</a>, create an account or
+        use Muejam Studio. By using the service, you agree to them. If you do not agree, please do
+        not use the service.
       </p>
 
-      <h2>2. The product is not live yet</h2>
-      <p>
-        Muejam Studio is in pre-launch. Pages may describe features that are planned, in development
-        or being tested. We try to label planned features clearly and avoid claiming that something
-        is available when it is not. The site may change, pause or go offline while we finish the
-        first release.
-      </p>
-
-      <h2>3. Early access and pass requests</h2>
+      <h2>2. Your account</h2>
       <ul>
+        <li>You must provide a valid email address and verify it before signing in.</li>
+        <li>You are responsible for keeping your password and session secure.</li>
+        <li>You must be old enough to enter a binding agreement in your jurisdiction.</li>
+        <li>You can sign out, change your password and request account deletion at any time.</li>
+      </ul>
+
+      <h2>3. The editor and your content</h2>
+      <p>
+        Muejam Studio is a browser-based video editor. You keep all rights to the footage, audio,
+        captions and project files you import or create. Local editing runs in your browser; cloud
+        sync, AI features and sharing happen only when you choose them.
+      </p>
+      <p>
+        You are responsible for having the rights to the media you edit and for any content you
+        publish from it. You may not use Muejam to process unlawful material or to infringe the
+        rights of others.
+      </p>
+
+      <h2>4. Plans, credits and billing</h2>
+      <ul>
+        <li>Prices are shown in Egyptian pounds (EGP) and charged through Paymob.</li>
+        <li>Paid plans renew automatically for the billing period you choose unless cancelled.</li>
         <li>
-          Joining the list is free and does not create an account or a contract for paid services.
+          AI credits are granted per billing period and are used only for optional cloud steps.
         </li>
+        <li>Payments are final except where required by applicable consumer law.</li>
         <li>
-          A Founding Creator Pass request records your interest in a $99 first year of Creator. It
-          does not charge you, reserve a seat permanently, or guarantee that a seat will be offered.
-        </li>
-        <li>
-          An Agency Pilot request starts a conversation about one client project. It does not create
-          a consulting agreement until we agree on scope and working terms in writing.
-        </li>
-        <li>
-          We may open batches in the order that makes sense for the product and the people on the
-          list. We will not invent a countdown or a fake deadline to pressure you.
+          You can cancel a plan at any time; access continues until the end of the paid period.
         </li>
       </ul>
 
-      <h2>4. Planned pricing</h2>
+      <h2>5. Acceptable use</h2>
       <p>
-        Prices shown on the pricing page are planned for the first public release. We will confirm
-        the final price, billing period, taxes and refund terms in writing before any card is
-        charged. If those terms differ from what is shown today, you can decline the invitation.
+        Do not attempt to disrupt the service, bypass authentication or rate limits, probe other
+        users' data or reverse engineer parts of the service in breach of the law. We may suspend
+        accounts that put other users or the service at risk.
       </p>
 
-      <h2>5. The CutRoom preview and sample footage</h2>
+      <h2>6. Availability and changes</h2>
       <p>
-        The CutRoom demo is a working preview, not the full editor. It runs in your browser with
-        three sample clips and does not upload your files. The sample clips, posters, artwork and
-        interface are owned by or licensed to Muejam Studio. They are provided so you can try the
-        demo, not so you can reuse them in your own videos, products or marketing.
-      </p>
-      <p>
-        The demo’s proposed edits, captions and framing are illustrations. Nothing in the demo is a
-        promise that the full product will behave identically at launch.
+        We work to keep the service available and accurate, but it is provided on an "as available"
+        basis. Features may change or be improved over time. We will give reasonable notice of
+        material changes that affect paid plans.
       </p>
 
-      <h2>6. Acceptable use</h2>
-      <p>You agree not to:</p>
-      <ul>
-        <li>Use the site in a way that breaks the law or infringes someone else’s rights.</li>
-        <li>
-          Attempt to disrupt, probe or overload the site, or bypass its security or rate limits.
-        </li>
-        <li>
-          Scrape or copy the site’s content, sample footage or design for a competing product.
-        </li>
-        <li>Submit someone else’s email address without their permission.</li>
-        <li>
-          Send confidential client footage or sensitive personal information through the
-          early-access form.
-        </li>
-      </ul>
+      <h2>7. Liability</h2>
+      <p>
+        To the extent permitted by law, Muejam is not liable for indirect or consequential losses,
+        including lost footage, lost profits or lost opportunities. Keep your own copies of
+        important footage and project files. Our total liability for any claim is limited to the
+        amount you paid us in the twelve months before the claim.
+      </p>
 
-      <TermsBodyPartTwo />
+      <h2>8. Termination</h2>
+      <p>
+        You may stop using the service at any time. We may suspend or close accounts that violate
+        these terms or create legal or security risk. Where practical, we will give you an
+        opportunity to export your project files first.
+      </p>
+
+      <h2>9. Contact</h2>
+      <p>
+        For questions about these terms or your account, use the account support options in your
+        workspace or write to the address published on this site.
+      </p>
     </>
   );
 }

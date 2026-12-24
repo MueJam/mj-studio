@@ -1,14 +1,11 @@
 import { type FormEvent, useRef, useState } from "react";
+import { authErrorMessage } from "../../../auth/auth-client";
 import { AUTH_ERRORS, type AuthField as AuthFieldName, type AuthMode } from "../../data/auth";
 import { firstInvalidAuthField, validateAuth } from "../../lib/auth";
-import {
-  requestPasswordReset,
-  signInWithCredentials,
-  signUpWithCredentials,
-} from "../../lib/auth-client";
+import { type AuthFormValues, submitAuthCredentials } from "../../lib/auth-submit";
 import AuthPreviewArt from "./auth-preview-art";
 import AuthPreviewCopy from "./auth-preview-copy";
-import AuthPreviewForm, { type AuthFormErrors, type AuthFormValues } from "./auth-preview-form";
+import AuthPreviewForm, { type AuthFormErrors } from "./auth-preview-form";
 
 export interface AuthPreviewProps {
   readonly mode: AuthMode;
@@ -26,14 +23,6 @@ function collectMessages(errors: AuthFormErrors): string[] {
     if (text && !messages.includes(text)) messages.push(text);
   }
   return messages;
-}
-
-async function submitCredentials(mode: AuthMode, values: AuthFormValues) {
-  if (mode === "forgot-password") return requestPasswordReset(values.email);
-  if (mode === "sign-up") {
-    return signUpWithCredentials({ email: values.email, password: values.password });
-  }
-  return signInWithCredentials({ email: values.email, password: values.password });
 }
 
 export function AuthPreview({ mode }: AuthPreviewProps) {
@@ -83,16 +72,19 @@ export function AuthPreview({ mode }: AuthPreviewProps) {
     setStatus("submitting");
     setErrors({});
     setFormMessage(null);
-    const outcome = await submitCredentials(mode, values);
-    if (!outcome.ok) {
+    try {
+      const outcome = await submitAuthCredentials(mode, values);
+      setValues(EMPTY_VALUES);
+      setStatus("success");
+      requestAnimationFrame(() => successRef.current?.focus());
+      if (outcome.redirectTo !== undefined) {
+        window.location.assign(outcome.redirectTo);
+      }
+    } catch (error) {
       setStatus("idle");
-      setFormMessage(outcome.message);
+      setFormMessage(authErrorMessage(error));
       requestAnimationFrame(() => alertRef.current?.focus());
-      return;
     }
-    setValues(EMPTY_VALUES);
-    setStatus("success");
-    requestAnimationFrame(() => successRef.current?.focus());
   };
 
   const reset = (): void => {

@@ -6,6 +6,20 @@ export {
   verifyAccessToken,
 } from "./access-token";
 export {
+  type AuthEmailMessage,
+  type AuthEmailSender,
+  type BetterAuthBridge,
+  type BetterAuthOptions,
+  type BetterAuthRuntimeOptions,
+  type BetterAuthSession,
+  createBetterAuthBridge,
+  createBetterAuthRuntime,
+  createEnvEmailSender,
+  createMuejamAuth,
+  type MuejamAuth,
+  type NewAuthUser,
+} from "./better-auth";
+export {
   buildAppOriginUrl,
   buildOAuthCallbackUrl,
   DEFAULT_REFRESH_TTL_MS,

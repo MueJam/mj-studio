@@ -30,6 +30,17 @@ describe("dual-HTML route policy and CSP headers", () => {
     expect(resolveHtmlDocument("/")).toEqual({ document: "app", filename: "index.html" });
     expect(resolveHtmlDocument("/recipes")).toEqual({ document: "app", filename: "recipes.html" });
     expect(resolveHtmlDocument("/sign-in")).toEqual({ document: "app", filename: "sign-in.html" });
+    expect(resolveHtmlDocument("/auth/reset-password")).toEqual({
+      document: "app",
+      filename: "app.html",
+    });
+    expect(resolveHtmlDocument("/auth/verify-email")).toEqual({
+      document: "app",
+      filename: "app.html",
+    });
+    expect(resolveHtmlDocument("/for-agencies")).toBeNull();
+    expect(resolveHtmlDocument("/early-access")).toBeNull();
+    expect(resolveHtmlDocument("/design-system")).toBeNull();
     expect(resolveHtmlDocument("/404")).toEqual({ document: "app", filename: "404.html" });
     expect(resolveHtmlDocument("/r/founder-explainer")).toEqual({
       document: "app",

@@ -1,4 +1,5 @@
 import type { Hono } from "hono";
+import type { BetterAuthBridge } from "./auth/better-auth";
 import type { EdgeSecurityConfig } from "./auth/config";
 import { AUTH_PUBLIC_ROUTES, type AuthHandlersOptions, createAuthHandlers } from "./auth/handlers";
 import type { PublicRouteRule } from "./middleware/public-routes";
@@ -40,6 +41,7 @@ import { type IUsageReader, registerUsageRoutes } from "./routes/usage";
 export interface MuejamEdgeAppDeps {
   readonly securityConfig: EdgeSecurityConfig;
   readonly nowFn?: () => number;
+  readonly betterAuth?: BetterAuthBridge;
   readonly auth?: AuthHandlersOptions;
   readonly authExtras?: AuthExtrasDeps;
   readonly profile?: ProfileHandlerDeps;
@@ -66,7 +68,10 @@ function collectPublicRoutes(deps: MuejamEdgeAppDeps): PublicRouteRule[] {
 }
 
 function registerAuthGroup(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
-  if (deps.auth !== undefined) {
+  const betterAuth = deps.betterAuth;
+  if (betterAuth !== undefined) {
+    app.all("/api/auth/*", (c) => betterAuth.handler(c.req.raw));
+  } else if (deps.auth !== undefined) {
     const h = createAuthHandlers(deps.auth);
     app.post("/api/auth/refresh", h.refresh);
     app.post("/api/auth/logout", h.logout);
@@ -100,6 +105,12 @@ export function createMuejamEdgeApp(deps: MuejamEdgeAppDeps): Hono<EdgeEnv> {
   const app = createEdgeSecurityApp({
     config: deps.securityConfig,
     extraPublicRoutes: collectPublicRoutes(deps),
+    ...(deps.betterAuth !== undefined
+      ? {
+          publicPrefixes: ["/api/auth/"],
+          verifySession: deps.betterAuth.resolveSession,
+        }
+      : {}),
     ...(deps.nowFn !== undefined ? { nowFn: deps.nowFn } : {}),
   });
   registerHealthRoutes(app, deps.health);

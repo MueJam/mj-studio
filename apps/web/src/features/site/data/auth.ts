@@ -34,7 +34,7 @@ export const AUTH_ART: Record<AuthMode, { key: AuthArtKey; index: string; captio
 
 export const AUTH_BADGE = "Muejam account";
 export const AUTH_ERROR_SUMMARY = "Please check the form.";
-export const AUTH_MIN_PASSWORD_LENGTH = 8;
+export const AUTH_MIN_PASSWORD_LENGTH = 10;
 
 export const AUTH_PREVIEW_NOTE =
   "Your credentials are sent only to the Muejam account service over HTTPS. Sessions use secure httpOnly cookies and are never stored in this browser.";
@@ -50,7 +50,7 @@ export const AUTH_ERRORS: Record<AuthErrorCode, string> = {
   email_invalid: "That email address does not look complete. Try something like you@example.com.",
   email_too_long: "That email address is too long. Please use one under 254 characters.",
   password_required: "Enter your password.",
-  password_too_short: "Use at least 8 characters for your password.",
+  password_too_short: "Use at least 10 characters for your password.",
   confirm_required: "Re-enter your password to confirm it.",
   confirm_mismatch: "Those passwords do not match yet. Try typing them again.",
 };
@@ -75,9 +75,6 @@ export interface AuthModeCopy {
   formKicker: string;
   fields: AuthFieldConfig[];
   submit: string;
-  waitlistLead: string;
-  waitlistCta: string;
-  waitlistHref: string;
   linksLabel: string;
   switchLinks: { label: string; href: string }[];
   success: {
@@ -99,12 +96,11 @@ const EMAIL_FIELD: AuthFieldConfig = {
 export const AUTH_COPY: Record<AuthMode, AuthModeCopy> = {
   "sign-in": {
     mode: "sign-in",
-    documentTitle: "Sign in — Muejam Studio",
-    metaDescription:
-      "Sign in to your Muejam Studio account with your email and password. Sessions use secure httpOnly cookies.",
+    documentTitle: "Sign in - Muejam Studio",
+    metaDescription: "Sign in to your Muejam Studio account. Sessions use secure httpOnly cookies.",
     title: "Pick up where you",
     accent: "left off.",
-    lede: "Sign in with the email and password for your Muejam Studio account. Your session is kept in secure httpOnly cookies and your password is never stored in this browser.",
+    lede: "Sign in with your Muejam Studio email and password. Your session is kept in a secure httpOnly cookie and your password is never stored in this browser.",
     formKicker: "Sign in",
     fields: [
       EMAIL_FIELD,
@@ -117,9 +113,6 @@ export const AUTH_COPY: Record<AuthMode, AuthModeCopy> = {
       },
     ],
     submit: "Sign in",
-    waitlistLead: "Not ready for an account yet?",
-    waitlistCta: "Join the early-access list instead",
-    waitlistHref: "/early-access?plan=updates&from=sign-in",
     linksLabel: "Account help",
     switchLinks: [
       { label: "New here? Create an account", href: "/sign-up" },
@@ -127,18 +120,17 @@ export const AUTH_COPY: Record<AuthMode, AuthModeCopy> = {
     ],
     success: {
       title: "You are signed in.",
-      body: "Your session is active in a secure httpOnly cookie. Continue to the studio to pick up your projects.",
+      body: "Opening your studio workspace now.",
       reset: "Back to the form",
     },
   },
   "sign-up": {
     mode: "sign-up",
-    documentTitle: "Create account — Muejam Studio",
-    metaDescription:
-      "Create your Muejam Studio account with your email and password. Sessions use secure httpOnly cookies.",
+    documentTitle: "Create account - Muejam Studio",
+    metaDescription: "Create your Muejam Studio account with your email and a secure password.",
     title: "Your cutting room",
     accent: "starts here.",
-    lede: "Create your Muejam Studio account with your email and a password of at least 8 characters. Your session uses secure httpOnly cookies and your password is never stored in this browser.",
+    lede: "Create your Muejam Studio account with your email and a password of at least 10 characters. We send one verification link before your first sign-in.",
     formKicker: "Create account",
     fields: [
       EMAIL_FIELD,
@@ -146,9 +138,9 @@ export const AUTH_COPY: Record<AuthMode, AuthModeCopy> = {
         name: "password",
         type: "password",
         label: "Password",
-        placeholder: "At least 8 characters",
+        placeholder: "At least 10 characters",
         autocomplete: "new-password",
-        hint: "Use at least 8 characters.",
+        hint: "Use at least 10 characters.",
       },
       {
         name: "confirm",
@@ -159,23 +151,20 @@ export const AUTH_COPY: Record<AuthMode, AuthModeCopy> = {
       },
     ],
     submit: "Create account",
-    waitlistLead: "Want a seat when the doors open?",
-    waitlistCta: "Join the early-access list",
-    waitlistHref: "/early-access?plan=updates&from=sign-up",
     linksLabel: "Account help",
     switchLinks: [
       { label: "Already have an account? Sign in", href: "/sign-in" },
       { label: "Forgot password?", href: "/forgot-password" },
     ],
     success: {
-      title: "Account created.",
-      body: "Your session is active in a secure httpOnly cookie. Continue to the studio to start your first project.",
-      reset: "Start over",
+      title: "Check your inbox.",
+      body: "We sent a verification link to your email. Open it to activate your account, then sign in.",
+      reset: "Use a different email",
     },
   },
   "forgot-password": {
     mode: "forgot-password",
-    documentTitle: "Reset password — Muejam Studio",
+    documentTitle: "Reset password - Muejam Studio",
     metaDescription: "Request a secure password reset link for your Muejam Studio account.",
     title: "Reset it without",
     accent: "the runaround.",
@@ -183,9 +172,6 @@ export const AUTH_COPY: Record<AuthMode, AuthModeCopy> = {
     formKicker: "Reset password",
     fields: [EMAIL_FIELD],
     submit: "Send reset link",
-    waitlistLead: "Locked out before launch?",
-    waitlistCta: "Join the early-access list instead",
-    waitlistHref: "/early-access?plan=updates&from=forgot-password",
     linksLabel: "Account help",
     switchLinks: [
       { label: "Back to sign in", href: "/sign-in" },
@@ -193,7 +179,7 @@ export const AUTH_COPY: Record<AuthMode, AuthModeCopy> = {
     ],
     success: {
       title: "Check your inbox.",
-      body: "If that email matches an account, a secure password reset link is on its way. Nothing was stored in this browser.",
+      body: "If that email matches an account, a secure password reset link is on its way. The link expires in one hour.",
       reset: "Use a different email",
     },
   },

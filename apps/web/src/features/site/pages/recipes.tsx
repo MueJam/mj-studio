@@ -1,5 +1,3 @@
-// Generated from MJw Astro source (pages/recipes.astro).
-
 import { ArtPlate, Icon } from "@muejam/ui";
 import BaseLayout from "../components/layout/base-layout";
 import FinalCta from "../components/sections/final-cta";
@@ -16,8 +14,8 @@ const heroArtSizes = "(max-width: 900px) 248px, 27rem";
 export default function Recipes() {
   return (
     <BaseLayout
-      title="Editing Recipes — save your look, apply it in one click | Muejam Studio"
-      description="Recipes bundle pacing, caption style, accent and safe-zone rules so every upload feels like yours. Try three launch recipes in the live CutRoom demo."
+      title="Editing Recipes - save your look, apply it in one click | Muejam Studio"
+      description="Recipes bundle pacing, caption style, accent and safe-zone rules so every upload feels like yours. Save one and apply it to every video."
       path="/recipes"
       ogImage="/og/recipes.png"
       jsonLd={[recipeJsonLd]}
@@ -28,17 +26,17 @@ export default function Recipes() {
         lede="A Recipe is your editing taste, written down: pacing, caption style, accent, audio ducking and safe-zone rules. Save it once, then apply it to every upload without rebuilding the look from scratch."
         actions={
           <>
-            <a className="btn btn--primary btn--lg" href="/?recipe=founder-explainer#demo">
-              Try a recipe in the demo
+            <a className="btn btn--primary btn--lg" href="/sign-up">
+              Create your account
               <Icon name="arrow-right" size={19} />
             </a>
-            <a className="btn btn--secondary btn--lg" href="/early-access">
-              Get early access
+            <a className="btn btn--secondary btn--lg" href="/studio">
+              Open Studio
               <Icon name="arrow-right" size={19} />
             </a>
           </>
         }
-        note={<p>Three launch recipes · No signup to try · Nothing uploads</p>}
+        note={<p>Three starter recipes · Works with Brand Kits · Your footage stays local</p>}
         aside={
           <div className="recipes-hero__art">
             <ArtPlate
@@ -65,7 +63,7 @@ export default function Recipes() {
           <div className="section-head" data-reveal>
             <h2 id="recipes-list-title">Three ways to tell the same story.</h2>
             <p className="lede">
-              Start with one of ours, then make it yours. Every recipe is a starting point — not a
+              Start with one of ours, then make it yours. Every recipe is a starting point - not a
               locked template. Change the pace, the captions or the accent at any time.
             </p>
           </div>
@@ -119,8 +117,8 @@ export default function Recipes() {
               </li>
             </ul>
 
-            <a className="arrow-link arrow-link--iris" href="/early-access">
-              <span>Join early access to save your own</span>
+            <a className="arrow-link arrow-link--iris" href="/studio">
+              <span>Apply a recipe in Studio</span>
               <Icon name="arrow-right" size={18} />
             </a>
           </div>

@@ -1,5 +1,3 @@
-// Generated from MJw Astro source (components/sections/PricingPreview.astro).
-
 import { Icon } from "@muejam/ui";
 import PlanCards from "../pricing/plan-cards";
 
@@ -9,11 +7,11 @@ export default function PricingPreview() {
       <div className="container">
         <div className="section-head" data-reveal>
           <h2 id="pricing-preview-title">
-            Free to start. <em className="italic-accent">Zero watermarks.</em>
+            Free to start. <em className="italic-accent">Simple when you grow.</em>
           </h2>
           <p className="lede">
-            Start free at launch. Go Creator when you publish every week — $19 a month, or $99 for
-            your first year with the Founding Creator Pass, normally $180.
+            Start free and upgrade when you publish every week. Every paid plan is billed in
+            Egyptian pounds through Paymob, with no hidden extras.
           </p>
         </div>
 
@@ -21,7 +19,7 @@ export default function PricingPreview() {
 
         <div className="pricing-preview__foot">
           <a className="arrow-link arrow-link--iris" href="/pricing">
-            <span>See full pricing, credits and the Agency Pilot</span>
+            <span>See full pricing and credits</span>
             <Icon name="arrow-right" size={18} />
           </a>
         </div>

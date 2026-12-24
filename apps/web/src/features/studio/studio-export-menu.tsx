@@ -1,4 +1,4 @@
-import { Clipboard, Download, FileJson, Video } from "./studio-icons";
+import { Clipboard, Download, FileJson } from "./studio-icons";
 
 export interface StudioExportMenuProps {
   readonly onDownloadProject: () => void;
@@ -20,7 +20,7 @@ export function StudioExportMenu(p: StudioExportMenuProps) {
         </span>
         <span className="studio-export-menu__copy">
           <strong>Project file</strong>
-          <small>.muejam.json — editable project backup</small>
+          <small>.muejam.json - editable project backup</small>
         </span>
         <Download className="studio-export-menu__trail" />
       </button>
@@ -28,6 +28,7 @@ export function StudioExportMenu(p: StudioExportMenuProps) {
         type="button"
         role="menuitem"
         className="studio-export-menu__item"
+        data-testid="copy-project-json"
         onClick={p.onCopyProject}
       >
         <span className="studio-export-menu__icon">
@@ -37,24 +38,6 @@ export function StudioExportMenu(p: StudioExportMenuProps) {
           <strong>Copy project JSON</strong>
           <small>Share the editable project text</small>
         </span>
-      </button>
-      <hr className="studio-export-menu__divider" />
-      <button
-        type="button"
-        role="menuitem"
-        className="studio-export-menu__item"
-        data-testid="export-video"
-        aria-disabled="true"
-        disabled
-      >
-        <span className="studio-export-menu__icon">
-          <Video />
-        </span>
-        <span className="studio-export-menu__copy">
-          <strong>Video · MP4</strong>
-          <small>Arrives with the export pipeline (T-040)</small>
-        </span>
-        <span className="studio-export-menu__soon">Soon</span>
       </button>
     </div>
   );

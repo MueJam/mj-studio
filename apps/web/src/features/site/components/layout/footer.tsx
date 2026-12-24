@@ -1,9 +1,12 @@
 import { Icon, Logo } from "@muejam/ui";
+import { useSession } from "../../../auth/auth-client";
 import { FOOTER_LINKS } from "../../data/site";
 
 const YEAR = 2026;
 
 export function Footer() {
+  const { data: session } = useSession();
+  const signedIn = session?.user !== undefined;
   return (
     <footer className="site-footer on-dark">
       <div className="container">
@@ -15,8 +18,8 @@ export function Footer() {
               <br />
               <em>Edit it like one.</em>
             </p>
-            <a className="btn btn--primary" href="/early-access">
-              Get early access
+            <a className="btn btn--primary" href={signedIn ? "/studio" : "/sign-up"}>
+              {signedIn ? "Open Studio" : "Create account"}
               <Icon name="arrow-right" size={18} />
             </a>
           </div>
@@ -40,10 +43,10 @@ export function Footer() {
         </div>
 
         <div className="site-footer__bottom">
-          <p>© {YEAR} Muejam Studio. Launching soon.</p>
+          <p>© {YEAR} Muejam Studio. All rights reserved.</p>
           <p className="site-footer__status">
             <span className="site-footer__dot" aria-hidden="true" />
-            Early access open · No card needed today
+            Browser video studio · Local-first editing
           </p>
         </div>
       </div>

@@ -1,5 +1,3 @@
-// Generated from MJw Astro source (components/sections/RecipesPreview.astro).
-
 import { Icon } from "@muejam/ui";
 import { RECIPES } from "../../data/recipes";
 import RecipeCard from "./recipe-card";
@@ -12,8 +10,8 @@ export default function RecipesPreview() {
           <div className="section-head">
             <h2 id="recipes-title">Steal your own process.</h2>
             <p className="lede">
-              Save the way you like to cut, then apply it to every upload. Three launch recipes from
-              the Muejam studio are ready to try in the demo above.
+              Save the way you like to cut, then apply it to every upload. Three starter recipes
+              from the Muejam studio are ready to make your own.
             </p>
           </div>
           <a className="arrow-link arrow-link--iris" href="/recipes">

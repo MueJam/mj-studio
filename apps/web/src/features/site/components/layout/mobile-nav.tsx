@@ -7,6 +7,8 @@ import { trapFocus } from "./header-focus";
 interface MobileNavProps {
   readonly dialogRef: RefObject<HTMLDialogElement | null>;
   readonly ctaHref: string;
+  readonly ctaLabel: string;
+  readonly signedIn: boolean;
   readonly isActive: (href: string) => boolean;
   readonly onClose: () => void;
   readonly onClosed: () => void;
@@ -16,6 +18,8 @@ interface MobileNavProps {
 export default function MobileNav({
   dialogRef,
   ctaHref,
+  ctaLabel,
+  signedIn,
   isActive,
   onClose,
   onClosed,
@@ -65,11 +69,16 @@ export default function MobileNav({
         </nav>
 
         <div className="mobile-nav__footer">
-          <a className="btn btn--primary btn--lg btn--block" href={ctaHref}>
-            Get early access
+          <a className="btn btn--primary btn--lg btn--block" href={ctaHref} onClick={onClose}>
+            {ctaLabel}
           </a>
+          {!signedIn ? (
+            <a className="btn btn--secondary btn--block" href="/sign-in" onClick={onClose}>
+              Sign in
+            </a>
+          ) : null}
           <p className="mobile-nav__note">
-            Launching soon · No card needed today · Free plan, zero watermark at launch.
+            Local-first browser editing. Your footage stays on your computer.
           </p>
         </div>
       </div>

@@ -1,4 +1,3 @@
-// Generated from MJw Astro source (components/sections/OutcomeStrip.astro).
 import { Icon } from "@muejam/ui";
 
 const outcomes = [
@@ -6,13 +5,13 @@ const outcomes = [
     tag: "One timeline",
     icon: "cut" as const,
     title: "One studio, not four tabs.",
-    body: "Cut, caption, reframe and export on one timeline. No bouncing between apps just to add subtitles or resize for Shorts.",
+    body: "Cut, caption, reframe and organize on one timeline. No bouncing between apps just to add subtitles or resize for Shorts.",
   },
   {
-    tag: "Co-Director",
+    tag: "Recipes",
     icon: "spark" as const,
-    title: "AI that shows its work.",
-    body: "Ask for a tighter hook or clean captions. The Co-Director proposes a diff — cuts in clay, additions in sage — with the credit cost up front. You press Apply. Or Discard.",
+    title: "Your look, saved once.",
+    body: "Recipes keep pacing, caption style, accent and audio rules together. Apply them to every upload without rebuilding the same decisions.",
   },
   {
     tag: "Private by default",
@@ -29,8 +28,8 @@ export default function OutcomeStrip() {
         <div className="section-head" data-reveal>
           <h2 id="why-title">You didn't become a creator to manage four subscriptions.</h2>
           <p className="lede">
-            One timeline for the cut, the captions, the resize and the AI rough cut. Less
-            tab-hopping, fewer subscriptions, and a price you can explain in one sentence.
+            One timeline for the cut, the captions, the resize and the review. Less tab-hopping,
+            fewer subscriptions, and a price you can explain in one sentence.
           </p>
         </div>
 

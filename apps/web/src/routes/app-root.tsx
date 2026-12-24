@@ -1,8 +1,9 @@
+import { Card, CardHeader, PageHeader } from "@muejam/ui";
 import "../features/app/app-pages.css";
 import { BrandKitsPage, SettingsPage } from "../features/app/account-pages";
 import { AppShell } from "../features/app/app-shell";
 import { BillingPage, BillingReturnPage } from "../features/app/billing-pages";
-import { RecipeDetailPage, ResetPasswordPage, VerifyOtpPage } from "../features/app/extra-pages";
+import { RecipeDetailPage, ResetPasswordPage, VerifyEmailPage } from "../features/app/extra-pages";
 import { NewProjectPage, ProjectsPage } from "../features/app/projects-pages";
 
 const EXACT_ROUTES: Readonly<Record<string, () => React.JSX.Element>> = {
@@ -10,7 +11,7 @@ const EXACT_ROUTES: Readonly<Record<string, () => React.JSX.Element>> = {
   "/billing/success": () => <BillingReturnPage outcome="success" />,
   "/billing/cancel": () => <BillingReturnPage outcome="cancel" />,
   "/auth/reset-password": () => <ResetPasswordPage />,
-  "/auth/verify-otp": () => <VerifyOtpPage />,
+  "/auth/verify-email": () => <VerifyEmailPage />,
 };
 
 const PREFIX_ROUTES: ReadonlyArray<readonly [string, () => React.JSX.Element]> = [
@@ -20,28 +21,50 @@ const PREFIX_ROUTES: ReadonlyArray<readonly [string, () => React.JSX.Element]> =
   ["/settings", () => <SettingsPage />],
 ];
 
+const OVERVIEW_LINKS = [
+  {
+    href: "/projects",
+    title: "Projects",
+    body: "Create a project, import footage and open it in Studio.",
+  },
+  {
+    href: "/brand-kits",
+    title: "Brand Kits",
+    body: "Keep fonts, palette and caption presets for each client.",
+  },
+  {
+    href: "/billing",
+    title: "Billing & credits",
+    body: "Review your plan, credit balance, ledger and Paymob checkout.",
+  },
+  {
+    href: "/settings",
+    title: "Settings",
+    body: "Update your display name and password.",
+  },
+] as const;
+
 function AccountOverviewPage() {
   return (
-    <section className="mjs-app__card">
-      <h1>Account</h1>
-      <p className="mjs-app__muted">
-        Manage your projects, brand kits, billing, and security settings.
-      </p>
-      <div className="mjs-app__row">
-        <a href="/projects" className="btn btn--primary">
-          Projects
-        </a>
-        <a href="/brand-kits" className="btn btn--secondary">
-          Brand Kits
-        </a>
-        <a href="/billing" className="btn btn--secondary">
-          Billing
-        </a>
-        <a href="/settings" className="btn btn--secondary">
-          Settings
-        </a>
+    <>
+      <PageHeader
+        eyebrow="Account"
+        title="Your workspace"
+        description="Manage projects, brand kits, billing and security settings in one place."
+      />
+      <div className="mjs-app__grid">
+        {OVERVIEW_LINKS.map((item) => (
+          <Card key={item.href}>
+            <CardHeader title={item.title} description={item.body} />
+            <div className="mjs-app__row">
+              <a className="btn btn--secondary btn--sm" href={item.href}>
+                Open {item.title}
+              </a>
+            </div>
+          </Card>
+        ))}
       </div>
-    </section>
+    </>
   );
 }
 

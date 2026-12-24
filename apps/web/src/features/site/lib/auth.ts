@@ -62,8 +62,7 @@ function confirmError(
 }
 
 /**
- * Pure validation shared by the auth preview pages and unit tests.
- * It never persists or transmits the returned values.
+ * Pure client-side validation shared by the auth pages and unit tests.
  */
 export function validateAuth(mode: AuthMode, input: AuthInput): AuthValidationResult {
   const email = (input.email ?? "").trim();

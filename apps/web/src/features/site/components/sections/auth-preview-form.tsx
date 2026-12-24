@@ -49,8 +49,6 @@ export default function AuthPreviewForm({
       <form
         ref={formRef}
         className="auth-form"
-        method="post"
-        action={`/api/auth/${mode}`}
         data-auth-form=""
         data-mode={mode}
         noValidate

@@ -1,5 +1,3 @@
-// Generated from MJw Astro source (components/sections/ProofSections.astro).
-
 import { Icon } from "@muejam/ui";
 import { proofRows } from "../../data/home-proof";
 import { cx } from "../../lib/cx";
@@ -12,8 +10,8 @@ export default function ProofSections() {
         <div className="section-head" data-reveal>
           <h2 id="proof-title">Everything the weekly upload needs.</h2>
           <p className="lede">
-            Four jobs, one timeline — no tool-hopping. The demo above is live; the previews below
-            show what is coming.
+            Four jobs, one timeline - no tool-hopping. Open Studio, import your footage and cut from
+            start to finish.
           </p>
         </div>
 

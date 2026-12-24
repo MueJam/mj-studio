@@ -7,17 +7,17 @@ export default function RecipesShare() {
         <div data-reveal>
           <h2 id="recipes-share-title">Share the look, not the files.</h2>
           <p className="lede">
-            Send a collaborator a Recipe link and their timeline opens with the same pacing,
-            captions and safe zones as yours. Their footage never has to leave their machine.
+            Send a collaborator a Recipe and their timeline opens with the same pacing, captions and
+            safe zones as yours. Their footage never has to leave their machine.
           </p>
         </div>
         <div className="recipes-share__actions">
-          <a className="btn btn--primary btn--lg" href="/early-access">
-            Get early access
+          <a className="btn btn--primary btn--lg" href="/sign-up">
+            Create an account
             <Icon name="arrow-right" size={19} />
           </a>
           <a className="arrow-link" href="/pricing">
-            <span>See what is planned</span>
+            <span>See plans and pricing</span>
             <Icon name="arrow-right" size={18} />
           </a>
         </div>

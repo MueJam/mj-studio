@@ -1,5 +1,6 @@
 import { Logo } from "@muejam/ui";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { useSession } from "../../../auth/auth-client";
 import { NAV_LINKS } from "../../data/site";
 import { cx } from "../../lib/cx";
 import MobileNav from "./mobile-nav";
@@ -10,7 +11,10 @@ export interface HeaderProps {
 
 export function Header({ path: rawPath = "/" }: HeaderProps) {
   const path = rawPath.replace(/\/+$/, "") || "/";
-  const ctaHref = path === "/early-access" ? "#waitlist" : "/early-access";
+  const { data: session } = useSession();
+  const signedIn = session?.user !== undefined;
+  const ctaHref = signedIn ? "/studio" : "/sign-up";
+  const ctaLabel = signedIn ? "Open Studio" : "Create account";
   const isActive = (href: string): boolean => {
     if (href.startsWith("/#")) return false;
     return path === href || path.startsWith(`${href}/`);
@@ -76,8 +80,13 @@ export function Header({ path: rawPath = "/" }: HeaderProps) {
         </nav>
 
         <div className="site-header__actions">
+          {!signedIn && (
+            <a className="site-header__signin" href="/sign-in">
+              Sign in
+            </a>
+          )}
           <a className="btn btn--primary btn--sm site-header__cta" href={ctaHref}>
-            Get early access
+            {ctaLabel}
           </a>
           <button
             ref={openBtnRef}
@@ -99,6 +108,8 @@ export function Header({ path: rawPath = "/" }: HeaderProps) {
       <MobileNav
         dialogRef={dialogRef}
         ctaHref={ctaHref}
+        ctaLabel={ctaLabel}
+        signedIn={signedIn}
         isActive={isActive}
         onClose={closeMenu}
         onClosed={handleClosed}
