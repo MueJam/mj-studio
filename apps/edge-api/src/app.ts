@@ -8,11 +8,26 @@ import type { EdgeEnv } from "./middleware/types";
 import { type AdminPaymentHandlerDeps, registerAdminPaymentRoutes } from "./routes/admin-payments";
 import { type AiPlanDeps, registerAiRoutes } from "./routes/ai";
 import {
+  type AuditThumbnailRouteDeps,
+  registerAuditThumbnailRoutes,
+} from "./routes/ai/audit-thumbnail";
+import {
+  type CaptionsMotionRouteDeps,
+  registerCaptionsMotionRoutes,
+} from "./routes/ai/captions-motion";
+import { type AiCompatRouteDeps, registerAiCompatRoutes } from "./routes/ai/compat";
+import {
   type CreativeBrainRouteDeps,
   registerCreativeBrainRoutes,
 } from "./routes/ai/creative-brain";
 import { type DirectorRouteDeps, registerDirectorRoutes } from "./routes/ai/director";
 import { type DirectorJobsRouteDeps, registerDirectorJobRoutes } from "./routes/ai/director-jobs";
+import {
+  type EditingAssetsRouteDeps,
+  registerEditingAssetsRoutes,
+} from "./routes/ai/editing-assets";
+import { type EditingPlanRouteDeps, registerEditingPlanRoutes } from "./routes/ai/editing-plan";
+import { type EditingTextRouteDeps, registerEditingTextRoutes } from "./routes/ai/editing-text";
 import { type AssetProxyDeps, registerAssetProxyRoutes } from "./routes/asset-proxy";
 import { type AudioProxyDeps, registerAudioProxyRoutes } from "./routes/audio-proxy";
 import {
@@ -40,6 +55,8 @@ import {
   registerManualPaymentRoutes,
 } from "./routes/billing/manual-payments";
 import { type BrandKitHandlerDeps, registerBrandKitRoutes } from "./routes/brand-kits";
+import { type CreationChatRouteDeps, registerCreationChatRoutes } from "./routes/creation-chat";
+import { type DemoHandoffRouteDeps, registerDemoHandoffRoutes } from "./routes/demo-handoff";
 import { type EffectsRouteDeps, registerEffectsRoutes } from "./routes/effects";
 import {
   GRAPHQL_PUBLIC_ROUTES,
@@ -106,6 +123,14 @@ export interface MuejamEdgeAppDeps {
   readonly creativeBrain?: CreativeBrainRouteDeps;
   readonly director?: DirectorRouteDeps;
   readonly directorJobs?: DirectorJobsRouteDeps;
+  readonly editingPlan?: EditingPlanRouteDeps;
+  readonly editingAssets?: EditingAssetsRouteDeps;
+  readonly editingText?: EditingTextRouteDeps;
+  readonly captionsMotion?: CaptionsMotionRouteDeps;
+  readonly auditThumbnail?: AuditThumbnailRouteDeps;
+  readonly aiCompat?: AiCompatRouteDeps;
+  readonly creationChat?: CreationChatRouteDeps;
+  readonly demoHandoff?: DemoHandoffRouteDeps;
   readonly youtube?: YouTubeRouteDeps;
   readonly render?: RenderRouteDeps;
   readonly graphql?: GraphqlProxyConfig;
@@ -210,6 +235,15 @@ function registerBillingAndUsageRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDe
   if (deps.usageReader !== undefined) registerUsageRoutes(app, deps.usageReader);
 }
 
+function registerAiEditingRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
+  if (deps.editingPlan !== undefined) registerEditingPlanRoutes(app, deps.editingPlan);
+  if (deps.editingAssets !== undefined) registerEditingAssetsRoutes(app, deps.editingAssets);
+  if (deps.editingText !== undefined) registerEditingTextRoutes(app, deps.editingText);
+  if (deps.captionsMotion !== undefined) registerCaptionsMotionRoutes(app, deps.captionsMotion);
+  if (deps.auditThumbnail !== undefined) registerAuditThumbnailRoutes(app, deps.auditThumbnail);
+  if (deps.aiCompat !== undefined) registerAiCompatRoutes(app, deps.aiCompat);
+}
+
 function registerAiAndMediaRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   if (deps.voice !== undefined) registerVoiceRoutes(app, deps.voice);
   if (deps.transcript !== undefined) registerTranscriptRoutes(app, deps.transcript);
@@ -217,6 +251,9 @@ function registerAiAndMediaRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): 
   if (deps.creativeBrain !== undefined) registerCreativeBrainRoutes(app, deps.creativeBrain);
   if (deps.director !== undefined) registerDirectorRoutes(app, deps.director);
   if (deps.directorJobs !== undefined) registerDirectorJobRoutes(app, deps.directorJobs);
+  registerAiEditingRoutes(app, deps);
+  if (deps.creationChat !== undefined) registerCreationChatRoutes(app, deps.creationChat);
+  if (deps.demoHandoff !== undefined) registerDemoHandoffRoutes(app, deps.demoHandoff);
   if (deps.ai !== undefined) registerAiRoutes(app, deps.ai);
 }
 

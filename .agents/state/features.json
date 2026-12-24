@@ -1875,7 +1875,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "18",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-046",
         "T-047",
@@ -1901,8 +1901,12 @@
         "Stock/SFX imports enforce SSRF allowlist + Wasabi ingest, and all timeline edit suggestions compile to Flicks-exact DeltaBundles"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/ai-editing.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier:b0b5a59e",
+      "evidence": [
+        "Commit aeec0f9 on feat/t-049-ai-editing (verified PASS by Fresh-Context Verifier b0b5a59e, 0 blockers, 0 majors)",
+        "All 26 AI editing, captions, motion, audit, script, thumbnail & compat endpoints; compileSuggestedOpsToBundle inside runWithHold try/catch; redirectPolicy:error on previewSfx; projectExistsForOwner check",
+        "5/5 tests PASS, 0 any, 0 as unknown as, 0 node: imports, 0 hardcoded vendor model prefixes"
+      ]
     },
     {
       "id": "T-050",
@@ -1910,7 +1914,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "18",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-045",
         "T-048"
@@ -1931,8 +1935,12 @@
         "SSE streams enforce bounded event counts and tenant ownership checks"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/creation-chat-demo.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier:f0fb8b4d",
+      "evidence": [
+        "Commit 5d3bf26 on feat/t-050-creation-chat-demo (verified PASS by Fresh-Context Verifier f0fb8b4d, 0 blockers, 0 majors)",
+        "All 9 /api/creation-chat/* endpoints (projectExistsForOwner before claim/reserve, per-attempt retry hold release, bounded SSE with CR/LF strip) + 6 /api/demo/* endpoints (private Wasabi, traversal rejection, zero node:fs)",
+        "10/10 tests PASS, 0 any, 0 as unknown as, 0 hardcoded vendor model prefixes"
+      ]
     },
     {
       "id": "T-051",
