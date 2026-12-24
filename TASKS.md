@@ -1,13 +1,13 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **35/40 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **36/40 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 10 | **0** | 10 |
-| **`media-gpu`** | `media-gpu` | 9 | **1** | 8 |
-| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 21 | **1** | 17 |
+| **`media-gpu`** | `media-gpu` | 9 | **0** | 9 |
+| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 21 | **2** | 17 |
 
 ---
 
@@ -40,7 +40,7 @@
 | [x] `T-016` | `PASS` | Wk 6 | Main-thread AudioContext + zero-alloc AudioWorklet stereo SAB ring & master clock | T-015 | `REQ-MED-01` `REQ-MED-02` | `packages/media-engine/src/audio/worklet/**`<br>`packages/media-engine/tests/audio/worklet/**` |
 | [x] `T-017` | `PASS` | Wk 7 | Audio-master video PTS slaving (+-15 ms) & constant-speed pitch-preserving playback | T-014, T-016 | `REQ-MED-02` `REQ-TIM-07` `REQ-PERF-01` | `packages/media-engine/src/playback/**`<br>`packages/media-engine/tests/playback/**` |
 | [x] `T-018` | `PASS` | Wk 8 | Hardware export (encodeQueueSize backpressure, 2-pass BS.1770-4, OPFS stream) | T-017, T-010 | `REQ-MED-06` `REQ-MED-07` `REQ-PERF-04` | `packages/media-engine/src/export/**`<br>`packages/media-engine/tests/export/**` |
-| [ ] `T-019` | **READY** | Wk 9 | Isolated Parakeet TDT 0.6B WebGPU ASR Worker (<=2s teardown, <=1.5 GiB cache) | T-010, T-015 | `REQ-SEM-01` `REQ-PERF-07` | `packages/ai/src/asr/**`<br>`packages/ai/tests/asr/**` |
+| [x] `T-019` | `PASS` | Wk 9 | Isolated Parakeet TDT 0.6B WebGPU ASR Worker (<=2s teardown, <=1.5 GiB cache) | T-010, T-015 | `REQ-SEM-01` `REQ-PERF-07` | `packages/ai/src/asr/**`<br>`packages/ai/tests/asr/**` |
 
 ---
 
@@ -59,7 +59,7 @@
 | [x] `T-028` | `PASS` | Wk 7 | Hosted Stripe Checkout redirect & HMAC-SHA256 idempotent webhook settlement | T-025, T-026 | `REQ-SEC-06` `REQ-SEC-07` `REQ-PUB-03` | `apps/edge-api/src/routes/billing.ts`<br>`apps/edge-api/src/routes/billing/**`<br>`apps/edge-api/tests/routes/billing.test.ts`<br>`apps/edge-api/tests/routes/billing/**` |
 | [x] `T-029` | `PASS` | Wk 7 | Dual-HTML Vite entrypoints (studio.html strict COOP/COEP vs app.html, hard nav, no-cache) | T-026 | `REQ-SEC-04` | `apps/web/vite.config.ts`<br>`apps/web/studio.html`<br>`apps/web/app.html`<br>`apps/web/tsconfig.node.json`<br>`apps/web/src/routes/**`<br>`apps/web/tests/routes/**`<br>`apps/edge-api/src/middleware/html-security-headers.ts`<br>`apps/edge-api/tests/security/html-security-headers.test.ts` |
 | [x] `T-030` | `PASS` | Wk 8 | Thin React 19 OKLCH UI shell & Canvas Timeline reading SAB Atomics (0 re-renders/s) | T-029, T-017, T-008 | `REQ-INT-01` `REQ-MED-02` `REQ-PERF-01` | `packages/ui/**`<br>`apps/web/src/features/timeline/**`<br>`apps/web/src/features/viewport/**`<br>`apps/web/tests/features/**` |
-| [ ] `T-031` | WAIT | Wk 10 | Transcript rough-cut UI, Public JSON Recipe (/r/:slug) & Brand Kit UI (Dev A/B assist) | T-030, T-019, T-027 | `REQ-SEM-02` `REQ-EXT-01` | `apps/web/src/features/transcript/**`<br>`apps/web/src/features/recipes/**`<br>`apps/web/src/features/brand-kits/**`<br>`apps/web/tests/features/**` |
+| [ ] `T-031` | **READY** | Wk 10 | Transcript rough-cut UI, Public JSON Recipe (/r/:slug) & Brand Kit UI (Dev A/B assist) | T-030, T-019, T-027 | `REQ-SEM-02` `REQ-EXT-01` | `apps/web/src/features/transcript/**`<br>`apps/web/src/features/recipes/**`<br>`apps/web/src/features/brand-kits/**`<br>`apps/web/tests/features/**` |
 | [ ] `T-032` | WAIT | Wk 11-12 | Visual Timeline Diff drawer & full Playwright E2E/Security CI proof (Dev A/B assist) | T-031, T-022, T-023, T-018, T-028 | `REQ-AGT-03` `REQ-PERF-01` `REQ-PERF-04` `REQ-PERF-05` `REQ-PERF-08` `REQ-SEC-01` `REQ-SEC-04` | `apps/web/src/features/diff/**`<br>`tests/**` |
 | [x] `T-033` | `PASS` | Wk 12 | MJw Neo-Cairo design system, public assets, two-profile routing & prerender foundation | T-029, T-030 |  | `apps/web/public/**`<br>`apps/web/vite.config.ts`<br>`apps/web/scripts/prerender-site.tsx`<br>`apps/web/src/routes/dual-html-policy.ts`<br>`apps/web/src/routes/app-entry.tsx`<br>`apps/web/src/routes/app-root.tsx`<br>`apps/web/src/routes/hard-navigation.ts`<br>`packages/ui/src/tokens.css`<br>`packages/ui/src/primitives.css`<br>`packages/ui/src/styles/site.css`<br>`packages/ui/src/styles/global.css`<br>`packages/ui/src/styles/fonts.css`<br>`packages/ui/src/styles/site-overrides.css`<br>`packages/ui/src/styles/scoped/**`<br>`packages/ui/package.json`<br>`docs/STYLE_GUIDE.md`<br>`docs/MJW_WEB_PORT_MATRIX.md`<br>`biome.json`<br>`.gitignore` |
 | [x] `T-034` | `PASS` | Wk 12 | Port all 14 MJw routes and components to React with frozen-reference visual parity | T-033 |  | `apps/web/src/features/site/components/**`<br>`apps/web/src/features/site/pages/**`<br>`apps/web/src/features/site/data/**`<br>`apps/web/src/features/site/lib/cx.ts`<br>`apps/web/src/features/site/lib/demo-machine.ts`<br>`apps/web/src/features/site/lib/format.ts`<br>`apps/web/src/features/site/lib/video-sync.ts`<br>`apps/web/src/features/site/lib/studio-keys.ts`<br>`apps/web/src/features/site/lib/studio-state.ts`<br>`apps/web/src/features/site/lib/studio-drawer.ts`<br>`apps/web/src/features/site/routes-jsonld.ts`<br>`apps/web/src/features/site/routes-lookup.ts`<br>`apps/web/src/features/site/routes-table.tsx`<br>`apps/web/src/features/site/routes-types.ts`<br>`apps/web/src/features/site/routes.tsx`<br>`apps/web/src/features/site/site-root.tsx`<br>`apps/web/tests/site/site-pages.test.ts`<br>`packages/ui/src/components/**`<br>`packages/ui/src/cx.ts`<br>`packages/ui/src/index.ts`<br>`packages/ui/src/styles/demo.css`<br>`packages/ui/src/styles/waitlist.css` |
