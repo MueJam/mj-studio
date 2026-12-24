@@ -3,9 +3,13 @@ import {
   type CapabilityWarningCode,
   routeCapabilities,
 } from "@muejam/media-engine/capabilities";
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 import {
   BLOCKING_REASON_COPY,
+  CapabilityFallback,
+  CapabilityWarnings,
   WARNING_CODE_COPY,
 } from "../../src/features/viewport/capability-fallback";
 
@@ -93,5 +97,67 @@ describe("T-011 capability fallback and warning copy", () => {
     expect(degraded.warnings).toContain("SOFTWARE_WEBGPU_ADAPTER");
     expect(degraded.warnings).toContain("NON_ISOLATED_MESSAGE_PORT");
     expect(degraded.warnings).toContain("OPFS_UNAVAILABLE");
+  });
+
+  it("renders CapabilityFallback for missing WebGPU/WebCodecs and CapabilityWarnings for degraded SAB/OPFS", () => {
+    const blocked = routeCapabilities({
+      webgpu: {
+        supported: false,
+        isFallbackAdapter: false,
+        vendor: null,
+        architecture: null,
+        maxBufferSizeBytes: 0,
+        maxTextureDimension2DPx: 0,
+      },
+      mediaGlobals: { hasOffscreenCanvas: false, hasVideoFrame: false },
+      codecs: {
+        decode: { h264: false, hevc: false, vp9: false, av1: false, aac: false, opus: false },
+        encode: {
+          h264Proxy720p: false,
+          h264Export1080p: false,
+          vp9: false,
+          aac: false,
+          opus: false,
+        },
+      },
+      audio: {
+        hasAudioWorklet: false,
+        hasAudioContext: false,
+        crossOriginIsolated: false,
+        hasSharedArrayBuffer: false,
+      },
+      storage: { opfsAvailable: false, freeStorageBytes: null, isLowQuota: false },
+      deviceMemoryGiB: 4,
+      isMobileLike: false,
+    });
+
+    const fallbackHtml = renderToStaticMarkup(
+      createElement(CapabilityFallback, {
+        decision: blocked,
+        errorMessage: null,
+        onNavigateBilling: vi.fn(),
+      }),
+    );
+    expect(fallbackHtml).toContain('data-testid="capability-fallback"');
+    expect(fallbackHtml).toContain("WEBGPU_UNSUPPORTED");
+    expect(fallbackHtml).toContain("VIDEO_FRAME_UNSUPPORTED");
+    expect(fallbackHtml).toContain("OFFSCREEN_CANVAS_UNSUPPORTED");
+    expect(fallbackHtml).toContain("AUDIO_WORKLET_UNSUPPORTED");
+    expect(fallbackHtml).toContain('data-testid="go-billing"');
+
+    const warningsHtml = renderToStaticMarkup(
+      createElement(CapabilityWarnings, {
+        warnings: ["SOFTWARE_WEBGPU_ADAPTER", "NON_ISOLATED_MESSAGE_PORT", "OPFS_UNAVAILABLE"],
+        onDismiss: vi.fn(),
+      }),
+    );
+    expect(warningsHtml).toContain('data-testid="capability-warnings"');
+    expect(warningsHtml).toContain("NON_ISOLATED_MESSAGE_PORT");
+    expect(warningsHtml).toContain("OPFS_UNAVAILABLE");
+
+    const emptyWarningsHtml = renderToStaticMarkup(
+      createElement(CapabilityWarnings, { warnings: [] }),
+    );
+    expect(emptyWarningsHtml).toBe("");
   });
 });

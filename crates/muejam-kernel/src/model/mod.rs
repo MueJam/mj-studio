@@ -1,3 +1,4 @@
+pub mod creative;
 pub mod error;
 pub mod generator;
 pub mod ids;
@@ -6,6 +7,10 @@ pub mod media;
 pub mod media_payload;
 pub mod transform;
 
+pub use creative::{
+    ClipCreativeMeta, ClipEffect, ClipKeyframe, ClipTransition, KeyframeEasing, KeyframeProperty,
+    MAX_CLIP_EFFECTS, MAX_CLIP_KEYFRAMES, TransitionKind,
+};
 pub use error::StoreError;
 pub use generator::{
     AudioGeneratorPayload, CaptionGeneratorPayload, GeneratorPayload, VisualGeneratorPayload,

@@ -143,6 +143,10 @@ export function InspectorAudioSection({
           </label>
         </div>
       </div>
+      <p className="studio__panel-note" data-testid="insp-audio-fades-note">
+        Clip fade-in/out ramps are deferred pending T-002 kernel schema &amp; T-015 DSP envelope
+        support.
+      </p>
     </section>
   );
 }

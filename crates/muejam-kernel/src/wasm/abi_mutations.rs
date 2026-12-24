@@ -1,3 +1,5 @@
+mod creative;
+
 use wasm_bindgen::prelude::*;
 
 use super::session_ops::{AudioInsertSpec, CaptionInsertSpec, VideoInsertSpec};

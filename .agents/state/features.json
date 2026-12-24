@@ -1458,7 +1458,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "14",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-011",
         "T-014",
@@ -1510,8 +1510,13 @@
         "T-011 capability probe routes unsupported browsers to an honest fallback UI; real-browser proof shows synced playback/scrub within +-15 ms, 0 React re-renders/s and no leaked VideoFrame/AudioData handles"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/web/tests/features packages/media-engine/tests/playback packages/media-engine/tests/gpu",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Implemented lazy webgpu-stage-runtime.ts (36.11 kB raw / 10.05 kB gz), stage-handle-auditor.ts, audio-master clock sync (+-15 ms), undoable inspector edits with unit suffixes, and honest T-011 capability fallback UI",
+        "bun run --cwd apps/web build: studio-aql8LYGg.js 297.44 kB raw / 84.02 kB gz; bun run check (biome 841 files 0 errors, 11/11 turbo tsc)",
+        "vitest: 4/4 files, 9/9 tests PASS incl. real Chromium playback-stage.browser.test.ts (2/2: +-15 ms sync, 0 re-renders/s, 0 leaked handles, T-011 fallback)",
+        "fresh-context-verifier (85b5ac1e) PASS on commit 337bf89 (0 blockers, 0 majors, 4 minor notes)"
+      ]
     },
     {
       "id": "T-040",
@@ -1668,7 +1673,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "16",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-041",
         "T-042"
@@ -1691,8 +1696,12 @@
         "Approved manual and central payments settle strictly via single-statement PL/pgSQL settle_billing_webhook and record immutable admin_audit_log rows"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/billing apps/edge-api/tests/routes/admin-payments.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Implemented user/payments, user/shared-wallet, Central Pay initiate + HMAC webhook, manual PNG/WebP payment upload, and RBAC+MFA+CSRF admin payment review routes wired into app.ts; fixed TOCTOU approve/reject race by claiming pending row before settleBillingWebhook and made appOrigin required",
+        "bun run check (0 errors, 11/11 turbo tsc) & vitest (admin-payments*.test.ts 5/5, billing.test.ts 13/13, app-endpoints.test.ts 1/1 PASS)",
+        "fresh-context-verifier (e06fb49c) PASS on commit a3cdc43; major TOCTOU race and required appOrigin fixed in 578b656"
+      ]
     },
     {
       "id": "T-045",
@@ -1739,7 +1748,7 @@
       "track": "core-rust",
       "tier": "P1",
       "week": "16",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-041",
         "T-008",
@@ -1772,8 +1781,12 @@
         "Implements GET/POST /api/templates, GET/PATCH/DELETE /api/templates/:id, POST /api/templates/:id/{duplicate,use}, and GET/POST /api/effects"
       ],
       "verify_cmd": "bun run rust:check && bun run rust:test && bun run check && bun run test -- packages/sdk/tests apps/edge-api/tests/routes/templates-effects.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Added backward-compatible CBOR/WASM clip creative metadata (fades, transitions, effects, keyframes, component_id) with v1 hash invariance in muejam-kernel, 6 Motion Packs + Caption Templates + Transitions + Thumbnail Presets + 11-entry TOOLS_REGISTRY in zero-dep @muejam/sdk (SDK_SYMBOL_CATALOG parity), and /api/templates* + /api/effects routes wired into app.ts",
+        "cargo fmt --check + cargo clippy -p muejam-kernel --all-targets -- -D warnings + cargo test -p muejam-kernel PASS; bun run check (0 errors, 11/11 tsc); vitest packages/sdk/tests + templates-effects.test.ts (8/8 files, 57/57 tests PASS)",
+        "fresh-context-verifier (2583f0c0) PASS on commit 0322b75 (0 blockers, 0 majors, 3 minor notes)"
+      ]
     },
     {
       "id": "T-047",

@@ -1,3 +1,5 @@
+mod creative;
+
 use std::num::NonZeroU32;
 
 use crate::hash::HashError;
@@ -328,6 +330,7 @@ pub(crate) fn decode_track_item(
     let (mut kind, mut clip_id, mut gap_id) = (None, None, None);
     let (mut start, mut dur, mut payload) = (None, None, None);
     let mut anchor: Option<Option<ContentAnchor>> = None;
+    let mut creative_meta = None;
     for _ in 0..len {
         let ks = r.pos();
         let k = r.read_text("item_key")?;
@@ -341,6 +344,7 @@ pub(crate) fn decode_track_item(
             "start_flicks" => start = Some(read_non_neg(r, "start_flicks")?),
             "duration_flicks" => dur = Some(read_dur(r, "duration_flicks")?),
             "payload" => payload = Some(decode_payload(r, depth + 1)?),
+            "creative" => creative_meta = Some(creative::decode_creative_meta(r, depth + 1)?),
             "anchor" => {
                 if r.peek_is_null()? {
                     r.consume_null("anchor")?;
@@ -355,13 +359,20 @@ pub(crate) fn decode_track_item(
         }
     }
     match req(kind, "kind")?.as_str() {
-        "clip" => Ok(TrackItem::Clip(Clip::try_new(
-            req(clip_id, "clip_id")?,
-            req(start, "start_flicks")?,
-            req(dur, "duration_flicks")?,
-            req(payload, "payload")?,
-            anchor.flatten(),
-        )?)),
+        "clip" => {
+            let clip = Clip::try_new(
+                req(clip_id, "clip_id")?,
+                req(start, "start_flicks")?,
+                req(dur, "duration_flicks")?,
+                req(payload, "payload")?,
+                anchor.flatten(),
+            )?;
+            let clip = match creative_meta {
+                Some(meta) => clip.with_creative(meta),
+                None => clip,
+            };
+            Ok(TrackItem::Clip(clip))
+        }
         "gap" => Ok(TrackItem::Gap(Gap::try_new(
             req(gap_id, "gap_id")?,
             req(start, "start_flicks")?,

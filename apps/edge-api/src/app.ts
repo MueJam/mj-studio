@@ -5,6 +5,7 @@ import { AUTH_PUBLIC_ROUTES, type AuthHandlersOptions, createAuthHandlers } from
 import type { PublicRouteRule } from "./middleware/public-routes";
 import { createEdgeSecurityApp } from "./middleware/security-pipeline";
 import type { EdgeEnv } from "./middleware/types";
+import { type AdminPaymentHandlerDeps, registerAdminPaymentRoutes } from "./routes/admin-payments";
 import { type AiPlanDeps, registerAiRoutes } from "./routes/ai";
 import { type AssetProxyDeps, registerAssetProxyRoutes } from "./routes/asset-proxy";
 import { type AudioProxyDeps, registerAudioProxyRoutes } from "./routes/audio-proxy";
@@ -23,7 +24,17 @@ import {
   type BillingHandlerDeps,
   registerBillingRoutes,
 } from "./routes/billing";
+import {
+  CENTRAL_PAY_PUBLIC_ROUTES,
+  type CentralPayHandlerDeps,
+  registerCentralPayRoutes,
+} from "./routes/billing/central-pay";
+import {
+  type ManualPaymentHandlerDeps,
+  registerManualPaymentRoutes,
+} from "./routes/billing/manual-payments";
 import { type BrandKitHandlerDeps, registerBrandKitRoutes } from "./routes/brand-kits";
+import { type EffectsRouteDeps, registerEffectsRoutes } from "./routes/effects";
 import {
   GRAPHQL_PUBLIC_ROUTES,
   type GraphqlProxyConfig,
@@ -45,6 +56,7 @@ import { type ProfileHandlerDeps, registerProfileRoutes } from "./routes/profile
 import { type ProjectCompatDeps, registerProjectCompatRoutes } from "./routes/project-compat";
 import { type IProjectsRepository, registerProjectsRoutes } from "./routes/projects";
 import { type IRecipesRepository, registerRecipesRoutes } from "./routes/recipes";
+import { registerTemplatesRoutes, type TemplatesRouteDeps } from "./routes/templates";
 import {
   registerTranscriptRoutes,
   TRANSCRIPT_PUBLIC_ROUTES,
@@ -72,7 +84,12 @@ export interface MuejamEdgeAppDeps {
   readonly assetProxy?: AssetProxyDeps;
   readonly audioProxy?: AudioProxyDeps;
   readonly brandKits?: BrandKitHandlerDeps;
+  readonly templates?: TemplatesRouteDeps;
+  readonly effects?: EffectsRouteDeps;
   readonly billing?: BillingHandlerDeps;
+  readonly centralPay?: CentralPayHandlerDeps;
+  readonly manualPayments?: ManualPaymentHandlerDeps;
+  readonly adminPayments?: AdminPaymentHandlerDeps;
   readonly usageReader?: IUsageReader;
   readonly voice?: VoiceRouteDeps;
   readonly transcript?: TranscriptRouteDeps;
@@ -91,6 +108,7 @@ function collectPublicRoutes(deps: MuejamEdgeAppDeps): PublicRouteRule[] {
   }
   if (deps.authCompat !== undefined) routes.push(...AUTH_COMPAT_PUBLIC_ROUTES);
   if (deps.billing !== undefined) routes.push(...BILLING_PUBLIC_ROUTES);
+  if (deps.centralPay !== undefined) routes.push(...CENTRAL_PAY_PUBLIC_ROUTES);
   if (deps.transcript !== undefined) routes.push(...TRANSCRIPT_PUBLIC_ROUTES);
   if (deps.graphql !== undefined) routes.push(...GRAPHQL_PUBLIC_ROUTES);
   if (deps.cron !== undefined) routes.push(...CRON_PUBLIC_ROUTES);
@@ -156,6 +174,8 @@ function registerContentRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): voi
   if (deps.assetProxy !== undefined) registerAssetProxyRoutes(app, deps.assetProxy);
   if (deps.audioProxy !== undefined) registerAudioProxyRoutes(app, deps.audioProxy);
   if (deps.brandKits !== undefined) registerBrandKitRoutes(app, deps.brandKits);
+  if (deps.templates !== undefined) registerTemplatesRoutes(app, deps.templates);
+  if (deps.effects !== undefined) registerEffectsRoutes(app, deps.effects);
 }
 
 function registerGraphqlRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
@@ -170,6 +190,9 @@ function registerGraphqlRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): voi
 function registerFeatureRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   registerContentRoutes(app, deps);
   if (deps.billing !== undefined) registerBillingRoutes(app, deps.billing);
+  if (deps.centralPay !== undefined) registerCentralPayRoutes(app, deps.centralPay);
+  if (deps.manualPayments !== undefined) registerManualPaymentRoutes(app, deps.manualPayments);
+  if (deps.adminPayments !== undefined) registerAdminPaymentRoutes(app, deps.adminPayments);
   if (deps.usageReader !== undefined) registerUsageRoutes(app, deps.usageReader);
   if (deps.voice !== undefined) registerVoiceRoutes(app, deps.voice);
   if (deps.transcript !== undefined) registerTranscriptRoutes(app, deps.transcript);

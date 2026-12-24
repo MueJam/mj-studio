@@ -1,3 +1,5 @@
+mod creative;
+
 use crate::anchor::{compile_anchored_clip_update_op, plan_reconcile_anchors};
 use crate::history::KernelOp;
 use crate::model::{
@@ -62,7 +64,8 @@ impl KernelSession {
             clip.duration_flicks(),
             payload,
             clip.anchor().cloned(),
-        )?;
+        )?
+        .with_creative(clip.creative().clone());
         let Some(op) = compile_anchored_clip_update_op(
             snapshot,
             track_id,
@@ -154,7 +157,8 @@ impl KernelSession {
             source.duration_flicks(),
             source.payload().clone(),
             anchor,
-        )?;
+        )?
+        .with_creative(source.creative().clone());
         self.commit_ops(
             "duplicate_clip",
             vec![KernelOp::InsertClip {
@@ -186,7 +190,8 @@ impl KernelSession {
             clip.duration_flicks(),
             clip.payload().clone(),
             anchor,
-        )?;
+        )?
+        .with_creative(clip.creative().clone());
         self.commit_ops(
             "set_clip_anchor",
             vec![KernelOp::UpdateClip {

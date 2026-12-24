@@ -51,7 +51,8 @@ impl KernelSession {
             clip.duration_flicks(),
             clip.payload().clone(),
             None,
-        )?;
+        )?
+        .with_creative(clip.creative().clone());
         let mut updates: Vec<(TrackId, Arc<[TrackItem]>)> = Vec::with_capacity(2);
         if source_tid == &tid {
             let items: Vec<TrackItem> = source_track
@@ -112,7 +113,8 @@ impl KernelSession {
         } else {
             None
         };
-        let updated = Clip::try_new(clip.clip_id().clone(), start, duration, payload, anchor)?;
+        let updated = Clip::try_new(clip.clip_id().clone(), start, duration, payload, anchor)?
+            .with_creative(clip.creative().clone());
         let Some(op) = compile_anchored_clip_update_op(snapshot, track_id, updated, policy)? else {
             return Ok(Vec::new());
         };

@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use crate::time::{DurationFlicks, NonNegativeFlicks};
 
+use super::creative::ClipCreativeMeta;
 use super::error::StoreError;
 use super::ids::{ClipId, SpeedMultiplier, TrackId};
 use super::media::{MediaKind, TrackKind};
@@ -28,6 +29,7 @@ pub struct Clip {
     end_flicks: NonNegativeFlicks,
     payload: MediaPayload,
     anchor: Option<ContentAnchor>,
+    pub(crate) creative: Option<Arc<ClipCreativeMeta>>,
 }
 
 impl Clip {
@@ -46,6 +48,7 @@ impl Clip {
             end_flicks,
             payload,
             anchor,
+            creative: None,
         })
     }
 
@@ -112,6 +115,7 @@ impl Clip {
             end_flicks,
             payload: self.payload.clone(),
             anchor: self.anchor.clone(),
+            creative: self.creative.clone(),
         })
     }
 
@@ -129,6 +133,7 @@ impl Clip {
             end_flicks,
             payload,
             anchor: self.anchor.clone(),
+            creative: self.creative.clone(),
         })
     }
 
@@ -141,6 +146,7 @@ impl Clip {
             end_flicks: self.end_flicks,
             payload: self.payload.clone(),
             anchor,
+            creative: self.creative.clone(),
         }
     }
 }

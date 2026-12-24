@@ -5,6 +5,7 @@ use crate::model::{
 use crate::store::TimelineSnapshot;
 
 use super::cbor::{CborSink, CborWriter};
+use super::creative_cbor::write_creative_meta;
 use super::error::{HashError, SCHEMA_VERSION};
 use super::payload_cbor::{color_space_str, write_payload};
 
@@ -118,7 +119,8 @@ pub(crate) fn write_gap<S: CborSink>(w: &mut CborWriter<S>, gap: &Gap) {
 }
 
 pub(crate) fn write_clip<S: CborSink>(w: &mut CborWriter<S>, clip: &Clip) -> Result<(), HashError> {
-    w.write_map_header(6);
+    let has_creative = !clip.creative().is_empty();
+    w.write_map_header(if has_creative { 7 } else { 6 });
     w.write_text("kind");
     w.write_text("clip");
     w.write_text("anchor");
@@ -130,6 +132,10 @@ pub(crate) fn write_clip<S: CborSink>(w: &mut CborWriter<S>, clip: &Clip) -> Res
     w.write_text(clip.clip_id().as_str());
     w.write_text("payload");
     write_payload(w, clip.payload())?;
+    if has_creative {
+        w.write_text("creative");
+        write_creative_meta(w, clip.creative())?;
+    }
     w.write_text("start_flicks");
     w.write_i64(clip.start_flicks().as_i64());
     w.write_text("duration_flicks");

@@ -7,6 +7,7 @@ import {
 } from "@muejam/media-engine/playback";
 import { formatSmpteTimecode } from "../timeline/time-format";
 import type { TimelineItemView, TimelineViewModel } from "../timeline/types";
+import { StageHandleAuditor, type StageHandleSnapshot } from "./stage-handle-auditor";
 import { computeFitBox, StageMediaCache } from "./stage-media-cache";
 import {
   selectActiveAudioClips,
@@ -14,6 +15,14 @@ import {
   toPlaybackDescriptors,
 } from "./stage-playback-helpers";
 import type { IStudioPlaybackBridge, StudioMediaBinItem } from "./types";
+import type { WebGpuStageRuntime } from "./webgpu-stage-runtime";
+
+export type StageRendererMode = "initializing" | "webgpu" | "fallback-2d";
+
+export interface StageHandleTelemetry extends StageHandleSnapshot {
+  readonly rendererMode: StageRendererMode;
+  readonly lastDriftMs: number;
+}
 
 export interface StagePlaybackEngineOptions {
   readonly canvas: HTMLCanvasElement;
@@ -24,6 +33,8 @@ export interface StagePlaybackEngineOptions {
   readonly audioUnavailable?: boolean;
   readonly frameProvider?: IVideoFrameProvider;
   readonly compositor?: ICompositorPort;
+  readonly handleAuditor?: StageHandleAuditor;
+  readonly disableWebGpu?: boolean;
   readonly onDeviceLost?: (message: string) => void;
 }
 
@@ -35,20 +46,49 @@ const NOOP_COMPOSITOR: ICompositorPort = {
   renderFrame: () => undefined,
 };
 
+function hasNavigatorGpu(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return (navigator as unknown as { readonly gpu?: unknown }).gpu !== undefined;
+}
+
+function defaultTargetTexture(canvas: HTMLCanvasElement) {
+  return {
+    width: canvas.width,
+    height: canvas.height,
+    format: "rgba8unorm" as const,
+    createView: () => null,
+    destroy: () => undefined,
+  };
+}
+
+function resolveInitialRendererMode(options: StagePlaybackEngineOptions): {
+  readonly mode: StageRendererMode;
+  readonly shouldTryWebGpu: boolean;
+} {
+  const hasInjectedGpu = options.compositor !== undefined && options.frameProvider !== undefined;
+  if (hasInjectedGpu) return { mode: "webgpu", shouldTryWebGpu: false };
+  const shouldTryWebGpu = options.disableWebGpu !== true && hasNavigatorGpu();
+  return { mode: shouldTryWebGpu ? "initializing" : "fallback-2d", shouldTryWebGpu };
+}
+
 /**
  * Main-thread stage playback engine (`T-039`).
- * Renders real decoded `<video>`/`<img>` frames (honoring fitMode, transform, and multi-track
- * stacking order: `main` bottom → `overlay` above → `caption` top), falling back to a slate
- * box only when no media source is loaded yet.
+ * Lazily boots `T-014` `WebGpuCompositor` driven by `T-016`/`T-017` audio master clock,
+ * gracefully falling back to 2D `<canvas>` when WebGPU is unavailable, with zero React
+ * re-renders/s and deterministic `VideoFrame`/`AudioData` handle closing.
  */
 export class StagePlaybackEngine {
   private readonly canvas: HTMLCanvasElement;
-  private readonly ctx2d: CanvasRenderingContext2D | null;
   private readonly bridge: IStudioPlaybackBridge;
   private readonly driftEl: HTMLElement | null;
-  private readonly coordinator: PlaybackCoordinator;
-  private readonly useFallback2d: boolean;
+  private readonly audioUnavailable: boolean;
+  private readonly auditor: StageHandleAuditor;
   private readonly mediaCache: StageMediaCache;
+  private readonly onDeviceLost: ((message: string) => void) | undefined;
+  private ctx2d: CanvasRenderingContext2D | null = null;
+  private coordinator: PlaybackCoordinator;
+  private gpuRuntime: WebGpuStageRuntime | null = null;
+  private rendererMode: StageRendererMode;
   private model: TimelineViewModel;
   private binItems: readonly StudioMediaBinItem[];
   private rafId: number | null = null;
@@ -62,26 +102,30 @@ export class StagePlaybackEngine {
     this.model = options.model;
     this.binItems = options.binItems;
     this.driftEl = options.driftEl ?? null;
-    this.useFallback2d = options.compositor === undefined || options.frameProvider === undefined;
-    this.ctx2d = this.useFallback2d ? options.canvas.getContext("2d") : null;
+    this.audioUnavailable = options.audioUnavailable ?? false;
+    this.auditor = options.handleAuditor ?? new StageHandleAuditor();
+    this.onDeviceLost = options.onDeviceLost;
     this.mediaCache = new StageMediaCache(() => {
       this.lastDrawnKey = "";
     });
+
+    const initial = resolveInitialRendererMode(options);
+    this.rendererMode = initial.mode;
+    if (this.rendererMode === "fallback-2d") {
+      this.ctx2d = options.canvas.getContext("2d");
+    }
+
     this.coordinator = new PlaybackCoordinator({
       clockReader: options.bridge.clockReader,
       frameProvider: options.frameProvider ?? NOOP_FRAME_PROVIDER,
       compositor: options.compositor ?? NOOP_COMPOSITOR,
-      targetTexture: {
-        width: options.canvas.width,
-        height: options.canvas.height,
-        format: "rgba8unorm",
-        createView: () => null,
-        destroy: () => undefined,
-      },
+      targetTexture: defaultTargetTexture(options.canvas),
       canvasWidthPx: options.canvas.width,
       canvasHeightPx: options.canvas.height,
-      audioUnavailable: options.audioUnavailable ?? true,
+      audioUnavailable: this.audioUnavailable,
     });
+    this.syncDatasetTelemetry(0);
+    if (initial.shouldTryWebGpu) void this.initWebGpuRuntime();
     this.startLoop();
   }
 
@@ -90,20 +134,29 @@ export class StagePlaybackEngine {
     this.binItems = binItems;
     this.lastDrawnKey = "";
     this.lastRenderedFlicks = -1;
-    this.renderOnce(performance.now());
+    this.renderOnce(typeof performance !== "undefined" ? performance.now() : 0);
   }
 
   public getMetrics(): PlaybackMetrics {
     return this.coordinator.getMetrics();
   }
 
+  public getHandleTelemetry(): StageHandleTelemetry {
+    const snap = this.auditor.snapshot();
+    const driftMs = this.coordinator.getMetrics().lastDriftFlicks / FLICKS_PER_MS;
+    return {
+      ...snap,
+      rendererMode: this.rendererMode,
+      lastDriftMs: Number.isFinite(driftMs) ? driftMs : 0,
+    };
+  }
+
   public renderOnce(nowMs: number): void {
     if (this.disposed) return;
     const flicks = this.bridge.clockReader.getPlayheadFlicks();
     const playing = this.bridge.isPlaying();
-    // Idle shortcut: paused, unchanged playhead and a clean frame means zero heavy work per rAF.
     if (
-      this.useFallback2d &&
+      this.rendererMode === "fallback-2d" &&
       !playing &&
       flicks === this.lastRenderedFlicks &&
       this.lastDrawnKey !== ""
@@ -111,16 +164,21 @@ export class StagePlaybackEngine {
       return;
     }
     this.lastRenderedFlicks = flicks;
+    const includeCaptions = this.rendererMode === "webgpu" && this.gpuRuntime !== null;
     const descriptors = toPlaybackDescriptors(
       this.model,
       flicks,
       this.canvas.width,
       this.canvas.height,
+      { includeCaptions },
     );
-    this.coordinator.tick(nowMs, descriptors);
-    if (this.useFallback2d) this.draw2dFallback(flicks);
+    if (this.canvas.width > 0 && this.canvas.height > 0) {
+      this.coordinator.tick(nowMs, descriptors);
+    }
+    if (this.rendererMode === "fallback-2d") this.draw2dFallback(flicks);
+    const driftMs = this.coordinator.getMetrics().lastDriftFlicks / FLICKS_PER_MS;
+    this.syncDatasetTelemetry(driftMs);
     if (this.driftEl !== null) {
-      const driftMs = this.coordinator.getMetrics().lastDriftFlicks / FLICKS_PER_MS;
       const tc = formatSmpteTimecode(flicks, this.model.fpsNum, this.model.fpsDen);
       const audible = selectActiveAudioClips(this.model, flicks).filter((c) => c.audible).length;
       this.driftEl.textContent = `${tc} · Δ${driftMs.toFixed(1)}ms · ${audible} ch`;
@@ -129,15 +187,83 @@ export class StagePlaybackEngine {
 
   public dispose(): void {
     this.disposed = true;
-    if (this.rafId !== null) {
+    if (this.rafId !== null && typeof cancelAnimationFrame === "function") {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.gpuRuntime?.dispose();
+    this.gpuRuntime = null;
     this.mediaCache.dispose();
     this.coordinator.dispose();
+    this.syncDatasetTelemetry(0);
+  }
+
+  private async initWebGpuRuntime(): Promise<void> {
+    try {
+      const { createWebGpuStageRuntime } = await import("./webgpu-stage-runtime");
+      if (this.disposed) return;
+      const runtime = await createWebGpuStageRuntime({
+        canvas: this.canvas,
+        mediaCache: this.mediaCache,
+        auditor: this.auditor,
+        getScene: () => ({
+          model: this.model,
+          binItems: this.binItems,
+          playheadFlicks: this.bridge.clockReader.getPlayheadFlicks(),
+          isPlaying: this.bridge.isPlaying(),
+        }),
+        onDeviceLost: (message) => {
+          this.onDeviceLost?.(message);
+        },
+      });
+      if (this.disposed) {
+        runtime?.dispose();
+        return;
+      }
+      if (runtime === null) {
+        this.activateFallback2d();
+        return;
+      }
+      this.gpuRuntime = runtime;
+      this.coordinator.dispose();
+      this.coordinator = new PlaybackCoordinator({
+        clockReader: this.bridge.clockReader,
+        frameProvider: runtime.frameProvider,
+        compositor: runtime.compositor,
+        targetTexture: runtime.targetTexture,
+        canvasWidthPx: this.canvas.width,
+        canvasHeightPx: this.canvas.height,
+        audioUnavailable: this.audioUnavailable,
+      });
+      this.rendererMode = "webgpu";
+      this.lastDrawnKey = "";
+      this.lastRenderedFlicks = -1;
+      this.renderOnce(typeof performance !== "undefined" ? performance.now() : 0);
+    } catch {
+      if (!this.disposed) this.activateFallback2d();
+    }
+  }
+
+  private activateFallback2d(): void {
+    this.rendererMode = "fallback-2d";
+    this.ctx2d = this.canvas.getContext("2d");
+    this.lastDrawnKey = "";
+    this.lastRenderedFlicks = -1;
+    this.renderOnce(typeof performance !== "undefined" ? performance.now() : 0);
+  }
+
+  private syncDatasetTelemetry(driftMs: number): void {
+    const ds = this.canvas.dataset;
+    if (ds === undefined) return;
+    const snap = this.auditor.snapshot();
+    ds.renderer = this.rendererMode;
+    ds.openVideoFrames = String(snap.openVideoFrames);
+    ds.openAudioData = String(snap.openAudioData);
+    ds.driftMs = driftMs.toFixed(2);
   }
 
   private startLoop(): void {
+    if (typeof requestAnimationFrame !== "function") return;
     const step = (nowMs: number): void => {
       if (this.disposed) return;
       this.renderOnce(nowMs);
@@ -166,12 +292,7 @@ export class StagePlaybackEngine {
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "#111113";
     ctx.fillRect(0, 0, w, h);
-
-    for (const { item } of ordered) {
-      this.drawFallbackLayer(ctx, item, flicks, isPlaying, w, h);
-    }
-    // Media cache readiness callbacks clear lastDrawnKey when a real frame/poster arrives, so the
-    // static key lets paused frames settle without re-running descriptor/selection work every rAF.
+    for (const { item } of ordered) this.drawFallbackLayer(ctx, item, flicks, isPlaying, w, h);
     this.lastDrawnKey = key;
   }
 
@@ -187,6 +308,15 @@ export class StagePlaybackEngine {
     return this.binItems.find((b) => b.title === item.label);
   }
 
+  private drawCaptionFallback(ctx: CanvasRenderingContext2D, item: TimelineItemView): void {
+    const sizePx = Math.round(item.captionFontSizePx ?? 36);
+    ctx.font = `600 ${sizePx}px ${item.captionFontFamily ?? "system-ui"}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#f6f0e6";
+    ctx.fillText(item.captionText ?? item.label, 0, 0);
+  }
+
   private drawVisualFallback(
     ctx: CanvasRenderingContext2D,
     item: TimelineItemView,
@@ -194,7 +324,7 @@ export class StagePlaybackEngine {
     isPlaying: boolean,
     w: number,
     h: number,
-  ): boolean {
+  ): void {
     const t = item.transform;
     const bin = this.findBinForItem(item);
     const drawable = this.mediaCache.getDrawable(item, bin, flicks, isPlaying);
@@ -203,7 +333,7 @@ export class StagePlaybackEngine {
       const dw = fit.w * (t?.scale.x ?? 1);
       const dh = fit.h * (t?.scale.y ?? 1);
       ctx.drawImage(drawable.source, -dw * 0.5, -dh * 0.5, dw, dh);
-      return !drawable.isPoster;
+      return;
     }
     this.drawBoxFallback(
       ctx,
@@ -214,7 +344,6 @@ export class StagePlaybackEngine {
       w,
       h,
     );
-    return false;
   }
 
   private drawFallbackLayer(
@@ -224,29 +353,15 @@ export class StagePlaybackEngine {
     isPlaying: boolean,
     w: number,
     h: number,
-  ): boolean {
+  ): void {
     const t = item.transform;
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, t?.opacityNorm ?? 1));
     ctx.translate((t?.positionNorm.xNorm ?? 0.5) * w, (t?.positionNorm.yNorm ?? 0.5) * h);
     ctx.rotate(t?.rotationRad ?? 0);
-    let decoded = true;
-    if (item.mediaKind === "caption") {
-      this.drawCaptionFallback(ctx, item);
-    } else {
-      decoded = this.drawVisualFallback(ctx, item, flicks, isPlaying, w, h);
-    }
+    if (item.mediaKind === "caption") this.drawCaptionFallback(ctx, item);
+    else this.drawVisualFallback(ctx, item, flicks, isPlaying, w, h);
     ctx.restore();
-    return decoded;
-  }
-
-  private drawCaptionFallback(ctx: CanvasRenderingContext2D, item: TimelineItemView): void {
-    const size = Math.round(item.captionFontSizePx ?? 36);
-    ctx.font = `600 ${size}px ${item.captionFontFamily ?? "system-ui"}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#f6f0e6";
-    ctx.fillText(item.captionText ?? item.label, 0, 0);
   }
 
   private drawBoxFallback(
@@ -268,37 +383,22 @@ export class StagePlaybackEngine {
     base.addColorStop(1, palette[2] ?? "#090e15");
     ctx.fillStyle = base;
     ctx.fillRect(left, top, rw, rh);
-
-    const glow = ctx.createRadialGradient(
-      left + rw * 0.22,
-      top + rh * 0.18,
-      0,
-      left + rw * 0.22,
-      top + rh * 0.18,
-      Math.max(rw, rh) * 0.55,
-    );
-    glow.addColorStop(0, "rgba(126, 188, 244, 0.26)");
-    glow.addColorStop(1, "rgba(126, 188, 244, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(left, top, rw, rh);
-
     const shortSidePx = Math.min(canvasWidthPx, canvasHeightPx);
     const titlePx = Math.max(20, Math.round(shortSidePx * 0.046));
     const subPx = Math.max(11, Math.round(shortSidePx * 0.0165));
-    const pad = Math.max(16, Math.round(shortSidePx * 0.032));
-    const maxTextW = Math.max(80, rw - pad * 2);
-    // Bottom-left slate copy leaves the frame center clear for captions and overlay layers.
+    const padPx = Math.max(16, Math.round(shortSidePx * 0.032));
+    const maxTextW = Math.max(80, rw - padPx * 2);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#f5f8fb";
     ctx.font = `650 ${titlePx}px "Instrument Sans Variable", system-ui, sans-serif`;
-    ctx.fillText(label, left + pad, top + rh - pad - subPx * 1.75, maxTextW);
+    ctx.fillText(label, left + padPx, top + rh - padPx - subPx * 1.75, maxTextW);
     ctx.fillStyle = "rgba(214, 228, 240, 0.72)";
     ctx.font = `500 ${subPx}px "Instrument Sans Variable", system-ui, sans-serif`;
     ctx.fillText(
       "Import media and drag it here to preview frames",
-      left + pad,
-      top + rh - pad,
+      left + padPx,
+      top + rh - padPx,
       maxTextW,
     );
   }

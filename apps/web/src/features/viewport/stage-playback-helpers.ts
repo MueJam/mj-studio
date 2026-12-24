@@ -82,14 +82,22 @@ function resolveColorSpace(space: TimelineItemView["colorSpace"]): "sdr" | "pq" 
   return "sdr";
 }
 
+function trackLayerRank(kind: TimelineTrackView["kind"]): number {
+  if (kind === "main") return 0;
+  if (kind === "overlay") return 1;
+  return 2;
+}
+
 export function toPlaybackDescriptors(
   model: TimelineViewModel,
   flicks: number,
   widthPx: number,
   heightPx: number,
+  options: { readonly includeCaptions?: boolean } = {},
 ): readonly PlaybackClipDescriptor[] {
-  return selectActiveVisualClips(model, flicks)
-    .filter(({ item }) => item.mediaKind !== "caption")
+  return [...selectActiveVisualClips(model, flicks)]
+    .filter(({ item }) => options.includeCaptions === true || item.mediaKind !== "caption")
+    .sort((a, b) => trackLayerRank(a.track.kind) - trackLayerRank(b.track.kind))
     .map(({ item }) => {
       const transform = item.transform ?? createIdentityTransform("contain");
       return {
@@ -118,4 +126,49 @@ export function toPlaybackDescriptors(
         },
       };
     });
+}
+
+/** Renders a caption or slate fallback into a 2D canvas for WebGPU texture upload or 2D fallback. */
+export function renderClipToScratchCanvas(
+  canvas: HTMLCanvasElement,
+  item: TimelineItemView,
+  label: string,
+): void {
+  const ctx = canvas.getContext("2d");
+  if (ctx === null) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  if (item.mediaKind === "caption") {
+    const sizePx = Math.round(item.captionFontSizePx ?? 36);
+    ctx.font = `600 ${sizePx}px ${item.captionFontFamily ?? "system-ui"}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#f6f0e6";
+    ctx.fillText(item.captionText ?? label, w * 0.5, h * 0.5);
+    return;
+  }
+  const palette =
+    item.mediaKind === "image"
+      ? ["#2b2350", "#151428", "#0c0d18"]
+      : ["#1d3348", "#111d2c", "#090e15"];
+  const base = ctx.createLinearGradient(0, 0, w, h);
+  base.addColorStop(0, palette[0] ?? "#1d3348");
+  base.addColorStop(0.55, palette[1] ?? "#111d2c");
+  base.addColorStop(1, palette[2] ?? "#090e15");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+  const shortSidePx = Math.min(w, h);
+  const titlePx = Math.max(20, Math.round(shortSidePx * 0.046));
+  const subPx = Math.max(11, Math.round(shortSidePx * 0.0165));
+  const padPx = Math.max(16, Math.round(shortSidePx * 0.032));
+  const maxTextW = Math.max(80, w - padPx * 2);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#f5f8fb";
+  ctx.font = `650 ${titlePx}px "Instrument Sans Variable", system-ui, sans-serif`;
+  ctx.fillText(label, padPx, h - padPx - subPx * 1.75, maxTextW);
+  ctx.fillStyle = "rgba(214, 228, 240, 0.72)";
+  ctx.font = `500 ${subPx}px "Instrument Sans Variable", system-ui, sans-serif`;
+  ctx.fillText("Import media and drag it here to preview frames", padPx, h - padPx, maxTextW);
 }

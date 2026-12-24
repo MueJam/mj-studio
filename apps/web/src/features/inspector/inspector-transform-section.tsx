@@ -11,7 +11,7 @@ export interface InspectorTransformSectionProps {
   readonly item: TimelineItemView;
   readonly disabled: boolean;
   readonly onCommitTransform: (clipId: string, next: TimelineTransformView) => void;
-  readonly onCommitSpeed: (clipId: string, speed: number) => void;
+  readonly onCommitSpeed: (clipId: string, speedMultiplier: number) => void;
 }
 
 const FIT_MODES: readonly TimelineFitMode[] = ["contain", "cover", "native"];
@@ -24,9 +24,9 @@ export function InspectorTransformSection({
 }: InspectorTransformSectionProps) {
   if (item.mediaKind === "audio") return null;
   const t = item.transform ?? createIdentityTransform("contain");
-  const speed = item.speedMultiplier ?? 1;
-  const rotDeg = Math.round((t.rotationRad * 180) / Math.PI);
-  const wsolaMuted = speed < 0.125 || speed > 16;
+  const speedMultiplier = item.speedMultiplier ?? 1;
+  const rotationDeg = Math.round((t.rotationRad * 180) / Math.PI);
+  const wsolaMuted = speedMultiplier < 0.125 || speedMultiplier > 16;
   const update = (patch: Partial<TimelineTransformView>): void => {
     onCommitTransform(item.id, clampTransform({ ...t, ...patch }));
   };
@@ -62,7 +62,7 @@ export function InspectorTransformSection({
           min={0.1}
           max={8}
           disabled={disabled}
-          onChange={(x) => update({ scale: { x, y: t.scale.y } })}
+          onChange={(scaleX) => update({ scale: { x: scaleX, y: t.scale.y } })}
         />
         <NumField
           label="Scale Y"
@@ -72,12 +72,12 @@ export function InspectorTransformSection({
           min={0.1}
           max={8}
           disabled={disabled}
-          onChange={(y) => update({ scale: { x: t.scale.x, y } })}
+          onChange={(scaleY) => update({ scale: { x: t.scale.x, y: scaleY } })}
         />
         <NumField
           label="Rotate (deg)"
           testId="insp-rotate-deg"
-          value={rotDeg}
+          value={rotationDeg}
           step={1}
           min={-360}
           max={360}
@@ -114,15 +114,17 @@ export function InspectorTransformSection({
         </select>
       </label>
       <NumField
-        label={`Speed (${speed.toFixed(2)}x)`}
+        label={`Speed (${speedMultiplier.toFixed(2)}x)`}
         testId="insp-speed"
-        value={speed}
+        value={speedMultiplier}
         step={0.0625}
         min={0.0625}
         max={64}
         disabled={disabled}
-        onChange={(v) => {
-          if (Number.isFinite(v) && v >= 0.0625 && v <= 64) onCommitSpeed(item.id, v);
+        onChange={(nextSpeed) => {
+          if (Number.isFinite(nextSpeed) && nextSpeed >= 0.0625 && nextSpeed <= 64) {
+            onCommitSpeed(item.id, nextSpeed);
+          }
         }}
       />
       {wsolaMuted ? (

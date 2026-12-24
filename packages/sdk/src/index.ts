@@ -4,6 +4,19 @@ export {
   MAX_CANONICAL_JSON_NODES,
 } from "./canonical-json";
 export {
+  type AppliedCaptionStyle,
+  type ApplyCaptionTemplateOptions,
+  applyCaptionTemplate,
+  CAPTION_TEMPLATE_IDS,
+  CAPTION_TEMPLATES,
+  type CaptionDirection,
+  type CaptionSafeZone,
+  type CaptionTemplate,
+  type CaptionTemplateId,
+  type CaptionTextAlign,
+  getCaptionTemplateById,
+} from "./caption-templates";
+export {
   ANIMATABLE_PROPERTIES,
   type AnimatableProperty,
   COMPONENT_SCHEMA_VERSION,
@@ -140,6 +153,18 @@ export {
   type SdkSymbolKind,
 } from "./manifest";
 export {
+  findMotionPackItem,
+  getMotionPackById,
+  listMotionPackItems,
+  MOTION_ITEM_CATEGORIES,
+  MOTION_PACK_IDS,
+  MOTION_PACKS,
+  type MotionItemCategory,
+  type MotionPack,
+  type MotionPackId,
+  type MotionPackItem,
+} from "./motion-packs";
+export {
   ALLOWED_FONT_IDS,
   HEX_COLOR_REGEX,
   MAX_RECIPE_PAYLOAD_BYTES,
@@ -150,6 +175,17 @@ export {
   validateBrandKit,
   validateEditingRecipe,
 } from "./recipes";
+export {
+  getThumbnailPresetById,
+  getThumbnailTypographyPairingById,
+  THUMBNAIL_PRESET_IDS,
+  THUMBNAIL_PRESETS,
+  THUMBNAIL_TYPOGRAPHY_PAIRINGS,
+  type ThumbnailPreset,
+  type ThumbnailPresetId,
+  type ThumbnailSafeZoneTokens,
+  type ThumbnailTypographyPairing,
+} from "./thumbnail-presets";
 export {
   type AllowedBrandLogoMime,
   AspectRatioPreset,
@@ -188,6 +224,16 @@ export {
   type TranscriptWord,
 } from "./timeline";
 export {
+  buildToolHref,
+  getToolById,
+  listToolsByCategory,
+  TOOL_IDS,
+  TOOLS_REGISTRY,
+  type ToolCategory,
+  type ToolDescriptor,
+  type ToolId,
+} from "./tools-registry";
+export {
   createDeltaBundle,
   type DeltaBundle,
   type DeltaBundleInput,
@@ -197,4 +243,14 @@ export {
   type TransactionBuilderOptions,
   type TransactionProvenance,
 } from "./transaction";
+export {
+  clampTransitionDurationFlicks,
+  getTransitionById,
+  TRANSITION_IDS,
+  TRANSITION_REGISTRY,
+  type TransitionCategory,
+  type TransitionDescriptor,
+  type TransitionEasing,
+  type TransitionId,
+} from "./transitions";
 export { validateDeltaBundle } from "./validate";

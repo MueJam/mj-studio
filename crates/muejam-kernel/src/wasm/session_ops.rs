@@ -329,7 +329,8 @@ impl KernelSession {
             clip.duration_flicks(),
             payload,
             clip.anchor().cloned(),
-        )?;
+        )?
+        .with_creative(clip.creative().clone());
         self.commit_ops(
             label,
             vec![KernelOp::UpdateClip {
