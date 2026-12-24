@@ -66,7 +66,7 @@ export class OpfsProjectRepository implements ProjectRepository {
       const id = name.slice(0, -".json".length);
       try {
         const raw = await readText(handle);
-        const doc = parseStoredProject(raw, id, this.nowMs());
+        const doc = await parseStoredProject(raw, id, this.nowMs());
         if (doc !== null && doc.id === id) summaries.push(summarizeProject(doc));
       } catch {
         // Corrupt or unreadable project files must never block opening other projects.
@@ -80,7 +80,7 @@ export class OpfsProjectRepository implements ProjectRepository {
     try {
       const handle = await this.dir.getFileHandle(`${id}.json`, { create: false });
       const raw = await readText(handle);
-      return parseStoredProject(raw, id, this.nowMs());
+      return await parseStoredProject(raw, id, this.nowMs());
     } catch (error) {
       if (isNotFoundError(error)) return null;
       return null;
@@ -89,7 +89,7 @@ export class OpfsProjectRepository implements ProjectRepository {
 
   async save(doc: StudioProjectDocument): Promise<void> {
     if (!SAFE_PROJECT_ID_RE.test(doc.id)) throw new Error("Invalid project id.");
-    await writeText(this.dir, `${doc.id}.json`, serializeProjectDocument(doc));
+    await writeText(this.dir, `${doc.id}.json`, await serializeProjectDocument(doc));
   }
 
   async delete(id: string): Promise<void> {
@@ -113,7 +113,7 @@ export class MemoryProjectRepository implements ProjectRepository {
   async list(): Promise<ProjectSummary[]> {
     const summaries: ProjectSummary[] = [];
     for (const [id, raw] of this.store) {
-      const doc = parseStoredProject(raw, id, this.nowMs());
+      const doc = await parseStoredProject(raw, id, this.nowMs());
       if (doc !== null) summaries.push(summarizeProject(doc));
     }
     return summaries.sort((a, b) => b.updatedAtMs - a.updatedAtMs);
@@ -121,11 +121,11 @@ export class MemoryProjectRepository implements ProjectRepository {
 
   async load(id: string): Promise<StudioProjectDocument | null> {
     const raw = this.store.get(id);
-    return raw === undefined ? null : parseStoredProject(raw, id, this.nowMs());
+    return raw === undefined ? null : await parseStoredProject(raw, id, this.nowMs());
   }
 
   async save(doc: StudioProjectDocument): Promise<void> {
-    this.store.set(doc.id, serializeProjectDocument(doc));
+    this.store.set(doc.id, await serializeProjectDocument(doc));
   }
 
   async delete(id: string): Promise<void> {

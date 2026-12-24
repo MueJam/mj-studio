@@ -1,7 +1,11 @@
-/* MJw Neo-Cairo Studio shell styles (owned by @muejam/ui). */
+/* Muejam Studio shell styles (owned by @muejam/ui). */
 @import "../tokens.css";
 @import "./fonts.css";
 @import "./global.css";
-@import "./studio.css";
-@import "./site-overrides.css";
-@import "./studio-neo.css";
+@import "./studio/tokens.css";
+@import "./studio/shell.css";
+@import "./studio/library.css";
+@import "./studio/stage.css";
+@import "./studio/inspector.css";
+@import "./studio/timeline.css";
+@import "./studio/responsive.css";

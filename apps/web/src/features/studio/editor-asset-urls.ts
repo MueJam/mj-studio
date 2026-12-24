@@ -38,12 +38,16 @@ export class EditorAssetUrls {
     const thumbUrl = thumbBytes === null ? null : this.create(thumbBytes, "image/webp");
     const origBytes = await persistence.assetStore.readOriginal(projectId, item.assetId);
     const fallbackMime = item.kind === "image" ? "image/png" : "video/mp4";
-    const sourceUrl =
-      origBytes === null ? null : this.create(origBytes, item.mimeType || fallbackMime);
+    const sourceBlob =
+      origBytes === null
+        ? null
+        : new Blob([origBytes.slice()], { type: item.mimeType || fallbackMime });
+    const sourceUrl = sourceBlob === null ? null : this.createFromBlob(sourceBlob);
     return {
       ...item,
       ...(thumbUrl !== null ? { thumbnailUrl: thumbUrl } : {}),
       ...(sourceUrl !== null ? { sourceUrl } : {}),
+      ...(sourceBlob !== null ? { sourceBlob } : {}),
     };
   }
 

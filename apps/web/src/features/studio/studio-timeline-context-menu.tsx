@@ -1,3 +1,5 @@
+import { type ReactNode, useEffect, useRef } from "react";
+import { AudioLines, Copy, GitMerge, Layers, Scissors, Trash2, X } from "./studio-icons";
 import type { TimelineToolbarActions } from "./studio-timeline-toolbar";
 
 export interface StudioTimelineContextMenuProps {
@@ -12,6 +14,7 @@ function MenuButton(props: {
   readonly label: string;
   readonly disabled?: boolean;
   readonly onClick: () => void;
+  readonly children: ReactNode;
 }) {
   return (
     <button
@@ -22,7 +25,8 @@ function MenuButton(props: {
       disabled={props.disabled}
       onClick={props.onClick}
     >
-      {props.label}
+      {props.children}
+      <span>{props.label}</span>
     </button>
   );
 }
@@ -34,33 +38,80 @@ export function StudioTimelineContextMenu({
   actions,
   onClose,
 }: StudioTimelineContextMenuProps) {
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => menuRef.current?.focus());
+    const handlePointer = (event: PointerEvent): void => {
+      const target = event.target as Node | null;
+      if (target !== null && menuRef.current?.contains(target) === true) return;
+      onClose();
+    };
+    const handleKey = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("pointerdown", handlePointer, true);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("pointerdown", handlePointer, true);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [onClose]);
   const run = (fn?: () => void) => () => {
     fn?.();
     onClose();
   };
   return (
     <div
-      className="studio-tl-menu"
+      ref={menuRef}
+      className="studio-popover studio-tl-menu"
       role="menu"
       aria-label={`Actions for ${clipLabel}`}
       data-testid="timeline-context-menu"
+      tabIndex={-1}
     >
       <span className="studio-tl-menu__title">{clipLabel}</span>
+      {actions.onMergeNext !== undefined ? (
+        <MenuButton
+          testId="ctx-merge"
+          label="Merge with next clip"
+          onClick={run(actions.onMergeNext)}
+        >
+          <GitMerge />
+        </MenuButton>
+      ) : null}
+      <MenuButton testId="ctx-split" label="Split at playhead" onClick={run(actions.onSplit)}>
+        <Scissors />
+      </MenuButton>
+      <MenuButton testId="ctx-duplicate" label="Duplicate" onClick={run(actions.onDuplicate)}>
+        <Copy />
+      </MenuButton>
+      <MenuButton testId="ctx-copy" label="Copy" onClick={run(actions.onCopy)}>
+        <Copy />
+      </MenuButton>
+      <MenuButton testId="ctx-cut" label="Cut" onClick={run(actions.onCut)}>
+        <Scissors />
+      </MenuButton>
+      <MenuButton testId="ctx-delete" label="Delete" onClick={run(actions.onDelete)}>
+        <Trash2 />
+      </MenuButton>
+      <MenuButton testId="ctx-lift" label="Lift to gap" onClick={run(actions.onLift)}>
+        <Layers />
+      </MenuButton>
       {actions.onExtractAudio !== undefined ? (
         <MenuButton
           testId="ctx-extract-audio"
-          label="Extract Audio"
+          label="Extract audio"
           disabled={!canExtractAudio}
           onClick={run(actions.onExtractAudio)}
-        />
+        >
+          <AudioLines />
+        </MenuButton>
       ) : null}
-      <MenuButton testId="ctx-split" label="Split" onClick={run(actions.onSplit)} />
-      <MenuButton testId="ctx-duplicate" label="Duplicate" onClick={run(actions.onDuplicate)} />
-      <MenuButton testId="ctx-copy" label="Copy" onClick={run(actions.onCopy)} />
-      <MenuButton testId="ctx-cut" label="Cut" onClick={run(actions.onCut)} />
-      <MenuButton testId="ctx-delete" label="Delete" onClick={run(actions.onDelete)} />
-      <MenuButton testId="ctx-lift" label="Lift" onClick={run(actions.onLift)} />
-      <MenuButton testId="ctx-close" label="Close" onClick={onClose} />
+      <hr className="studio-tl-menu__separator" />
+      <MenuButton testId="ctx-close" label="Close" onClick={onClose}>
+        <X />
+      </MenuButton>
     </div>
   );
 }

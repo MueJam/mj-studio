@@ -220,6 +220,57 @@ export class StudioEditorStoreClipProps extends StudioEditorStoreKernelCore {
     }).then((ok) => (ok ? id : null));
   }
 
+  /** Reorders a layer row in the project document (custom layer stacking, e.g. audio above video). */
+  public moveTrackOrderAction(track: string, direction: "up" | "down"): Promise<boolean> {
+    return this.runProjectOperation(async () => {
+      await this.ensurePersistence();
+      const doc = this.snapshot.project;
+      const tracks = [...doc.timeline.tracks];
+      const index = tracks.findIndex((candidate) => candidate.trackId === track);
+      const swapWith = direction === "up" ? index - 1 : index + 1;
+      if (index < 0 || swapWith < 0 || swapWith >= tracks.length) return false;
+      const current = tracks[index];
+      const neighbor = tracks[swapWith];
+      if (current === undefined || neighbor === undefined) return false;
+      tracks[index] = neighbor;
+      tracks[swapWith] = current;
+      this.commitDocument(
+        {
+          ...doc,
+          timeline: { ...doc.timeline, tracks },
+          updatedAtMs: this.now(),
+        },
+        true,
+        { keepKernel: true },
+      );
+      await this.persistChain;
+      return true;
+    });
+  }
+
+  /** Drag-and-drop layer reorder: moves `track` into the target row's slot. */
+  public reorderTrackAction(track: string, targetTrack: string): Promise<boolean> {
+    return this.runProjectOperation(async () => {
+      await this.ensurePersistence();
+      if (track === targetTrack) return false;
+      const doc = this.snapshot.project;
+      const tracks = [...doc.timeline.tracks];
+      const from = tracks.findIndex((candidate) => candidate.trackId === track);
+      const to = tracks.findIndex((candidate) => candidate.trackId === targetTrack);
+      if (from < 0 || to < 0) return false;
+      const [moved] = tracks.splice(from, 1);
+      if (moved === undefined) return false;
+      tracks.splice(to, 0, moved);
+      this.commitDocument(
+        { ...doc, timeline: { ...doc.timeline, tracks }, updatedAtMs: this.now() },
+        true,
+        { keepKernel: true },
+      );
+      await this.persistChain;
+      return true;
+    });
+  }
+
   public removeTrackAction(track: string): Promise<boolean> {
     return this.executeKernelEdit({
       label: "remove_track",

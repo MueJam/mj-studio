@@ -122,11 +122,11 @@ export class StudioEditorStore extends StudioEditorStoreTimeline {
     });
   }
 
-  public importProjectJson(raw: string): Promise<boolean> {
-    const parsed = parseProjectImport(raw);
+  public async importProjectJson(raw: string): Promise<boolean> {
+    const parsed = await parseProjectImport(raw);
     if (!parsed.ok) {
       this.setSnapshot({ notice: { tone: "error", message: parsed.message } });
-      return Promise.resolve(false);
+      return false;
     }
     return this.runProjectOperation(async () => {
       await this.ensurePersistence();
@@ -170,7 +170,7 @@ export class StudioEditorStore extends StudioEditorStoreTimeline {
     return this.importProjectJson(text);
   }
 
-  public exportProjectJson(): string {
+  public exportProjectJson(): Promise<string> {
     return serializeProjectDocument(this.snapshot.project);
   }
 
@@ -214,14 +214,13 @@ export class StudioEditorStore extends StudioEditorStoreTimeline {
       prepared.thumbnailBytes === null
         ? null
         : this.assetUrls.create(prepared.thumbnailBytes, "image/webp");
-    const sourceUrl =
-      prepared.item.kind === "video" || prepared.item.kind === "image"
-        ? this.assetUrls.createFromBlob(file)
-        : null;
+    const visual = prepared.item.kind === "video" || prepared.item.kind === "image";
+    const sourceUrl = visual ? this.assetUrls.createFromBlob(file) : null;
     return {
       ...prepared.item,
       ...(thumbnailUrl !== null ? { thumbnailUrl } : {}),
       ...(sourceUrl !== null ? { sourceUrl } : {}),
+      ...(visual ? { sourceBlob: file } : {}),
     };
   }
 

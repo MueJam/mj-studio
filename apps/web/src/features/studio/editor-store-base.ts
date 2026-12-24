@@ -138,10 +138,10 @@ export class StudioEditorStoreBase {
     return this.initPromise;
   }
 
-  private readLegacyProject(nowMs: number): StudioProjectDocument | null {
+  private async readLegacyProject(nowMs: number): Promise<StudioProjectDocument | null> {
     const legacyRaw = this.legacyStorage?.getItem(LEGACY_STORAGE_KEY) ?? null;
     if (legacyRaw === null) return null;
-    const migrated = parseLegacyLocalStorageProject(legacyRaw, "launch-reel", nowMs);
+    const migrated = await parseLegacyLocalStorageProject(legacyRaw, "launch-reel", nowMs);
     if (migrated !== null) this.legacyStorage?.removeItem(LEGACY_STORAGE_KEY);
     return migrated;
   }
@@ -150,7 +150,7 @@ export class StudioEditorStoreBase {
     persistence: BrowserPersistence,
     nowMs: number,
   ): Promise<void> {
-    const migrated = this.readLegacyProject(nowMs);
+    const migrated = await this.readLegacyProject(nowMs);
     if (migrated !== null) {
       await persistence.repository.save(stripRuntimeFields(migrated));
       const hydrated = await this.assetUrls.hydrate(persistence, migrated);

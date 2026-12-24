@@ -1,94 +1,98 @@
-import { FLICKS_PER_SECOND } from "@muejam/sdk";
-import type { RefObject } from "react";
-import {
-  type TimelineViewModel,
-  ZOOM_PRESETS_PX_PER_SEC,
-  type ZoomPresetPxPerSec,
-} from "../timeline/types";
-import { SiteStudioTimelineEditbar } from "./studio-timeline-editbar";
+import { useCallback, useRef, useState } from "react";
+import { Bookmark, Magnet, MoreHorizontal, Plus, Trash2 } from "./studio-icons";
+import { useDismissPopover } from "./studio-popover";
+import { StudioStageTransport } from "./studio-stage-transport";
+import { HistoryAndCutGroup, IconAction } from "./studio-timeline-toolbar-controls";
+import { TimelineOverflowMenu } from "./studio-timeline-toolbar-overflow";
+import type { SiteStudioTimelineToolbarProps } from "./studio-timeline-toolbar-types";
+import { ZoomControl } from "./studio-timeline-toolbar-zoom";
 
-export interface TimelineToolbarActions {
-  readonly onUndo: () => void;
-  readonly onRedo: () => void;
-  readonly onSplit: () => void;
-  readonly onDelete: () => void;
-  readonly onLift: () => void;
-  readonly onDuplicate: () => void;
-  readonly onCopy: () => void;
-  readonly onCut: () => void;
-  readonly onPaste: () => void;
-  readonly onExtractAudio?: () => void;
-  readonly onAddBookmark: () => void;
-  readonly onToggleSnap: () => void;
-  readonly onAddTrack: (kind: "overlay" | "audio" | "caption") => void;
-}
+export type {
+  SiteStudioTimelineToolbarProps,
+  TimelineToolbarActions,
+} from "./studio-timeline-toolbar-types";
 
-export interface SiteStudioTimelineToolbarProps {
-  readonly model: TimelineViewModel;
-  readonly selectedClipId: string | null;
-  readonly canUndo: boolean;
-  readonly canRedo: boolean;
-  readonly snapEnabled: boolean;
-  readonly canExtractAudio?: boolean;
-  readonly zoomPxPerSec: ZoomPresetPxPerSec;
-  readonly timecodeRef: RefObject<HTMLElement | null>;
-  readonly onZoomChange: (zoom: ZoomPresetPxPerSec) => void;
-  readonly actions: TimelineToolbarActions;
-}
+export function SiteStudioTimelineToolbar(p: SiteStudioTimelineToolbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  useDismissPopover(menuRef, menuOpen, closeMenu, triggerRef);
+  const hasSelection = p.selectedClipId !== null;
 
-function metaText(model: TimelineViewModel): string {
-  const clipCount = model.tracks.reduce((count, track) => count + track.items.length, 0);
-  const seconds = (model.durationFlicks / FLICKS_PER_SECOND).toFixed(1);
-  return `${model.tracks.length} tracks · ${clipCount} clips · ${seconds}s`;
-}
-
-export function SiteStudioTimelineToolbar({
-  model,
-  selectedClipId,
-  canUndo,
-  canRedo,
-  snapEnabled,
-  canExtractAudio = false,
-  zoomPxPerSec,
-  timecodeRef,
-  onZoomChange,
-  actions,
-}: SiteStudioTimelineToolbarProps) {
   return (
     <div className="studio__timeline-head">
       <div className="studio__timeline-left">
-        <span className="studio__track-title">Timeline</span>
-        <span className="studio__timeline-meta" data-testid="timeline-meta">
-          {metaText(model)}
-        </span>
+        <HistoryAndCutGroup
+          canUndo={p.canUndo}
+          canRedo={p.canRedo}
+          hasSelection={hasSelection}
+          model={p.model}
+          timecodeRef={p.timecodeRef}
+          actions={p.actions}
+        />
       </div>
+
+      <StudioStageTransport playing={p.playing} onTogglePlay={p.onTogglePlay} onStep={p.onStep} />
+
       <div className="studio__timeline-tools">
-        <span ref={timecodeRef} className="studio__timecode" data-testid="timeline-timecode">
-          00:00:00:00
-        </span>
-        {/* biome-ignore lint/a11y/useSemanticElements: compact zoom toggle group, not a form field */}
-        <div className="studio__zoom" role="group" aria-label="Timeline zoom">
-          {ZOOM_PRESETS_PX_PER_SEC.map((preset) => (
-            <button
-              key={preset}
-              type="button"
-              className="studio__zoom-btn"
-              aria-pressed={zoomPxPerSec === preset}
-              onClick={() => onZoomChange(preset)}
-            >
-              {preset}px
-            </button>
-          ))}
+        <ZoomControl zoomPxPerSec={p.zoomPxPerSec} onZoomChange={p.onZoomChange} />
+        <IconAction
+          testId="timeline-add-audio-quick"
+          label="Add audio track (stack layers)"
+          onClick={() => p.actions.onAddTrack("audio")}
+        >
+          <Plus />
+        </IconAction>
+        <IconAction
+          testId="timeline-add-bookmark"
+          label="Add bookmark at playhead"
+          onClick={p.actions.onAddBookmark}
+        >
+          <Bookmark />
+        </IconAction>
+        <IconAction
+          testId="timeline-snap-toggle"
+          label="Snap to clip edges"
+          pressed={p.snapEnabled}
+          onClick={p.actions.onToggleSnap}
+        >
+          <Magnet />
+        </IconAction>
+        <IconAction
+          testId="timeline-delete"
+          label="Delete selected clip or gap"
+          disabled={!hasSelection}
+          onClick={p.actions.onDelete}
+        >
+          <Trash2 />
+        </IconAction>
+        <div className="studio-timeline__more" ref={menuRef}>
+          <button
+            ref={triggerRef}
+            type="button"
+            className="studio-icon-btn studio-timeline__action"
+            aria-label="More timeline actions"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            title="More actions"
+            data-testid="timeline-more"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <MoreHorizontal />
+          </button>
+          {menuOpen ? (
+            <TimelineOverflowMenu
+              hasSelection={hasSelection}
+              canExtractAudio={p.canExtractAudio === true}
+              zoomPxPerSec={p.zoomPxPerSec}
+              actions={p.actions}
+              onZoomChange={p.onZoomChange}
+              onClose={closeMenu}
+            />
+          ) : null}
         </div>
       </div>
-      <SiteStudioTimelineEditbar
-        selectedClipId={selectedClipId}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        snapEnabled={snapEnabled}
-        canExtractAudio={canExtractAudio}
-        actions={actions}
-      />
     </div>
   );
 }

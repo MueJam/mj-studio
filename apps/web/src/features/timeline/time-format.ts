@@ -49,10 +49,14 @@ export function canvasXToFlicks(
   return Math.min(Math.max(0, rawFlicks), Math.max(0, durationFlicks));
 }
 
-/** Returns a clean major tick interval in seconds for the current zoom scale. */
+const RULER_STEP_CANDIDATES_SEC = [0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600] as const;
+const MIN_RULER_LABEL_SPACING_PX = 96;
+
+/** Returns a clean tick interval so SMPTE labels never collide at any continuous zoom level. */
 export function pickRulerStepSeconds(zoomPxPerSec: number): number {
-  if (zoomPxPerSec >= 160) return 0.5;
-  if (zoomPxPerSec >= 80) return 1;
-  if (zoomPxPerSec >= 36) return 2;
-  return 5;
+  const safeZoom = Math.max(1, zoomPxPerSec);
+  for (const step of RULER_STEP_CANDIDATES_SEC) {
+    if (step * safeZoom >= MIN_RULER_LABEL_SPACING_PX) return step;
+  }
+  return RULER_STEP_CANDIDATES_SEC[RULER_STEP_CANDIDATES_SEC.length - 1] ?? 600;
 }

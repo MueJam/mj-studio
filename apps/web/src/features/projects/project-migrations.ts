@@ -5,12 +5,9 @@ import {
   MAX_PROJECT_IMPORT_BYTES,
   PROJECT_SCHEMA_VERSION,
   PROJECT_SCHEMA_VERSION_V1,
-  projectDocumentSchema,
-  storedBinItemSchema,
-  timelineViewModelSchema,
-} from "./project-schema";
+} from "./project-schema-constants";
 
-export { MAX_PROJECT_IMPORT_BYTES } from "./project-schema";
+export { MAX_PROJECT_IMPORT_BYTES } from "./project-schema-constants";
 
 export interface StudioProjectDocument {
   readonly schemaVersion: typeof PROJECT_SCHEMA_VERSION;
@@ -35,6 +32,16 @@ export type ProjectParseErrorCode =
   | "unsupported_version"
   | "invalid_schema"
   | "legacy_unavailable";
+
+type ProjectSchemaModule = typeof import("./project-schema");
+
+let schemaModulePromise: Promise<ProjectSchemaModule> | null = null;
+
+/** Lazy-loads zod-backed validation so the studio entry chunk stays small on first paint. */
+function loadProjectSchema(): Promise<ProjectSchemaModule> {
+  schemaModulePromise ??= import("./project-schema");
+  return schemaModulePromise;
+}
 
 const UTF8_ENCODER = new TextEncoder();
 
@@ -83,8 +90,9 @@ export function stripRuntimeFields(doc: StudioProjectDocument): StudioProjectDoc
   };
 }
 
-export function serializeProjectDocument(doc: StudioProjectDocument): string {
+export async function serializeProjectDocument(doc: StudioProjectDocument): Promise<string> {
   const persisted = stripRuntimeFields(doc);
+  const { projectDocumentSchema } = await loadProjectSchema();
   const parsed = projectDocumentSchema.safeParse(persisted);
   if (!parsed.success) {
     throw new Error(`Refusing to serialize invalid project: ${formatZodError(parsed.error)}`);
@@ -105,7 +113,10 @@ function prepareVersionedRecord(record: Record<string, unknown>): Record<string,
   };
 }
 
-function parseCurrentRecord(record: Record<string, unknown>): StudioProjectDocument | null {
+async function parseCurrentRecord(
+  record: Record<string, unknown>,
+): Promise<StudioProjectDocument | null> {
+  const { projectDocumentSchema } = await loadProjectSchema();
   const parsed = projectDocumentSchema.safeParse(prepareVersionedRecord(record));
   if (!parsed.success) return null;
   return {
@@ -115,7 +126,7 @@ function parseCurrentRecord(record: Record<string, unknown>): StudioProjectDocum
   };
 }
 
-export function parseProjectImport(raw: string): ProjectParseResult {
+export async function parseProjectImport(raw: string): Promise<ProjectParseResult> {
   if (UTF8_ENCODER.encode(raw).byteLength > MAX_PROJECT_IMPORT_BYTES) {
     return {
       ok: false,
@@ -140,6 +151,7 @@ export function parseProjectImport(raw: string): ProjectParseResult {
       message: `Unsupported project schema version: ${String(record.schemaVersion ?? "missing")}.`,
     };
   }
+  const { projectDocumentSchema } = await loadProjectSchema();
   const parsed = projectDocumentSchema.safeParse(prepareVersionedRecord(record));
   if (!parsed.success) {
     return { ok: false, code: "invalid_schema", message: formatZodError(parsed.error) };
@@ -150,17 +162,19 @@ export function parseProjectImport(raw: string): ProjectParseResult {
   };
 }
 
-interface LegacyProjectShape {
+export interface LegacyProjectShape {
   readonly title: string;
   readonly model: TimelineViewModel;
   readonly binItems: readonly StudioMediaBinItem[];
 }
 
-export function migrateLegacyProject(
+export async function migrateLegacyProject(
   id: string,
   nowMs: number,
   legacy: LegacyProjectShape,
-): StudioProjectDocument | null {
+): Promise<StudioProjectDocument | null> {
+  const { projectDocumentSchema, storedBinItemSchema, timelineViewModelSchema } =
+    await loadProjectSchema();
   const timeline = timelineViewModelSchema.safeParse(legacy.model);
   if (!timeline.success) return null;
   const binItems: StudioMediaBinItem[] = [];
@@ -185,25 +199,7 @@ export function migrateLegacyProject(
   return { ...parsed.data, binItems: parsed.data.binItems as readonly StudioMediaBinItem[] };
 }
 
-function parseLegacyRecord(
-  record: Record<string, unknown>,
-  fallbackId: string,
-  nowMs: number,
-): StudioProjectDocument | null {
-  if (typeof record.model !== "object" || !Array.isArray(record.binItems)) return null;
-  return migrateLegacyProject(fallbackId, nowMs, {
-    title: typeof record.title === "string" ? record.title : "Launch reel",
-    model: record.model as TimelineViewModel,
-    binItems: record.binItems as StudioMediaBinItem[],
-  });
-}
-
-/** Migrates the old unversioned localStorage project shape, or parses a current document. */
-export function parseStoredProject(
-  raw: string,
-  fallbackId: string,
-  nowMs: number,
-): StudioProjectDocument | null {
+function parseRecordObject(raw: string): Record<string, unknown> | null {
   let value: unknown;
   try {
     value = JSON.parse(raw);
@@ -211,29 +207,41 @@ export function parseStoredProject(
     return null;
   }
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const record = value as Record<string, unknown>;
-  return record.schemaVersion === undefined
-    ? parseLegacyRecord(record, fallbackId, nowMs)
-    : parseCurrentRecord(record);
+  return value as Record<string, unknown>;
 }
 
-export function parseLegacyLocalStorageProject(
-  raw: string,
+async function parseStoredLegacyRecord(
+  record: Record<string, unknown>,
   id: string,
   nowMs: number,
-): StudioProjectDocument | null {
-  let value: unknown;
-  try {
-    value = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (typeof value !== "object" || value === null) return null;
-  const record = value as Record<string, unknown>;
+): Promise<StudioProjectDocument | null> {
   if (typeof record.model !== "object" || !Array.isArray(record.binItems)) return null;
   return migrateLegacyProject(id, nowMs, {
     title: typeof record.title === "string" ? record.title : "Launch reel",
     model: record.model as TimelineViewModel,
     binItems: record.binItems as StudioMediaBinItem[],
   });
+}
+
+/** Migrates the old unversioned localStorage project shape, or parses a current document. */
+export async function parseStoredProject(
+  raw: string,
+  fallbackId: string,
+  nowMs: number,
+): Promise<StudioProjectDocument | null> {
+  const record = parseRecordObject(raw);
+  if (record === null) return null;
+  return record.schemaVersion === undefined
+    ? parseStoredLegacyRecord(record, fallbackId, nowMs)
+    : parseCurrentRecord(record);
+}
+
+export async function parseLegacyLocalStorageProject(
+  raw: string,
+  id: string,
+  nowMs: number,
+): Promise<StudioProjectDocument | null> {
+  const record = parseRecordObject(raw);
+  if (record === null) return null;
+  return parseStoredLegacyRecord(record, id, nowMs);
 }

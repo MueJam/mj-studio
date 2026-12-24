@@ -6,6 +6,8 @@ export type StudioAspectId = (typeof STUDIO_ASPECT_IDS)[number];
 
 export type StudioBinTab = "media" | "transcript" | "recipes";
 export type StudioTheme = "dark" | "light";
+export const STUDIO_TIMELINE_SIZES = ["compact", "comfort", "tall"] as const;
+export type StudioTimelineSize = (typeof STUDIO_TIMELINE_SIZES)[number];
 
 export interface StudioMediaBinItem {
   readonly id: string;
@@ -26,6 +28,8 @@ export interface StudioMediaBinItem {
   readonly thumbnailUrl?: string;
   /** Runtime-only media URL (never persisted). */
   readonly sourceUrl?: string;
+  /** Runtime-only original file/Blob for on-demand WebCodecs scrub frames (never persisted). */
+  readonly sourceBlob?: Blob;
 }
 
 export interface IStudioPlaybackBridge {
@@ -36,6 +40,8 @@ export interface IStudioPlaybackBridge {
   togglePlay(): void;
   isPlaying(): boolean;
   seekToFlicks(flicks: number): void;
+  /** Update the playable timeline bound without resetting the SAB clock or playhead. */
+  setDuration?(durationFlicks: number): void;
   subscribePlaying?(listener: (playing: boolean) => void): () => void;
   attachViewportOffscreen?(offscreen: OffscreenCanvas): void;
   dispose(): void;

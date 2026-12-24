@@ -130,6 +130,7 @@ describe("T-037 projects, OPFS persistence and real media import", () => {
         0,
     );
 
+    await page.getByTestId("project-menu-trigger").click();
     await page.getByTestId("project-new").click();
     await page.waitForFunction(
       () =>
@@ -147,6 +148,7 @@ describe("T-037 projects, OPFS persistence and real media import", () => {
       () => document.querySelector(".studio__h1")?.textContent === "Client cut",
     );
     await waitWorkspaceAttr(page, "data-media-count", "0");
+    await page.getByTestId("project-menu-trigger").click();
     await page.getByTestId("project-delete").click();
     await page.getByTestId("project-delete").click();
     await waitWorkspaceAttr(page, "data-media-count", "4");

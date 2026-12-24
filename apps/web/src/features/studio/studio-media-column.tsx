@@ -5,20 +5,26 @@ import { SiteStudioMediaPanel } from "./studio-media-panel";
 export interface StudioMediaColumnProps {
   readonly editor: EditorSnapshot;
   readonly store: StudioEditorStore;
-  readonly selectedClipId: string | null;
+  readonly selectedMediaId: string | null;
   readonly activeTab: StudioBinTab;
+  readonly theme: string;
   readonly onTabChange: (tab: StudioBinTab) => void;
-  readonly onSelectClip: (clipId: string) => void;
+  readonly onSelectMedia: (mediaId: string) => void;
+  readonly onImportFiles: (files: readonly File[]) => void;
+  readonly getPlayheadFlicks: () => number;
   readonly onAnnounce: (message: string) => void;
 }
 
 export default function StudioMediaColumn({
   editor,
   store,
-  selectedClipId,
+  selectedMediaId,
   activeTab,
+  theme,
   onTabChange,
-  onSelectClip,
+  onSelectMedia,
+  onImportFiles,
+  getPlayheadFlicks,
   onAnnounce,
 }: StudioMediaColumnProps) {
   const timeline = editor.project.timeline;
@@ -26,20 +32,28 @@ export default function StudioMediaColumn({
     <SiteStudioMediaPanel
       activeTab={activeTab}
       items={editor.project.binItems}
-      selectedClipId={selectedClipId}
+      selectedClipId={selectedMediaId}
       fpsNum={timeline.fpsNum}
       fpsDen={timeline.fpsDen}
       filterText={editor.filterText}
       sortKey={editor.sortKey}
       imports={editor.imports.filter((task) => task.projectId === editor.project.id)}
+      theme={theme}
       onTabChange={onTabChange}
-      onSelectClip={onSelectClip}
+      onSelectClip={onSelectMedia}
       onFilterText={store.setFilterText}
       onSortKey={store.setSortKey}
-      onImportFiles={(files) => void store.importFiles(files)}
+      onImportFiles={onImportFiles}
       onAddToTimeline={(itemId) => {
-        void store.addBinItemToTimelineAction(itemId);
-        onAnnounce("Added clip to timeline.");
+        const media = editor.project.binItems.find((item) => item.id === itemId);
+        // Audio lands at the playhead (stacking/overlapping is allowed); visual media appends.
+        const requestedStart =
+          media?.kind === "audio" ? Math.max(0, Math.round(getPlayheadFlicks())) : undefined;
+        onSelectMedia(itemId);
+        void store.addBinItemToTimelineAction(itemId, requestedStart);
+        onAnnounce(
+          media?.kind === "audio" ? "Added audio at the playhead." : "Added clip to timeline.",
+        );
       }}
       onRemoveItem={(itemId) => {
         void store.removeBinItem(itemId);

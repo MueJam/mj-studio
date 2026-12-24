@@ -3,10 +3,11 @@ import { useEffect, useRef } from "react";
 export interface WaveformCanvasProps {
   readonly peaks: readonly number[];
   readonly label?: string;
+  readonly theme?: string;
 }
 
 const WIDTH_PX = 120;
-const HEIGHT_PX = 28;
+const HEIGHT_PX = 26;
 
 function drawWaveform(canvas: HTMLCanvasElement, peaks: readonly number[]): void {
   const ctx = canvas.getContext("2d");
@@ -16,7 +17,11 @@ function drawWaveform(canvas: HTMLCanvasElement, peaks: readonly number[]): void
   canvas.height = Math.round(HEIGHT_PX * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, WIDTH_PX, HEIGHT_PX);
-  const color = getComputedStyle(canvas).getPropertyValue("--st-action").trim() || "#4300db";
+  const styles = getComputedStyle(canvas);
+  const color =
+    styles.getPropertyValue("--st-waveform").trim() ||
+    styles.getPropertyValue("--st-action").trim() ||
+    "#4300db";
   ctx.fillStyle = color;
   if (peaks.length === 0) return;
   const midY = HEIGHT_PX / 2;
@@ -28,13 +33,13 @@ function drawWaveform(canvas: HTMLCanvasElement, peaks: readonly number[]): void
   }
 }
 
-export default function WaveformCanvas({ peaks, label }: WaveformCanvasProps) {
+export default function WaveformCanvas({ peaks, label, theme }: WaveformCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas !== null) drawWaveform(canvas, peaks);
-  }, [peaks]);
+  }, [peaks, theme]);
 
   return (
     <canvas

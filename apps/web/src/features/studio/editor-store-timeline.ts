@@ -30,6 +30,10 @@ export class StudioEditorStoreTimeline extends StudioEditorStoreClipProps {
   }
 
   public async cutClipAction(clip: string): Promise<boolean> {
+    const location = findClipLocation(this.snapshot.project.timeline, clip);
+    if (location === null) return false;
+    // Gaps are not copyable clip references: cutting one simply closes it.
+    if (location.item.kind !== "clip") return this.rippleDeleteClipAction(clip);
     if (!this.copyClipAction(clip)) return false;
     return this.liftDeleteClipAction(clip);
   }

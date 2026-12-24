@@ -64,7 +64,7 @@ describe("T-039 stage playback, Inspector, Extract Audio & 0 re-renders/s in Chr
     const beforeClips = Number(
       await page.locator('[data-testid="timeline-panel"]').getAttribute("data-clip-count"),
     );
-    await page.mouse.click(box.x + 80, box.y + 24 + 36 + 24, { button: "right" });
+    await page.mouse.click(box.x + 80, box.y + 24 + 44 + 30, { button: "right" });
     await page.waitForSelector('[data-testid="timeline-context-menu"]');
     await page.locator('[data-testid="ctx-extract-audio"]').click();
     await page.waitForFunction(

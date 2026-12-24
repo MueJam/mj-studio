@@ -37,7 +37,7 @@ const importedItem: StudioMediaBinItem = {
 };
 
 describe("project document schema and migration", () => {
-  it("round-trips the seed project and strips runtime thumbnail/source URLs", () => {
+  it("round-trips the seed project and strips runtime thumbnail/source URLs", async () => {
     const seed = createSeedProject(NOW);
     const runtimeDoc = {
       ...seed,
@@ -47,9 +47,9 @@ describe("project document schema and migration", () => {
         sourceUrl: "blob:runtime-source",
       })),
     };
-    const json = serializeProjectDocument(runtimeDoc);
+    const json = await serializeProjectDocument(runtimeDoc);
     expect(json).not.toContain("blob:");
-    const parsed = parseProjectImport(json);
+    const parsed = await parseProjectImport(json);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
     expect(parsed.project.title).toBe("Launch reel");
@@ -58,26 +58,26 @@ describe("project document schema and migration", () => {
     expect(stripRuntimeFields(runtimeDoc).binItems[0]?.thumbnailUrl).toBeUndefined();
   });
 
-  it("rejects oversized, malformed, wrong-version, unknown-key and unsafe Flicks payloads", () => {
+  it("rejects oversized, malformed, wrong-version, unknown-key and unsafe Flicks payloads", async () => {
     const seed = createSeedProject(NOW);
-    const base = JSON.parse(serializeProjectDocument(seed)) as Record<string, unknown>;
+    const base = JSON.parse(await serializeProjectDocument(seed)) as Record<string, unknown>;
 
-    const oversized = parseProjectImport(
+    const oversized = await parseProjectImport(
       JSON.stringify({ ...base, title: "x".repeat(MAX_PROJECT_IMPORT_BYTES + 1) }),
     );
     expect(oversized).toMatchObject({ ok: false, code: "too_large" });
 
-    expect(parseProjectImport("{")).toMatchObject({ ok: false, code: "invalid_json" });
-    expect(parseProjectImport(JSON.stringify({ ...base, schemaVersion: 99 }))).toMatchObject({
+    expect(await parseProjectImport("{")).toMatchObject({ ok: false, code: "invalid_json" });
+    expect(await parseProjectImport(JSON.stringify({ ...base, schemaVersion: 99 }))).toMatchObject({
       ok: false,
       code: "unsupported_version",
     });
-    expect(parseProjectImport(JSON.stringify({ ...base, extra: true }))).toMatchObject({
+    expect(await parseProjectImport(JSON.stringify({ ...base, extra: true }))).toMatchObject({
       ok: false,
       code: "invalid_schema",
     });
     expect(
-      parseProjectImport(
+      await parseProjectImport(
         JSON.stringify({
           ...base,
           timeline: { ...(base.timeline as object), durationFlicks: MAX_FLICKS_INT53 + 1 },
@@ -85,7 +85,7 @@ describe("project document schema and migration", () => {
       ),
     ).toMatchObject({ ok: false, code: "invalid_schema" });
     expect(
-      parseProjectImport(
+      await parseProjectImport(
         JSON.stringify({
           ...base,
           timeline: { ...(base.timeline as object), durationFlicks: 12.5 },
@@ -100,30 +100,30 @@ describe("project document schema and migration", () => {
         (base.binItems as Array<Record<string, unknown>>)[0],
       ],
     };
-    expect(parseProjectImport(JSON.stringify(duplicateBin))).toMatchObject({
+    expect(await parseProjectImport(JSON.stringify(duplicateBin))).toMatchObject({
       ok: false,
       code: "invalid_schema",
     });
   });
 
-  it("migrates v1 documents and v1 track state fields to schema v2", () => {
+  it("migrates v1 documents and v1 track state fields to schema v2", async () => {
     const seed = createSeedProject(NOW);
     const v1 = {
-      ...JSON.parse(serializeProjectDocument(seed)),
+      ...JSON.parse(await serializeProjectDocument(seed)),
       schemaVersion: 1,
       bookmarks: undefined,
     } as Record<string, unknown>;
-    const parsed = parseProjectImport(JSON.stringify(v1));
+    const parsed = await parseProjectImport(JSON.stringify(v1));
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
     expect(parsed.project.schemaVersion).toBe(2);
     expect(parsed.project.bookmarks).toEqual([]);
     expect(parsed.project.timeline.tracks.length).toBe(seed.timeline.tracks.length);
 
-    const withHidden = JSON.parse(serializeProjectDocument(seed)) as Record<string, unknown>;
+    const withHidden = JSON.parse(await serializeProjectDocument(seed)) as Record<string, unknown>;
     const timeline = withHidden.timeline as { tracks: Array<Record<string, unknown>> };
     timeline.tracks[0] = { ...timeline.tracks[0], hidden: true, muted: true, locked: true };
-    const hiddenParsed = parseProjectImport(JSON.stringify(withHidden));
+    const hiddenParsed = await parseProjectImport(JSON.stringify(withHidden));
     expect(hiddenParsed.ok).toBe(true);
     if (!hiddenParsed.ok) return;
     expect(hiddenParsed.project.timeline.tracks[0]).toMatchObject({
@@ -133,20 +133,20 @@ describe("project document schema and migration", () => {
     });
   });
 
-  it("migrates the unversioned legacy project shape", () => {
+  it("migrates the unversioned legacy project shape", async () => {
     const seed = createSeedProject(NOW);
     const legacy = {
       title: "Old reel",
       model: seed.timeline,
       binItems: seed.binItems,
     };
-    const migrated = parseStoredProject(JSON.stringify(legacy), "launch-reel", NOW);
+    const migrated = await parseStoredProject(JSON.stringify(legacy), "launch-reel", NOW);
     expect(migrated).not.toBeNull();
     expect(migrated?.schemaVersion).toBe(2);
     expect(migrated?.bookmarks).toEqual([]);
     expect(migrated?.title).toBe("Old reel");
     expect(migrated?.binItems).toHaveLength(3);
-    expect(parseStoredProject("not json", "launch-reel", NOW)).toBeNull();
+    expect(await parseStoredProject("not json", "launch-reel", NOW)).toBeNull();
   });
 });
 
@@ -173,12 +173,26 @@ describe("project document mutations", () => {
     };
     const withAudio = addImportedMediaToProject(withVideo, audioItem, NOW + 2);
     const audioTrack = withAudio.timeline.tracks.find((track) => track.kind === "audio");
-    expect(audioTrack?.items.some((item) => item.sourceId === audioItem.id)).toBe(true);
+    const addedAudio = audioTrack?.items.find((item) => item.sourceId === audioItem.id);
+    expect(addedAudio).toBeDefined();
+    // Imported audio stacks at the playhead (0) and overlaps the existing ambient bed.
+    expect(addedAudio?.startFlicks).toBe(0);
+    expect(audioTrack?.items.some((item) => item.id === "clip-music")).toBe(true);
 
     const removed = removeBinItemFromProject(withAudio, audioItem.id);
     expect(removed.binItems.some((item) => item.id === audioItem.id)).toBe(false);
     const removedAudioTrack = removed.timeline.tracks.find((track) => track.kind === "audio");
     expect(removedAudioTrack?.items.some((item) => item.sourceId === audioItem.id)).toBe(false);
+
+    // Removing an imported Main clip repacks the remaining Main items contiguously from 0.
+    const removedVideo = removeBinItemFromProject(withVideo, importedItem.id);
+    const mainAfterRemove = removedVideo.timeline.tracks.find((track) => track.kind === "main");
+    let cursor = 0;
+    for (const item of mainAfterRemove?.items ?? []) {
+      expect(item.startFlicks).toBe(cursor);
+      cursor += item.durationFlicks;
+    }
+    expect(mainAfterRemove?.items.some((item) => item.sourceId === importedItem.id)).toBe(false);
   });
 
   it("places a bin item on the timeline at a frame-quantized drop position", () => {

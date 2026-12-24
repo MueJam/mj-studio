@@ -1,5 +1,6 @@
 import type { TimelineItemView, TimelineTrackView, TimelineTransformView } from "../timeline/types";
 import { createIdentityTransform } from "../timeline/types";
+import type { StudioMediaBinItem } from "./types";
 
 export interface GizmoRect {
   readonly cx: number;
@@ -7,6 +8,11 @@ export interface GizmoRect {
   readonly width: number;
   readonly height: number;
   readonly rotationRad: number;
+}
+
+export interface GizmoBaseSize {
+  readonly widthPx: number;
+  readonly heightPx: number;
 }
 
 export type GizmoHandle = "move" | "nw" | "ne" | "sw" | "se" | "rotate";
@@ -35,18 +41,43 @@ export function resolveTransform(item: TimelineItemView): TimelineTransformView 
   return item.transform ?? createIdentityTransform("contain");
 }
 
+/** Resolve the fitted source rectangle so selection handles hug real media, not a fixed box. */
+export function resolveGizmoBaseSize(
+  item: TimelineItemView,
+  bin: StudioMediaBinItem | undefined,
+  canvasWidthPx: number,
+  canvasHeightPx: number,
+): GizmoBaseSize {
+  const sourceWidthPx = bin?.widthPx ?? 0;
+  const sourceHeightPx = bin?.heightPx ?? 0;
+  if (
+    item.mediaKind === "caption" ||
+    item.mediaKind === "audio" ||
+    sourceWidthPx <= 0 ||
+    sourceHeightPx <= 0
+  ) {
+    return { widthPx: canvasWidthPx, heightPx: canvasHeightPx };
+  }
+  const fit = item.transform?.fitMode ?? "contain";
+  if (fit === "native") return { widthPx: sourceWidthPx, heightPx: sourceHeightPx };
+  const scale =
+    fit === "cover"
+      ? Math.max(canvasWidthPx / sourceWidthPx, canvasHeightPx / sourceHeightPx)
+      : Math.min(canvasWidthPx / sourceWidthPx, canvasHeightPx / sourceHeightPx);
+  return { widthPx: sourceWidthPx * scale, heightPx: sourceHeightPx * scale };
+}
+
 export function computeGizmoRect(
   transform: TimelineTransformView,
   widthPx: number,
   heightPx: number,
+  baseSize: GizmoBaseSize = { widthPx, heightPx },
 ): GizmoRect {
-  const baseW = widthPx * 0.5;
-  const baseH = heightPx * 0.5;
   return {
     cx: transform.positionNorm.xNorm * widthPx,
     cy: transform.positionNorm.yNorm * heightPx,
-    width: Math.max(24, Math.abs(baseW * transform.scale.x)),
-    height: Math.max(24, Math.abs(baseH * transform.scale.y)),
+    width: Math.max(24, Math.abs(baseSize.widthPx * transform.scale.x)),
+    height: Math.max(24, Math.abs(baseSize.heightPx * transform.scale.y)),
     rotationRad: transform.rotationRad,
   };
 }
@@ -124,12 +155,16 @@ export function applyGizmoDrag(params: {
   readonly currentPx: { readonly x: number; readonly y: number };
   readonly widthPx: number;
   readonly heightPx: number;
+  readonly baseWidthPx?: number;
+  readonly baseHeightPx?: number;
 }): {
   readonly transform: TimelineTransformView;
   readonly guideX: number | null;
   readonly guideY: number | null;
 } {
   const { handle, base, startPx, currentPx, widthPx, heightPx } = params;
+  const baseWidthPx = Math.max(1, params.baseWidthPx ?? widthPx);
+  const baseHeightPx = Math.max(1, params.baseHeightPx ?? heightPx);
   const dx = currentPx.x - startPx.x;
   const dy = currentPx.y - startPx.y;
   if (handle === "move") {
@@ -158,8 +193,8 @@ export function applyGizmoDrag(params: {
   }
   const signX = handle === "ne" || handle === "se" ? 1 : -1;
   const signY = handle === "sw" || handle === "se" ? 1 : -1;
-  const deltaScaleX = (dx * signX * 2) / Math.max(1, widthPx * 0.5);
-  const deltaScaleY = (dy * signY * 2) / Math.max(1, heightPx * 0.5);
+  const deltaScaleX = (dx * signX * 2) / baseWidthPx;
+  const deltaScaleY = (dy * signY * 2) / baseHeightPx;
   const clampScale = (value: number) => Math.max(0.1, Math.min(8, value));
   return {
     transform: {

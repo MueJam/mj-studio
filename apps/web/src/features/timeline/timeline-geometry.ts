@@ -10,10 +10,10 @@ import {
 export { TIMELINE_RULER_HEIGHT_PX };
 
 export const TIMELINE_TRACK_HEIGHTS_PX: Readonly<Record<TrackKind, number>> = {
-  main: 48,
-  overlay: 36,
-  audio: 32,
-  caption: 28,
+  main: 60,
+  overlay: 44,
+  audio: 44,
+  caption: 34,
 };
 
 export const TIMELINE_TRACK_HEADER_CLASSES: Readonly<Record<TrackKind, string>> = {
@@ -23,7 +23,7 @@ export const TIMELINE_TRACK_HEADER_CLASSES: Readonly<Record<TrackKind, string>> 
   caption: "studio-tl-header studio-tl-header--caption",
 };
 
-export const TIMELINE_TRIM_HANDLE_PX = 6;
+export const TIMELINE_TRIM_HANDLE_PX = 8;
 export const TIMELINE_MIN_CLIP_WIDTH_PX = 12;
 
 export function trackHeightPx(kind: TrackKind): number {

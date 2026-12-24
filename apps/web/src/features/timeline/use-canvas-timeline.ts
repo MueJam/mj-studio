@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { CanvasTimelineEngine } from "./timeline-engine";
+import { forwardEngineCallbacks } from "./timeline-engine-callbacks";
 import type { UseCanvasTimelineParams } from "./types";
 
 export interface UseCanvasTimelineResult {
@@ -12,6 +13,7 @@ export function useCanvasTimeline(p: UseCanvasTimelineParams): UseCanvasTimeline
   const callbacksRef = useRef(p.callbacks);
   callbacksRef.current = p.callbacks;
   const { canvasRef, timecodeRef, clockReader, model, options, theme } = p;
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
@@ -21,14 +23,7 @@ export function useCanvasTimeline(p: UseCanvasTimelineParams): UseCanvasTimeline
       clockReader,
       model,
       renderOptions: options,
-      callbacks: {
-        onSelectClip: (clipId) => callbacksRef.current.onSelectClip(clipId),
-        onSeekFlicks: (flicks) => callbacksRef.current.onSeekFlicks(flicks),
-        onMoveClip: (clipId, trackId, start) =>
-          callbacksRef.current.onMoveClip(clipId, trackId, start),
-        onTrimClip: (clipId, edge, start, duration, sourceIn) =>
-          callbacksRef.current.onTrimClip(clipId, edge, start, duration, sourceIn),
-      },
+      callbacks: forwardEngineCallbacks(() => callbacksRef.current),
     });
     engineRef.current = engine;
     return () => {
@@ -44,7 +39,6 @@ export function useCanvasTimeline(p: UseCanvasTimelineParams): UseCanvasTimeline
   useEffect(() => {
     engineRef.current?.updateOptions(options);
   }, [options]);
-
   useEffect(() => {
     void theme;
     engineRef.current?.refreshPalette();
@@ -53,6 +47,5 @@ export function useCanvasTimeline(p: UseCanvasTimelineParams): UseCanvasTimeline
   const cancelDrag = (): void => {
     engineRef.current?.cancelDrag();
   };
-
   return { cancelDrag };
 }

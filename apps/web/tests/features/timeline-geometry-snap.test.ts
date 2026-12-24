@@ -32,7 +32,7 @@ import type { TimelineViewModel } from "../../src/features/timeline/types";
 
 const SEC = FLICKS_PER_SECOND;
 const CSS = readFileSync(
-  resolve(import.meta.dirname, "../../../../packages/ui/src/styles/studio-neo.css"),
+  resolve(import.meta.dirname, "../../../../packages/ui/src/styles/studio/timeline.css"),
   "utf8",
 );
 
@@ -107,11 +107,11 @@ describe("T-038 shared timeline geometry + CSP-safe header classes", () => {
     const zoom = 96;
     expect(trackAtY(MODEL.tracks, 10)).toBeNull();
     expect(trackAtY(MODEL.tracks, 24 + 10)?.track.trackId).toBe("t-main");
-    expect(trackAtY(MODEL.tracks, 24 + 48 + 10)?.track.trackId).toBe("t-ov");
+    expect(trackAtY(MODEL.tracks, 24 + 60 + 10)?.track.trackId).toBe("t-ov");
     const hit = hitTestClip({
       model: MODEL,
       x: 2 * zoom + 20,
-      y: 24 + 48 + 18,
+      y: 24 + 60 + 18,
       zoomPxPerSec: zoom,
       scrollLeftPx: 0,
     });
@@ -120,7 +120,7 @@ describe("T-038 shared timeline geometry + CSP-safe header classes", () => {
     const trimLeft = hitTestClip({
       model: MODEL,
       x: 2 * zoom + 2,
-      y: 24 + 48 + 18,
+      y: 24 + 60 + 18,
       zoomPxPerSec: zoom,
       scrollLeftPx: 0,
     });
@@ -128,7 +128,7 @@ describe("T-038 shared timeline geometry + CSP-safe header classes", () => {
     const trimRight = hitTestClip({
       model: MODEL,
       x: 4 * zoom - 2,
-      y: 24 + 48 + 18,
+      y: 24 + 60 + 18,
       zoomPxPerSec: zoom,
       scrollLeftPx: 0,
     });
@@ -137,7 +137,7 @@ describe("T-038 shared timeline geometry + CSP-safe header classes", () => {
       hitTestClip({
         model: MODEL,
         x: 8 * zoom,
-        y: 24 + 48 + 18,
+        y: 24 + 60 + 18,
         zoomPxPerSec: zoom,
         scrollLeftPx: 0,
       }),
@@ -196,7 +196,7 @@ describe("T-038 shared timeline geometry + CSP-safe header classes", () => {
       scrollLeftPx: 0,
       targets: [0, 5 * SEC],
       x: 10,
-      y: 24 + 48 + 10,
+      y: 24 + 60 + 10,
       flicksAtPointer: 30_000_000,
     };
     const snapped = computeMovePreview({ ...drag }, { ...base, snapEnabled: true });
@@ -226,7 +226,8 @@ describe("T-038 shared timeline geometry + CSP-safe header classes", () => {
     expect(canDropClipOnTrack(drag, otherOverlay)).toBe(true);
     expect(canDropClipOnTrack(drag, { ...otherOverlay, locked: true })).toBe(false);
     expect(canDropClipOnTrack(drag, { ...otherOverlay, hidden: true })).toBe(false);
-    expect(canDropClipOnTrack(drag, mainTrack)).toBe(false);
+    expect(canDropClipOnTrack(drag, mainTrack)).toBe(true);
+    expect(canDropClipOnTrack(drag, { ...mainTrack, locked: true })).toBe(false);
     const audioTrack = { ...mainTrack, trackId: "t-aud-x", kind: "audio" as const };
     const captionTrack = { ...mainTrack, trackId: "t-cap-x", kind: "caption" as const };
     const legacyAudioDrag = { ...drag, mediaKind: undefined, sourceTrackKind: "audio" as const };

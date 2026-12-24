@@ -2,22 +2,12 @@ import { type Browser, chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startTestPreviewServer, type TestPreviewServer } from "../routes/preview-server";
 import {
+  openTimelineMenu,
+  openTimelineStudio,
   selectMirrorClip,
   waitClipCount,
   waitClipText,
-  watchErrors,
 } from "./timeline-browser-helpers";
-
-interface CspViolation {
-  readonly violatedDirective: string;
-  readonly blockedURI: string;
-}
-
-declare global {
-  interface Window {
-    __cspViolations?: CspViolation[];
-  }
-}
 
 let server: TestPreviewServer;
 let browser: Browser;
@@ -34,32 +24,10 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
   });
 
   it("edits clips via canvas drag, keyboard nudge, toolbar ops, tracks and bookmarks without inline styles", async () => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    const errors = watchErrors(page);
-    await page.addInitScript(() => {
-      window.__cspViolations = [];
-      document.addEventListener("securitypolicyviolation", (event) => {
-        window.__cspViolations?.push({
-          violatedDirective: event.violatedDirective,
-          blockedURI: event.blockedURI,
-        });
-      });
-    });
-    await page.goto(`${server.origin}/studio/workspace`, { waitUntil: "load" });
-    const panel = page.getByTestId("timeline-panel");
-    await panel.waitFor();
-    await page.waitForFunction(
-      () =>
-        document
-          .querySelector('[data-testid="timeline-panel"]')
-          ?.getAttribute("data-kernel-kind") === "wasm",
-      undefined,
-      { timeout: 20_000 },
+    const { page, errors, canvas, mirror, panel } = await openTimelineStudio(
+      browser,
+      server.origin,
     );
-    const canvas = page.getByTestId("timeline-canvas");
-    const mirror = page.getByTestId("timeline-mirror");
-    await mirror.waitFor();
-    await waitClipCount(page, 5);
 
     // Geometry: DOM track headers use static CSS heights matching timeline-geometry.ts.
     const geometry = await page.evaluate(() => {
@@ -91,22 +59,23 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
       };
     });
     expect(geometry.headers).toEqual([
-      { kind: "overlay", height: 36 },
-      { kind: "main", height: 48 },
-      { kind: "audio", height: 32 },
-      { kind: "caption", height: 28 },
+      { kind: "overlay", height: 44 },
+      { kind: "main", height: 60 },
+      { kind: "audio", height: 44 },
+      { kind: "caption", height: 34 },
     ]);
     expect(geometry.spacerHeight).toBe(24);
     expect(geometry.timelineInline).toBe(0);
     expect(geometry.canvasStyle).toBeNull();
     expect(geometry.canvasWidth).toBeGreaterThan(240);
-    expect(geometry.canvasHeight).toBe(168);
+    // Sub-pixel grid rounding may add <0.5px to the rendered canvas box.
+    expect(Math.abs(geometry.canvasHeight - 206)).toBeLessThan(0.5);
 
     // Canvas pointer drag moves the selected overlay clip from 1s to 2s (no inline styles/CSP issues).
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
     if (box === null) return;
-    const yOverlay = box.y + 24 + 18;
+    const yOverlay = box.y + 24 + 22;
     await page.mouse.move(box.x + 136, yOverlay);
     await page.mouse.down();
     await page.mouse.move(box.x + 184, yOverlay, { steps: 4 });
@@ -172,22 +141,28 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
     await page.getByTestId("timeline-redo").click();
     await waitClipCount(page, 6);
 
-    // Duplicate, copy, paste, cut and paste again.
+    // Duplicate, copy, paste, cut and paste again (secondary actions live in the More menu).
     await selectMirrorClip(page, "clip-ovl");
+    await openTimelineMenu(page);
     await page.getByTestId("timeline-duplicate").click();
     await waitClipCount(page, 7);
     const duplicateId = await mirror.getAttribute("data-selected-clip-id");
     expect(duplicateId ?? "").toContain("clip-ovl-copy");
+    await openTimelineMenu(page);
     await page.getByTestId("timeline-copy").click();
+    await openTimelineMenu(page);
     await page.getByTestId("timeline-paste").click();
     await waitClipCount(page, 8);
+    await openTimelineMenu(page);
     await page.getByTestId("timeline-cut").click();
     await waitClipCount(page, 7);
+    await openTimelineMenu(page);
     await page.getByTestId("timeline-paste").click();
     await waitClipCount(page, 8);
 
-    // Lift main clip to gap and ripple delete with undo restore.
+    // Lift main clip to gap, undo, then delete a main clip (ripple close — no gap left behind).
     await selectMirrorClip(page, "clip-broll");
+    await openTimelineMenu(page);
     await page.getByTestId("timeline-lift").click();
     await page.waitForFunction(
       () =>
@@ -213,7 +188,7 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
       () =>
         document.querySelector('[data-testid="timeline-mirror"] [data-clip-id="clip-broll"]') ===
           null &&
-        Array.from(
+        !Array.from(
           document.querySelectorAll(
             '[data-testid="timeline-mirror"] [data-track-kind="main"] [data-clip-id]',
           ),
@@ -221,7 +196,7 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
       undefined,
       { timeout: 10_000 },
     );
-    await waitClipCount(page, 8);
+    await waitClipCount(page, 7);
     await page.getByTestId("timeline-undo").click();
     await page.waitForFunction(
       () =>
@@ -235,8 +210,68 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
       undefined,
       { timeout: 10_000 },
     );
+    await waitClipCount(page, 8);
 
-    // Bookmark + track add/remove/mute/lock/hide controls.
+    // Lift -> gap -> select gap -> Delete closes and removes it; undo restores the clip.
+    await selectMirrorClip(page, "clip-broll");
+    await openTimelineMenu(page);
+    await page.getByTestId("timeline-lift").click();
+    await page.waitForFunction(
+      () =>
+        Array.from(
+          document.querySelectorAll(
+            '[data-testid="timeline-mirror"] [data-track-kind="main"] [data-clip-id]',
+          ),
+        ).some((node) => (node.textContent ?? "").includes("Gap")),
+      undefined,
+      { timeout: 10_000 },
+    );
+    const gapId = await page.evaluate(() => {
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[data-testid="timeline-mirror"] [data-track-kind="main"] [data-clip-id]',
+        ),
+      );
+      return nodes.find((node) => (node.textContent ?? "").includes("Gap"))?.dataset.clipId ?? "";
+    });
+    expect(gapId.length).toBeGreaterThan(0);
+    await selectMirrorClip(page, gapId);
+    await page.getByTestId("timeline-delete").click();
+    await page.waitForFunction(
+      () =>
+        !Array.from(
+          document.querySelectorAll(
+            '[data-testid="timeline-mirror"] [data-track-kind="main"] [data-clip-id]',
+          ),
+        ).some((node) => (node.textContent ?? "").includes("Gap")),
+      undefined,
+      { timeout: 10_000 },
+    );
+    await waitClipCount(page, 7);
+    // Undo the gap deletion (gap returns), then undo the lift (clip-broll returns).
+    await page.getByTestId("timeline-undo").click();
+    await page.waitForFunction(
+      () =>
+        Array.from(
+          document.querySelectorAll(
+            '[data-testid="timeline-mirror"] [data-track-kind="main"] [data-clip-id]',
+          ),
+        ).some((node) => (node.textContent ?? "").includes("Gap")),
+      undefined,
+      { timeout: 10_000 },
+    );
+    await waitClipCount(page, 8);
+    await page.getByTestId("timeline-undo").click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-testid="timeline-mirror"] [data-clip-id="clip-broll"]') !==
+        null,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await waitClipCount(page, 8);
+
+    // Bookmark + track add/mute/lock/hide controls.
     await page.getByTestId("timeline-add-bookmark").click();
     await page.getByTestId("timeline-bookmarks").waitFor({ timeout: 5_000 });
     await page.getByTestId("timeline-add-bookmark").click();
@@ -283,6 +318,7 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
     expect(await page.getByTestId("track-hide-trk-audio").getAttribute("aria-pressed")).toBe(
       "true",
     );
+    await openTimelineMenu(page);
     await page.getByTestId("timeline-add-overlay").click();
     await page.getByTestId("track-header-trk-overlay-1").waitFor();
     await page.getByTestId("track-remove-trk-overlay-1").click();
@@ -290,8 +326,11 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
       () => document.querySelector('[data-testid="track-header-trk-overlay-1"]') === null,
     );
 
-    // Zoom + snap toggle.
-    await page.getByRole("button", { name: "48px" }).click();
+    // Quick stacked audio track action + zoom (More menu) + snap toggle.
+    await page.getByTestId("timeline-add-audio-quick").click();
+    await page.getByTestId("track-header-trk-audio-1").waitFor();
+    await openTimelineMenu(page);
+    await page.getByTestId("timeline-zoom-48").click();
     expect(await canvas.getAttribute("data-zoom")).toBe("48");
     await page.getByTestId("timeline-snap-toggle").click();
     expect(await page.getByTestId("timeline-snap-toggle").getAttribute("aria-pressed")).toBe(
@@ -313,29 +352,7 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
   }, 120_000);
 
   it("drags the timeline pointer with the mouse and keeps snapping disabled when toggled off", async () => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    const errors = watchErrors(page);
-    await page.addInitScript(() => {
-      window.__cspViolations = [];
-      document.addEventListener("securitypolicyviolation", (event) => {
-        window.__cspViolations?.push({
-          violatedDirective: event.violatedDirective,
-          blockedURI: event.blockedURI,
-        });
-      });
-    });
-    await page.goto(`${server.origin}/studio/workspace`, { waitUntil: "load" });
-    const canvas = page.getByTestId("timeline-canvas");
-    await canvas.waitFor();
-    await page.waitForFunction(
-      () =>
-        document
-          .querySelector('[data-testid="timeline-panel"]')
-          ?.getAttribute("data-kernel-kind") === "wasm",
-      undefined,
-      { timeout: 20_000 },
-    );
-    await waitClipCount(page, 5);
+    const { page, errors, canvas } = await openTimelineStudio(browser, server.origin);
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
     if (box === null) return;
@@ -356,7 +373,7 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
     expect(await page.getByTestId("timeline-snap-toggle").getAttribute("aria-pressed")).toBe(
       "false",
     );
-    const yOverlay = box.y + 24 + 18;
+    const yOverlay = box.y + 24 + 22;
     await page.mouse.move(box.x + 126, yOverlay);
     await page.mouse.down();
     await page.mouse.move(box.x + 34, yOverlay, { steps: 4 });
@@ -368,33 +385,11 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
   }, 90_000);
 
   it("reorders Main track clips by dragging", async () => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    const errors = watchErrors(page);
-    await page.addInitScript(() => {
-      window.__cspViolations = [];
-      document.addEventListener("securitypolicyviolation", (event) => {
-        window.__cspViolations?.push({
-          violatedDirective: event.violatedDirective,
-          blockedURI: event.blockedURI,
-        });
-      });
-    });
-    await page.goto(`${server.origin}/studio/workspace`, { waitUntil: "load" });
-    const canvas = page.getByTestId("timeline-canvas");
-    await canvas.waitFor();
-    await page.waitForFunction(
-      () =>
-        document
-          .querySelector('[data-testid="timeline-panel"]')
-          ?.getAttribute("data-kernel-kind") === "wasm",
-      undefined,
-      { timeout: 20_000 },
-    );
-    await waitClipCount(page, 5);
+    const { page, errors, canvas } = await openTimelineStudio(browser, server.origin);
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
     if (box === null) return;
-    const yMain = box.y + 24 + 36 + 24;
+    const yMain = box.y + 24 + 44 + 30;
     await page.mouse.move(box.x + 6 * 96 + 60, yMain);
     await page.mouse.down();
     await page.mouse.move(box.x + 60, yMain, { steps: 5 });

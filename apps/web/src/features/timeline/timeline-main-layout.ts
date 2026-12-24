@@ -138,6 +138,52 @@ export function planMainFreeMove(args: {
   };
 }
 
+export interface MainInsertPlan {
+  readonly startFlicks: number;
+  readonly items: TimelineItemView[];
+}
+
+/**
+ * Plans inserting a visual clip from an overlay track onto Main. The clip lands at the requested
+ * time when that span is free (materializing explicit gaps around it); otherwise slides right to
+ * the next free slot. Non-visual payloads (audio/caption) are rejected.
+ */
+export function planMainInsertClip(args: {
+  readonly track: TimelineTrackView;
+  readonly clip: TimelineItemView;
+  readonly requestedStartFlicks: number;
+  readonly takenIds: ReadonlySet<string>;
+}): MainInsertPlan | null {
+  if (
+    args.clip.kind !== "clip" ||
+    args.clip.mediaKind === "audio" ||
+    args.clip.mediaKind === "caption"
+  ) {
+    return null;
+  }
+  const clips = clipItems(args.track).sort(
+    (a, b) => a.startFlicks - b.startFlicks || a.id.localeCompare(b.id),
+  );
+  const duration = Math.max(1, args.clip.durationFlicks);
+  let start = Math.max(0, Math.round(args.requestedStartFlicks));
+  for (let pass = 0; pass <= clips.length; pass += 1) {
+    const hit = clips.find((candidate) =>
+      rangesOverlap(start, duration, candidate.startFlicks, candidate.durationFlicks),
+    );
+    if (hit === undefined) break;
+    start = hit.startFlicks + hit.durationFlicks;
+  }
+  const incoming: TimelineItemView = { ...args.clip, startFlicks: start };
+  delete (incoming as { anchor?: unknown }).anchor;
+  const items = buildMainTrackLayout({
+    track: args.track,
+    clips: [...clips, incoming],
+    takenIds: args.takenIds,
+    gapIdBase: args.clip.id,
+  });
+  return { startFlicks: start, items };
+}
+
 /** Plans Main items after lifting a clip out of Main (preserves gaps before later clips). */
 export function planMainRemoveClip(args: {
   readonly track: TimelineTrackView;

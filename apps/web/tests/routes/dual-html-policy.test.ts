@@ -111,6 +111,17 @@ describe("dual-HTML route policy and CSP headers", () => {
     expect(headers["content-security-policy"]).not.toContain("'unsafe-eval'");
   });
 
+  it("relaxes only style-src in Vite dev so runtime-injected dev styles load without nonce", () => {
+    const csp = buildHtmlCsp("studio", NONCE, { dev: true });
+    expect(csp).toContain(`script-src 'self' 'nonce-${NONCE}' 'wasm-unsafe-eval'`);
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
+    expect(csp).not.toContain(`style-src 'self' 'nonce-${NONCE}'`);
+    expect(csp).toContain("connect-src 'self' ws: wss:");
+    const built = buildHtmlCsp("studio", NONCE);
+    expect(built).toContain(`style-src 'self' 'nonce-${NONCE}'`);
+    expect(built).not.toContain("'unsafe-inline'");
+  });
+
   it("emits distinct CSPs per document and rejects malformed nonces", () => {
     expect(buildHtmlCsp("studio", NONCE)).not.toBe(buildHtmlCsp("app", NONCE));
     expect(() => buildHtmlHeaders("studio", "bad nonce")).toThrow();

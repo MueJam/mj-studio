@@ -22,6 +22,7 @@ export interface TimelineController {
   readonly split: () => void;
   readonly remove: () => void;
   readonly lift: () => void;
+  readonly mergeNext: () => void;
   readonly duplicate: () => void;
   readonly copy: () => void;
   readonly cut: () => void;
@@ -34,6 +35,8 @@ export interface TimelineController {
   readonly toggleMute: (trackId: string) => void;
   readonly toggleLock: (trackId: string) => void;
   readonly toggleHidden: (trackId: string) => void;
+  readonly moveTrack: (trackId: string, direction: "up" | "down") => void;
+  readonly reorderTrack: (trackId: string, targetTrackId: string) => void;
   readonly removeTrack: (trackId: string) => void;
   readonly moveClip: (clipId: string, trackId: string, startFlicks: number) => void;
   readonly trimClip: (
@@ -122,6 +125,16 @@ export function createTimelineController(deps: TimelineControllerDeps): Timeline
       announce(ok ? "Pasted clip." : "Clipboard is empty or paste failed.");
     });
   };
+  const mergeNext = (): void => {
+    if (selected === null) {
+      announce("Select a clip to merge.");
+      return;
+    }
+    void deps.store.mergeClipWithNeighborAction(selected).then((result) => {
+      if (result.ok && result.keptClipId !== null) deps.onSelectClip(result.keptClipId);
+      announce(result.message);
+    });
+  };
   const duplicate = (): void => {
     if (selected === null) return;
     void deps.store.duplicateClipAction(selected).then((newId) => {
@@ -182,6 +195,7 @@ export function createTimelineController(deps: TimelineControllerDeps): Timeline
     split,
     remove,
     lift,
+    mergeNext,
     duplicate,
     copy,
     cut,
@@ -223,6 +237,16 @@ export function createTimelineController(deps: TimelineControllerDeps): Timeline
         .toggleTrackHiddenAction(trackId)
         .then((ok) => announce(ok ? "Track visibility toggled." : "Could not update track."));
     },
+    moveTrack: (trackId, direction) => {
+      void deps.store.moveTrackOrderAction(trackId, direction).then((ok) => {
+        if (ok) announce(direction === "up" ? "Layer moved up." : "Layer moved down.");
+      });
+    },
+    reorderTrack: (trackId, targetTrackId) => {
+      void deps.store.reorderTrackAction(trackId, targetTrackId).then((ok) => {
+        if (ok) announce("Layer order updated.");
+      });
+    },
     removeTrack: (trackId) => {
       void deps.store
         .removeTrackAction(trackId)
@@ -244,21 +268,30 @@ export function createTimelineController(deps: TimelineControllerDeps): Timeline
 }
 
 function runDelete(deps: TimelineControllerDeps, liftToGap: boolean): void {
-  const clipId = deps.selectedClipId;
-  if (clipId === null) {
-    deps.onAnnounce("Select a clip to delete.");
+  const itemId = deps.selectedClipId;
+  if (itemId === null) {
+    deps.onAnnounce("Select a clip or gap to delete.");
     return;
   }
-  const location = findClipLocation(currentModel(deps), clipId);
-  const preservesGap = liftToGap || location?.track.kind === "main";
-  const action = preservesGap
-    ? deps.store.liftDeleteClipAction(clipId)
-    : deps.store.rippleDeleteClipAction(clipId);
+  const location = findClipLocation(currentModel(deps), itemId);
+  // A normal Delete removes the item and closes the hole everywhere. Only an explicit Lift on a
+  // Main video/image clip converts it into a gap; existing gaps always ripple-delete when removed.
+  const shouldLift =
+    liftToGap === true &&
+    location !== null &&
+    location.track.kind === "main" &&
+    location.item.kind === "clip";
+  const action = shouldLift
+    ? deps.store.liftDeleteClipAction(itemId)
+    : deps.store.rippleDeleteClipAction(itemId);
   void action.then((ok) => {
     if (ok) deps.onSelectClip(null);
-    deps.onAnnounce(
-      ok ? (liftToGap ? "Lifted clip to gap." : "Deleted clip.") : "Could not delete clip.",
-    );
+    const success = shouldLift
+      ? "Lifted clip to gap."
+      : location?.item.kind === "gap"
+        ? "Removed gap and closed the space."
+        : "Deleted clip.";
+    deps.onAnnounce(ok ? success : "Could not delete that item.");
   });
 }
 
@@ -284,6 +317,7 @@ export function toolbarActionsFromController(
     onSplit: controller.split,
     onDelete: controller.remove,
     onLift: controller.lift,
+    onMergeNext: controller.mergeNext,
     onDuplicate: controller.duplicate,
     onCopy: controller.copy,
     onCut: controller.cut,

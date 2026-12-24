@@ -5,7 +5,7 @@ import { createIdentityTransform } from "../timeline/types";
 import { DEFAULT_BIN_ITEMS, DEFAULT_TIMELINE_MODEL } from "../viewport/default-bridge";
 import type { StudioMediaBinItem } from "../viewport/types";
 import type { StudioProjectDocument } from "./project-migrations";
-import { PROJECT_SCHEMA_VERSION } from "./project-schema";
+import { PROJECT_SCHEMA_VERSION } from "./project-schema-constants";
 
 export interface ProjectSummary {
   readonly id: string;
@@ -222,7 +222,9 @@ export function addImportedMediaToProject(
     trackKind,
     (targetTrack, startFlicks) =>
       buildClipItemFromBin(item, uniqueItemId(targetTrack, item.id, allIds), startFlicks, item.id),
-    undefined,
+    // Audio imports land at 0 so voice/music layers stack at the head of the timeline and can
+    // then be slid or trimmed freely over existing audio; video/image imports append after Main.
+    item.kind === "audio" ? 0 : undefined,
     nowMs,
   );
 }
@@ -258,16 +260,33 @@ function timelineDurationAfterRemoval(tracks: readonly TimelineTrackView[]): num
   return end;
 }
 
+function packMainTrackAfterRemoval(items: readonly TimelineItemView[]): TimelineItemView[] {
+  const ordered = [...items].sort(
+    (a, b) => a.startFlicks - b.startFlicks || a.id.localeCompare(b.id),
+  );
+  let cursor = 0;
+  return ordered.map((item) => {
+    const packed = { ...item, startFlicks: cursor };
+    cursor += item.durationFlicks;
+    return packed;
+  });
+}
+
 export function removeBinItemFromProject(
   doc: StudioProjectDocument,
   binItemId: string,
 ): StudioProjectDocument {
   if (!doc.binItems.some((item) => item.id === binItemId)) return doc;
   const binItems = doc.binItems.filter((item) => item.id !== binItemId);
-  const tracks = doc.timeline.tracks.map((track) => ({
-    ...track,
-    items: track.items.filter((item) => item.sourceId !== binItemId),
-  }));
+  const tracks = doc.timeline.tracks.map((track) => {
+    const kept = track.items.filter((item) => item.sourceId !== binItemId);
+    // Main must stay contiguous from 0 (no implicit holes). Repack existing gaps/clips after
+    // removing linked media references so the next kernel load remains valid.
+    return {
+      ...track,
+      items: track.kind === "main" ? packMainTrackAfterRemoval(kept) : kept,
+    };
+  });
   return {
     ...doc,
     binItems,

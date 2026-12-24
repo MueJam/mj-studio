@@ -34,6 +34,7 @@ export default function ProjectsToolbarActions({
           type="button"
           className="studio-projects__btn"
           data-testid="project-delete"
+          title="Delete the current project from this device"
           onClick={onDelete}
         >
           {confirmDelete ? "Confirm delete" : "Delete"}
@@ -41,18 +42,20 @@ export default function ProjectsToolbarActions({
         <button
           type="button"
           className="studio-projects__btn"
+          title="Open a .muejam.json project file"
           onClick={() => document.getElementById("studio-project-import")?.click()}
           disabled={importingJson}
         >
-          {importingJson ? "Importing…" : "Import"}
+          {importingJson ? "Importing…" : "Import JSON"}
         </button>
         <button
           type="button"
           className="studio-projects__btn"
           data-testid="project-export"
+          title="Download the editable .muejam.json project file"
           onClick={onExport}
         >
-          Export
+          Export JSON
         </button>
         <input
           id="studio-project-import"

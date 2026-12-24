@@ -1,0 +1,196 @@
+/* Center stage: a single ratio-locked preview floating on the workspace surface. */
+
+.studio__monitor {
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.studio__stage {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+}
+
+.studio__stage-shell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  container-type: size;
+}
+
+.studio__ratio {
+  position: relative;
+  inline-size: min(100%, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: var(--st-stage);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 26px 50px -30px rgb(10 14 20 / 0.72);
+  isolation: isolate;
+  transition: inline-size 180ms var(--st-ease-out);
+}
+
+.studio[data-theme="dark"] .studio__ratio {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.05),
+    0 28px 60px -28px rgb(0 0 0 / 0.85);
+}
+
+.studio__stage-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(70% 70% at 22% 12%, rgb(96 145 196 / 0.22), transparent 62%),
+    radial-gradient(60% 70% at 78% 88%, rgb(142 118 216 / 0.2), transparent 64%),
+    linear-gradient(150deg, #141a25 0%, #0a0d14 100%);
+  pointer-events: none;
+}
+
+.studio__viewport-canvas,
+.studio__gizmo-canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.studio__viewport-canvas {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.studio__gizmo-canvas {
+  z-index: 2;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.studio__stage-top,
+.studio__stage-bottom {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.7rem;
+  pointer-events: none;
+}
+
+.studio__stage-top {
+  inset-block-start: 0;
+  padding-block: 0.65rem 1.2rem;
+  background: linear-gradient(to bottom, rgb(3 6 10 / 0.5), transparent);
+}
+
+.studio__stage-bottom {
+  inset-block-end: 0;
+  padding-block: 1.2rem 0.65rem;
+  background: linear-gradient(to top, rgb(3 6 10 / 0.55), transparent);
+}
+
+.studio__monitor-label,
+.studio__stage-icon-btn,
+.studio__monitor-meta,
+.studio__stage-shape {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: var(--st-stage-chip);
+  color: var(--st-stage-text);
+  backdrop-filter: blur(10px);
+}
+
+.studio__monitor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+
+.studio__monitor-dot {
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: #74e3a9;
+  box-shadow: 0 0 0 3px rgb(116 227 169 / 0.16);
+}
+
+.studio__stage-icon-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  border-radius: 50%;
+  pointer-events: auto;
+  transition:
+    background-color var(--st-dur-fast) var(--st-ease),
+    transform var(--st-dur-fast) var(--st-ease-out);
+}
+
+.studio__stage-icon-btn svg {
+  inline-size: 0.92rem;
+  block-size: 0.92rem;
+  stroke-width: 1.9;
+}
+
+.studio__stage-icon-btn:hover {
+  background: rgb(12 16 20 / 0.86);
+}
+
+.studio__stage-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.studio__monitor-meta,
+.studio__stage-shape {
+  padding: 0.26rem 0.55rem;
+  border-radius: 0.55rem;
+  font-size: 0.62rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.studio__monitor-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--st-stage-muted);
+}
+
+.studio__stage-shape {
+  font-weight: 600;
+}
+
+.studio__monitor:fullscreen {
+  display: grid;
+  place-items: center;
+  padding: 1.4rem;
+  background: #04070a;
+}
+
+.studio__monitor:fullscreen .studio__stage-shell {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.studio__monitor:fullscreen .studio__ratio {
+  border-radius: 0.85rem;
+}

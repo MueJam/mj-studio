@@ -141,6 +141,36 @@ describe("probeMediaAssetWithMediabunny & createMediabunnyDemuxer", () => {
     ]);
   });
 
+  it("skips the full packet walk in fast import mode while still returning track metadata", async () => {
+    const videoTrack = createFakeVideoTrack({
+      getRotation: vi.fn(async () => 0 as const),
+      getFlip: vi.fn(async () => false),
+      getPixelAspectRatio: vi.fn(async () => ({ num: 1, den: 1 })),
+      computeDuration: vi.fn(async () => 12.5),
+    });
+    const audioTrack = createFakeAudioTrack({ computeDuration: vi.fn(async () => 12.5) });
+    const { factory, packetsSpy, dispose } = createMockFactory({
+      videoTrack,
+      audioTrack,
+      packets: [{ timestamp: 0, duration: 0.04, type: "key" }],
+    });
+    const report = await probeMediaAssetWithMediabunny(
+      new Blob([new Uint8Array([1])], { type: "video/mp4" }),
+      { skipVideoIndex: true },
+      factory,
+    );
+    expect(packetsSpy).not.toHaveBeenCalled();
+    expect(factory.createPacketSink).not.toHaveBeenCalled();
+    expect(report.videoIndex).toBeNull();
+    expect(report.metadata.video).toMatchObject({
+      durationFlicks: secondsToFlicks(12.5),
+      maxGopFrames: 0,
+      isVfr: false,
+    });
+    expect(report.metadata.containerDurationFlicks).toBe(secondsToFlicks(12.5));
+    expect(dispose).toHaveBeenCalledTimes(1);
+  });
+
   it("handles audio-only assets (videoTrack === null) cleanly", async () => {
     const audioTrack = createFakeAudioTrack({
       getCodecParameterString: vi.fn(async () => "opus"),

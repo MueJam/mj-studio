@@ -104,11 +104,15 @@ function resolvePasteStart(
     return start;
   }
   const intervals = state.occupied.get(trackIdValue) ?? [];
-  const start = findNonOverlappingStart({
-    intervals,
-    startFlicks: requestedStartFlicks,
-    durationFlicks: durationFlicksValue,
-  });
+  // Audio layers may overlap freely; video overlays and captions remain collision-free.
+  const start =
+    trackKind === "audio"
+      ? Math.max(0, requestedStartFlicks)
+      : findNonOverlappingStart({
+          intervals,
+          startFlicks: requestedStartFlicks,
+          durationFlicks: durationFlicksValue,
+        });
   state.occupied.set(trackIdValue, [
     ...intervals,
     { id: `paste-${state.opIndex}`, startFlicks: start, durationFlicks: durationFlicksValue },
@@ -220,6 +224,25 @@ function resolveInsertTrack(
   return findTrackByKind(model, mediaTrackKindFor(binItem.kind));
 }
 
+function resolveBinInsertStart(
+  targetTrack: TimelineViewModel["tracks"][number],
+  startFlicks: number | undefined,
+  model: TimelineViewModel,
+  durationFlicks: number,
+): number {
+  const end = trackEndFlicks(targetTrack);
+  const requested = Math.max(
+    0,
+    startFlicks === undefined ? end : quantizeToFrame(startFlicks, model),
+  );
+  if (targetTrack.kind === "main") return end;
+  if (targetTrack.kind === "caption") {
+    return findNonOverlappingTrackStart(targetTrack, requested, durationFlicks);
+  }
+  // Audio and overlay lanes support free stacking/overlap at the requested time.
+  return requested;
+}
+
 export function buildBinTimelineInsertPlan(
   model: TimelineViewModel,
   binItem: StudioMediaBinItem,
@@ -228,12 +251,12 @@ export function buildBinTimelineInsertPlan(
 ): BinTimelineInsertPlan | null {
   const targetTrack = resolveInsertTrack(model, binItem, requestedTrackId);
   if (targetTrack === null) return null;
-  const end = trackEndFlicks(targetTrack);
-  const requested = startFlicks === undefined ? end : quantizeToFrame(startFlicks, model);
-  const computedStart =
-    targetTrack.kind === "main"
-      ? end
-      : findNonOverlappingTrackStart(targetTrack, Math.max(0, requested), binItem.durationFlicks);
+  const computedStart = resolveBinInsertStart(
+    targetTrack,
+    startFlicks,
+    model,
+    binItem.durationFlicks,
+  );
   const newId = uniqueTimelineId(model, binItem.id, "clip");
   const item = buildClipItemFromBin(binItem, newId, computedStart, binItem.id);
   const op: InsertBatchOp = {

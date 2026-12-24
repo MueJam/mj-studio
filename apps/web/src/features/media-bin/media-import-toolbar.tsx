@@ -1,21 +1,18 @@
 import { useRef } from "react";
 import type { BinSortKey } from "../projects/project-model";
 import type { ImportTaskStatus } from "../studio/editor-store";
+import { ArrowUpDown, Upload } from "../studio/studio-icons";
 
 export interface MediaImportToolbarProps {
-  readonly filterText: string;
   readonly sortKey: BinSortKey;
   readonly imports: readonly ImportTaskStatus[];
-  readonly onFilterText: (value: string) => void;
   readonly onSortKey: (value: BinSortKey) => void;
   readonly onImportFiles: (files: readonly File[]) => void;
 }
 
 export default function MediaImportToolbar({
-  filterText,
   sortKey,
   imports,
-  onFilterText,
   onSortKey,
   onImportFiles,
 }: MediaImportToolbarProps) {
@@ -29,14 +26,15 @@ export default function MediaImportToolbar({
           data-testid="media-import-button"
           onClick={() => inputRef.current?.click()}
         >
-          Import media
+          <Upload />
+          <span>Import media</span>
         </button>
         <input
           ref={inputRef}
           className="visually-hidden"
           data-testid="media-import-input"
           type="file"
-          accept="video/*,audio/*,image/*"
+          accept="video/*,audio/*,image/*,.mp4,.webm,.mov,.m4v,.mkv,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.png,.jpg,.jpeg,.webp,.gif,.avif"
           multiple
           onChange={(event) => {
             const files = Array.from(event.target.files ?? []);
@@ -44,25 +42,9 @@ export default function MediaImportToolbar({
             event.target.value = "";
           }}
         />
-        <p className="studio-media-tools__hint">or drop files here</p>
-      </div>
-
-      <div className="studio-media-tools__row">
-        <label className="studio-media-tools__field">
-          <span className="studio-media-tools__label">Filter</span>
-          <input
-            className="studio-media-tools__input"
-            type="search"
-            name="media-filter"
-            placeholder="Filter media…"
-            aria-label="Filter media"
-            maxLength={80}
-            value={filterText}
-            onChange={(event) => onFilterText(event.target.value)}
-          />
-        </label>
-        <label className="studio-media-tools__field studio-media-tools__field--sort">
-          <span className="studio-media-tools__label">Sort</span>
+        <label className="studio-media-tools__sort">
+          <span className="visually-hidden">Sort media</span>
+          <ArrowUpDown aria-hidden="true" />
           <select
             className="studio-media-tools__select"
             name="media-sort"

@@ -38,7 +38,7 @@ export function updateTimecodeDom(
 
 export function localPointerPoint(
   canvas: HTMLCanvasElement,
-  event: PointerEvent,
+  event: Pick<MouseEvent, "clientX" | "clientY">,
 ): { readonly x: number; readonly y: number } {
   const rect = canvas.getBoundingClientRect();
   return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -59,7 +59,9 @@ export function canvasMaxScrollPx(
   zoomPxPerSec: number,
 ): number {
   const contentWidth = (model.durationFlicks / FLICKS_PER_SECOND) * Math.max(1, zoomPxPerSec);
-  return Math.max(0, contentWidth - widthPx);
+  // Keep ~35% of the viewport available past the end so pointer-anchored zoom and edge trims
+  // never lose their reference position just because the timeline is only slightly wider.
+  return Math.max(0, contentWidth - Math.max(1, widthPx) * 0.35);
 }
 
 export function captureCanvasPointer(canvas: HTMLCanvasElement, pointerId: number): void {

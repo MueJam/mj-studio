@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,6 +27,39 @@ function prerenderSitePlugin(): Plugin {
         cwd: WEB_ROOT,
         stdio: "pipe",
         env: { ...process.env, NODE_ENV: "development" },
+      });
+    },
+  };
+}
+
+/**
+ * Vite refuses to transform imports that resolve inside `public/`, which breaks the staged
+ * kernel glue (`dynamic import("/wasm/muejam_kernel.js")`) during `vite dev`. Serve that glue
+ * verbatim before Vite's transform middleware so the real WASM kernel loads in dev too.
+ */
+const DEV_WASM_JS_PATH = /^\/wasm\/[A-Za-z0-9._-]+\.js$/;
+
+function tryServeDevWasm(req: IncomingMessage, res: ServerResponse): boolean {
+  const method = req.method ?? "GET";
+  if (method !== "GET" && method !== "HEAD") return false;
+  const pathname = (req.url ?? "").split("?")[0] ?? "";
+  if (!DEV_WASM_JS_PATH.test(pathname)) return false;
+  const filePath = resolve(WEB_ROOT, "public", pathname.slice(1));
+  if (!existsSync(filePath)) return false;
+  res.statusCode = 200;
+  res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache");
+  res.end(readFileSync(filePath));
+  return true;
+}
+
+function devWasmPassthroughPlugin(): Plugin {
+  return {
+    name: "muejam-dev-wasm-passthrough",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!tryServeDevWasm(req, res)) next();
       });
     },
   };
@@ -279,7 +312,13 @@ function sendText(res: ServerResponse, status: number, body: string): void {
 export default defineConfig({
   root: WEB_ROOT,
   appType: "mpa",
-  plugins: [react(), assetCorpPlugin(), dualHtmlIsolationPlugin(), prerenderSitePlugin()],
+  plugins: [
+    devWasmPassthroughPlugin(),
+    react(),
+    assetCorpPlugin(),
+    dualHtmlIsolationPlugin(),
+    prerenderSitePlugin(),
+  ],
   envPrefix: ["VITE_", "PUBLIC_"],
   build: {
     outDir: "dist",

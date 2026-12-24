@@ -1,22 +1,35 @@
 import type { TimelineTrackView } from "../timeline/types";
 
-function isGenericOverlayLabel(label: string): boolean {
-  return label === "Overlay" || label === "Video 2";
+interface NameCounters {
+  overlay: number;
+  audio: number;
+  caption: number;
 }
 
+function numberedName(label: string, generic: string, number: number): string {
+  const escaped = generic.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return label === generic || new RegExp(`^${escaped} \\d+$`).test(label)
+    ? `${generic} ${number}`
+    : label;
+}
+
+function overlayName(label: string, number: number): string {
+  return label === "Overlay" || /^Video \d+$/.test(label) ? `Video ${number}` : label;
+}
+
+function nameForTrack(track: TimelineTrackView, counters: NameCounters): string {
+  if (track.kind === "main") return track.label === "Main" ? "Video 1" : track.label;
+  const numberKey = track.kind === "overlay" ? "overlay" : track.kind;
+  const number = counters[numberKey];
+  counters[numberKey] += 1;
+  if (track.kind === "overlay") return overlayName(track.label, number);
+  return numberedName(track.label, track.kind === "audio" ? "Audio" : "Captions", number);
+}
+
+/** Stable numbered layer names: Video 1..N, Audio 1..N, Captions 1..N (custom labels kept). */
 export function computeTrackDisplayNames(
   tracks: readonly TimelineTrackView[],
 ): Map<string, string> {
-  const names = new Map<string, string>();
-  let overlayNum = 2;
-  for (const track of tracks) {
-    const legacyMain = track.kind === "main" && track.label === "Main";
-    names.set(track.trackId, legacyMain ? "Video 1" : track.label);
-  }
-  for (const track of tracks) {
-    if (track.kind !== "overlay") continue;
-    if (isGenericOverlayLabel(track.label)) names.set(track.trackId, `Video ${overlayNum}`);
-    overlayNum += 1;
-  }
-  return names;
+  const counters: NameCounters = { overlay: 2, audio: 1, caption: 1 };
+  return new Map(tracks.map((track) => [track.trackId, nameForTrack(track, counters)]));
 }

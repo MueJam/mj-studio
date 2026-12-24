@@ -20,11 +20,31 @@ describe("T-039 viewport gizmo math and track hidden/muted guards", () => {
     const rect = computeGizmoRect(base, 1280, 720);
     expect(rect.cx).toBe(640);
     expect(rect.cy).toBe(360);
+    expect(rect.width).toBe(1280);
+    expect(rect.height).toBe(720);
     const handles = getHandlePoints(rect);
     expect(hitTestGizmo(rect, handles.rotate.x, handles.rotate.y)).toBe("rotate");
     expect(hitTestGizmo(rect, handles.se.x, handles.se.y)).toBe("se");
     expect(hitTestGizmo(rect, rect.cx, rect.cy)).toBe("move");
-    expect(hitTestGizmo(rect, 5, 5)).toBeNull();
+    expect(hitTestGizmo(rect, 5, 5)).toBe("nw");
+    expect(hitTestGizmo(rect, 1300, 360)).toBeNull();
+
+    // Fitted media rectangles drive handles and resize math instead of a fixed 50% box.
+    const fitted = computeGizmoRect(base, 1280, 720, { widthPx: 640, heightPx: 360 });
+    expect(fitted.width).toBe(640);
+    expect(fitted.height).toBe(360);
+    const resized = applyGizmoDrag({
+      handle: "se",
+      base,
+      startPx: { x: 0, y: 0 },
+      currentPx: { x: 64, y: 36 },
+      widthPx: 1280,
+      heightPx: 720,
+      baseWidthPx: 640,
+      baseHeightPx: 360,
+    });
+    expect(resized.transform.scale.x).toBeCloseTo(1.2, 5);
+    expect(resized.transform.scale.y).toBeCloseTo(1.2, 5);
 
     const snapped = snapNormalizedPosition(0.502, 0.498, 1280, 720);
     expect(snapped.xNorm).toBe(0.5);

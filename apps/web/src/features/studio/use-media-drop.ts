@@ -7,14 +7,16 @@ interface DragStateHandlers {
   readonly onDrop: (event: DragEvent<HTMLElement>) => void;
 }
 
+export interface MediaDropState {
+  readonly dragging: boolean;
+  readonly handlers: DragStateHandlers;
+}
+
 function hasFiles(event: DragEvent<HTMLElement>): boolean {
   return Array.from(event.dataTransfer.types).includes("Files");
 }
 
-export function useMediaDrop(onFiles: (files: readonly File[]) => void): {
-  readonly dragging: boolean;
-  readonly handlers: DragStateHandlers;
-} {
+export function useMediaDrop(onFiles: (files: readonly File[]) => void): MediaDropState {
   const [dragging, setDragging] = useState(false);
   const handlers: DragStateHandlers = {
     onDragEnter(event) {

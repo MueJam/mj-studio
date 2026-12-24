@@ -1,5 +1,6 @@
 import { FLICKS_PER_SECOND, type TrackKind } from "@muejam/sdk";
 import { formatSmpteTimecode, pickRulerStepSeconds } from "./time-format";
+import { drawClipArtwork } from "./timeline-artwork-renderer";
 import { bookmarkColorHex } from "./timeline-bookmarks";
 import { clipRectPx, TIMELINE_TRACK_HEIGHTS_PX, timelineCanvasHeightPx } from "./timeline-geometry";
 import {
@@ -122,28 +123,6 @@ function drawBookmarks(
   }
 }
 
-function drawItemPeaks(
-  ctx: CanvasRenderingContext2D,
-  peaks: readonly number[],
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  color: string,
-): void {
-  if (peaks.length === 0 || w < 6) return;
-  ctx.fillStyle = color;
-  const midY = y + h * 0.5;
-  const step = Math.max(2, w / peaks.length);
-  for (let i = 0; i < peaks.length; i += 1) {
-    const barX = x + i * step;
-    if (barX > x + w - 2) break;
-    const amp = Math.min(1, Math.max(0.05, peaks[i] ?? 0));
-    const barH = amp * (h * 0.6);
-    ctx.fillRect(barX, midY - barH * 0.5, 1.5, barH);
-  }
-}
-
 interface ClipDrawArgs {
   readonly track: TimelineTrackView;
   readonly item: TimelineItemView;
@@ -165,10 +144,10 @@ function drawClipLabel(
   x: number,
   y: number,
   w: number,
-  palette: TimelinePalette,
+  color: string,
 ): void {
-  ctx.fillStyle = palette.textPrimary;
-  ctx.font = "11px system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = color;
+  ctx.font = "600 12px system-ui, -apple-system, sans-serif";
   ctx.fillText(item.captionText ?? item.label, x, y, w);
 }
 
@@ -181,24 +160,34 @@ function drawClipPill(ctx: CanvasRenderingContext2D, args: ClipDrawArgs): void {
   ctx.globalAlpha = track.muted === true ? 0.55 : 1;
   ctx.fillStyle = item.kind === "gap" ? palette.gapFill : trackFillColor(track.kind, palette);
   ctx.beginPath();
-  ctx.roundRect(drawX, rect.y, drawW, rect.height, 4);
+  ctx.roundRect(drawX, rect.y, drawW, rect.height, 6);
   ctx.fill();
+  const art = drawClipArtwork(ctx, {
+    item,
+    opts,
+    palette,
+    anchorX: rect.x,
+    anchorW: rect.width,
+    drawX,
+    drawY: rect.y,
+    drawW,
+    drawH: rect.height,
+  });
   const isSelected = isClipSelected(item, opts);
   ctx.strokeStyle = isSelected ? palette.selection : palette.border;
   ctx.lineWidth = isSelected ? 2 : 1;
   ctx.stroke();
   ctx.lineWidth = 1;
-  if (item.peaks !== undefined) {
-    drawItemPeaks(ctx, item.peaks, drawX + 2, rect.y, drawW - 4, rect.height, palette.textMuted);
-  }
-  if (drawW > 36) {
+  const labelStart = drawX + 8 + art.labelInsetPx;
+  const labelW = drawW - 16 - art.labelInsetPx;
+  if (labelW > 34) {
     drawClipLabel(
       ctx,
       item,
-      drawX + 6,
-      rect.y + Math.min(rect.height - 6, 15),
-      drawW - 12,
-      palette,
+      labelStart,
+      rect.y + Math.min(rect.height - 9, 19),
+      labelW,
+      art.labelColor,
     );
   }
   if (isSelected && item.kind === "clip" && drawW >= 18) {
@@ -215,8 +204,8 @@ function drawTrimHandles(
   palette: TimelinePalette,
 ): void {
   ctx.fillStyle = palette.selection;
-  ctx.fillRect(drawX + 1, rect.y + 3, 3, rect.height - 6);
-  ctx.fillRect(drawX + drawW - 4, rect.y + 3, 3, rect.height - 6);
+  ctx.fillRect(drawX + 2, rect.y + 4, 4, rect.height - 8);
+  ctx.fillRect(drawX + drawW - 6, rect.y + 4, 4, rect.height - 8);
 }
 
 function findPreviewTrackId(
@@ -364,18 +353,17 @@ export function renderPlayheadOverlay(
   if (widthPx <= 0 || heightPx <= 0) return;
   const x = timelineX(playheadFlicks, opts);
   if (x < 0 || x > widthPx) return;
+  const safeX = Math.min(widthPx - 6, Math.max(6, x));
   ctx.strokeStyle = palette.playhead;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(x, 0);
-  ctx.lineTo(x, heightPx);
+  ctx.moveTo(safeX, 9);
+  ctx.lineTo(safeX, heightPx);
   ctx.stroke();
+  // Grab-friendly rounded pointer knob, centered on the playhead line.
   ctx.fillStyle = palette.playhead;
   ctx.beginPath();
-  ctx.moveTo(x - 5, 0);
-  ctx.lineTo(x + 5, 0);
-  ctx.lineTo(x, 8);
-  ctx.closePath();
+  ctx.roundRect(safeX - 5, 0.5, 10, 12, 3.5);
   ctx.fill();
   ctx.lineWidth = 1;
 }

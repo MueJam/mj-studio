@@ -1,3 +1,4 @@
+import { requestScrubFrame } from "@muejam/media-engine/preview";
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
 import type { TimelineItemView } from "../timeline/types";
 import type { StudioMediaBinItem } from "./types";
@@ -18,7 +19,7 @@ interface CachedImage {
 type CachedEntry = CachedVideo | CachedImage;
 
 export interface DrawableFrame {
-  readonly source: HTMLVideoElement | HTMLImageElement;
+  readonly source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement;
   readonly width: number;
   readonly height: number;
   readonly isPoster: boolean;
@@ -41,12 +42,13 @@ export class StageMediaCache {
   private resolveSourceFrame(
     item: TimelineItemView,
     sourceUrl: string,
+    sourceBlob: Blob | undefined,
     timelineFlicks: number,
     isPlaying: boolean,
   ): DrawableFrame | null {
     return item.mediaKind === "image"
       ? this.getImage(sourceUrl, false)
-      : this.getVideoFrame(item, sourceUrl, timelineFlicks, isPlaying);
+      : this.getVideoFrame(item, sourceUrl, sourceBlob, timelineFlicks, isPlaying);
   }
 
   public getDrawable(
@@ -57,7 +59,13 @@ export class StageMediaCache {
   ): DrawableFrame | null {
     if (typeof document === "undefined") return null;
     if (bin?.sourceUrl) {
-      const frame = this.resolveSourceFrame(item, bin.sourceUrl, timelineFlicks, isPlaying);
+      const frame = this.resolveSourceFrame(
+        item,
+        bin.sourceUrl,
+        bin.sourceBlob,
+        timelineFlicks,
+        isPlaying,
+      );
       if (frame !== null) return frame;
     }
     return bin?.thumbnailUrl ? this.getImage(bin.thumbnailUrl, true) : null;
@@ -129,11 +137,12 @@ export class StageMediaCache {
   }
 
   private syncVideoElement(
-    el: HTMLVideoElement,
+    entry: CachedVideo,
     item: TimelineItemView,
     timelineFlicks: number,
     isPlaying: boolean,
   ): void {
+    const el = entry.el;
     const speed = item.speedMultiplier ?? 1;
     const clampedSec = this.computeTargetSec(el, item, timelineFlicks);
     if (
@@ -163,12 +172,27 @@ export class StageMediaCache {
   private getVideoFrame(
     item: TimelineItemView,
     url: string,
+    sourceBlob: Blob | undefined,
     timelineFlicks: number,
     isPlaying: boolean,
   ): DrawableFrame | null {
     const entry = this.ensureVideoEntry(url);
     if (entry.failed) return null;
-    this.syncVideoElement(entry.el, item, timelineFlicks, isPlaying);
+    if (!isPlaying) {
+      // Paused / pointer scrubbing: decode exact sharp frames on demand with WebCodecs
+      // (coalesced to the latest target), so previews never freeze on blurry posters.
+      const targetSec = this.computeTargetSec(entry.el, item, timelineFlicks);
+      const scrubCanvas = requestScrubFrame(url, sourceBlob, targetSec, this.onReady);
+      if (scrubCanvas !== null) {
+        return {
+          source: scrubCanvas,
+          width: scrubCanvas.width,
+          height: scrubCanvas.height,
+          isPoster: false,
+        };
+      }
+    }
+    this.syncVideoElement(entry, item, timelineFlicks, isPlaying);
     if (entry.el.readyState < 2 || entry.el.videoWidth === 0) return null;
     return {
       source: entry.el,

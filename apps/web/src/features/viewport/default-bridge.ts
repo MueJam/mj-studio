@@ -129,7 +129,8 @@ export function createLocalSabPlaybackBridge(
   durationFlicks: number = DEFAULT_TIMELINE_MODEL.durationFlicks,
 ): IStudioPlaybackBridge {
   const sampleRateHz = DEFAULT_SAMPLE_RATE_HZ;
-  const maxFrame = Math.max(0, Math.floor((durationFlicks / FLICKS_PER_SECOND) * sampleRateHz));
+  let maxDurationFlicks = Math.max(1, Math.floor(durationFlicks));
+  let maxFrame = Math.max(0, Math.floor((maxDurationFlicks / FLICKS_PER_SECOND) * sampleRateHz));
   const useSab = hasSharedArrayBufferSupport();
   const sab = useSab ? createAudioSabRing({ sampleRateHz, capacityFrames: 4_096 }) : undefined;
   const control =
@@ -227,7 +228,7 @@ export function createLocalSabPlaybackBridge(
     },
     seekToFlicks: (flicks: number) => {
       if (!Number.isFinite(flicks)) return;
-      const clamped = Math.min(Math.max(0, flicks), durationFlicks);
+      const clamped = Math.min(Math.max(0, flicks), maxDurationFlicks);
       const targetFrame = Math.min(
         maxFrame,
         Math.max(0, Math.round((clamped / FLICKS_PER_SECOND) * sampleRateHz)),
@@ -240,6 +241,15 @@ export function createLocalSabPlaybackBridge(
         Atomics.store(ctrlView, SabControlWord.PRODUCER_EPOCH, epoch);
         Atomics.store(ctrlView, SabControlWord.CONSUMER_EPOCH, epoch);
         writePlayheadFrame(ctrlView, targetFrame);
+      }
+    },
+    setDuration: (nextDurationFlicks: number) => {
+      if (!Number.isFinite(nextDurationFlicks) || nextDurationFlicks <= 0) return;
+      maxDurationFlicks = Math.max(1, Math.floor(nextDurationFlicks));
+      maxFrame = Math.max(0, Math.floor((maxDurationFlicks / FLICKS_PER_SECOND) * sampleRateHz));
+      if (fallbackFrame > maxFrame) {
+        fallbackFrame = maxFrame;
+        if (ctrlView !== null) writePlayheadFrame(ctrlView, fallbackFrame);
       }
     },
     dispose: () => {

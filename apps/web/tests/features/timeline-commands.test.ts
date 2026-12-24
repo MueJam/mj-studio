@@ -158,7 +158,7 @@ describe("T-038 kernel-backed timeline commands", () => {
     expect(clip(store, imported.id)?.durationFlicks).toBe(SEC);
     expect(await store.undoAction()).toBe(true);
     expect(clip(store, imported.id)?.durationFlicks).toBe(2 * SEC);
-    const exported = store.exportProjectJson();
+    const exported = await store.exportProjectJson();
     await store.createProject("Other");
     expect(
       await store.importProjectFile(
@@ -174,7 +174,7 @@ describe("T-038 kernel-backed timeline commands", () => {
     store.dispose();
   });
 
-  it("keeps non-Main clips non-overlapping on paste and bin add", async () => {
+  it("keeps visual non-Main clips non-overlapping while audio stacks, overlaps and resizes", async () => {
     const store = await makeStore();
     expect(store.copyClipAction("clip-ovl")).toBe(true);
     expect(await store.pasteClipboardAction(2 * SEC)).toBe(true);
@@ -189,7 +189,28 @@ describe("T-038 kernel-backed timeline commands", () => {
     const addedAudio = audio.find(
       (item) => item.sourceId === "clip-music" && item.id !== "clip-music",
     );
-    expect(addedAudio?.startFlicks).toBe(11 * SEC);
+    // Audio lands at the requested playhead (0) even though clip-music already spans 0-11s.
+    expect(addedAudio?.startFlicks).toBe(0);
+    if (addedAudio === undefined) return;
+    // Slide the stacked clip over existing audio and resize both edges without collision errors.
+    expect(await store.moveClipAction(addedAudio.id, "trk-audio", 2 * SEC)).toBe(true);
+    expect(clip(store, addedAudio.id)?.startFlicks).toBe(2 * SEC);
+    expect(await store.trimClipAction(addedAudio.id, 4 * SEC, 9 * SEC, 2 * SEC)).toBe(true);
+    expect(clip(store, addedAudio.id)).toMatchObject({
+      startFlicks: 4 * SEC,
+      durationFlicks: 9 * SEC,
+      sourceInFlicks: 2 * SEC,
+    });
+    expect(await store.undoAction()).toBe(true);
+    expect(clip(store, addedAudio.id)).toMatchObject({
+      startFlicks: 2 * SEC,
+      durationFlicks: 11 * SEC,
+    });
+    // Overlay clips still refuse overlapping trims.
+    const overlayClip = sorted[0];
+    if (overlayClip === undefined) return;
+    expect(await store.trimClipAction(overlayClip.id, 3 * SEC, 3 * SEC, 2 * SEC)).toBe(false);
+    expect(store.getSnapshot().notice?.tone).toBe("error");
     store.dispose();
   });
 
@@ -324,8 +345,8 @@ describe("T-038 kernel-backed timeline commands", () => {
     if (bookmarkId === null || secondBookmarkId === null) return;
     expect(store.getSnapshot().project.bookmarks).toHaveLength(2);
     expect(store.getSnapshot().project.bookmarks?.map((b) => b.colorIndex)).toEqual([0, 1]);
-    const serialized = store.exportProjectJson();
-    const parsed = parseProjectImport(serialized);
+    const serialized = await store.exportProjectJson();
+    const parsed = await parseProjectImport(serialized);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
     expect(parsed.project.schemaVersion).toBe(2);

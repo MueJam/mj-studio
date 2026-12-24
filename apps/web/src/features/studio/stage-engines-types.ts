@@ -16,6 +16,8 @@ export interface UseStageEnginesParams {
   readonly binItems: readonly StudioMediaBinItem[];
   readonly selectedTrack: TimelineTrackView | null;
   readonly selectedItem: TimelineItemView | null;
+  readonly stageWidthPx: number;
+  readonly stageHeightPx: number;
   readonly onCommitTransform: (clipId: string, next: TimelineTransformView) => void;
   readonly onAnnounce: (message: string) => void;
 }

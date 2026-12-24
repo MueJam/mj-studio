@@ -8,6 +8,7 @@ import {
   trackId,
 } from "@muejam/sdk";
 import type { TimelineKernelPort } from "../timeline/kernel-types";
+import { planMergeWithNeighbor } from "../timeline/timeline-merge-plan";
 import { findNonOverlappingTrackStart, overlapsOtherClip } from "../timeline/timeline-overlap";
 import {
   clampTimelineFlicks,
@@ -26,36 +27,21 @@ import {
   type MainMoveContext,
   moveMainClipAction,
   moveOverlayClip,
+  moveOverlayClipToMain,
 } from "./editor-store-main-move";
 import type { KernelApplyOutcome } from "./timeline-kernel-bridge";
-
-function resolveTrimMediaKind(
-  doc: import("../projects/project-migrations").StudioProjectDocument,
-  location: import("../timeline/timeline-queries").ClipLocation,
-): import("../timeline/types").TimelineMediaKind {
-  if (location.item.mediaKind !== undefined) return location.item.mediaKind;
-  const sourceId = location.item.sourceId ?? location.item.id;
-  const binItem = doc.binItems.find((item) => item.id === sourceId);
-  if (binItem !== undefined) return binItem.kind;
-  if (location.track.kind === "audio") return "audio";
-  if (location.track.kind === "caption") return "caption";
-  if (location.track.kind === "overlay") return "image";
-  return "video";
-}
-
-function _resolveTrimTimeBased(
-  doc: import("../projects/project-migrations").StudioProjectDocument,
-  location: import("../timeline/timeline-queries").ClipLocation,
-): boolean {
-  const kind = resolveTrimMediaKind(doc, location);
-  return kind === "video" || kind === "audio";
-}
 
 interface KernelEditArgs {
   readonly label: string;
   readonly configure: (builder: TransactionBuilder) => void;
   readonly mutate: (port: TimelineKernelPort) => void;
   readonly hints?: Readonly<Record<string, Partial<TimelineItemView>>>;
+}
+
+export interface MergeClipsResult {
+  readonly ok: boolean;
+  readonly keptClipId: string | null;
+  readonly message: string;
 }
 
 export class StudioEditorStoreKernelCore extends StudioEditorStoreBase {
@@ -149,13 +135,18 @@ export class StudioEditorStoreKernelCore extends StudioEditorStoreBase {
     if (location === null || target === null) return Promise.resolve(false);
     const requested = quantizeToFrame(clampTimelineFlicks(startFlicks, MAX_FLICKS_INT53), model);
     const ctx = this.mainMoveContext();
+    if (target.locked === true) {
+      return Promise.resolve(
+        this.rejectWithNotice("Unlock that track before moving clips onto it."),
+      );
+    }
     if (location.track.kind === "main") {
       return moveMainClipAction(ctx, clip, location, target, requested, (message) =>
         this.rejectWithNotice(message),
       );
     }
     if (target.kind === "main") {
-      return Promise.resolve(this.rejectWithNotice("Drag overlay clips onto Video 2+ tracks."));
+      return moveOverlayClipToMain(ctx, clip, location.track, target, location.item, requested);
     }
     return moveOverlayClip(ctx, clip, target, location.item.durationFlicks, requested);
   }
@@ -204,7 +195,12 @@ export class StudioEditorStoreKernelCore extends StudioEditorStoreBase {
           ),
       });
     }
-    if (overlapsOtherClip(location.track, safeStart, safeDuration, clip)) {
+    // Audio is mix-stackable: clips may overlap in time on the same audio track so users can
+    // trim and slide voice/music beds freely. Overlay and caption tracks keep visual lanes clean.
+    if (
+      location.track.kind !== "audio" &&
+      overlapsOtherClip(location.track, safeStart, safeDuration, clip)
+    ) {
       return Promise.resolve(
         this.rejectWithNotice("Trim would overlap another clip on that track."),
       );
@@ -297,20 +293,65 @@ export class StudioEditorStoreKernelCore extends StudioEditorStoreBase {
     });
   }
 
+  public async mergeClipWithNeighborAction(clip: string): Promise<MergeClipsResult> {
+    const plan = planMergeWithNeighbor(this.snapshot.project.timeline, clip);
+    if (!plan.ok) {
+      this.setSnapshot({ notice: { tone: "error", message: plan.message } });
+      return { ok: false, keptClipId: null, message: plan.message };
+    }
+    const earlier =
+      plan.kind === "combine"
+        ? this.snapshot.project.timeline.tracks
+            .find((track) => track.trackId === plan.trackId)
+            ?.items.find((item) => item.id === plan.keptClipId)
+        : undefined;
+    const ok = await this.executeKernelEdit({
+      label: plan.kind === "combine" ? "merge_clips" : "join_clips",
+      configure: (builder) => {
+        if (plan.kind === "combine" && earlier !== undefined) {
+          builder.trimClip(
+            clipId(plan.keptClipId),
+            nonNegativeFlicks(earlier.startFlicks),
+            durationFlicks(Math.max(1, earlier.durationFlicks)),
+            nonNegativeFlicks(earlier.sourceInFlicks ?? 0),
+          );
+          for (const removedId of plan.removedClipIds) builder.removeClip(clipId(removedId));
+          return;
+        }
+        builder.moveClip(
+          clipId(plan.movedClipId),
+          trackId(plan.trackId),
+          nonNegativeFlicks(plan.partnerStartFlicks),
+        );
+      },
+      mutate: (port) =>
+        port.replaceTracksBatch(
+          [{ trackId: plan.trackId, trackKind: plan.trackKind, items: plan.items }],
+          this.snapshot.project.binItems,
+        ),
+      ...(Object.keys(plan.hint).length > 0 ? { hints: { [plan.keptClipId]: plan.hint } } : {}),
+    });
+    if (!ok) return { ok: false, keptClipId: null, message: "Could not merge those clips." };
+    return { ok: true, keptClipId: plan.keptClipId, message: plan.message };
+  }
+
   public duplicateClipAction(clip: string): Promise<string | null> {
     const model = this.snapshot.project.timeline;
     const location = findClipLocation(model, clip);
     if (location === null || location.item.kind !== "clip") return Promise.resolve(null);
     const newId = uniqueTimelineId(model, clip, "copy");
+    const adjacentStart = location.item.startFlicks + location.item.durationFlicks;
     const start =
       location.track.kind === "main"
         ? trackEndFlicks(location.track)
-        : findNonOverlappingTrackStart(
-            location.track,
-            location.item.startFlicks + location.item.durationFlicks,
-            location.item.durationFlicks,
-            clip,
-          );
+        : location.track.kind === "audio"
+          ? adjacentStart
+          : findNonOverlappingTrackStart(
+              location.track,
+              adjacentStart,
+              location.item.durationFlicks,
+              clip,
+            );
     const hints = {
       [newId]: {
         label: location.item.label,

@@ -66,8 +66,25 @@ describe("Studio UI shell & Canvas Timeline (real Chromium + SAB Atomics)", () =
 
     // 1. Non-vacuous check: real UI mutations MUST increment data-render-count.
     const countBefore = Number(await workspace.getAttribute("data-render-count"));
+    await page.getByTestId("inspector-tab-canvas").click();
+    expect(await page.getByTestId("inspector-tab-canvas").getAttribute("aria-selected")).toBe(
+      "true",
+    );
     await page.getByTestId("aspect-9:16").click();
     expect(await page.getByTestId("viewport-frame").getAttribute("data-aspect")).toBe("9:16");
+    const portraitBacking = await viewportCanvas.evaluate((el) => ({
+      width: (el as HTMLCanvasElement).width,
+      height: (el as HTMLCanvasElement).height,
+    }));
+    expect(portraitBacking).toEqual({ width: 720, height: 1280 });
+    await page.getByTestId("aspect-16:9").click();
+    await page.getByTestId("quality-1080p").click();
+    const hdBacking = await viewportCanvas.evaluate((el) => ({
+      width: (el as HTMLCanvasElement).width,
+      height: (el as HTMLCanvasElement).height,
+    }));
+    expect(hdBacking).toEqual({ width: 1920, height: 1080 });
+    expect(await page.getByTestId("preview-size-readout").textContent()).toContain("1920 × 1080");
     const countAfterAspect = Number(await workspace.getAttribute("data-render-count"));
     expect(countAfterAspect).toBeGreaterThan(countBefore);
 
@@ -81,9 +98,9 @@ describe("Studio UI shell & Canvas Timeline (real Chromium + SAB Atomics)", () =
     expect(activeTabBg).not.toBe(inactiveTabBg);
     await page.keyboard.press("ArrowRight");
     expect(await page.getByTestId("bin-tab-recipes").getAttribute("aria-selected")).toBe("true");
-    expect(await page.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(
-      "bin-tab-recipes",
-    );
+    expect(
+      await page.getByRole("tabpanel", { name: "Recipes" }).getAttribute("aria-labelledby"),
+    ).toBe("bin-tab-recipes");
     const countAfterTab = Number(await workspace.getAttribute("data-render-count"));
     expect(countAfterTab).toBeGreaterThan(countAfterAspect);
 

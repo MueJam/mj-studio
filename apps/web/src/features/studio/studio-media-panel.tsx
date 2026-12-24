@@ -5,6 +5,7 @@ import type { BinSortKey } from "../projects/project-model";
 import type { StudioBinTab, StudioMediaBinItem } from "../viewport/types";
 import type { ImportTaskStatus } from "./editor-store";
 import StudioBinTabs from "./studio-bin-tabs";
+import { BookOpen, FileText, Search } from "./studio-icons";
 
 export interface SiteStudioMediaPanelProps {
   readonly activeTab: StudioBinTab;
@@ -15,6 +16,7 @@ export interface SiteStudioMediaPanelProps {
   readonly filterText: string;
   readonly sortKey: BinSortKey;
   readonly imports: readonly ImportTaskStatus[];
+  readonly theme?: string;
   readonly onTabChange: (tab: StudioBinTab) => void;
   readonly onSelectClip: (clipId: string) => void;
   readonly onFilterText: (value: string) => void;
@@ -22,6 +24,28 @@ export interface SiteStudioMediaPanelProps {
   readonly onImportFiles: (files: readonly File[]) => void;
   readonly onAddToTimeline: (itemId: string) => void;
   readonly onRemoveItem: (itemId: string) => void;
+}
+
+function countLabel(visible: number, total: number): string {
+  if (visible === total) return `${total} ${total === 1 ? "asset" : "assets"}`;
+  return `${visible} of ${total}`;
+}
+
+function LibraryPlaceholder({ tab }: { readonly tab: Exclude<StudioBinTab, "media"> }) {
+  const transcript = tab === "transcript";
+  return (
+    <div className="studio-library-empty">
+      <span className="studio-library-empty__icon">{transcript ? <FileText /> : <BookOpen />}</span>
+      <h3>
+        {transcript ? "Transcript editing is not connected yet" : "Recipes are not connected yet"}
+      </h3>
+      <p>
+        {transcript
+          ? "Once the transcript workspace ships, words and silence edits will land here. Timeline editing works normally meanwhile."
+          : "Public JSON recipes and reusable brand kits will appear here once their workspace is connected."}
+      </p>
+    </div>
+  );
 }
 
 export function SiteStudioMediaPanel({
@@ -33,6 +57,7 @@ export function SiteStudioMediaPanel({
   filterText,
   sortKey,
   imports,
+  theme,
   onTabChange,
   onSelectClip,
   onFilterText,
@@ -43,19 +68,28 @@ export function SiteStudioMediaPanel({
 }: SiteStudioMediaPanelProps) {
   const visibleItems = filterAndSortMedia(items, filterText, sortKey);
   return (
-    <div className="studio__bin">
-      <header className="studio__bin-head">
-        <div className="studio__bin-title-row">
-          <h2 className="studio__panel-title">Media</h2>
+    <div className="studio__bin studio-library">
+      <div className="studio__bin-head studio-library__head">
+        <label className="studio-search">
+          <Search aria-hidden="true" />
+          <input
+            type="search"
+            name="media-filter"
+            placeholder="Search media…"
+            aria-label="Filter media"
+            maxLength={80}
+            value={filterText}
+            onChange={(event) => onFilterText(event.target.value)}
+          />
+        </label>
+        <div className="studio-library__tabs-row">
+          <StudioBinTabs activeTab={activeTab} onTabChange={onTabChange} />
           <span className="studio__bin-count">
-            {visibleItems.length === items.length
-              ? `${items.length} clips`
-              : `${visibleItems.length} of ${items.length} clips`}
+            {activeTab === "media" ? countLabel(visibleItems.length, items.length) : "Preview"}
           </span>
         </div>
-      </header>
+      </div>
       <div className="studio__bin-scroll">
-        <StudioBinTabs activeTab={activeTab} onTabChange={onTabChange} />
         <div
           id={`bin-panel-${activeTab}`}
           role="tabpanel"
@@ -65,18 +99,16 @@ export function SiteStudioMediaPanel({
           {activeTab === "media" ? (
             <>
               <MediaImportToolbar
-                filterText={filterText}
                 sortKey={sortKey}
                 imports={imports}
-                onFilterText={onFilterText}
                 onSortKey={onSortKey}
                 onImportFiles={onImportFiles}
               />
               {visibleItems.length === 0 ? (
                 <p className="studio-bin-empty">
                   {items.length === 0
-                    ? "No media yet. Import a video, audio clip or image to start editing."
-                    : "No clips match that filter."}
+                    ? "No media yet. Import a video, audio clip or image, or drop files anywhere in the window."
+                    : "No clips match that search. Try another title or clear the field."}
                 </p>
               ) : (
                 <MediaItemList
@@ -84,18 +116,18 @@ export function SiteStudioMediaPanel({
                   selectedClipId={selectedClipId}
                   fpsNum={fpsNum}
                   fpsDen={fpsDen}
+                  theme={theme}
                   onSelectClip={onSelectClip}
                   onAddToTimeline={onAddToTimeline}
                   onRemoveItem={onRemoveItem}
                 />
               )}
+              <p className="studio-library__hint">
+                Drag a card onto the timeline, or use + to append it.
+              </p>
             </>
           ) : (
-            <p className="studio-bin-empty">
-              {activeTab === "transcript"
-                ? "Transcript rough-cut and silence editing arrive with T-019/T-031."
-                : "JSON Recipes and Brand Kits arrive with T-031."}
-            </p>
+            <LibraryPlaceholder tab={activeTab} />
           )}
         </div>
       </div>

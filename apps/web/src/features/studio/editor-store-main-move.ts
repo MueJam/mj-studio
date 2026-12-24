@@ -1,6 +1,10 @@
 import { clipId, nonNegativeFlicks, type TransactionBuilder, trackId } from "@muejam/sdk";
 import type { TimelineKernelPort } from "../timeline/kernel-types";
-import { planMainFreeMove, planMainRemoveClip } from "../timeline/timeline-main-layout";
+import {
+  planMainFreeMove,
+  planMainInsertClip,
+  planMainRemoveClip,
+} from "../timeline/timeline-main-layout";
 import { findNonOverlappingTrackStart } from "../timeline/timeline-overlap";
 import { allItemIds, type ClipLocation } from "../timeline/timeline-queries";
 import type { TimelineItemView, TimelineTrackView, TimelineViewModel } from "../timeline/types";
@@ -49,7 +53,11 @@ export function moveMainClipToOverlay(
     takenIds: allItemIds(ctx.model),
   });
   if (sourceItems === null) return Promise.resolve(false);
-  const start = findNonOverlappingTrackStart(target, requestedFlicks, item.durationFlicks);
+  // Overlay lanes accept free placement (including overlaps) like a layered phone/desktop NLE.
+  const start =
+    target.kind === "caption"
+      ? findNonOverlappingTrackStart(target, requestedFlicks, item.durationFlicks)
+      : Math.max(0, Math.round(requestedFlicks));
   const targetItems = [...target.items, { ...item, startFlicks: start }].sort(
     (a, b) => a.startFlicks - b.startFlicks || a.id.localeCompare(b.id),
   );
@@ -136,11 +144,50 @@ export function moveOverlayClip(
   durationFlicks: number,
   requested: number,
 ): Promise<boolean> {
-  const start = findNonOverlappingTrackStart(target, requested, durationFlicks, clip);
+  const start =
+    target.kind === "caption"
+      ? findNonOverlappingTrackStart(target, requested, durationFlicks, clip)
+      : Math.max(0, Math.round(requested));
   return ctx.executeKernelEdit({
     label: "move_clip_free",
     configure: (builder) =>
       builder.moveClip(clipId(clip), trackId(target.trackId), nonNegativeFlicks(start)),
     mutate: (port) => port.moveClipFree(clip, target.trackId, start, 0),
+  });
+}
+
+/** Moves an overlay video/image clip onto Main, preserving gaps and sliding past occupied spans. */
+export function moveOverlayClipToMain(
+  ctx: MainMoveContext,
+  clip: string,
+  sourceTrack: TimelineTrackView,
+  targetMain: TimelineTrackView,
+  item: TimelineItemView,
+  requestedFlicks: number,
+): Promise<boolean> {
+  const plan = planMainInsertClip({
+    track: targetMain,
+    clip: item,
+    requestedStartFlicks: requestedFlicks,
+    takenIds: allItemIds(ctx.model),
+  });
+  if (plan === null) return Promise.resolve(false);
+  const sourceItems = sourceTrack.items.filter((candidate) => candidate.id !== clip);
+  return ctx.executeKernelEdit({
+    label: "move_clip_free",
+    configure: (builder) =>
+      builder.moveClip(
+        clipId(clip),
+        trackId(targetMain.trackId),
+        nonNegativeFlicks(plan.startFlicks),
+      ),
+    mutate: (port) =>
+      port.replaceTracksBatch(
+        [
+          { trackId: sourceTrack.trackId, trackKind: sourceTrack.kind, items: sourceItems },
+          { trackId: targetMain.trackId, trackKind: "main", items: plan.items },
+        ],
+        ctx.binItems,
+      ),
   });
 }

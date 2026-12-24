@@ -66,7 +66,7 @@ describe("StudioEditorStore (T-037)", () => {
     expect(store.getSnapshot().project.title).toBe("Renamed client cut");
     await store.initialize();
 
-    const exported = store.exportProjectJson();
+    const exported = await store.exportProjectJson();
     const withExtra = JSON.parse(exported) as Record<string, unknown>;
     expect(withExtra.title).toBe("Renamed client cut");
     expect(await store.importProjectJson(JSON.stringify({ ...withExtra, schemaVersion: 9 }))).toBe(
@@ -268,12 +268,12 @@ describe("StudioEditorStore (T-037)", () => {
   it("rejects deeply invalid imported JSON without mutating the active project", async () => {
     const store = makeStore();
     await store.initialize();
-    const before = serializeProjectDocument(store.getSnapshot().project);
+    const before = await serializeProjectDocument(store.getSnapshot().project);
     expect(await store.importProjectJson(JSON.stringify({ schemaVersion: 1, id: "x" }))).toBe(
       false,
     );
     expect(store.getSnapshot().notice?.tone).toBe("error");
-    expect(serializeProjectDocument(store.getSnapshot().project)).toBe(before);
+    expect(await serializeProjectDocument(store.getSnapshot().project)).toBe(before);
     store.dispose();
   });
 });

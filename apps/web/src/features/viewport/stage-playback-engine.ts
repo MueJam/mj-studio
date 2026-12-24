@@ -53,6 +53,7 @@ export class StagePlaybackEngine {
   private binItems: readonly StudioMediaBinItem[];
   private rafId: number | null = null;
   private lastDrawnKey = "";
+  private lastRenderedFlicks = -1;
   private disposed = false;
 
   public constructor(options: StagePlaybackEngineOptions) {
@@ -88,6 +89,7 @@ export class StagePlaybackEngine {
     this.model = model;
     this.binItems = binItems;
     this.lastDrawnKey = "";
+    this.lastRenderedFlicks = -1;
     this.renderOnce(performance.now());
   }
 
@@ -98,6 +100,17 @@ export class StagePlaybackEngine {
   public renderOnce(nowMs: number): void {
     if (this.disposed) return;
     const flicks = this.bridge.clockReader.getPlayheadFlicks();
+    const playing = this.bridge.isPlaying();
+    // Idle shortcut: paused, unchanged playhead and a clean frame means zero heavy work per rAF.
+    if (
+      this.useFallback2d &&
+      !playing &&
+      flicks === this.lastRenderedFlicks &&
+      this.lastDrawnKey !== ""
+    ) {
+      return;
+    }
+    this.lastRenderedFlicks = flicks;
     const descriptors = toPlaybackDescriptors(
       this.model,
       flicks,
@@ -148,15 +161,18 @@ export class StagePlaybackEngine {
 
     const w = this.canvas.width;
     const h = this.canvas.height;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "#111113";
     ctx.fillRect(0, 0, w, h);
 
-    let allDecoded = true;
     for (const { item } of ordered) {
-      if (!this.drawFallbackLayer(ctx, item, flicks, isPlaying, w, h)) allDecoded = false;
+      this.drawFallbackLayer(ctx, item, flicks, isPlaying, w, h);
     }
-    this.lastDrawnKey = allDecoded ? key : "";
+    // Media cache readiness callbacks clear lastDrawnKey when a real frame/poster arrives, so the
+    // static key lets paused frames settle without re-running descriptor/selection work every rAF.
+    this.lastDrawnKey = key;
   }
 
   private findBinForItem(item: TimelineItemView): StudioMediaBinItem | undefined {
@@ -193,8 +209,10 @@ export class StagePlaybackEngine {
       ctx,
       bin?.title ?? item.label,
       item.mediaKind,
-      w * 0.5 * Math.abs(t?.scale.x ?? 1),
-      h * 0.5 * Math.abs(t?.scale.y ?? 1),
+      w * Math.abs(t?.scale.x ?? 1),
+      h * Math.abs(t?.scale.y ?? 1),
+      w,
+      h,
     );
     return false;
   }
@@ -237,15 +255,51 @@ export class StagePlaybackEngine {
     mediaKind: TimelineItemView["mediaKind"],
     rw: number,
     rh: number,
+    canvasWidthPx: number,
+    canvasHeightPx: number,
   ): void {
-    ctx.fillStyle = mediaKind === "image" ? "#2d1f4e" : "#1f2937";
-    ctx.fillRect(-rw * 0.5, -rh * 0.5, rw, rh);
-    ctx.strokeStyle = "rgba(246, 240, 230, 0.35)";
-    ctx.strokeRect(-rw * 0.5, -rh * 0.5, rw, rh);
-    ctx.fillStyle = "#f6f0e6";
-    ctx.font = "500 18px system-ui";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, 0, 0);
+    const left = -rw * 0.5;
+    const top = -rh * 0.5;
+    const palette =
+      mediaKind === "image" ? ["#2b2350", "#151428", "#0c0d18"] : ["#1d3348", "#111d2c", "#090e15"];
+    const base = ctx.createLinearGradient(left, top, left + rw, top + rh);
+    base.addColorStop(0, palette[0] ?? "#1d3348");
+    base.addColorStop(0.55, palette[1] ?? "#111d2c");
+    base.addColorStop(1, palette[2] ?? "#090e15");
+    ctx.fillStyle = base;
+    ctx.fillRect(left, top, rw, rh);
+
+    const glow = ctx.createRadialGradient(
+      left + rw * 0.22,
+      top + rh * 0.18,
+      0,
+      left + rw * 0.22,
+      top + rh * 0.18,
+      Math.max(rw, rh) * 0.55,
+    );
+    glow.addColorStop(0, "rgba(126, 188, 244, 0.26)");
+    glow.addColorStop(1, "rgba(126, 188, 244, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(left, top, rw, rh);
+
+    const shortSidePx = Math.min(canvasWidthPx, canvasHeightPx);
+    const titlePx = Math.max(20, Math.round(shortSidePx * 0.046));
+    const subPx = Math.max(11, Math.round(shortSidePx * 0.0165));
+    const pad = Math.max(16, Math.round(shortSidePx * 0.032));
+    const maxTextW = Math.max(80, rw - pad * 2);
+    // Bottom-left slate copy leaves the frame center clear for captions and overlay layers.
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#f5f8fb";
+    ctx.font = `650 ${titlePx}px "Instrument Sans Variable", system-ui, sans-serif`;
+    ctx.fillText(label, left + pad, top + rh - pad - subPx * 1.75, maxTextW);
+    ctx.fillStyle = "rgba(214, 228, 240, 0.72)";
+    ctx.font = `500 ${subPx}px "Instrument Sans Variable", system-ui, sans-serif`;
+    ctx.fillText(
+      "Import media and drag it here to preview frames",
+      left + pad,
+      top + rh - pad,
+      maxTextW,
+    );
   }
 }

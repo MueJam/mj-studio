@@ -86,6 +86,11 @@ export interface DemuxedAssetReport {
 /** Bounded options for Mediabunny metadata-only demuxing. */
 export interface DemuxOptions {
   readonly maxPackets?: number;
+  /**
+   * Skip the full metadata-only packet walk when callers only need container/track metadata
+   * (import UI). `maxGopFrames` stays 0 and `isVfr` stays false in that fast path.
+   */
+  readonly skipVideoIndex?: boolean;
 }
 
 /** Reasons why local 720p H.264 proxy generation was bypassed or aborted. */
@@ -276,7 +281,7 @@ export type PeakMipmapWriteResult =
     }
   | {
       readonly status: "skipped";
-      readonly reason: "no-audio-track" | "empty-audio";
+      readonly reason: "no-audio-track" | "empty-audio" | "deferred";
     };
 
 /** Combined result returned by `ingestMediaAsset()`. */

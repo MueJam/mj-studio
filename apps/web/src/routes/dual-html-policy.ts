@@ -68,10 +68,15 @@ export function buildHtmlCsp(
       ? `script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval'`
       : `script-src 'self' 'nonce-${nonce}'`;
   const connectSource = options.dev === true ? "connect-src 'self' ws: wss:" : "connect-src 'self'";
+  // Vite injects dev styles via runtime <style> tags without the document nonce. A nonce and
+  // 'unsafe-inline' cannot coexist (CSP3 ignores inline when a nonce is present), so relax only
+  // the style directive in dev; built preview/edge documents keep the strict nonce policy.
+  const styleSource =
+    options.dev === true ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`;
   return [
     "default-src 'self'",
     scriptSource,
-    `style-src 'self' 'nonce-${nonce}'`,
+    styleSource,
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
     "font-src 'self'",

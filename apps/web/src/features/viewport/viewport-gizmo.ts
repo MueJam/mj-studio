@@ -1,11 +1,14 @@
 import type { TimelineItemView, TimelineTrackView, TimelineTransformView } from "../timeline/types";
+import type { StudioMediaBinItem } from "./types";
 import {
   applyGizmoDrag,
   canEditClipOnTrack,
   computeGizmoRect,
+  type GizmoBaseSize,
   type GizmoHandle,
   getHandlePoints,
   hitTestGizmo,
+  resolveGizmoBaseSize,
   resolveTransform,
 } from "./viewport-gizmo-math";
 
@@ -19,6 +22,7 @@ interface DragState {
   readonly clipId: string;
   readonly handle: GizmoHandle;
   readonly base: TimelineTransformView;
+  readonly baseSize: GizmoBaseSize;
   readonly startPx: { readonly x: number; readonly y: number };
   current: TimelineTransformView;
   guideX: number | null;
@@ -36,6 +40,7 @@ export class ViewportGizmoController {
   private readonly onAnnounce: ViewportGizmoOptions["onAnnounce"];
   private track: TimelineTrackView | null = null;
   private item: TimelineItemView | null = null;
+  private binItems: readonly StudioMediaBinItem[] = [];
   private drag: DragState | null = null;
   private disposed = false;
 
@@ -51,11 +56,28 @@ export class ViewportGizmoController {
     this.draw();
   }
 
-  public updateSelection(track: TimelineTrackView | null, item: TimelineItemView | null): void {
+  public updateSelection(
+    track: TimelineTrackView | null,
+    item: TimelineItemView | null,
+    binItems?: readonly StudioMediaBinItem[],
+  ): void {
     this.track = track;
     this.item = item;
+    if (binItems !== undefined) this.binItems = binItems;
     if (this.drag !== null && this.drag.clipId !== item?.id) this.drag = null;
     this.draw();
+  }
+
+  private resolveBin(item: TimelineItemView): StudioMediaBinItem | undefined {
+    return (
+      this.binItems.find((bin) => bin.id === item.sourceId) ??
+      this.binItems.find((bin) => bin.assetId !== undefined && bin.assetId === item.assetId) ??
+      this.binItems.find((bin) => bin.title === item.label)
+    );
+  }
+
+  private baseSizeFor(item: TimelineItemView): GizmoBaseSize {
+    return resolveGizmoBaseSize(item, this.resolveBin(item), this.canvas.width, this.canvas.height);
   }
 
   public dispose(): void {
@@ -87,7 +109,8 @@ export class ViewportGizmoController {
     }
     const point = this.toCanvasPoint(event);
     const base = resolveTransform(this.item);
-    const rect = computeGizmoRect(base, this.canvas.width, this.canvas.height);
+    const baseSize = this.baseSizeFor(this.item);
+    const rect = computeGizmoRect(base, this.canvas.width, this.canvas.height, baseSize);
     const handle = hitTestGizmo(rect, point.x, point.y);
     if (handle === null) return;
     event.preventDefault();
@@ -95,6 +118,7 @@ export class ViewportGizmoController {
       clipId: this.item.id,
       handle,
       base,
+      baseSize,
       startPx: point,
       current: base,
       guideX: null,
@@ -112,6 +136,8 @@ export class ViewportGizmoController {
       currentPx: this.toCanvasPoint(event),
       widthPx: this.canvas.width,
       heightPx: this.canvas.height,
+      baseWidthPx: this.drag.baseSize.widthPx,
+      baseHeightPx: this.drag.baseSize.heightPx,
     });
     this.drag.current = result.transform;
     this.drag.guideX = result.guideX;
@@ -140,13 +166,15 @@ export class ViewportGizmoController {
     const w = this.canvas.width;
     const h = this.canvas.height;
     ctx.clearRect(0, 0, w, h);
+    if (this.item === null || !canEditClipOnTrack(this.track, this.item)) return;
+    // Guides appear only while editing a visual clip, keeping the clean preview uncluttered.
     this.drawSafeZones(ctx, w, h);
     if (this.drag?.guideX != null || this.drag?.guideY != null) {
       this.drawGuides(ctx, w, h, this.drag.guideX, this.drag.guideY);
     }
-    if (this.item === null || !canEditClipOnTrack(this.track, this.item)) return;
     const transform = this.drag?.current ?? resolveTransform(this.item);
-    this.drawBoxAndHandles(ctx, computeGizmoRect(transform, w, h));
+    const baseSize = this.drag?.baseSize ?? this.baseSizeFor(this.item);
+    this.drawBoxAndHandles(ctx, computeGizmoRect(transform, w, h, baseSize));
   }
 
   private drawSafeZones(ctx: CanvasRenderingContext2D, w: number, h: number): void {

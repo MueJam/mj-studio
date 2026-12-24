@@ -127,9 +127,14 @@ async function collectVideoIndex(
   return buildVfrSampleIndex(rawPackets, maxPackets);
 }
 
+interface VideoIndexStats {
+  readonly maxGopFrames: number;
+  readonly isVfr: boolean;
+}
+
 async function extractVideoMetadata(
   videoTrack: IDemuxVideoTrack,
-  videoIndex: VfrSampleIndex,
+  videoIndex: VideoIndexStats,
 ): Promise<IngestVideoMetadata> {
   const [
     codedWidthPx,
@@ -216,9 +221,13 @@ export async function probeMediaAssetWithMediabunny(
     let videoIndex: VfrSampleIndex | null = null;
     let videoMeta: IngestVideoMetadata | null = null;
     if (videoTrack !== null) {
-      const sink = factory.createPacketSink(videoTrack);
-      videoIndex = await collectVideoIndex(sink, maxPackets);
-      videoMeta = await extractVideoMetadata(videoTrack, videoIndex);
+      if (options?.skipVideoIndex === true) {
+        videoMeta = await extractVideoMetadata(videoTrack, { maxGopFrames: 0, isVfr: false });
+      } else {
+        const sink = factory.createPacketSink(videoTrack);
+        videoIndex = await collectVideoIndex(sink, maxPackets);
+        videoMeta = await extractVideoMetadata(videoTrack, videoIndex);
+      }
     }
 
     const audioMeta = audioTrack !== null ? await extractAudioMetadata(audioTrack) : null;

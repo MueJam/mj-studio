@@ -52,6 +52,10 @@ export interface TimelineInteractionCallbacks {
     durationFlicks: number,
     sourceInFlicks: number,
   ) => void;
+  /** Pointer-anchored zoom request (wheel/trackpad pinch): new zoom plus compensated scroll. */
+  readonly onZoomAtPointer?: (zoomPxPerSec: number, scrollLeftPx: number) => void;
+  /** Horizontal scroll change from wheel/trackpad so controlled scroll state stays in sync. */
+  readonly onScrollChange?: (scrollLeftPx: number) => void;
 }
 
 export interface UseCanvasTimelineParams {
@@ -113,6 +117,15 @@ export interface TimelineViewModel {
   readonly audioSampleRateHz?: number;
 }
 
+export interface TimelineArtwork {
+  readonly kind: TimelineTrackView["kind"] | "video" | "image" | "audio" | "caption";
+  readonly title: string;
+  readonly thumbnailUrl?: string;
+  readonly sourceUrl?: string;
+  readonly sourceBlob?: Blob;
+  readonly sourceDurationFlicks?: number;
+}
+
 export interface TimelineRenderOptions {
   readonly zoomPxPerSec: number;
   readonly scrollLeftPx: number;
@@ -123,6 +136,8 @@ export interface TimelineRenderOptions {
   readonly bookmarks?: readonly TimelineBookmark[];
   readonly dragPreview?: TimelineDragPreview | null;
   readonly snapGuideFlicks?: number | null;
+  /** Optional media artwork keyed by bin item id (clip.sourceId ?? clip.id). */
+  readonly artwork?: Readonly<Record<string, TimelineArtwork>>;
 }
 
 export interface TimelineDragPreview {
@@ -151,4 +166,15 @@ export interface TimelinePalette {
 export const TIMELINE_RULER_HEIGHT_PX = 24;
 export const TIMELINE_LABEL_COL_WIDTH_PX = 0;
 export const ZOOM_PRESETS_PX_PER_SEC = [24, 48, 96, 192] as const;
-export type ZoomPresetPxPerSec = (typeof ZOOM_PRESETS_PX_PER_SEC)[number];
+export const MIN_TIMELINE_ZOOM_PX_PER_SEC = 12;
+export const MAX_TIMELINE_ZOOM_PX_PER_SEC = 480;
+/** Continuous timeline zoom in pixels/second (presets are shortcuts into the same range). */
+export type ZoomPresetPxPerSec = number;
+
+export function clampTimelineZoomPxPerSec(value: number): number {
+  if (!Number.isFinite(value)) return 96;
+  return Math.min(
+    MAX_TIMELINE_ZOOM_PX_PER_SEC,
+    Math.max(MIN_TIMELINE_ZOOM_PX_PER_SEC, Math.round(value)),
+  );
+}

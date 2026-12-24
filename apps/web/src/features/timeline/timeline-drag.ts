@@ -44,21 +44,39 @@ export interface DragComputeContext {
   readonly flicksAtPointer: number;
 }
 
-export function canDropClipOnTrack(
-  drag: Pick<DragState, "sourceTrackId" | "sourceTrackKind" | "mediaKind">,
-  track: TimelineTrackView,
-): boolean {
-  if (track.trackId === drag.sourceTrackId) return true;
-  if (track.kind === "main" || track.locked === true || track.hidden === true) return false;
-  if (drag.mediaKind === "audio") return track.kind === "audio";
-  if (drag.mediaKind === "caption") return track.kind === "caption";
+type DragTrackInfo = Pick<DragState, "sourceTrackId" | "sourceTrackKind" | "mediaKind">;
+
+function isVisualDrag(drag: DragTrackInfo): boolean {
   if (drag.mediaKind === "video" || drag.mediaKind === "image" || drag.mediaKind === "vector") {
-    return track.kind === "overlay";
+    return true;
   }
-  if (drag.mediaKind === "generator") return track.kind === drag.sourceTrackKind;
-  if (drag.sourceTrackKind === "audio") return track.kind === "audio";
-  if (drag.sourceTrackKind === "caption") return track.kind === "caption";
-  return track.kind === "overlay";
+  return (
+    drag.mediaKind === undefined &&
+    drag.sourceTrackKind !== "audio" &&
+    drag.sourceTrackKind !== "caption"
+  );
+}
+
+function matchesLaneKind(drag: DragTrackInfo, trackKind: TrackKind): boolean {
+  if (drag.mediaKind === "generator") return trackKind === drag.sourceTrackKind;
+  if (trackKind === "main") return isVisualDrag(drag);
+  if (trackKind === "overlay") return isVisualDrag(drag);
+  if (trackKind === "audio") {
+    return (
+      drag.mediaKind === "audio" ||
+      (drag.mediaKind === undefined && drag.sourceTrackKind === "audio")
+    );
+  }
+  return (
+    drag.mediaKind === "caption" ||
+    (drag.mediaKind === undefined && drag.sourceTrackKind === "caption")
+  );
+}
+
+export function canDropClipOnTrack(drag: DragTrackInfo, track: TimelineTrackView): boolean {
+  if (track.trackId === drag.sourceTrackId) return true;
+  if (track.locked === true || track.hidden === true) return false;
+  return matchesLaneKind(drag, track.kind);
 }
 
 function quantize(flicks: number, model: TimelineViewModel): number {

@@ -1,14 +1,24 @@
 import { MAX_FLICKS_INT53 } from "@muejam/sdk";
 import { z } from "zod";
+import {
+  MAX_BOOKMARKS,
+  MAX_PROJECT_BIN_ITEMS,
+  MAX_PROJECT_TRACKS,
+  MAX_TRACK_ITEMS,
+  MAX_WAVEFORM_POINTS,
+  PROJECT_SCHEMA_VERSION,
+} from "./project-schema-constants";
 
-export const PROJECT_SCHEMA_VERSION = 2 as const;
-export const PROJECT_SCHEMA_VERSION_V1 = 1 as const;
-export const MAX_PROJECT_IMPORT_BYTES = 262_144;
-export const MAX_PROJECT_BIN_ITEMS = 500;
-export const MAX_PROJECT_TRACKS = 32;
-export const MAX_TRACK_ITEMS = 1_000;
-export const MAX_WAVEFORM_POINTS = 256;
-export const MAX_BOOKMARKS = 500;
+export {
+  MAX_BOOKMARKS,
+  MAX_PROJECT_BIN_ITEMS,
+  MAX_PROJECT_IMPORT_BYTES,
+  MAX_PROJECT_TRACKS,
+  MAX_TRACK_ITEMS,
+  MAX_WAVEFORM_POINTS,
+  PROJECT_SCHEMA_VERSION,
+  PROJECT_SCHEMA_VERSION_V1,
+} from "./project-schema-constants";
 
 const SAFE_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;

@@ -14,6 +14,8 @@ export interface SiteStudioTimelineBodyProps {
   readonly controller: TimelineController;
   readonly onSeekFlicks: (flicks: number) => void;
   readonly onSelectClip: (clipId: string | null) => void;
+  readonly onMoveTrack: (trackId: string, direction: "up" | "down") => void;
+  readonly onReorderTracks: (trackId: string, targetTrackId: string) => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLCanvasElement>) => void;
   readonly onContextMenu: (event: MouseEvent<HTMLCanvasElement>) => void;
 }
@@ -27,6 +29,8 @@ export function SiteStudioTimelineBody({
   controller,
   onSeekFlicks,
   onSelectClip,
+  onMoveTrack,
+  onReorderTracks,
   onKeyDown,
   onContextMenu,
 }: SiteStudioTimelineBodyProps) {
@@ -45,6 +49,8 @@ export function SiteStudioTimelineBody({
           onToggleMute={controller.toggleMute}
           onToggleLock={controller.toggleLock}
           onToggleHidden={controller.toggleHidden}
+          onMoveTrack={onMoveTrack}
+          onReorderTracks={onReorderTracks}
           onRemoveTrack={controller.removeTrack}
         />
         <div className="studio__tl-lanes">

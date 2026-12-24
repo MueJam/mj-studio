@@ -6,12 +6,12 @@ import {
   type IIngestBlobStore,
   type IngestMediaMetadata,
   type IProxyWriteStream,
-  ingestMediaAsset,
   type PeakMipmapWriteResult,
   type ProxyStreamChunk,
   type ProxyTranscodeResult,
   probeMediaAssetWithMediabunny,
   shouldGenerateProxy,
+  writeAssetPeakMipmaps,
 } from "@muejam/media-engine/ingest";
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
 import type {
@@ -30,8 +30,10 @@ interface IngestWorkerScope {
 }
 
 const scope = self as unknown as IngestWorkerScope;
-const MAX_PACKETS = 120_000;
 const WAVEFORM_POINTS = 64;
+// Full audio-peak decoding is eager only for short/medium assets. Long recordings skip waveform
+// extraction on the import critical path so importing never waits minutes for a preview.
+const MAX_EAGER_PEAK_DURATION_SEC = 300;
 
 interface BufferedStore {
   readonly store: IIngestBlobStore;
@@ -128,8 +130,47 @@ interface IngestRunResult {
   readonly proxyBytes: Uint8Array | null;
 }
 
-async function runIngest(file: File, allowProxy: boolean): Promise<IngestRunResult> {
-  const report = await probeMediaAssetWithMediabunny(file, { maxPackets: MAX_PACKETS });
+function skippedProxyResult(metadata: IngestMediaMetadata): ProxyTranscodeResult {
+  if (metadata.video !== null && shouldGenerateProxy(metadata.video)) {
+    return { status: "skipped", reason: "encoder-unavailable" };
+  }
+  return { status: "skipped", reason: "not-needed" };
+}
+
+async function extractFastPeaks(
+  file: File,
+  metadata: IngestMediaMetadata,
+  audioDurationSec: number,
+): Promise<{ readonly peaks: PeakMipmapWriteResult; readonly peaksBytes: Uint8Array | null }> {
+  if (metadata.audio === null) {
+    return { peaks: { status: "skipped", reason: "no-audio-track" }, peaksBytes: null };
+  }
+  if (audioDurationSec > MAX_EAGER_PEAK_DURATION_SEC) {
+    return { peaks: { status: "skipped", reason: "deferred" }, peaksBytes: null };
+  }
+  try {
+    const buffered = createBufferedIngestStore();
+    const peaks = await writeAssetPeakMipmaps({
+      assetSha256: "0".repeat(64),
+      audioMetadata: metadata.audio,
+      source: file,
+      audioSource: createAudioChunkSource(Math.max(audioDurationSec, 0.001)),
+      blobStore: buffered.store,
+    });
+    return { peaks, peaksBytes: buffered.peaksBytes() };
+  } catch {
+    // Audio peaks are a non-critical preview enhancement; never fail a valid media import for them.
+    return { peaks: { status: "skipped", reason: "deferred" }, peaksBytes: null };
+  }
+}
+
+/**
+ * Fast import path: container/track metadata (no full packet walk), no eager proxy transcode, and
+ * bounded eager audio peaks. Proxy transcoding stays out of the critical path so long recordings
+ * import in seconds instead of timing out.
+ */
+async function runIngest(file: File): Promise<IngestRunResult> {
+  const report = await probeMediaAssetWithMediabunny(file, { skipVideoIndex: true });
   const metadata = report.metadata;
   if (metadata.video === null && metadata.audio === null) {
     throw new Error("No video or audio track found.");
@@ -140,38 +181,14 @@ async function runIngest(file: File, allowProxy: boolean): Promise<IngestRunResu
     metadata.audio?.durationFlicks ?? 0,
   );
   const audioDurationSec = (metadata.audio?.durationFlicks ?? durationFlicks) / FLICKS_PER_SECOND;
-  const demuxer = {
-    inspectAndIndex: async () => report,
+  const { peaks, peaksBytes } = await extractFastPeaks(file, metadata, audioDurationSec);
+  return {
+    metadata,
+    proxy: skippedProxyResult(metadata),
+    peaks,
+    peaksBytes,
+    proxyBytes: null,
   };
-  const run = async (withProxy: boolean): Promise<IngestRunResult> => {
-    const buffered = createBufferedIngestStore();
-    const proxyIngest =
-      withProxy && shouldGenerateProxy(metadata.video) && typeof VideoEncoder !== "undefined"
-        ? "local-720p-h264"
-        : "skip-or-cloud";
-    const result = await ingestMediaAsset({
-      assetSha256: "0".repeat(64),
-      source: file,
-      proxyIngest,
-      blobStore: buffered.store,
-      audioSource: createAudioChunkSource(audioDurationSec),
-      demuxer,
-      signal: undefined,
-    });
-    return {
-      metadata,
-      proxy: result.proxy,
-      peaks: result.peaks,
-      peaksBytes: buffered.peaksBytes(),
-      proxyBytes: buffered.proxyBytes(),
-    };
-  };
-  try {
-    return await run(allowProxy);
-  } catch (error) {
-    if (allowProxy) return run(false);
-    throw error;
-  }
 }
 
 async function decodeWavChunks(
@@ -241,7 +258,7 @@ async function handleRequest(request: WorkerRequest): Promise<void> {
   }
   const base = { requestId: request.requestId };
   try {
-    const result = await runIngest(request.file, true);
+    const result = await runIngest(request.file);
     const peaksBuffer = toTransferable(result.peaksBytes);
     const proxyBuffer = toTransferable(result.proxyBytes);
     const response: MediaIngestSuccess = {

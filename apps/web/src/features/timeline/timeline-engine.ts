@@ -6,6 +6,7 @@ import {
   timelineHeightPx,
 } from "./canvas-renderer";
 import { flicksToCanvasX } from "./time-format";
+import { subscribeArtworkReady } from "./timeline-artwork-cache";
 import {
   canvasFlicksAtX,
   canvasMaxScrollPx,
@@ -17,6 +18,7 @@ import {
   type TimecodeDomState,
   updateTimecodeDom,
 } from "./timeline-canvas-helpers";
+import { resolveHoverCursor, type TimelineCursor } from "./timeline-cursor";
 import {
   buildDragContext,
   commitDragCallbacks,
@@ -26,7 +28,9 @@ import {
   isScrubTarget,
   quantizeScrubFlicks,
 } from "./timeline-drag";
+import { buildDragStart } from "./timeline-drag-start";
 import { hitTestClip } from "./timeline-geometry";
+import { computePanScroll, computePointerZoom } from "./timeline-wheel";
 import {
   TIMELINE_RULER_HEIGHT_PX,
   type TimelineInteractionCallbacks,
@@ -54,6 +58,7 @@ export class CanvasTimelineEngine {
   private readonly clockReader: IAudioClockReader;
   private readonly callbacks: TimelineInteractionCallbacks;
   private readonly resizeObserver: ResizeObserver | null;
+  private readonly unsubscribeArtwork: () => void;
 
   private model: TimelineViewModel;
   private options: TimelineRenderOptions;
@@ -66,6 +71,7 @@ export class CanvasTimelineEngine {
   private dragPreview: TimelineRenderOptions["dragPreview"] = null;
   private snapGuideFlicks: number | null = null;
   private staticDirty = true;
+  private wheelZoomPxPerSec: number | null = null;
   private lastPlayheadFlicks = -1;
   private readonly timecodeState: TimecodeDomState = createTimecodeDomState();
   private rafId: number | null = null;
@@ -97,7 +103,11 @@ export class CanvasTimelineEngine {
     this.canvas.addEventListener("pointermove", this.onPointerMove);
     this.canvas.addEventListener("pointerup", this.onPointerUp);
     this.canvas.addEventListener("pointercancel", this.onPointerCancel);
+    this.canvas.addEventListener("pointerleave", this.onPointerLeave);
     this.canvas.addEventListener("wheel", this.onWheel, { passive: false });
+    this.unsubscribeArtwork = subscribeArtworkReady(() => {
+      this.staticDirty = true;
+    });
     this.syncSize();
     this.scheduleNextFrame();
   }
@@ -113,7 +123,9 @@ export class CanvasTimelineEngine {
   }
 
   public updateOptions(options: TimelineRenderOptions): void {
+    const zoomChanged = options.zoomPxPerSec !== this.options.zoomPxPerSec;
     this.options = options;
+    if (zoomChanged) this.wheelZoomPxPerSec = null;
     if (this.drag === null && this.scrubPointerId === null) {
       this.scrollLeftPx = options.scrollLeftPx;
     }
@@ -121,6 +133,7 @@ export class CanvasTimelineEngine {
       this.scrollLeftPx,
       canvasMaxScrollPx(this.model, this.widthPx, this.options.zoomPxPerSec),
     );
+    this.canvas.dataset.scrollLeft = String(Math.round(this.scrollLeftPx));
     this.staticDirty = true;
   }
 
@@ -148,12 +161,35 @@ export class CanvasTimelineEngine {
     this.scrubPointerId = null;
     this.setScrubActive(false);
     this.resizeObserver?.disconnect();
+    this.unsubscribeArtwork();
     this.canvas.removeEventListener("pointerdown", this.onPointerDown);
     this.canvas.removeEventListener("pointermove", this.onPointerMove);
     this.canvas.removeEventListener("pointerup", this.onPointerUp);
     this.canvas.removeEventListener("pointercancel", this.onPointerCancel);
+    this.canvas.removeEventListener("pointerleave", this.onPointerLeave);
     this.canvas.removeEventListener("wheel", this.onWheel);
   }
+
+  private setCursor(mode: TimelineCursor): void {
+    if (this.canvas.dataset.cursor !== mode) this.canvas.dataset.cursor = mode;
+  }
+
+  private updateHoverCursor(x: number, y: number): void {
+    this.setCursor(
+      resolveHoverCursor({
+        model: this.model,
+        x,
+        y,
+        zoomPxPerSec: this.options.zoomPxPerSec,
+        scrollLeftPx: this.scrollLeftPx,
+        playheadX: this.playheadX(),
+      }),
+    );
+  }
+
+  private readonly onPointerLeave = (): void => {
+    if (this.drag === null && this.scrubPointerId === null) this.setCursor("default");
+  };
 
   private syncSize(): void {
     const parent = this.canvas.parentElement;
@@ -201,6 +237,7 @@ export class CanvasTimelineEngine {
     if (isScrubTarget(y, x, this.playheadX(), TIMELINE_RULER_HEIGHT_PX)) {
       event.preventDefault();
       this.scrubPointerId = event.pointerId;
+      this.setCursor("ew");
       this.setScrubActive(true);
       captureCanvasPointer(this.canvas, event.pointerId);
       this.seekFromPointerX(x);
@@ -236,36 +273,12 @@ export class CanvasTimelineEngine {
     flicks: number,
     pointerId: number,
   ): void {
-    const item = hit.item;
-    const originalStart = item.startFlicks;
-    const originalDuration = item.durationFlicks;
-    const originalSourceIn = item.sourceInFlicks ?? 0;
-    const kind = hit.edge === "left" ? "trim-left" : hit.edge === "right" ? "trim-right" : "move";
-    this.drag = {
-      kind,
-      clipId: item.id,
-      mediaKind: item.mediaKind,
-      sourceTrackId: hit.track.trackId,
-      sourceTrackKind: hit.track.kind,
-      originalStart,
-      originalDuration,
-      originalSourceIn,
-      offsetFlicks: flicks - originalStart,
-      speed: item.speedMultiplier ?? 1,
-      targetTrackId: hit.track.trackId,
-      previewStart: originalStart,
-      previewDuration: originalDuration,
-      previewSourceIn: originalSourceIn,
-    };
-    this.dragPreview = {
-      kind,
-      clipId: item.id,
-      trackId: hit.track.trackId,
-      startFlicks: originalStart,
-      durationFlicks: originalDuration,
-    };
+    const start = buildDragStart(hit, flicks);
+    this.drag = start.drag;
+    this.dragPreview = start.preview;
     this.snapGuideFlicks = null;
     this.staticDirty = true;
+    this.setCursor(start.cursor);
     captureCanvasPointer(this.canvas, pointerId);
   }
 
@@ -296,7 +309,10 @@ export class CanvasTimelineEngine {
       return;
     }
     const drag = this.drag;
-    if (drag === null) return;
+    if (drag === null) {
+      this.updateHoverCursor(x, y);
+      return;
+    }
     event.preventDefault();
     const context = this.dragContext(x, y, drag);
     const result =
@@ -315,6 +331,8 @@ export class CanvasTimelineEngine {
       releaseCanvasPointer(this.canvas, event);
       this.scrubPointerId = null;
       this.setScrubActive(false);
+      const point = localPointerPoint(this.canvas, event);
+      this.updateHoverCursor(point.x, point.y);
       return;
     }
     const drag = this.drag;
@@ -325,27 +343,50 @@ export class CanvasTimelineEngine {
     this.dragPreview = null;
     this.snapGuideFlicks = null;
     this.staticDirty = true;
+    const point = localPointerPoint(this.canvas, event);
+    this.updateHoverCursor(point.x, point.y);
     commitDragCallbacks(drag, this.callbacks);
   };
 
   private readonly onPointerCancel = (event: PointerEvent): void => {
     releaseCanvasPointer(this.canvas, event);
     this.cancelDrag();
+    this.setCursor("default");
   };
+
+  private wheelContext() {
+    return {
+      canvas: this.canvas,
+      model: this.model,
+      widthPx: this.widthPx,
+      scrollLeftPx: this.scrollLeftPx,
+      zoomPxPerSec: this.options.zoomPxPerSec,
+      wheelZoomPxPerSec: this.wheelZoomPxPerSec,
+    };
+  }
+
+  private commitScroll(nextScroll: number, zoomPxPerSec?: number): void {
+    this.scrollLeftPx = nextScroll;
+    this.canvas.dataset.scrollLeft = String(Math.round(nextScroll * 100) / 100);
+    if (zoomPxPerSec !== undefined) this.wheelZoomPxPerSec = zoomPxPerSec;
+    this.staticDirty = true;
+  }
 
   private readonly onWheel = (event: WheelEvent): void => {
     if (this.disposed) return;
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    if (!event.shiftKey && Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      const next = computePointerZoom(this.wheelContext(), event);
+      if (next === null) return;
+      this.commitScroll(next.nextScroll, next.nextZoom);
+      this.callbacks.onZoomAtPointer?.(next.nextZoom, next.nextScroll);
+      return;
+    }
+    const nextScroll = computePanScroll(this.wheelContext(), event);
+    if (nextScroll === null) return;
     event.preventDefault();
-    this.scrollLeftPx = Math.max(
-      0,
-      Math.min(
-        this.scrollLeftPx + delta,
-        canvasMaxScrollPx(this.model, this.widthPx, this.options.zoomPxPerSec),
-      ),
-    );
-    this.staticDirty = true;
+    this.commitScroll(nextScroll);
+    this.callbacks.onScrollChange?.(nextScroll);
   };
 
   private renderTick(): void {

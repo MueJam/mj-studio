@@ -11,30 +11,31 @@ export function useStageEngines(p: UseStageEnginesParams): void {
   const gizmoRef = useRef<ViewportGizmoController | null>(null);
   const refs = useRef(p);
   refs.current = p;
+  const { videoCanvasRef, gizmoCanvasRef, driftRef, bridge, stageWidthPx, stageHeightPx } = p;
 
   useEffect(() => {
-    const video = p.videoCanvasRef.current;
+    const video = videoCanvasRef.current;
     if (video === null) return;
     const engine = new StagePlaybackEngine({
       canvas: video,
-      bridge: p.bridge,
+      bridge,
       model: refs.current.model,
       binItems: refs.current.binItems,
-      driftEl: p.driftRef.current,
+      driftEl: driftRef.current,
     });
     engineRef.current = engine;
     return () => {
       engine.dispose();
       engineRef.current = null;
     };
-  }, [p.videoCanvasRef, p.driftRef, p.bridge]);
+  }, [videoCanvasRef, driftRef, bridge, stageWidthPx, stageHeightPx]);
 
   useEffect(() => {
-    engineRef.current?.updateScene(p.model, p.binItems);
+    engineRef.current?.updateScene(refs.current.model, refs.current.binItems);
   }, [p.model, p.binItems]);
 
   useEffect(() => {
-    const overlay = p.gizmoCanvasRef.current;
+    const overlay = gizmoCanvasRef.current;
     if (overlay === null) return;
     const gizmo = new ViewportGizmoController({
       canvas: overlay,
@@ -46,9 +47,13 @@ export function useStageEngines(p: UseStageEnginesParams): void {
       gizmo.dispose();
       gizmoRef.current = null;
     };
-  }, [p.gizmoCanvasRef]);
+  }, [gizmoCanvasRef, stageWidthPx, stageHeightPx]);
 
   useEffect(() => {
-    gizmoRef.current?.updateSelection(p.selectedTrack, p.selectedItem);
-  }, [p.selectedTrack, p.selectedItem]);
+    gizmoRef.current?.updateSelection(
+      refs.current.selectedTrack,
+      refs.current.selectedItem,
+      refs.current.binItems,
+    );
+  }, [p.selectedTrack, p.selectedItem, p.binItems, stageWidthPx, stageHeightPx]);
 }

@@ -2,6 +2,7 @@ import { type Browser, chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startTestPreviewServer, type TestPreviewServer } from "../routes/preview-server";
 import {
+  openTimelineMenu,
   selectMirrorClip,
   waitClipCount,
   waitClipText,
@@ -40,12 +41,13 @@ describe("Video 1 (Main) free mouse editing", () => {
 
   it("drags a Video 1 clip freely leaving a gap and keeps that gap when cut", async () => {
     const { page, errors } = await openStudioPage();
-    await page.getByRole("button", { name: "48px" }).click();
+    await openTimelineMenu(page);
+    await page.getByTestId("timeline-zoom-48").click();
     const canvas = page.getByTestId("timeline-canvas");
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
     if (box === null) return;
-    const yMain = box.y + 24 + 36 + 24;
+    const yMain = box.y + 24 + 44 + 30;
     // Grab clip-broll at 6s + 1s offset and drag it to 9s (free space after intro 0-6s).
     await page.mouse.move(box.x + 6 * 48 + 48, yMain);
     await page.mouse.down();
@@ -62,6 +64,7 @@ describe("Video 1 (Main) free mouse editing", () => {
     );
     // Cutting intro leaves its 0-6s gap instead of shifting broll left.
     await selectMirrorClip(page, "clip-intro");
+    await openTimelineMenu(page);
     await page.getByTestId("timeline-cut").click();
     await page.waitForFunction(
       () =>
@@ -85,12 +88,13 @@ describe("Video 1 (Main) free mouse editing", () => {
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
     if (box === null) return;
-    const yOverlay = box.y + 24 + 18;
-    const yMain = box.y + 24 + 36 + 24;
+    const yOverlay = box.y + 24 + 22;
+    const yMain = box.y + 24 + 44 + 30;
     await page.mouse.move(box.x + 6 * 96 + 60, yMain);
     await page.mouse.down();
-    await page.mouse.move(box.x + 3 * 96 + 60, yOverlay, { steps: 6 });
-    await page.mouse.move(box.x + 3 * 96 + 64, yOverlay, { steps: 2 });
+    // Grab offset stays 60px, so dropping at (4s * 96 + 60) requests start = 4s on Video 2.
+    await page.mouse.move(box.x + 4 * 96 + 56, yOverlay, { steps: 6 });
+    await page.mouse.move(box.x + 4 * 96 + 60, yOverlay, { steps: 2 });
     await page.mouse.up();
     await waitClipText(page, "clip-broll", "00:00:04:00");
     await page.waitForFunction(

@@ -240,3 +240,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Hardening:** Fixed `right_split_source_in` (`session_free_mutations.rs`) to use exact integer addition at `speed == 1.0`, checked add, `<= MAX_JS_INT53`, and `Err(StoreError::TimeOverflow)` for video/audio splits (`wasm_abi_t038_guards.rs` `2/2`, RED→GREEN); hardened `assertNoSerdeJson` (`build-wasm.mjs`) to fail closed on missing/empty `cargo tree --target wasm32-unknown-unknown`.
 - **Verification:** Post-merge `bun run check`, `bun run test -- --maxWorkers=1` (incl. `T-019` + `T-038`), `tasks --validate`, `tasks --check-sync`, `guard:test`.
 - **Ledger:** `36/40` `PASS` (`T-031`, `T-032`, `T-039`, `T-040` remain); `T-031` and `T-039` are now unblocked next.
+
+### 2026-12-24 - Session 32 (Studio Redesign, Timeline UX & Smooth Preview)
+- **Completed:** Full-bleed Neo-Cairo studio redesign (light default + dark graphite/ice), real Clip Inspector + Canvas (format/quality) tabs, real drawer layout, single `lucide-react` icon set, numbered draggable layers, resizable timeline, ripple-delete/gap semantics, merge/join, free cross-track video moves, stackable/resizable audio clips, and fixed context menu/import flow.
+- **Smoothing:** rAF-coalesced timeline wheel/zoom/scroll, sharp paused/scrub previews via lazy WebCodecs `scrub-frame-cache.ts`, sampled filmstrip frames via lazy `filmstrip-frames.ts` (both off the eager entry), native `<video>` playback, and idle render short-circuit.
+- **Bundle:** Lazy-loaded zod project validator (`project-schema-constants.ts` keeps eager studio entry ~291.5 kB / 83.7 kB gzip; lazy `src-*.js` + `project-schema-*.js`), zero eager `mediabunny`.
+- **Verification:** `bun run check`, `bun run --cwd apps/web build`, `bun run test -- --maxWorkers=1` (136 files, 699/699 PASS), `bun run guard:test`, `bun run tasks --validate`.
+- **Ledger:** No `features.json` status flips in this UI/UX redesign session (`40` tasks validated).

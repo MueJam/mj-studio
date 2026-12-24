@@ -11,7 +11,8 @@
     "./capabilities": "./src/capabilities/index.ts",
     "./decode": "./src/decode/index.ts",
     "./gpu": "./src/gpu/index.ts",
-    "./playback": "./src/playback/index.ts"
+    "./playback": "./src/playback/index.ts",
+    "./preview": "./src/preview/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"

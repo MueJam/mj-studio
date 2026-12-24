@@ -3,24 +3,41 @@ export interface ImageDimensions {
   readonly heightPx: number;
 }
 
-const THUMB_WIDTH_PX = 160;
-const THUMB_HEIGHT_PX = 90;
+// High-resolution, aspect-preserving posters keep stage fallback frames sharp (no 160x90 pixelation)
+// when a video frame is still seeking or when a container falls back to its poster.
+const THUMB_MAX_EDGE_PX = 1280;
 const THUMB_TIMEOUT_MS = 4_000;
 
-function drawCover(
-  ctx: CanvasRenderingContext2D,
+function thumbnailDimensions(
+  sourceWidthPx: number,
+  sourceHeightPx: number,
+): { readonly widthPx: number; readonly heightPx: number } {
+  const safestWidth = Math.max(1, sourceWidthPx);
+  const safestHeight = Math.max(1, sourceHeightPx);
+  const scale = Math.min(1, THUMB_MAX_EDGE_PX / Math.max(safestWidth, safestHeight));
+  return {
+    widthPx: Math.max(2, Math.round((safestWidth * scale) / 2) * 2),
+    heightPx: Math.max(2, Math.round((safestHeight * scale) / 2) * 2),
+  };
+}
+
+function drawThumbnailFrame(
+  canvas: HTMLCanvasElement,
   source: CanvasImageSource,
   sourceWidthPx: number,
   sourceHeightPx: number,
-): void {
-  const scale = Math.max(THUMB_WIDTH_PX / sourceWidthPx, THUMB_HEIGHT_PX / sourceHeightPx);
-  const drawWidthPx = sourceWidthPx * scale;
-  const drawHeightPx = sourceHeightPx * scale;
-  const dx = (THUMB_WIDTH_PX - drawWidthPx) / 2;
-  const dy = (THUMB_HEIGHT_PX - drawHeightPx) / 2;
+): CanvasRenderingContext2D | null {
+  const dims = thumbnailDimensions(sourceWidthPx, sourceHeightPx);
+  canvas.width = dims.widthPx;
+  canvas.height = dims.heightPx;
+  const ctx = canvas.getContext("2d");
+  if (ctx === null) return null;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.fillStyle = "#111113";
-  ctx.fillRect(0, 0, THUMB_WIDTH_PX, THUMB_HEIGHT_PX);
-  ctx.drawImage(source, dx, dy, drawWidthPx, drawHeightPx);
+  ctx.fillRect(0, 0, dims.widthPx, dims.heightPx);
+  ctx.drawImage(source, 0, 0, dims.widthPx, dims.heightPx);
+  return ctx;
 }
 
 function canvasToWebpBytes(canvas: HTMLCanvasElement): Promise<Uint8Array | null> {
@@ -37,7 +54,7 @@ function canvasToWebpBytes(canvas: HTMLCanvasElement): Promise<Uint8Array | null
         );
       },
       "image/webp",
-      0.78,
+      0.82,
     );
   });
 }
@@ -60,11 +77,7 @@ async function renderImageThumbnail(file: File): Promise<Uint8Array | null> {
     const bitmap = await createImageBitmap(file);
     try {
       const canvas = document.createElement("canvas");
-      canvas.width = THUMB_WIDTH_PX;
-      canvas.height = THUMB_HEIGHT_PX;
-      const ctx = canvas.getContext("2d");
-      if (ctx === null) return null;
-      drawCover(ctx, bitmap, bitmap.width, bitmap.height);
+      if (drawThumbnailFrame(canvas, bitmap, bitmap.width, bitmap.height) === null) return null;
       return await canvasToWebpBytes(canvas);
     } finally {
       bitmap.close();
@@ -101,14 +114,10 @@ function renderVideoThumbnail(file: File): Promise<Uint8Array | null> {
           return;
         }
         const canvas = document.createElement("canvas");
-        canvas.width = THUMB_WIDTH_PX;
-        canvas.height = THUMB_HEIGHT_PX;
-        const ctx = canvas.getContext("2d");
-        if (ctx === null) {
+        if (drawThumbnailFrame(canvas, video, video.videoWidth, video.videoHeight) === null) {
           finish(null);
           return;
         }
-        drawCover(ctx, video, video.videoWidth, video.videoHeight);
         finish(await canvasToWebpBytes(canvas));
       } catch {
         finish(null);

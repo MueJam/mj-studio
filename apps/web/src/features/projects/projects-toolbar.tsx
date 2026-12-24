@@ -1,19 +1,11 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { EditorSnapshot, StudioEditorStore } from "../studio/editor-store";
+import { downloadProjectJson } from "../studio/studio-project-export";
 import ProjectsToolbarActions from "./projects-toolbar-actions";
 
 export interface ProjectsToolbarProps {
   readonly snapshot: EditorSnapshot;
   readonly store: StudioEditorStore;
-}
-
-function exportFileName(title: string): string {
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-  return `${slug || "muejam-project"}.muejam.json`;
 }
 
 export default function ProjectsToolbar({ snapshot, store }: ProjectsToolbarProps) {
@@ -50,14 +42,7 @@ export default function ProjectsToolbar({ snapshot, store }: ProjectsToolbarProp
   };
 
   const handleExport = (): void => {
-    const text = store.exportProjectJson();
-    const blob = new Blob([text], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = exportFileName(snapshot.project.title);
-    anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    void downloadProjectJson(store, snapshot.project.title);
   };
 
   const handleDelete = (): void => {
