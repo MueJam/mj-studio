@@ -8,7 +8,7 @@ import {
   registerBrandKitRoutes,
 } from "../../../src/routes/brand-kits";
 import { createTestEnv, TEST_APP_ORIGIN } from "../../security/helpers";
-import { InMemoryR2Adapter } from "../media/helpers";
+import { InMemoryWasabiAdapter } from "../media/helpers";
 import {
   type BrandKitTestContext,
   buildValidPng,
@@ -118,7 +118,7 @@ describe("T-027 Brand Kit CRUD & strict pre-R2 PNG/WebP logo uploads", () => {
       ).status,
     ).toBe(404);
 
-    expect(ctx.r2.putCalls.length).toBe(0);
+    expect(ctx.storage.putCalls.length).toBe(0);
   });
 
   it("uploads PNG, serves with CORP/nosniff/CSP, replaces with WebP & cleans up old key on replace/delete", async () => {
@@ -139,7 +139,7 @@ describe("T-027 Brand Kit CRUD & strict pre-R2 PNG/WebP logo uploads", () => {
     );
     expect(upPng.status).toBe(200);
     const pngKey = ((await upPng.json()) as { brandKit: { logoR2Key: string } }).brandKit.logoR2Key;
-    expect(ctx.r2.objects.has(pngKey)).toBe(true);
+    expect(ctx.storage.objects.has(pngKey)).toBe(true);
 
     // Serve PNG with CORP: cross-origin, nosniff, and locked CSP.
     const getPng = await ctx.app.fetch(
@@ -172,19 +172,19 @@ describe("T-027 Brand Kit CRUD & strict pre-R2 PNG/WebP logo uploads", () => {
     expect(upWebp.status).toBe(200);
     const webpKey = ((await upWebp.json()) as { brandKit: { logoR2Key: string } }).brandKit
       .logoR2Key;
-    expect(ctx.r2.objects.has(pngKey)).toBe(false);
-    expect(ctx.r2.objects.has(webpKey)).toBe(true);
+    expect(ctx.storage.objects.has(pngKey)).toBe(false);
+    expect(ctx.storage.objects.has(webpKey)).toBe(true);
 
     // Delete Brand Kit -> WebP key deleted too.
     const delRes = await ctx.app.fetch(
       kitRequest(`/api/brand-kits/${kit.id}`, "DELETE", ctx.userA.cookie),
     );
     expect(delRes.status).toBe(200);
-    expect(ctx.r2.objects.has(webpKey)).toBe(false);
+    expect(ctx.storage.objects.has(webpKey)).toBe(false);
   });
 
   it("cleans up uploaded logo when setLogo returns null and enforces 256 KiB fallback stream cap", async () => {
-    const r2 = new InMemoryR2Adapter();
+    const storage = new InMemoryWasabiAdapter();
     const kitId = "11111111-1111-4111-8111-111111111111";
     const ownerId = "22222222-2222-4222-8222-222222222222";
     const fakeRepo: IBrandKitRepository = {
@@ -214,7 +214,7 @@ describe("T-027 Brand Kit CRUD & strict pre-R2 PNG/WebP logo uploads", () => {
       c.set("ownerId", ownerId);
       await next();
     });
-    registerBrandKitRoutes(standalone, { repo: fakeRepo, r2 });
+    registerBrandKitRoutes(standalone, { repo: fakeRepo, storage });
 
     // Without T-026 middleware pre-buffering, oversized binary stream must return 413.
     const oversized = new Uint8Array(MAX_LOGO_BYTES + 16);
@@ -226,9 +226,9 @@ describe("T-027 Brand Kit CRUD & strict pre-R2 PNG/WebP logo uploads", () => {
       }),
     );
     expect(tooBig.status).toBe(413);
-    expect(r2.putCalls.length).toBe(0);
+    expect(storage.putCalls.length).toBe(0);
 
-    // Concurrent delete (setLogo -> null) must delete the newly uploaded R2 logo.
+    // Concurrent delete (setLogo -> null) must delete the newly uploaded Wasabi logo.
     const raceRes = await standalone.fetch(
       new Request(`${TEST_APP_ORIGIN}/api/brand-kits/${kitId}/logo`, {
         method: "PUT",
@@ -237,8 +237,8 @@ describe("T-027 Brand Kit CRUD & strict pre-R2 PNG/WebP logo uploads", () => {
       }),
     );
     expect(raceRes.status).toBe(404);
-    expect(r2.putCalls.length).toBe(1);
-    expect(r2.deleteCalls).toEqual(r2.putCalls);
-    expect(r2.objects.size).toBe(0);
+    expect(storage.putCalls.length).toBe(1);
+    expect(storage.deleteCalls).toEqual(storage.putCalls);
+    expect(storage.objects.size).toBe(0);
   });
 });

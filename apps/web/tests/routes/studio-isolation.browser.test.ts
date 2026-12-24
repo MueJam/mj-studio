@@ -95,7 +95,7 @@ describe("real-browser crossOriginIsolated proof on dual HTML documents", () => 
     expect(billingResponse?.status()).toBe(200);
     expect(await page.evaluate(() => self.crossOriginIsolated)).toBe(false);
     expect(billingResponse?.headers()["content-security-policy"]).toContain(
-      "form-action 'self' https://checkout.stripe.com",
+      "form-action 'self' https://accept.paymob.com",
     );
     expect(await readCspViolations(page)).toEqual([]);
     expect(errors).toEqual([]);

@@ -69,6 +69,13 @@
         "drizzle-kit": "0.30.6",
       },
     },
+    "packages/graphql": {
+      "name": "@muejam/graphql",
+      "version": "0.1.0",
+      "dependencies": {
+        "zod": "3.24.4",
+      },
+    },
     "packages/media-engine": {
       "name": "@muejam/media-engine",
       "version": "0.1.0",
@@ -253,6 +260,8 @@
     "@muejam/db": ["@muejam/db@workspace:packages/db"],
 
     "@muejam/edge-api": ["@muejam/edge-api@workspace:apps/edge-api"],
+
+    "@muejam/graphql": ["@muejam/graphql@workspace:packages/graphql"],
 
     "@muejam/media-engine": ["@muejam/media-engine@workspace:packages/media-engine"],
 

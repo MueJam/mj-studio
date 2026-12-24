@@ -4,7 +4,6 @@ import { timingSafeEqualBytes, utf8Decode } from "../auth/crypto";
 import { getValidatedBodyBytes, isJsonContentType } from "../middleware/json-body-limit";
 import { getOwnerId } from "../middleware/ownership";
 import type { EdgeEnv } from "../middleware/types";
-import type { IR2StorageAdapter } from "./media/r2-adapter";
 import type { IMediaRepository, ProjectAssetRecord } from "./media/repository";
 import {
   base64Sha256ToBytesStrict,
@@ -19,15 +18,16 @@ import {
   type VerifyAssetRequest,
   VerifyAssetRequestSchema,
 } from "./media/schemas";
+import type { IObjectStorageAdapter } from "./media/wasabi-adapter";
 
-export * from "./media/r2-adapter";
 export * from "./media/repository";
 export * from "./media/schemas";
 export * from "./media/sigv4";
+export * from "./media/wasabi-adapter";
 
 export interface MediaHandlerDeps {
   readonly repo: IMediaRepository;
-  readonly r2: IR2StorageAdapter;
+  readonly storage: IObjectStorageAdapter;
   readonly nowFn?: () => number;
 }
 
@@ -96,9 +96,9 @@ function assetMetadataMatches(existing: ProjectAssetRecord, req: VerifyAssetRequ
   );
 }
 
-async function bestEffortDelete(r2: IR2StorageAdapter, key: string): Promise<void> {
+async function bestEffortDelete(storage: IObjectStorageAdapter, key: string): Promise<void> {
   try {
-    await r2.deleteObject(key);
+    await storage.deleteObject(key);
   } catch {
     // Cleanup failures on unverified orphans must not mask the primary 409 response.
   }
@@ -125,7 +125,7 @@ async function handlePresignPut(c: Context<EdgeEnv>, deps: MediaHandlerDeps): Pr
 
   const r2Key = buildAssetR2Key(ownerId, projectId, parsed.data.assetSha256);
   const nowMs = deps.nowFn !== undefined ? deps.nowFn() : Date.now();
-  const presigned = await deps.r2.presignPut({
+  const presigned = await deps.storage.presignPut({
     key: r2Key,
     contentType: normalizeMimeEssence(parsed.data.contentType),
     contentLength: parsed.data.sizeBytes,
@@ -145,37 +145,37 @@ async function handlePresignPut(c: Context<EdgeEnv>, deps: MediaHandlerDeps): Pr
 }
 
 async function verifyHeadAndCleanOrphan(
-  r2: IR2StorageAdapter,
+  storage: IObjectStorageAdapter,
   r2Key: string,
   req: VerifyAssetRequest,
 ): Promise<Response | null> {
-  const head = await r2.headObject(r2Key);
+  const head = await storage.headObject(r2Key);
   if (head === null) {
-    return mediaError(409, "object_not_found", "Uploaded object was not found in R2.", {
+    return mediaError(409, "object_not_found", "Uploaded object was not found in storage.", {
       promotionState: "LocalOnly",
     });
   }
   if (head.contentLength !== req.sizeBytes) {
-    await bestEffortDelete(r2, r2Key);
+    await bestEffortDelete(storage, r2Key);
     return mediaError(409, "size_mismatch", "Uploaded object size does not match declaration.", {
       promotionState: "LocalOnly",
     });
   }
   const expectedMime = normalizeMimeEssence(req.contentType);
   if (head.contentType !== null && normalizeMimeEssence(head.contentType) !== expectedMime) {
-    await bestEffortDelete(r2, r2Key);
+    await bestEffortDelete(storage, r2Key);
     return mediaError(409, "content_type_mismatch", "Uploaded object content type mismatch.", {
       promotionState: "LocalOnly",
     });
   }
-  // Fail closed when R2 checksum header is missing or does not match declared SHA-256.
+  // Fail closed when checksum header is missing or does not match declared SHA-256.
   const actualSha =
     head.checksumSha256Base64 !== null
       ? base64Sha256ToBytesStrict(head.checksumSha256Base64)
       : null;
   const expectedSha = hexSha256ToBytes(req.assetSha256);
   if (actualSha === null || !timingSafeEqualBytes(actualSha, expectedSha)) {
-    await bestEffortDelete(r2, r2Key);
+    await bestEffortDelete(storage, r2Key);
     return mediaError(409, "hash_mismatch", "Uploaded object SHA-256 checksum mismatch.", {
       promotionState: "LocalOnly",
     });
@@ -209,7 +209,7 @@ async function handleVerifyAsset(c: Context<EdgeEnv>, deps: MediaHandlerDeps): P
   if (existing !== null) return respondExistingAsset(existing, parsed.data);
 
   const r2Key = buildAssetR2Key(ownerId, projectId, parsed.data.assetSha256);
-  const verifyError = await verifyHeadAndCleanOrphan(deps.r2, r2Key, parsed.data);
+  const verifyError = await verifyHeadAndCleanOrphan(deps.storage, r2Key, parsed.data);
   if (verifyError !== null) return verifyError;
   const saved = await deps.repo.insertVerifiedAsset({
     projectId,
@@ -232,7 +232,7 @@ async function handlePresignGet(c: Context<EdgeEnv>, deps: MediaHandlerDeps): Pr
   const asset = await deps.repo.findAssetById(ownerId, assetId);
   if (asset === null) return mediaError(404, "not_found", "Asset not found.");
   const nowMs = deps.nowFn !== undefined ? deps.nowFn() : Date.now();
-  const presigned = await deps.r2.presignGet({
+  const presigned = await deps.storage.presignGet({
     key: asset.r2Key,
     ttlSec: PRESIGN_GET_TTL_SEC,
     nowMs,
@@ -250,7 +250,7 @@ async function handleDeleteAsset(c: Context<EdgeEnv>, deps: MediaHandlerDeps): P
   if (!isUuid(assetId)) return mediaError(404, "not_found", "Asset not found.");
   const deleted = await deps.repo.deleteAsset(ownerId, assetId);
   if (deleted === null) return mediaError(404, "not_found", "Asset not found.");
-  await bestEffortDelete(deps.r2, deleted.r2Key);
+  await bestEffortDelete(deps.storage, deleted.r2Key);
   return mediaJson(200, { deleted: true, assetId: deleted.id });
 }
 

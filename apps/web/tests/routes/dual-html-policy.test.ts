@@ -82,10 +82,10 @@ describe("dual-HTML route policy and CSP headers", () => {
     );
     expect(headers["content-security-policy"]).not.toContain("'unsafe-inline'");
     expect(headers["content-security-policy"]).not.toContain("'unsafe-eval'");
-    expect(headers["content-security-policy"]).not.toContain("checkout.stripe.com");
+    expect(headers["content-security-policy"]).not.toContain("accept.paymob.com");
   });
 
-  it("emits non-isolated app COOP allow-popups, no COEP, no wasm-unsafe-eval, and Stripe form-action", () => {
+  it("emits non-isolated app COOP allow-popups, no COEP, no wasm-unsafe-eval, and Paymob form-action", () => {
     const headers = buildHtmlHeaders("app", NONCE);
     expect(headers["cross-origin-opener-policy"]).toBe("same-origin-allow-popups");
     expect(headers["cross-origin-embedder-policy"]).toBeUndefined();
@@ -103,7 +103,7 @@ describe("dual-HTML route policy and CSP headers", () => {
         "object-src 'none'",
         "base-uri 'self'",
         "frame-ancestors 'none'",
-        "form-action 'self' https://checkout.stripe.com",
+        "form-action 'self' https://accept.paymob.com",
       ].join("; "),
     );
     expect(headers["content-security-policy"]).not.toContain("wasm-unsafe-eval");

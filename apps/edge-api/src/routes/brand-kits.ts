@@ -7,8 +7,8 @@ import { getOwnerId } from "../middleware/ownership";
 import type { EdgeEnv } from "../middleware/types";
 import { MAX_LOGO_BYTES, validateLogoImageBytes } from "./brand-kits/image-magic";
 import type { IBrandKitRepository } from "./brand-kits/repository";
-import type { IR2StorageAdapter } from "./media/r2-adapter";
 import { buildLogoR2Key, normalizeMimeEssence } from "./media/schemas";
+import type { IObjectStorageAdapter } from "./media/wasabi-adapter";
 
 export * from "./brand-kits/image-magic";
 export * from "./brand-kits/repository";
@@ -35,7 +35,7 @@ const UpdateBrandKitSchema = z
 
 export interface BrandKitHandlerDeps {
   readonly repo: IBrandKitRepository;
-  readonly r2: IR2StorageAdapter;
+  readonly storage: IObjectStorageAdapter;
 }
 
 export interface BrandKitHandlers {
@@ -65,9 +65,9 @@ function kitError(status: number, code: string, message: string): Response {
   return kitJson(status, { error: { code, message } });
 }
 
-async function bestEffortDelete(r2: IR2StorageAdapter, key: string): Promise<void> {
+async function bestEffortDelete(storage: IObjectStorageAdapter, key: string): Promise<void> {
   try {
-    await r2.deleteObject(key);
+    await storage.deleteObject(key);
   } catch {
     // Cleanup failures must not mask primary HTTP responses.
   }
@@ -187,7 +187,7 @@ async function persistUploadedLogo(
   },
 ): Promise<Response> {
   const newLogoKey = buildLogoR2Key(ownerId, kitId, randomUuid(), validation.ext);
-  await deps.r2.putObject({
+  await deps.storage.putObject({
     key: newLogoKey,
     bytes,
     contentType: validation.mimeType,
@@ -197,15 +197,15 @@ async function persistUploadedLogo(
   try {
     updatedResult = await deps.repo.setLogo(kitId, ownerId, newLogoKey, validation.mimeType);
   } catch (err) {
-    await bestEffortDelete(deps.r2, newLogoKey);
+    await bestEffortDelete(deps.storage, newLogoKey);
     throw err;
   }
   if (updatedResult === null) {
-    await bestEffortDelete(deps.r2, newLogoKey);
+    await bestEffortDelete(deps.storage, newLogoKey);
     return kitError(404, "not_found", "Brand kit not found.");
   }
   if (updatedResult.previousLogoR2Key !== null && updatedResult.previousLogoR2Key !== newLogoKey) {
-    await bestEffortDelete(deps.r2, updatedResult.previousLogoR2Key);
+    await bestEffortDelete(deps.storage, updatedResult.previousLogoR2Key);
   }
   return kitJson(200, {
     brandKit: updatedResult.updated,
@@ -252,7 +252,7 @@ async function handleGetLogo(c: Context<EdgeEnv>, deps: BrandKitHandlerDeps): Pr
   if (kit === null || kit.logoR2Key === null || kit.logoMimeType === null) {
     return kitError(404, "not_found", "Brand kit logo not found.");
   }
-  const obj = await deps.r2.getObject(kit.logoR2Key, MAX_LOGO_BYTES);
+  const obj = await deps.storage.getObject(kit.logoR2Key, MAX_LOGO_BYTES);
   if (obj === null) return kitError(404, "not_found", "Brand kit logo not found.");
   return new Response(obj.body as unknown as BodyInit, {
     status: 200,
@@ -305,7 +305,7 @@ export function createBrandKitHandlers(deps: BrandKitHandlerDeps): BrandKitHandl
       if (!isUuid(kitId)) return kitError(404, "not_found", "Brand kit not found.");
       const deleted = await deps.repo.delete(kitId, ownerId);
       if (deleted === null) return kitError(404, "not_found", "Brand kit not found.");
-      if (deleted.logoR2Key !== null) await bestEffortDelete(deps.r2, deleted.logoR2Key);
+      if (deleted.logoR2Key !== null) await bestEffortDelete(deps.storage, deleted.logoR2Key);
       return kitJson(200, { deleted: true, id: deleted.id });
     },
     uploadLogo: (c) => handleUploadLogo(c, deps),

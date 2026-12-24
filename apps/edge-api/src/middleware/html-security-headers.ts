@@ -109,6 +109,6 @@ export function buildCsp(nonce: string, fallback: HtmlFallback = "app"): string 
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
-    fallback === "studio" ? "form-action 'self'" : "form-action 'self' https://checkout.stripe.com",
+    fallback === "studio" ? "form-action 'self'" : "form-action 'self' https://accept.paymob.com",
   ].join("; ");
 }

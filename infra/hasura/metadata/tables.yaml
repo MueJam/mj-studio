@@ -1,0 +1,97 @@
+# Hasura v3 tables metadata for Muejam Studio (`ADR-0009`).
+# Apply to the existing hosted instance (`https://graphql.muejam.com/v1/graphql`)
+# with row-level `X-Hasura-User-Id` isolation and public read strictly for `recipes`.
+
+- table:
+    name: recipes
+    schema: public
+  select_permissions:
+    - role: anonymous
+      permission:
+        columns: [id, slug, title, description, preset_json, created_at]
+        filter:
+          is_public:
+            _eq: true
+        limit: 50
+    - role: user
+      permission:
+        columns: [id, slug, title, description, preset_json, created_at]
+        filter:
+          _or:
+            - is_public:
+                _eq: true
+            - owner_id:
+                _eq: X-Hasura-User-Id
+        limit: 50
+
+- table:
+    name: projects
+    schema: public
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, owner_id, title, aspect_ratio, fps_num, fps_den, updated_at]
+        filter:
+          owner_id:
+            _eq: X-Hasura-User-Id
+        limit: 100
+
+- table:
+    name: project_assets
+    schema: public
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, project_id, owner_id, sha256, r2_key, media_type, duration_flicks, master_w, master_h, size_bytes, created_at]
+        filter:
+          owner_id:
+            _eq: X-Hasura-User-Id
+        limit: 500
+
+- table:
+    name: user_wallets
+    schema: public
+  select_permissions:
+    - role: user
+      permission:
+        columns: [user_id, available, reserved, updated_at]
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+        limit: 1
+
+- table:
+    name: credit_ledger
+    schema: public
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, user_id, status, delta_credits, provider, created_at]
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+        limit: 100
+
+- table:
+    name: brand_kits
+    schema: public
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, owner_id, name, fonts_json, palette_json, logo_r2_key, logo_mime_type, caption_preset_json, created_at, updated_at]
+        filter:
+          owner_id:
+            _eq: X-Hasura-User-Id
+        limit: 50
+
+- table:
+    name: ai_jobs
+    schema: public
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, owner_id, project_id, status, capability, created_at, updated_at]
+        filter:
+          owner_id:
+            _eq: X-Hasura-User-Id
+        limit: 100

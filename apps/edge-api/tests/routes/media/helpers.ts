@@ -9,12 +9,12 @@ import { sha256Hex } from "../../../src/auth/crypto";
 import { createEdgeSecurityApp } from "../../../src/middleware/security-pipeline";
 import {
   createDrizzleMediaRepository,
-  createS3R2Adapter,
+  createWasabiStorageAdapter,
   hexSha256ToBase64,
-  type IR2StorageAdapter,
-  type R2HeadResult,
-  type R2ObjectResult,
+  type IObjectStorageAdapter,
   registerMediaRoutes,
+  type StorageHeadResult,
+  type StorageObjectResult,
 } from "../../../src/routes/media";
 import {
   createAccessCookieHeader,
@@ -23,29 +23,29 @@ import {
   TEST_APP_ORIGIN,
 } from "../../security/helpers";
 
-export interface StoredR2Object {
+export interface StoredObject {
   readonly bytes: Uint8Array;
   readonly contentType: string;
   readonly checksumSha256Base64: string | null;
   readonly etag: string;
 }
 
-export class InMemoryR2Adapter implements IR2StorageAdapter {
-  readonly objects = new Map<string, StoredR2Object>();
+export class InMemoryWasabiAdapter implements IObjectStorageAdapter {
+  readonly objects = new Map<string, StoredObject>();
   readonly putCalls: string[] = [];
   readonly deleteCalls: string[] = [];
   readonly headCalls: string[] = [];
-  private readonly delegate = createS3R2Adapter({
-    accountId: "testacct123",
+  private readonly delegate = createWasabiStorageAdapter({
     bucket: "muejam-media-test",
-    accessKeyId: "test-r2-access-key-id",
-    secretAccessKey: "test-r2-secret-access-key-placeholder",
+    accessKeyId: "test-wasabi-access-key-id",
+    secretAccessKey: "test-wasabi-secret-access-key-placeholder",
+    region: "eu-south-1",
   });
 
-  presignPut: IR2StorageAdapter["presignPut"] = (p) => this.delegate.presignPut(p);
-  presignGet: IR2StorageAdapter["presignGet"] = (p) => this.delegate.presignGet(p);
+  presignPut: IObjectStorageAdapter["presignPut"] = (p) => this.delegate.presignPut(p);
+  presignGet: IObjectStorageAdapter["presignGet"] = (p) => this.delegate.presignGet(p);
 
-  async headObject(key: string): Promise<R2HeadResult | null> {
+  async headObject(key: string): Promise<StorageHeadResult | null> {
     this.headCalls.push(key);
     const obj = this.objects.get(key);
     if (obj === undefined) return null;
@@ -57,7 +57,7 @@ export class InMemoryR2Adapter implements IR2StorageAdapter {
     };
   }
 
-  async putObject(params: Parameters<IR2StorageAdapter["putObject"]>[0]): Promise<void> {
+  async putObject(params: Parameters<IObjectStorageAdapter["putObject"]>[0]): Promise<void> {
     this.putCalls.push(params.key);
     const sha = await sha256Hex(params.bytes);
     this.objects.set(params.key, {
@@ -68,7 +68,7 @@ export class InMemoryR2Adapter implements IR2StorageAdapter {
     });
   }
 
-  async getObject(key: string, maxBytes: number): Promise<R2ObjectResult | null> {
+  async getObject(key: string, maxBytes: number): Promise<StorageObjectResult | null> {
     const obj = this.objects.get(key);
     if (obj === undefined) return null;
     if (obj.bytes.byteLength > maxBytes) throw new Error("Object exceeds maxBytes.");
@@ -87,7 +87,7 @@ export class InMemoryR2Adapter implements IR2StorageAdapter {
 
 export interface MediaTestContext {
   readonly dbCtx: LedgerTestDb;
-  readonly r2: InMemoryR2Adapter;
+  readonly storage: InMemoryWasabiAdapter;
   readonly app: ReturnType<typeof createEdgeSecurityApp>;
   readonly userA: { readonly userId: string; readonly projectId: string; readonly cookie: string };
   readonly userB: { readonly userId: string; readonly projectId: string; readonly cookie: string };
@@ -107,13 +107,13 @@ export async function createMediaTestContext(): Promise<MediaTestContext> {
     sub: seededB.userId,
     nowMs: clock.now(),
   });
-  const r2 = new InMemoryR2Adapter();
+  const storage = new InMemoryWasabiAdapter();
   const repo = createDrizzleMediaRepository(dbCtx.db as unknown as MuejamDatabase);
   const app = createEdgeSecurityApp({ config: securityConfig, nowFn: clock.now });
-  registerMediaRoutes(app, { repo, r2, nowFn: clock.now });
+  registerMediaRoutes(app, { repo, storage, nowFn: clock.now });
   return {
     dbCtx,
-    r2,
+    storage,
     app,
     userA: { userId: seededA.userId, projectId: seededA.projectId, cookie: cookieA },
     userB: { userId: seededB.userId, projectId: seededB.projectId, cookie: cookieB },

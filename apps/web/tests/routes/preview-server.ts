@@ -20,12 +20,25 @@ export async function startTestPreviewServer(): Promise<TestPreviewServer> {
     }
   };
   try {
-    await build({
-      root: WEB_ROOT,
-      configFile: CONFIG_FILE,
-      logLevel: "silent",
-      build: { outDir, emptyOutDir: true },
-    });
+    // Vitest sets NODE_ENV=test, which makes plugin-react emit jsxDEV debug strings.
+    // Build the preview fixture in true production mode so size budgets match `vite build`.
+    const prevNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      await build({
+        root: WEB_ROOT,
+        configFile: CONFIG_FILE,
+        mode: "production",
+        logLevel: "silent",
+        build: { outDir, emptyOutDir: true },
+      });
+    } finally {
+      if (prevNodeEnv === undefined) {
+        delete process.env.NODE_ENV;
+      } else {
+        process.env.NODE_ENV = prevNodeEnv;
+      }
+    }
     const server = await preview({
       root: WEB_ROOT,
       configFile: CONFIG_FILE,

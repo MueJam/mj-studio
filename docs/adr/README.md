@@ -13,7 +13,11 @@ Canonical MADR records extracted from [docs/specs/SRS.md](../specs/SRS.md) (`MJS
 | [ADR-0005](0005-code-mode-quickjs-ng-and-plpgsql-wallet.md) | Code Mode + `ts-blank-space` + `@jitl/quickjs-ng` + `PL/pgSQL` Wallet | Accepted | `REQ-AGT-01..04`, `REQ-SEC-05/07` |
 | [ADR-0006](0006-lazy-text-wasm-and-preencode-rgba-parity.md) | Separate Lazy `crates/muejam-text` + Pre-Encode RGBA Parity | Accepted | `REQ-MED-05/08`, `T-009` |
 | [ADR-0007](0007-two-stage-editorial-verifier.md) | Two-Stage Editorial Verifier (`P0` Hard Gate + `P1` Perceptual) | Accepted | `REQ-AGT-04..06`, `T-008` |
-| [ADR-0008](0008-dual-html-coop-direct-r2-and-allowlist-egress.md) | Dual-HTML Hard-Nav COOP/COEP + Direct R2 (`CORP`) + Allowlist Egress | Accepted | `REQ-SEC-01/03/04`, `REQ-DATA-03` |
+| [ADR-0008](0008-dual-html-coop-direct-r2-and-allowlist-egress.md) | Dual-HTML Hard-Nav COOP/COEP + Direct R2 (`CORP`) + Allowlist Egress | Superseded (storage/billing) by ADR-0010/0011 | `REQ-SEC-01/03/04`, `REQ-DATA-03` |
+| [ADR-0009](0009-hasura-graphql-gateway-and-jwt-rbac.md) | Hasura GraphQL Gateway, JWT Claims & Default-Deny Proxy | Accepted | `REQ-SEC-01/02`, `REQ-DATA-01` |
+| [ADR-0010](0010-wasabi-s3-storage-and-corp-proxy.md) | Wasabi S3 Storage & `CORP: cross-origin` Asset Proxy | Accepted | `REQ-DATA-02/03`, `REQ-SEC-03` |
+| [ADR-0011](0011-paymob-billing-hmac-sha512-and-atomic-ledger.md) | Paymob Billing (HMAC-SHA512) & Atomic `PL/pgSQL` Ledger | Accepted | `REQ-SEC-06/07`, `REQ-PUB-03` |
+| [ADR-0012](0012-pro-nle-keyframes-effects-and-masks.md) | Pro NLE Keyframes, Multi-Pass WGSL Effects & `JFA+1` Masks | Proposed | `REQ-MED-04/05`, `REQ-TIM-01` |
 
 ---
 

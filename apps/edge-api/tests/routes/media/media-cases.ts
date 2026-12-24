@@ -50,8 +50,12 @@ describe("T-027 media presign, promotion flow, HeadObject verify & tenant isolat
     expect(presignJson.r2Key).toBe(buildAssetR2Key(ctx.userA.userId, ctx.userA.projectId, sha));
     expect(presignJson.requiredHeaders["x-amz-checksum-sha256"]).toBe(hexSha256ToBase64(sha));
 
-    // Direct browser PUT to R2.
-    await ctx.r2.putObject({ key: presignJson.r2Key, bytes: videoBytes, contentType: "video/mp4" });
+    // Direct browser PUT to Wasabi.
+    await ctx.storage.putObject({
+      key: presignJson.r2Key,
+      bytes: videoBytes,
+      contentType: "video/mp4",
+    });
 
     // Server verifies via HeadObject and persists project_assets row in live PGlite.
     const verifyRes = await ctx.app.fetch(
@@ -87,8 +91,8 @@ describe("T-027 media presign, promotion flow, HeadObject verify & tenant isolat
     expect(repeatJson.alreadyUploaded).toBe(true);
     expect(repeatJson.promotionState).toBe("CloudBacked");
 
-    // Stale mismatched /verify retry NEVER deletes the live CloudBacked R2 object.
-    const deletesBefore = ctx.r2.deleteCalls.length;
+    // Stale mismatched /verify retry NEVER deletes the live CloudBacked object.
+    const deletesBefore = ctx.storage.deleteCalls.length;
     const staleVerify = await ctx.app.fetch(
       authedJsonRequest(
         `/api/media/projects/${ctx.userA.projectId}/assets/verify`,
@@ -98,8 +102,8 @@ describe("T-027 media presign, promotion flow, HeadObject verify & tenant isolat
       ),
     );
     expect(staleVerify.status).toBe(409);
-    expect(ctx.r2.deleteCalls.length).toBe(deletesBefore);
-    expect(ctx.r2.objects.has(presignJson.r2Key)).toBe(true);
+    expect(ctx.storage.deleteCalls.length).toBe(deletesBefore);
+    expect(ctx.storage.objects.has(presignJson.r2Key)).toBe(true);
 
     // Presign GET succeeds for owner and returns CORP header.
     const getRes = await ctx.app.fetch(
@@ -118,7 +122,7 @@ describe("T-027 media presign, promotion flow, HeadObject verify & tenant isolat
     const audioBytes = new Uint8Array([1, 2, 3, 4, 5, 6]);
     const sha = await sha256Hex(audioBytes);
     const key = buildAssetR2Key(ctx.userA.userId, ctx.userA.projectId, sha);
-    await ctx.r2.putObject({ key, bytes: audioBytes, contentType: "audio/mpeg" });
+    await ctx.storage.putObject({ key, bytes: audioBytes, contentType: "audio/mpeg" });
 
     // Audio with masterW must fail validation.
     const badAudio = await ctx.app.fetch(
@@ -201,7 +205,7 @@ describe("T-027 media presign, promotion flow, HeadObject verify & tenant isolat
     expect(missing.status).toBe(409);
 
     // Missing checksum header -> fail closed 409 hash_mismatch + orphan deleted.
-    ctx.r2.objects.set(key, {
+    ctx.storage.objects.set(key, {
       bytes,
       contentType: "image/png",
       checksumSha256Base64: null,
@@ -219,10 +223,10 @@ describe("T-027 media presign, promotion flow, HeadObject verify & tenant isolat
     expect(((await noChecksum.json()) as { error: { code: string } }).error.code).toBe(
       "hash_mismatch",
     );
-    expect(ctx.r2.objects.has(key)).toBe(false);
+    expect(ctx.storage.objects.has(key)).toBe(false);
 
     // Size mismatch -> 409 size_mismatch + orphan deleted.
-    await ctx.r2.putObject({ key, bytes, contentType: "image/png" });
+    await ctx.storage.putObject({ key, bytes, contentType: "image/png" });
     const badSize = await ctx.app.fetch(
       authedJsonRequest(
         `/api/media/projects/${ctx.userA.projectId}/assets/verify`,
@@ -232,7 +236,7 @@ describe("T-027 media presign, promotion flow, HeadObject verify & tenant isolat
       ),
     );
     expect(badSize.status).toBe(409);
-    expect(ctx.r2.objects.has(key)).toBe(false);
+    expect(ctx.storage.objects.has(key)).toBe(false);
   });
 
   it("eliminates cross-tenant hash-oracle disclosure and returns uniform 404 across tenants", async () => {
@@ -249,7 +253,7 @@ describe("T-027 media presign, promotion flow, HeadObject verify & tenant isolat
     };
 
     const keyA = buildAssetR2Key(ctx.userA.userId, ctx.userA.projectId, sha);
-    await ctx.r2.putObject({ key: keyA, bytes, contentType: "image/png" });
+    await ctx.storage.putObject({ key: keyA, bytes, contentType: "image/png" });
     const verifyA = await ctx.app.fetch(
       authedJsonRequest(
         `/api/media/projects/${ctx.userA.projectId}/assets/verify`,

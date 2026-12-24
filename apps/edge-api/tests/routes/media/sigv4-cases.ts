@@ -2,13 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   base64Sha256ToBytesStrict,
   buildAssetR2Key,
-  createS3R2Adapter,
+  createWasabiStorageAdapter,
   encodeCanonicalUri,
   hexSha256ToBase64,
-  presignR2Url,
+  loadWasabiConfig,
+  presignS3Url,
   rfc3986Encode,
-  signR2RequestHeaders,
-  validateR2EndpointOrigin,
+  signS3RequestHeaders,
+  validateS3EndpointOrigin,
+  WASABI_DEFAULT_ENDPOINT,
+  WASABI_DEFAULT_REGION,
 } from "../../../src/routes/media";
 
 const EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
@@ -16,10 +19,9 @@ const EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b78
 const AWS_DOC_EXAMPLE_KEY_ID = ["AKIA", "IOSFODNN7EXAMPLE"].join("");
 const AWS_DOC_EXAMPLE_SECRET = ["wJalrXUtnFEMI", "K7MDENG", "bPxRfiCYEXAMPLEKEY"].join("/");
 
-describe("AWS SigV4 pure-WebCrypto presigner & R2 adapter guards", () => {
+describe("AWS SigV4 pure-WebCrypto presigner & Wasabi S3 adapter guards", () => {
   it("matches the deterministic AWS SigV4 golden signing vector (node:crypto parity)", async () => {
-    // Fixed AWS test keypair, path-style URI /test/test.txt, 2013-05-24T00:00:00Z.
-    const signed = await signR2RequestHeaders({
+    const signed = await signS3RequestHeaders({
       method: "GET",
       endpointOrigin: "https://examplebucket.s3.amazonaws.com",
       bucket: "test",
@@ -39,16 +41,17 @@ describe("AWS SigV4 pure-WebCrypto presigner & R2 adapter guards", () => {
     );
   });
 
-  it("matches deterministic AWS SigV4 presign PUT headers and RFC 3986 encoding", async () => {
+  it("matches deterministic SigV4 presign PUT headers against Wasabi eu-south-1", async () => {
     expect(rfc3986Encode("a b!'()*")).toBe("a%20b%21%27%28%29%2A");
-    const url = await presignR2Url({
+    const url = await presignS3Url({
       method: "PUT",
-      endpointOrigin: "https://acct.r2.cloudflarestorage.com",
+      endpointOrigin: WASABI_DEFAULT_ENDPOINT,
       bucket: "muejam-dev",
       key: "projects/u1/p1/assets/abc",
       credentials: {
-        accessKeyId: "test-r2-access-key-id",
-        secretAccessKey: "test-r2-secret-access-key-placeholder",
+        accessKeyId: "test-wasabi-access-key-id",
+        secretAccessKey: "test-wasabi-secret-access-key-placeholder",
+        region: WASABI_DEFAULT_REGION,
       },
       nowMs: Date.UTC(2026, 11, 23, 12, 0, 0),
       expiresSec: 900,
@@ -59,6 +62,8 @@ describe("AWS SigV4 pure-WebCrypto presigner & R2 adapter guards", () => {
       },
       extraQueryParams: { "x-custom": "hello world!(test)" },
     });
+    expect(url).toContain("https://s3.eu-south-1.wasabisys.com/muejam-dev/");
+    expect(url).toContain("eu-south-1%2Fs3%2Faws4_request");
     expect(url).toContain(
       "X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost%3Bx-amz-checksum-sha256",
     );
@@ -68,12 +73,12 @@ describe("AWS SigV4 pure-WebCrypto presigner & R2 adapter guards", () => {
 
   it("sends and signs x-amz-checksum-mode: ENABLED on HeadObject", async () => {
     let capturedHeaders: Record<string, string> = {};
-    const adapter = createS3R2Adapter(
+    const adapter = createWasabiStorageAdapter(
       {
-        accountId: "testacct",
         bucket: "muejam-dev",
-        accessKeyId: "test-r2-access-key-id",
-        secretAccessKey: "test-r2-secret-access-key-placeholder",
+        accessKeyId: "test-wasabi-access-key-id",
+        secretAccessKey: "test-wasabi-secret-access-key-placeholder",
+        region: "eu-south-1",
       },
       async (_input, init) => {
         capturedHeaders = (init?.headers ?? {}) as Record<string, string>;
@@ -94,20 +99,37 @@ describe("AWS SigV4 pure-WebCrypto presigner & R2 adapter guards", () => {
     expect(capturedHeaders.Authorization).toContain("x-amz-checksum-mode");
   });
 
-  it("rejects non-HTTPS, credentials, paths, and IP literals in R2 endpoint origin", () => {
-    expect(validateR2EndpointOrigin("https://acct.r2.cloudflarestorage.com")).toBe(
-      "https://acct.r2.cloudflarestorage.com",
-    );
-    expect(() => validateR2EndpointOrigin("http://acct.r2.cloudflarestorage.com")).toThrow();
+  it("loads and validates Wasabi env config with eu-south-1 defaults", () => {
+    const cfg = loadWasabiConfig({
+      WASABI_BUCKET: "muejam-prod",
+      WASABI_ACCESS_KEY_ID: "test-key",
+      WASABI_SECRET_ACCESS_KEY: "test-secret",
+    });
+    expect(cfg.region).toBe("eu-south-1");
+    expect(cfg.endpointOrigin).toBe("https://s3.eu-south-1.wasabisys.com");
+    expect(() => loadWasabiConfig({ WASABI_BUCKET: "x" })).toThrow();
     expect(() =>
-      validateR2EndpointOrigin("https://user:pass@acct.r2.cloudflarestorage.com"),
+      loadWasabiConfig({
+        WASABI_BUCKET: "x",
+        WASABI_ACCESS_KEY_ID: "k",
+        WASABI_SECRET_ACCESS_KEY: "s",
+        WASABI_ENDPOINT: "http://127.0.0.1",
+      }),
     ).toThrow();
-    expect(() => validateR2EndpointOrigin("https://acct.r2.cloudflarestorage.com/path")).toThrow();
-    expect(() => validateR2EndpointOrigin("https://127.0.0.1")).toThrow();
-    expect(() => validateR2EndpointOrigin("https://[::1]")).toThrow();
   });
 
-  it("rejects traversal segments in R2 keys and round-trips SHA-256 base64 strictly", () => {
+  it("rejects non-HTTPS, credentials, paths, and IP literals in S3 endpoint origin", () => {
+    expect(validateS3EndpointOrigin(WASABI_DEFAULT_ENDPOINT)).toBe(WASABI_DEFAULT_ENDPOINT);
+    expect(() => validateS3EndpointOrigin("http://s3.eu-south-1.wasabisys.com")).toThrow();
+    expect(() =>
+      validateS3EndpointOrigin("https://user:pass@s3.eu-south-1.wasabisys.com"),
+    ).toThrow();
+    expect(() => validateS3EndpointOrigin("https://s3.eu-south-1.wasabisys.com/path")).toThrow();
+    expect(() => validateS3EndpointOrigin("https://127.0.0.1")).toThrow();
+    expect(() => validateS3EndpointOrigin("https://[::1]")).toThrow();
+  });
+
+  it("rejects traversal segments in storage keys and round-trips SHA-256 base64 strictly", () => {
     expect(() => encodeCanonicalUri("bucket", "../secret")).toThrow();
     expect(() => encodeCanonicalUri("bucket", "a//b")).toThrow();
     expect(() => encodeCanonicalUri("bucket", "a\\b")).toThrow();

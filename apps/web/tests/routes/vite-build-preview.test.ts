@@ -78,7 +78,7 @@ describe("Vite dual-HTML build and preview headers", () => {
     expect(csp).toContain("form-action 'self'");
     expect(csp).not.toContain("'unsafe-inline'");
     expect(csp).not.toContain("'unsafe-eval'");
-    expect(csp).not.toContain("checkout.stripe.com");
+    expect(csp).not.toContain("accept.paymob.com");
     const firstNonce = nonceFromCsp(csp);
     expect(firstNonce).not.toBe("");
     const firstHtml = await first.text();
@@ -97,7 +97,7 @@ describe("Vite dual-HTML build and preview headers", () => {
     expect(await head.text()).toBe("");
   });
 
-  it("serves non-isolated app documents with Stripe form-action on /auth and /billing paths", async () => {
+  it("serves non-isolated app documents with Paymob form-action on /auth and /billing paths", async () => {
     for (const path of ["/auth", "/auth/login", "/billing", "/billing/checkout"]) {
       const response = await fetchPage(path);
       expect(response.status, path).toBe(200);
@@ -106,7 +106,7 @@ describe("Vite dual-HTML build and preview headers", () => {
       expect(response.headers.get("cache-control")).toBe("private, no-cache");
       const csp = response.headers.get("content-security-policy") ?? "";
       expect(csp).toContain(`script-src 'self' 'nonce-${nonceFromCsp(csp)}'`);
-      expect(csp).toContain("form-action 'self' https://checkout.stripe.com");
+      expect(csp).toContain("form-action 'self' https://accept.paymob.com");
       expect(csp).not.toContain("wasm-unsafe-eval");
       expect(csp).not.toContain("'unsafe-inline'");
       expect(csp).not.toContain("'unsafe-eval'");
@@ -163,7 +163,7 @@ describe("Vite dual-HTML build and preview headers", () => {
       );
       expect(response.headers.get("cross-origin-embedder-policy"), path).toBeNull();
       const csp = response.headers.get("content-security-policy") ?? "";
-      expect(csp, path).toContain("form-action 'self' https://checkout.stripe.com");
+      expect(csp, path).toContain("form-action 'self' https://accept.paymob.com");
       const html = await response.text();
       expect(html, path).toContain('id="app-root"');
       expect(html, path).toMatch(/<h1[\s>]/);
@@ -235,7 +235,7 @@ describe("Vite dual-HTML build and preview headers", () => {
       expect(app.status).toBe(200);
       expect(app.headers.get("cross-origin-opener-policy")).toBe("same-origin-allow-popups");
       expect(app.headers.get("content-security-policy")).toContain(
-        "form-action 'self' https://checkout.stripe.com",
+        "form-action 'self' https://accept.paymob.com",
       );
     } finally {
       await dev.close();

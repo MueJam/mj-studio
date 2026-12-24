@@ -1,146 +1,103 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  BILLING_PRODUCTS,
-  createStripeBillingAdapter,
+  assertPaymobCheckoutUrl,
+  createPaymobBillingAdapter,
+  getBillingProduct,
   loadBillingConfig,
 } from "../../../src/routes/billing";
-import { TEST_APP_ORIGIN, TEST_USER_ID } from "../../security/helpers";
 import { createBillingConfig } from "./helpers";
 
-describe("Stripe Checkout adapter and billing config", () => {
-  it("validates required Stripe secrets and pins APP_ORIGIN", () => {
-    const validEnv = {
-      APP_ORIGIN: TEST_APP_ORIGIN,
-      STRIPE_SECRET_KEY: "sk_test_billing_secret",
-      STRIPE_WEBHOOK_SECRET: "whsec_test_billing_secret",
-    };
-    const loaded = loadBillingConfig(validEnv);
-    expect(loaded.appOrigin).toBe(TEST_APP_ORIGIN);
-    expect(loaded.webhookToleranceSec).toBe(300);
-    expect(() =>
-      loadBillingConfig({ APP_ORIGIN: TEST_APP_ORIGIN, STRIPE_SECRET_KEY: "sk" }),
-    ).toThrow();
-    expect(() =>
-      loadBillingConfig({
-        APP_ORIGIN: "https://app.example/path",
-        STRIPE_SECRET_KEY: "sk",
-        STRIPE_WEBHOOK_SECRET: "whsec",
-      }),
-    ).toThrow();
+function createMockPaymobFetch(
+  routes: Readonly<Record<string, unknown>>,
+  seenUrls?: string[],
+): typeof fetch {
+  return async (input) => {
+    const url = typeof input === "string" ? input : input.toString();
+    seenUrls?.push(url);
+    const match = Object.entries(routes).find(([suffix]) => url.endsWith(suffix));
+    return match !== undefined
+      ? Response.json(match[1])
+      : new Response("unexpected", { status: 404 });
+  };
+}
+
+describe("Paymob checkout adapter and billing config", () => {
+  it("validates required Paymob env vars and pins APP_ORIGIN", () => {
+    const cfg = loadBillingConfig({
+      APP_ORIGIN: "https://muejam.test",
+      PAYMOB_API_KEY: "pm_key",
+      PAYMOB_HMAC_SECRET: "pm_hmac",
+      PAYMOB_INTEGRATION_ID: "1234",
+      PAYMOB_WALLET_INTEGRATION_ID: "5678",
+      PAYMOB_IFRAME_ID: "9999",
+    });
+    expect(cfg.paymobIntegrationId).toBe(1234);
+    expect(cfg.paymobWalletIntegrationId).toBe(5678);
+    expect(cfg.paymobIframeId).toBe("9999");
+    expect(() => loadBillingConfig({ APP_ORIGIN: "https://muejam.test" })).toThrow();
   });
 
-  it("calls the allowlisted Stripe API with server form fields and validates checkout host", async () => {
-    const fetchFn = vi.fn(
-      async (_input: string, _init?: RequestInit) =>
-        new Response(
-          JSON.stringify({
-            id: "cs_test_abc",
-            url: "https://checkout.stripe.com/c/pay/cs_test_abc",
-          }),
-          {
-            status: 200,
-            headers: { "content-type": "application/json" },
-          },
-        ),
-    );
-    const adapter = createStripeBillingAdapter({
-      secretKey: "sk_test_secret",
-      fetchFn: fetchFn as unknown as typeof fetch,
+  it("executes 3-step Paymob card checkout via allowlisted accept.paymob.com egress", async () => {
+    const seenUrls: string[] = [];
+    const adapter = createPaymobBillingAdapter({
+      config: createBillingConfig(),
+      fetchFn: createMockPaymobFetch(
+        {
+          "/auth/tokens": { token: "auth_tok_1" },
+          "/ecommerce/orders": { id: 424242 },
+          "/acceptance/payment_keys": { token: "pay_tok_xyz" },
+        },
+        seenUrls,
+      ),
     });
-    const product = BILLING_PRODUCTS.topup_200;
+    const product = getBillingProduct("pro_monthly");
+    if (product === null) throw new Error("missing pro_monthly");
     const session = await adapter.createCheckoutSession({
-      userId: TEST_USER_ID,
+      userId: "11111111-1111-4111-8111-111111111111",
       product,
-      successUrl: `${TEST_APP_ORIGIN}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancelUrl: `${TEST_APP_ORIGIN}/billing/cancel`,
+      paymentMethod: "card",
+      successUrl: "https://muejam.test/billing/success",
+      cancelUrl: "https://muejam.test/billing/cancel",
     });
-    expect(session).toEqual({
-      id: "cs_test_abc",
-      url: "https://checkout.stripe.com/c/pay/cs_test_abc",
-    });
-    expect(fetchFn).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("https://api.stripe.com/v1/checkout/sessions");
-    expect(init.method).toBe("POST");
-    expect(init.redirect).toBe("manual");
-    const headers = new Headers(init.headers);
-    expect(headers.get("authorization")).toBe("Bearer sk_test_secret");
-    expect(headers.get("content-type")).toBe("application/x-www-form-urlencoded");
-    const form = new URLSearchParams(String(init.body));
-    expect(form.get("mode")).toBe("payment");
-    expect(form.get("success_url")).toBe(
-      `${TEST_APP_ORIGIN}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
+    expect(seenUrls).toEqual([
+      "https://accept.paymob.com/api/auth/tokens",
+      "https://accept.paymob.com/api/ecommerce/orders",
+      "https://accept.paymob.com/api/acceptance/payment_keys",
+    ]);
+    expect(session.id).toBe("424242");
+    expect(session.url).toBe(
+      "https://accept.paymob.com/api/acceptance/iframes/123456?payment_token=pay_tok_xyz",
     );
-    expect(form.get("cancel_url")).toBe(`${TEST_APP_ORIGIN}/billing/cancel`);
-    expect(form.get("client_reference_id")).toBe(TEST_USER_ID);
-    expect(form.get("line_items[0][price_data][unit_amount]")).toBe("1200");
-    expect(form.get("line_items[0][price_data][currency]")).toBe("usd");
-    for (const prefix of ["metadata", "payment_intent_data[metadata]"]) {
-      expect(form.get(`${prefix}[user_id]`)).toBe(TEST_USER_ID);
-      expect(form.get(`${prefix}[product_key]`)).toBe("topup_200");
-      expect(form.get(`${prefix}[event_kind]`)).toBe("topup_pack");
-      expect(form.get(`${prefix}[billing_period]`)).toBe("monthly");
-    }
   });
 
-  it("adds recurring interval and subscription metadata for subscription products", async () => {
-    const fetchFn = vi.fn(
-      async (_input: string, _init?: RequestInit) =>
-        new Response(
-          JSON.stringify({ id: "cs_sub_1", url: "https://checkout.stripe.com/c/pay/cs_sub_1" }),
-          {
-            status: 200,
-            headers: { "content-type": "application/json" },
-          },
-        ),
-    );
-    const adapter = createStripeBillingAdapter({
-      secretKey: "sk_test_secret",
-      fetchFn: fetchFn as unknown as typeof fetch,
+  it("executes Paymob mobile wallet checkout and validates redirect URL host", async () => {
+    const adapter = createPaymobBillingAdapter({
+      config: createBillingConfig(),
+      fetchFn: createMockPaymobFetch({
+        "/auth/tokens": { token: "auth_tok_w" },
+        "/ecommerce/orders": { id: 777 },
+        "/acceptance/payment_keys": { token: "pay_w" },
+        "/acceptance/payments/pay": {
+          redirect_url: "https://accept.paymob.com/api/acceptance/wallet/go",
+        },
+      }),
     });
-    await adapter.createCheckoutSession({
-      userId: TEST_USER_ID,
-      product: BILLING_PRODUCTS.creator_monthly,
-      successUrl: `${TEST_APP_ORIGIN}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancelUrl: `${TEST_APP_ORIGIN}/billing/cancel`,
+    const product = getBillingProduct("topup_200");
+    if (product === null) throw new Error("missing topup_200");
+    const session = await adapter.createCheckoutSession({
+      userId: "11111111-1111-4111-8111-111111111111",
+      product,
+      paymentMethod: "wallet",
+      walletPhone: "01012345678",
+      successUrl: "https://muejam.test/billing/success",
+      cancelUrl: "https://muejam.test/billing/cancel",
     });
-    const init = fetchFn.mock.calls[0]?.[1] as RequestInit;
-    const form = new URLSearchParams(String(init.body));
-    expect(form.get("mode")).toBe("subscription");
-    expect(form.get("line_items[0][price_data][recurring][interval]")).toBe("month");
-    expect(form.get("subscription_data[metadata][product_key]")).toBe("creator_monthly");
+    expect(session.url).toBe("https://accept.paymob.com/api/acceptance/wallet/go");
   });
 
-  it("rejects non-Stripe checkout URLs and provider failures with typed errors", async () => {
-    const badUrl = createStripeBillingAdapter({
-      secretKey: "sk_test",
-      fetchFn: (async () =>
-        new Response(JSON.stringify({ id: "cs_bad", url: "https://evil.example/pay" }), {
-          status: 200,
-          headers: { "content-type": "application/json" },
-        })) as unknown as typeof fetch,
-    });
-    await expect(
-      badUrl.createCheckoutSession({
-        userId: TEST_USER_ID,
-        product: BILLING_PRODUCTS.topup_200,
-        successUrl: `${TEST_APP_ORIGIN}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancelUrl: `${TEST_APP_ORIGIN}/billing/cancel`,
-      }),
-    ).rejects.toThrow();
-
-    const failure = createStripeBillingAdapter({
-      secretKey: "sk_test",
-      fetchFn: (async () => new Response("nope", { status: 500 })) as unknown as typeof fetch,
-    });
-    await expect(
-      failure.createCheckoutSession({
-        userId: TEST_USER_ID,
-        product: BILLING_PRODUCTS.topup_200,
-        successUrl: `${TEST_APP_ORIGIN}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancelUrl: `${TEST_APP_ORIGIN}/billing/cancel`,
-      }),
-    ).rejects.toThrow();
-    expect(createBillingConfig().stripeWebhookSecret).toBe("whsec_test_billing_secret");
+  it("rejects untrusted non-Paymob checkout URLs", () => {
+    expect(() => assertPaymobCheckoutUrl("https://evil.example/pay")).toThrow();
+    expect(() => assertPaymobCheckoutUrl("http://accept.paymob.com/pay")).toThrow();
+    expect(() => assertPaymobCheckoutUrl("https://checkout.stripe.com/pay")).toThrow();
   });
 });

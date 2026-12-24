@@ -1,0 +1,56 @@
+# Allowlisted GraphQL operations matching `@muejam/graphql` (`ADR-0009`).
+- name: muejam_allowlist
+  definition:
+    queries:
+      - name: ListPublishedRecipes
+        query: |
+          query ListPublishedRecipes($limit: Int = 24) {
+            recipes(where: { is_public: { _eq: true } }, order_by: { created_at: desc }, limit: $limit) {
+              id
+              slug
+              title
+              description
+              preset_json
+              created_at
+            }
+          }
+      - name: GetPublishedRecipeBySlug
+        query: |
+          query GetPublishedRecipeBySlug($slug: String!) {
+            recipes(where: { slug: { _eq: $slug }, is_public: { _eq: true } }, limit: 1) {
+              id
+              slug
+              title
+              description
+              preset_json
+              created_at
+            }
+          }
+      - name: ListMyProjects
+        query: |
+          query ListMyProjects($limit: Int = 50) {
+            projects(order_by: { updated_at: desc }, limit: $limit) {
+              id
+              title
+              aspect_ratio
+              fps_num
+              fps_den
+              updated_at
+            }
+          }
+      - name: GetBillingSummary
+        query: |
+          query GetBillingSummary {
+            user_wallets(limit: 1) {
+              available
+              reserved
+              updated_at
+            }
+            credit_ledger(order_by: { created_at: desc }, limit: 25) {
+              id
+              status
+              delta_credits
+              provider
+              created_at
+            }
+          }

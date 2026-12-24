@@ -9,9 +9,9 @@ function isIpLiteral(hostname: string): boolean {
   return IPV4_LITERAL_REGEX.test(host) || NUMERIC_HOST_REGEX.test(host);
 }
 
-export const R2_SIGV4_ALGORITHM = "AWS4-HMAC-SHA256";
-export const R2_DEFAULT_REGION = "auto";
-export const R2_SERVICE = "s3";
+export const S3_SIGV4_ALGORITHM = "AWS4-HMAC-SHA256";
+export const WASABI_DEFAULT_REGION = "eu-south-1";
+export const S3_SERVICE = "s3";
 export const MIN_PRESIGN_TTL_SEC = 1;
 export const MAX_PRESIGN_TTL_SEC = 604_800;
 
@@ -52,23 +52,23 @@ export function rfc3986Encode(value: string): string {
   );
 }
 
-/** Validates an R2 S3 endpoint origin (HTTPS only, no credentials, no IP literals, no path/query). */
-export function validateR2EndpointOrigin(rawOrigin: string): string {
+/** Validates an S3-compatible endpoint origin (HTTPS only, no credentials, no IP literals, no path/query). */
+export function validateS3EndpointOrigin(rawOrigin: string): string {
   let parsed: URL;
   try {
     parsed = new URL(rawOrigin);
   } catch {
-    throw new Error("R2 endpoint origin is not a valid URL.");
+    throw new Error("S3 endpoint origin is not a valid URL.");
   }
-  if (parsed.protocol !== "https:") throw new Error("R2 endpoint must use HTTPS.");
+  if (parsed.protocol !== "https:") throw new Error("S3 endpoint must use HTTPS.");
   if (parsed.username !== "" || parsed.password !== "") {
-    throw new Error("R2 endpoint must not include embedded credentials.");
+    throw new Error("S3 endpoint must not include embedded credentials.");
   }
   if (parsed.pathname !== "/" || parsed.search !== "" || parsed.hash !== "") {
-    throw new Error("R2 endpoint must be a bare origin without path, query, or hash.");
+    throw new Error("S3 endpoint must be a bare origin without path, query, or hash.");
   }
   if (isIpLiteral(parsed.hostname)) {
-    throw new Error("R2 endpoint must not be an IP literal.");
+    throw new Error("S3 endpoint must not be an IP literal.");
   }
   return parsed.origin;
 }
@@ -159,29 +159,29 @@ async function deriveSigningKey(
 ): Promise<Uint8Array> {
   const kDate = await hmacSha256(utf8Encode(`AWS4${secretAccessKey}`), dateStamp);
   const kRegion = await hmacSha256(kDate, region);
-  const kService = await hmacSha256(kRegion, R2_SERVICE);
+  const kService = await hmacSha256(kRegion, S3_SERVICE);
   return hmacSha256(kService, "aws4_request");
 }
 
 /** Pure-WebCrypto AWS SigV4 query-string presigner (RFC 3986 sorted params, `UNSIGNED-PAYLOAD`). */
-export async function presignR2Url(input: SigV4PresignInput): Promise<string> {
-  const origin = validateR2EndpointOrigin(input.endpointOrigin);
+export async function presignS3Url(input: SigV4PresignInput): Promise<string> {
+  const origin = validateS3EndpointOrigin(input.endpointOrigin);
   const parsedOrigin = new URL(origin);
-  const region = input.credentials.region ?? R2_DEFAULT_REGION;
+  const region = input.credentials.region ?? WASABI_DEFAULT_REGION;
   const expiresSec = Math.min(
     MAX_PRESIGN_TTL_SEC,
     Math.max(MIN_PRESIGN_TTL_SEC, Math.floor(input.expiresSec)),
   );
   const canonicalUri = encodeCanonicalUri(input.bucket, input.key);
   const { amzDate, dateStamp } = formatAmzDate(input.nowMs);
-  const credentialScope = `${dateStamp}/${region}/${R2_SERVICE}/aws4_request`;
+  const credentialScope = `${dateStamp}/${region}/${S3_SERVICE}/aws4_request`;
   const { canonicalHeaders, signedHeaders } = normalizeAndSortHeaders(
     parsedOrigin.host,
     input.signedHeaders ?? {},
   );
 
   const queryPairs: Array<[string, string]> = [
-    ["X-Amz-Algorithm", R2_SIGV4_ALGORITHM],
+    ["X-Amz-Algorithm", S3_SIGV4_ALGORITHM],
     ["X-Amz-Credential", `${input.credentials.accessKeyId}/${credentialScope}`],
     ["X-Amz-Date", amzDate],
     ["X-Amz-Expires", String(expiresSec)],
@@ -202,7 +202,7 @@ export async function presignR2Url(input: SigV4PresignInput): Promise<string> {
     "UNSIGNED-PAYLOAD",
   ].join("\n");
   const stringToSign = [
-    R2_SIGV4_ALGORITHM,
+    S3_SIGV4_ALGORITHM,
     amzDate,
     credentialScope,
     await sha256Hex(canonicalRequest),
@@ -212,16 +212,16 @@ export async function presignR2Url(input: SigV4PresignInput): Promise<string> {
   return `${origin}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
 }
 
-/** Signs an S3/R2 HTTP request using AWS SigV4 `Authorization` header. */
-export async function signR2RequestHeaders(
+/** Signs an S3-compatible HTTP request using AWS SigV4 `Authorization` header. */
+export async function signS3RequestHeaders(
   input: SigV4HeaderSignInput,
 ): Promise<{ readonly url: string; readonly headers: Record<string, string> }> {
-  const origin = validateR2EndpointOrigin(input.endpointOrigin);
+  const origin = validateS3EndpointOrigin(input.endpointOrigin);
   const parsedOrigin = new URL(origin);
-  const region = input.credentials.region ?? R2_DEFAULT_REGION;
+  const region = input.credentials.region ?? WASABI_DEFAULT_REGION;
   const canonicalUri = encodeCanonicalUri(input.bucket, input.key);
   const { amzDate, dateStamp } = formatAmzDate(input.nowMs);
-  const credentialScope = `${dateStamp}/${region}/${R2_SERVICE}/aws4_request`;
+  const credentialScope = `${dateStamp}/${region}/${S3_SERVICE}/aws4_request`;
 
   const reqHeaders: Record<string, string> = {
     ...(input.headers ?? {}),
@@ -241,13 +241,13 @@ export async function signR2RequestHeaders(
     input.payloadHashHex,
   ].join("\n");
   const stringToSign = [
-    R2_SIGV4_ALGORITHM,
+    S3_SIGV4_ALGORITHM,
     amzDate,
     credentialScope,
     await sha256Hex(canonicalRequest),
   ].join("\n");
   const signingKey = await deriveSigningKey(input.credentials.secretAccessKey, dateStamp, region);
   const signature = toHex(await hmacSha256(signingKey, stringToSign));
-  reqHeaders.Authorization = `${R2_SIGV4_ALGORITHM} Credential=${input.credentials.accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+  reqHeaders.Authorization = `${S3_SIGV4_ALGORITHM} Credential=${input.credentials.accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
   return { url: `${origin}${canonicalUri}`, headers: reqHeaders };
 }

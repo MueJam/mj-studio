@@ -2,15 +2,16 @@ import type { BillingPeriod, CreditEventKind } from "@muejam/db";
 import { parseAppOrigin } from "../../auth/config";
 import { containsControlCharacter } from "../../auth/crypto";
 
-export const STRIPE_WEBHOOK_TOLERANCE_SEC = 300;
 export type CheckoutMode = "payment" | "subscription";
+export type PaymentMethod = "card" | "wallet";
 
 export interface BillingProduct {
   readonly productKey: string;
   readonly eventKind: Exclude<CreditEventKind, "refund">;
   readonly mode: CheckoutMode;
+  /** Server-authoritative price in piasters (1 EGP = 100 piasters). */
   readonly amountCents: number;
-  readonly currency: "USD";
+  readonly currency: "EGP";
   readonly billingPeriod: BillingPeriod;
   readonly creditGrant: number;
   readonly displayName: string;
@@ -22,8 +23,8 @@ const catalog = {
     productKey: "topup_200",
     eventKind: "topup_pack",
     mode: "payment",
-    amountCents: 1200,
-    currency: "USD",
+    amountCents: 25_000,
+    currency: "EGP",
     billingPeriod: "monthly",
     creditGrant: 200,
     displayName: "200 AI Credits Top-Up",
@@ -33,8 +34,8 @@ const catalog = {
     productKey: "creator_monthly",
     eventKind: "subscription_grant",
     mode: "subscription",
-    amountCents: 1900,
-    currency: "USD",
+    amountCents: 49_900,
+    currency: "EGP",
     billingPeriod: "monthly",
     creditGrant: 250,
     displayName: "Muejam Creator Monthly",
@@ -44,8 +45,8 @@ const catalog = {
     productKey: "creator_annual",
     eventKind: "subscription_grant",
     mode: "subscription",
-    amountCents: 18000,
-    currency: "USD",
+    amountCents: 499_000,
+    currency: "EGP",
     billingPeriod: "annual",
     creditGrant: 250,
     displayName: "Muejam Creator Annual",
@@ -55,8 +56,8 @@ const catalog = {
     productKey: "pro_monthly",
     eventKind: "subscription_grant",
     mode: "subscription",
-    amountCents: 3900,
-    currency: "USD",
+    amountCents: 99_900,
+    currency: "EGP",
     billingPeriod: "monthly",
     creditGrant: 750,
     displayName: "Muejam Pro Monthly",
@@ -66,8 +67,8 @@ const catalog = {
     productKey: "pro_annual",
     eventKind: "subscription_grant",
     mode: "subscription",
-    amountCents: 34800,
-    currency: "USD",
+    amountCents: 999_000,
+    currency: "EGP",
     billingPeriod: "annual",
     creditGrant: 750,
     displayName: "Muejam Pro Annual",
@@ -77,8 +78,8 @@ const catalog = {
     productKey: "studio_monthly",
     eventKind: "subscription_grant",
     mode: "subscription",
-    amountCents: 7900,
-    currency: "USD",
+    amountCents: 199_900,
+    currency: "EGP",
     billingPeriod: "monthly",
     creditGrant: 1800,
     displayName: "Muejam Studio Monthly",
@@ -88,8 +89,8 @@ const catalog = {
     productKey: "studio_annual",
     eventKind: "subscription_grant",
     mode: "subscription",
-    amountCents: 70800,
-    currency: "USD",
+    amountCents: 1_999_000,
+    currency: "EGP",
     billingPeriod: "annual",
     creditGrant: 1800,
     displayName: "Muejam Studio Annual",
@@ -106,9 +107,11 @@ export function getBillingProduct(productKey: string): BillingProduct | null {
 
 export interface BillingConfig {
   readonly appOrigin: string;
-  readonly stripeSecretKey: string;
-  readonly stripeWebhookSecret: string;
-  readonly webhookToleranceSec: number;
+  readonly paymobApiKey: string;
+  readonly paymobHmacSecret: string;
+  readonly paymobIntegrationId: number;
+  readonly paymobWalletIntegrationId: number;
+  readonly paymobIframeId: string;
 }
 
 export class BillingConfigError extends Error {
@@ -125,9 +128,11 @@ export function loadBillingConfig(env: Record<string, string | undefined>): Bill
   const appOrigin = parseAppOrigin(readRequiredEnv(env, "APP_ORIGIN"));
   return {
     appOrigin,
-    stripeSecretKey: readSecretEnv(env, "STRIPE_SECRET_KEY"),
-    stripeWebhookSecret: readSecretEnv(env, "STRIPE_WEBHOOK_SECRET"),
-    webhookToleranceSec: STRIPE_WEBHOOK_TOLERANCE_SEC,
+    paymobApiKey: readSecretEnv(env, "PAYMOB_API_KEY"),
+    paymobHmacSecret: readSecretEnv(env, "PAYMOB_HMAC_SECRET"),
+    paymobIntegrationId: readPositiveIntEnv(env, "PAYMOB_INTEGRATION_ID"),
+    paymobWalletIntegrationId: readPositiveIntEnv(env, "PAYMOB_WALLET_INTEGRATION_ID"),
+    paymobIframeId: readIframeIdEnv(env, "PAYMOB_IFRAME_ID"),
   };
 }
 
@@ -145,4 +150,24 @@ function readSecretEnv(env: Record<string, string | undefined>, name: string): s
     throw new BillingConfigError(`${name} is malformed.`, name);
   }
   return value;
+}
+
+function readPositiveIntEnv(env: Record<string, string | undefined>, name: string): number {
+  const raw = readRequiredEnv(env, name).trim();
+  if (!/^\d+$/.test(raw)) {
+    throw new BillingConfigError(`${name} must be a positive integer.`, name);
+  }
+  const num = Number(raw);
+  if (!Number.isSafeInteger(num) || num <= 0) {
+    throw new BillingConfigError(`${name} must be a positive integer.`, name);
+  }
+  return num;
+}
+
+function readIframeIdEnv(env: Record<string, string | undefined>, name: string): string {
+  const raw = readRequiredEnv(env, name).trim();
+  if (!/^\d{1,12}$/.test(raw)) {
+    throw new BillingConfigError(`${name} must be a numeric Paymob iframe ID.`, name);
+  }
+  return raw;
 }

@@ -59,6 +59,7 @@ describe("dual-HTML security headers (T-029 seam)", () => {
     expect(studioCsp).toContain("frame-ancestors 'none'");
     expect(studioCsp).toContain("form-action 'self'");
     expect(studioCsp).not.toContain("checkout.stripe.com");
+    expect(studioCsp).not.toContain("accept.paymob.com");
     expect(studio.headers.get("x-content-type-options")).toBe("nosniff");
     const studioHtml = await studio.text();
     const nonceMatch = /nonce="([A-Za-z0-9_-]+)"/.exec(studioHtml);
@@ -75,7 +76,7 @@ describe("dual-HTML security headers (T-029 seam)", () => {
     expect(authCsp).not.toContain("'unsafe-eval'");
     expect(authCsp).not.toContain("wasm-unsafe-eval");
     expect(authCsp).toContain("worker-src 'self'");
-    expect(authCsp).toContain("form-action 'self' https://checkout.stripe.com");
+    expect(authCsp).toContain("form-action 'self' https://accept.paymob.com");
 
     const billing = await app.fetch(new Request(`${TEST_APP_ORIGIN}/billing/checkout`));
     expect(billing.headers.get("cross-origin-opener-policy")).toBe("same-origin-allow-popups");

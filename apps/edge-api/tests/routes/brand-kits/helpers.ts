@@ -17,7 +17,7 @@ import {
   createTestEnv,
   TEST_APP_ORIGIN,
 } from "../../security/helpers";
-import { InMemoryR2Adapter } from "../media/helpers";
+import { InMemoryWasabiAdapter } from "../media/helpers";
 
 export function makePngChunk(type: string, data: Uint8Array): Uint8Array {
   const out = new Uint8Array(12 + data.byteLength);
@@ -103,7 +103,7 @@ export function buildValidVp8xWebp(width = 32, height = 24): Uint8Array {
 
 export interface BrandKitTestContext {
   readonly dbCtx: LedgerTestDb;
-  readonly r2: InMemoryR2Adapter;
+  readonly storage: InMemoryWasabiAdapter;
   readonly app: ReturnType<typeof createEdgeSecurityApp>;
   readonly userA: { readonly userId: string; readonly cookie: string };
   readonly userB: { readonly userId: string; readonly cookie: string };
@@ -123,13 +123,13 @@ export async function createBrandKitTestContext(): Promise<BrandKitTestContext> 
     sub: seededB.userId,
     nowMs: clock.now(),
   });
-  const r2 = new InMemoryR2Adapter();
+  const storage = new InMemoryWasabiAdapter();
   const repo = createDrizzleBrandKitRepository(dbCtx.db as unknown as MuejamDatabase);
   const app = createEdgeSecurityApp({ config: securityConfig, nowFn: clock.now });
-  registerBrandKitRoutes(app, { repo, r2 });
+  registerBrandKitRoutes(app, { repo, storage });
   return {
     dbCtx,
-    r2,
+    storage,
     app,
     userA: { userId: seededA.userId, cookie: cookieA },
     userB: { userId: seededB.userId, cookie: cookieB },

@@ -23,7 +23,7 @@ const PUBLIC_ROUTE_FILES: Readonly<Record<string, string>> = {
 
 export const HTML_CACHE_CONTROL = "private, no-cache";
 export const HTML_NONCE_BYTES = 16;
-export const APP_FORM_ACTION = "'self' https://checkout.stripe.com";
+export const APP_FORM_ACTION = "'self' https://accept.paymob.com";
 export const STUDIO_FORM_ACTION = "'self'";
 const NONCE_PATTERN = /^[A-Za-z0-9+/=_-]+$/;
 const MAX_PATHNAME_LENGTH = 2_048;

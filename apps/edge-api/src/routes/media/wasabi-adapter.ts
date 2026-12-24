@@ -1,46 +1,58 @@
-import { sha256Hex } from "../../auth/crypto";
+import { containsControlCharacter, sha256Hex } from "../../auth/crypto";
 import {
-  presignR2Url,
-  R2_DEFAULT_REGION,
-  signR2RequestHeaders,
-  validateR2EndpointOrigin,
+  presignS3Url,
+  signS3RequestHeaders,
+  validateS3EndpointOrigin,
+  WASABI_DEFAULT_REGION,
 } from "./sigv4";
 
 const EMPTY_PAYLOAD_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
-const DEFAULT_R2_TIMEOUT_MS = 10_000;
+const DEFAULT_WASABI_TIMEOUT_MS = 10_000;
 const MAX_READ_ITERATIONS = 1_024;
+const WASABI_REGION_REGEX = /^[a-z]{2}-[a-z]+-\d+$/;
 
-export interface R2Config {
-  readonly accountId: string;
+export const WASABI_DEFAULT_ENDPOINT = `https://s3.${WASABI_DEFAULT_REGION}.wasabisys.com`;
+
+export interface WasabiConfig {
   readonly bucket: string;
   readonly accessKeyId: string;
   readonly secretAccessKey: string;
   readonly region?: string;
-  readonly publicEndpointBase?: string;
+  readonly endpointOrigin?: string;
   readonly requestTimeoutMs?: number;
 }
 
-export interface R2PresignedRequest {
+export class WasabiConfigError extends Error {
+  readonly variableName: string;
+
+  constructor(message: string, variableName: string) {
+    super(message);
+    this.name = "WasabiConfigError";
+    this.variableName = variableName;
+  }
+}
+
+export interface StoragePresignedRequest {
   readonly url: string;
   readonly method: "PUT" | "GET";
   readonly expiresAtMs: number;
   readonly requiredHeaders: Readonly<Record<string, string>>;
 }
 
-export interface R2HeadResult {
+export interface StorageHeadResult {
   readonly contentLength: number;
   readonly contentType: string | null;
   readonly checksumSha256Base64: string | null;
   readonly etag: string | null;
 }
 
-export interface R2ObjectResult {
+export interface StorageObjectResult {
   readonly body: Uint8Array;
   readonly contentType: string;
   readonly contentLength: number;
 }
 
-export interface IR2StorageAdapter {
+export interface IObjectStorageAdapter {
   presignPut(params: {
     readonly key: string;
     readonly contentType: string;
@@ -48,16 +60,16 @@ export interface IR2StorageAdapter {
     readonly checksumSha256Base64: string;
     readonly ttlSec: number;
     readonly nowMs: number;
-  }): Promise<R2PresignedRequest>;
+  }): Promise<StoragePresignedRequest>;
 
   presignGet(params: {
     readonly key: string;
     readonly responseContentType?: string;
     readonly ttlSec: number;
     readonly nowMs: number;
-  }): Promise<R2PresignedRequest>;
+  }): Promise<StoragePresignedRequest>;
 
-  headObject(key: string): Promise<R2HeadResult | null>;
+  headObject(key: string): Promise<StorageHeadResult | null>;
 
   putObject(params: {
     readonly key: string;
@@ -66,13 +78,50 @@ export interface IR2StorageAdapter {
     readonly cacheControl?: string;
   }): Promise<void>;
 
-  getObject(key: string, maxBytes: number): Promise<R2ObjectResult | null>;
+  getObject(key: string, maxBytes: number): Promise<StorageObjectResult | null>;
   deleteObject(key: string): Promise<void>;
 }
 
-function resolveEndpointOrigin(config: R2Config): string {
-  const raw = config.publicEndpointBase ?? `https://${config.accountId}.r2.cloudflarestorage.com`;
-  return validateR2EndpointOrigin(raw);
+function readRequiredEnv(env: Record<string, string | undefined>, name: string): string {
+  const value = env[name]?.trim() ?? "";
+  if (value.length === 0) throw new WasabiConfigError(`${name} is required.`, name);
+  if (value.length > 512 || containsControlCharacter(value) || /\s/.test(value)) {
+    throw new WasabiConfigError(`${name} is malformed.`, name);
+  }
+  return value;
+}
+
+export function loadWasabiConfig(env: Record<string, string | undefined>): WasabiConfig {
+  const region = env.WASABI_REGION?.trim() || WASABI_DEFAULT_REGION;
+  if (!WASABI_REGION_REGEX.test(region)) {
+    throw new WasabiConfigError(
+      "WASABI_REGION must be a valid AWS/Wasabi region.",
+      "WASABI_REGION",
+    );
+  }
+  const rawEndpoint = env.WASABI_ENDPOINT?.trim() || `https://s3.${region}.wasabisys.com`;
+  let endpointOrigin: string;
+  try {
+    endpointOrigin = validateS3EndpointOrigin(rawEndpoint);
+  } catch (err) {
+    throw new WasabiConfigError(
+      err instanceof Error ? err.message : "WASABI_ENDPOINT is invalid.",
+      "WASABI_ENDPOINT",
+    );
+  }
+  return {
+    bucket: readRequiredEnv(env, "WASABI_BUCKET"),
+    accessKeyId: readRequiredEnv(env, "WASABI_ACCESS_KEY_ID"),
+    secretAccessKey: readRequiredEnv(env, "WASABI_SECRET_ACCESS_KEY"),
+    region,
+    endpointOrigin,
+  };
+}
+
+function resolveEndpointOrigin(config: WasabiConfig): string {
+  const region = config.region ?? WASABI_DEFAULT_REGION;
+  const raw = config.endpointOrigin ?? `https://s3.${region}.wasabisys.com`;
+  return validateS3EndpointOrigin(raw);
 }
 
 async function cancelBody(response: Response): Promise<void> {
@@ -106,12 +155,12 @@ async function readStreamBounded(
     total += step.value.byteLength;
     if (total > maxBytes) {
       await reader.cancel();
-      throw new Error(`R2 object exceeds maxBytes (${maxBytes}).`);
+      throw new Error(`Wasabi object exceeds maxBytes (${maxBytes}).`);
     }
     chunks.push(step.value);
   }
   await reader.cancel();
-  throw new Error("R2 object read exceeded iteration bound.");
+  throw new Error("Wasabi object read exceeded iteration bound.");
 }
 
 async function readBoundedBytes(response: Response, maxBytes: number): Promise<Uint8Array> {
@@ -130,22 +179,21 @@ async function readBoundedBytes(response: Response, maxBytes: number): Promise<U
 }
 
 /**
- * Pure-WebCrypto S3-compatible Cloudflare R2 adapter (`REQ-SEC-03`, zero `@aws-sdk` deps).
- * NOTE: Cloudflare R2's S3 `GetObject` API does NOT support `response-cross-origin-resource-policy`;
- * production deployments serving `/studio/*` (`COEP: require-corp`) MUST attach an R2 custom-domain
- * Transform Rule injecting `Cross-Origin-Resource-Policy: cross-origin` + `Access-Control-Allow-Origin`.
+ * Pure-WebCrypto S3-compatible Wasabi storage adapter (`ADR-0010`, zero `@aws-sdk` deps).
+ * Serve objects under `/studio/*` (`COEP: require-corp`) via `/api/asset-proxy/:assetId`
+ * or a CDN Transform Rule injecting `Cross-Origin-Resource-Policy: cross-origin`.
  */
-export function createS3R2Adapter(
-  config: R2Config,
+export function createWasabiStorageAdapter(
+  config: WasabiConfig,
   fetchImpl: typeof fetch = fetch,
   nowFn: () => number = () => Date.now(),
-): IR2StorageAdapter {
+): IObjectStorageAdapter {
   const endpointOrigin = resolveEndpointOrigin(config);
-  const timeoutMs = config.requestTimeoutMs ?? DEFAULT_R2_TIMEOUT_MS;
+  const timeoutMs = config.requestTimeoutMs ?? DEFAULT_WASABI_TIMEOUT_MS;
   const credentials = {
     accessKeyId: config.accessKeyId,
     secretAccessKey: config.secretAccessKey,
-    region: config.region ?? R2_DEFAULT_REGION,
+    region: config.region ?? WASABI_DEFAULT_REGION,
   };
 
   return {
@@ -155,7 +203,7 @@ export function createS3R2Adapter(
         "content-length": String(params.contentLength),
         "x-amz-checksum-sha256": params.checksumSha256Base64,
       };
-      const url = await presignR2Url({
+      const url = await presignS3Url({
         method: "PUT",
         endpointOrigin,
         bucket: config.bucket,
@@ -180,7 +228,7 @@ export function createS3R2Adapter(
       if (params.responseContentType !== undefined) {
         extraQueryParams["response-content-type"] = params.responseContentType;
       }
-      const url = await presignR2Url({
+      const url = await presignS3Url({
         method: "GET",
         endpointOrigin,
         bucket: config.bucket,
@@ -199,8 +247,8 @@ export function createS3R2Adapter(
     },
 
     async headObject(key) {
-      // R2 omits `x-amz-checksum-sha256` from HeadObject unless `x-amz-checksum-mode: ENABLED` is sent and signed.
-      const signed = await signR2RequestHeaders({
+      // Request checksum mode explicitly so S3-compatible providers return x-amz-checksum-sha256.
+      const signed = await signS3RequestHeaders({
         method: "HEAD",
         endpointOrigin,
         bucket: config.bucket,
@@ -217,11 +265,11 @@ export function createS3R2Adapter(
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`R2 HEAD failed with status ${res.status}.`);
+      if (!res.ok) throw new Error(`Wasabi HEAD failed with status ${res.status}.`);
       const lenRaw = res.headers.get("content-length") ?? "0";
       const contentLength = Number(lenRaw);
       if (!Number.isSafeInteger(contentLength) || contentLength < 0) {
-        throw new Error("R2 HEAD returned invalid content-length.");
+        throw new Error("Wasabi HEAD returned invalid content-length.");
       }
       return {
         contentLength,
@@ -238,7 +286,7 @@ export function createS3R2Adapter(
         "content-length": String(params.bytes.byteLength),
       };
       if (params.cacheControl !== undefined) headers["cache-control"] = params.cacheControl;
-      const signed = await signR2RequestHeaders({
+      const signed = await signS3RequestHeaders({
         method: "PUT",
         endpointOrigin,
         bucket: config.bucket,
@@ -257,12 +305,12 @@ export function createS3R2Adapter(
       });
       if (!res.ok) {
         await cancelBody(res);
-        throw new Error(`R2 PUT failed with status ${res.status}.`);
+        throw new Error(`Wasabi PUT failed with status ${res.status}.`);
       }
     },
 
     async getObject(key, maxBytes) {
-      const signed = await signR2RequestHeaders({
+      const signed = await signS3RequestHeaders({
         method: "GET",
         endpointOrigin,
         bucket: config.bucket,
@@ -283,12 +331,12 @@ export function createS3R2Adapter(
       }
       if (!res.ok) {
         await cancelBody(res);
-        throw new Error(`R2 GET failed with status ${res.status}.`);
+        throw new Error(`Wasabi GET failed with status ${res.status}.`);
       }
       const lenHeader = res.headers.get("content-length");
       if (lenHeader !== null && Number(lenHeader) > maxBytes) {
         await cancelBody(res);
-        throw new Error(`R2 object exceeds maxBytes (${maxBytes}).`);
+        throw new Error(`Wasabi object exceeds maxBytes (${maxBytes}).`);
       }
       const body = await readBoundedBytes(res, maxBytes);
       return {
@@ -299,7 +347,7 @@ export function createS3R2Adapter(
     },
 
     async deleteObject(key) {
-      const signed = await signR2RequestHeaders({
+      const signed = await signS3RequestHeaders({
         method: "DELETE",
         endpointOrigin,
         bucket: config.bucket,
@@ -316,7 +364,7 @@ export function createS3R2Adapter(
       });
       if (!res.ok && res.status !== 404) {
         await cancelBody(res);
-        throw new Error(`R2 DELETE failed with status ${res.status}.`);
+        throw new Error(`Wasabi DELETE failed with status ${res.status}.`);
       }
     },
   };

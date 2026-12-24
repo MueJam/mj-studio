@@ -17,10 +17,10 @@ import {
 import { getOwnerId } from "../middleware/ownership";
 import type { EdgeEnv } from "../middleware/types";
 import type { IBillingAccountReader } from "./billing/account-reader";
-import { assertStripeCheckoutUrl, type IBillingAdapter } from "./billing/adapter";
-import { type BillingConfig, getBillingProduct } from "./billing/catalog";
-import { mapStripeEventToSettlement, parseStripeEventBytes } from "./billing/events";
-import { verifyStripeWebhookSignature } from "./billing/signature";
+import { assertPaymobCheckoutUrl, type IBillingAdapter } from "./billing/adapter";
+import { type BillingConfig, getBillingProduct, type PaymentMethod } from "./billing/catalog";
+import { mapPaymobEventToSettlement, parsePaymobCallbackBytes } from "./billing/events";
+import { verifyPaymobHmacSignature } from "./billing/signature";
 
 export * from "./billing/account-reader";
 export * from "./billing/adapter";
@@ -30,10 +30,18 @@ export * from "./billing/signature";
 
 export const MAX_CHECKOUT_FORM_BYTES = 4_096;
 const MAX_BODY_READ_ITERATIONS = 8_192;
-const CHECKOUT_JSON_SCHEMA = z.object({ productKey: z.string().min(1).max(64) }).strict();
+const EGYPT_WALLET_PHONE_REGEX = /^01[0125]\d{8}$/;
+
+const CHECKOUT_JSON_SCHEMA = z
+  .object({
+    productKey: z.string().min(1).max(64),
+    paymentMethod: z.enum(["card", "wallet"]).default("card"),
+    walletPhone: z.string().regex(EGYPT_WALLET_PHONE_REGEX).optional(),
+  })
+  .strict();
 
 export const BILLING_PUBLIC_ROUTES = [
-  { method: "POST", path: "/api/billing/webhook", kind: "webhook" },
+  { method: "POST", path: "/api/payments/paymob-callback", kind: "webhook" },
 ] as const;
 
 export interface BillingHandlerDeps {
@@ -55,7 +63,12 @@ type BodyReadResult =
   | { readonly status: "unreadable" };
 
 type CheckoutParseResult =
-  | { readonly ok: true; readonly productKey: string }
+  | {
+      readonly ok: true;
+      readonly productKey: string;
+      readonly paymentMethod: PaymentMethod;
+      readonly walletPhone?: string;
+    }
   | { readonly ok: false; readonly response: Response };
 
 export function createBillingHandlers(deps: BillingHandlerDeps): BillingHandlers {
@@ -67,17 +80,17 @@ export function createBillingHandlers(deps: BillingHandlerDeps): BillingHandlers
 
 export function registerBillingRoutes(app: Hono<EdgeEnv>, deps: BillingHandlerDeps): void {
   const handlers = createBillingHandlers(deps);
+  app.post("/api/payments/paymob", handlers.checkout);
   app.post("/api/billing/checkout", handlers.checkout);
-  app.post("/api/billing/webhook", handlers.webhook);
+  app.post("/api/payments/paymob-callback", handlers.webhook);
 }
 
 export function buildCheckoutReturnUrls(appOrigin: string): {
   readonly successUrl: string;
   readonly cancelUrl: string;
 } {
-  const successBase = buildAppOriginUrl(appOrigin, "/billing/success");
   return {
-    successUrl: `${successBase}?session_id={CHECKOUT_SESSION_ID}`,
+    successUrl: buildAppOriginUrl(appOrigin, "/billing/success"),
     cancelUrl: buildAppOriginUrl(appOrigin, "/billing/cancel"),
   };
 }
@@ -86,6 +99,13 @@ async function handleCheckout(c: Context<EdgeEnv>, deps: BillingHandlerDeps): Pr
   const userId = getOwnerId(c);
   const parsed = await readCheckoutRequest(c);
   if (!parsed.ok) return parsed.response;
+  if (parsed.paymentMethod === "wallet" && parsed.walletPhone === undefined) {
+    return jsonError(
+      400,
+      "invalid_request",
+      "Wallet checkout requires a valid Egyptian mobile number.",
+    );
+  }
   const product = getBillingProduct(parsed.productKey);
   if (product === null) return jsonError(400, "unknown_product", "Unknown billing product.");
   const nowMs = deps.nowFn !== undefined ? deps.nowFn() : Date.now();
@@ -97,10 +117,12 @@ async function handleCheckout(c: Context<EdgeEnv>, deps: BillingHandlerDeps): Pr
     const session = await deps.adapter.createCheckoutSession({
       userId,
       product,
+      paymentMethod: parsed.paymentMethod,
+      ...(parsed.walletPhone !== undefined ? { walletPhone: parsed.walletPhone } : {}),
       successUrl: urls.successUrl,
       cancelUrl: urls.cancelUrl,
     });
-    sessionUrl = assertStripeCheckoutUrl(session.url);
+    sessionUrl = assertPaymobCheckoutUrl(session.url);
   } catch {
     return jsonError(502, "billing_unavailable", "Billing provider is unavailable.");
   }
@@ -171,7 +193,12 @@ async function parseJsonCheckout(c: Context<EdgeEnv>): Promise<CheckoutParseResu
   if (!parsed.success) {
     return { ok: false, response: jsonError(400, "invalid_request", "Checkout body is invalid.") };
   }
-  return { ok: true, productKey: parsed.data.productKey };
+  return {
+    ok: true,
+    productKey: parsed.data.productKey,
+    paymentMethod: parsed.data.paymentMethod,
+    ...(parsed.data.walletPhone !== undefined ? { walletPhone: parsed.data.walletPhone } : {}),
+  };
 }
 
 async function parseFormCheckout(c: Context<EdgeEnv>): Promise<CheckoutParseResult> {
@@ -197,7 +224,7 @@ async function parseFormCheckout(c: Context<EdgeEnv>): Promise<CheckoutParseResu
   if (productKey.length === 0 || productKey.length > 64) {
     return { ok: false, response: jsonError(400, "invalid_request", "Checkout form is invalid.") };
   }
-  return { ok: true, productKey };
+  return { ok: true, productKey, paymentMethod: "card" };
 }
 
 function formTooLarge(): Response {
@@ -212,20 +239,18 @@ async function handleWebhook(c: Context<EdgeEnv>, deps: BillingHandlerDeps): Pro
   if (rawBody === null || rawBody.byteLength === 0) {
     return jsonError(400, "invalid_event", "Webhook event is invalid.");
   }
-  const nowMs = deps.nowFn !== undefined ? deps.nowFn() : Date.now();
-  const valid = await verifyStripeWebhookSignature({
-    rawBody,
-    header: c.req.header("stripe-signature"),
-    secret: deps.config.stripeWebhookSecret,
-    nowSec: Math.floor(nowMs / 1_000),
-    toleranceSec: deps.config.webhookToleranceSec,
+  const event = parsePaymobCallbackBytes(rawBody);
+  if (event === null) return jsonError(400, "invalid_event", "Webhook event is invalid.");
+  const hmacHex = c.req.query("hmac");
+  const valid = await verifyPaymobHmacSignature({
+    obj: event.obj,
+    hmacHex,
+    secret: deps.config.paymobHmacSecret,
   });
   if (!valid) {
     return jsonError(400, "invalid_signature", "Webhook signature verification failed.");
   }
-  const event = parseStripeEventBytes(rawBody);
-  if (event === null) return jsonError(400, "invalid_event", "Webhook event is invalid.");
-  const mapped = mapStripeEventToSettlement(event);
+  const mapped = mapPaymobEventToSettlement(event);
   if (mapped.kind === "ignore") return jsonResponse(200, { received: true, ignored: true });
   if (mapped.kind === "invalid") {
     return jsonError(400, "invalid_event", "Webhook event metadata is invalid.");
@@ -246,6 +271,7 @@ async function settleMappedEvent(
   input: SettleBillingWebhookInput,
 ): Promise<Response> {
   try {
+    // Single-statement PL/pgSQL (`READ COMMITTED + FOR UPDATE + UNIQUE(provider, provider_tx_id)`).
     const result = await settleBillingWebhook(deps.ledgerExecutor, input);
     if (!result.ok) {
       return jsonError(409, "settlement_rejected", "Billing settlement was rejected.");

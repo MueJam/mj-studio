@@ -11,6 +11,7 @@ import { createEdgeSecurityApp } from "../../../src/middleware/security-pipeline
 import {
   BILLING_PUBLIC_ROUTES,
   type BillingConfig,
+  buildPaymobHmacPreimage,
   type CheckoutSession,
   type CheckoutSessionRequest,
   type IBillingAccountReader,
@@ -35,7 +36,10 @@ export function createFakeAdapter(): FakeAdapter {
   const calls: CheckoutSessionRequest[] = [];
   const adapter: FakeAdapter = {
     calls,
-    response: { id: "cs_test_123", url: "https://checkout.stripe.com/c/pay/cs_test_123" },
+    response: {
+      id: "987654",
+      url: "https://accept.paymob.com/api/acceptance/iframes/123456?payment_token=tok_test",
+    },
     async createCheckoutSession(input) {
       calls.push(input);
       if (adapter.response instanceof Error) throw adapter.response;
@@ -76,43 +80,68 @@ export function createFakeLedgerExecutor(
   return { executor, query };
 }
 
-export function createBillingConfig(overrides: Record<string, string> = {}): BillingConfig {
+export function createBillingConfig(overrides: Partial<BillingConfig> = {}): BillingConfig {
   return {
     appOrigin: TEST_APP_ORIGIN,
-    stripeSecretKey: "sk_test_billing_secret",
-    stripeWebhookSecret: "whsec_test_billing_secret",
-    webhookToleranceSec: 300,
+    paymobApiKey: "pm_test_api_key",
+    paymobHmacSecret: "pm_test_hmac_secret_value",
+    paymobIntegrationId: 1001,
+    paymobWalletIntegrationId: 2002,
+    paymobIframeId: "123456",
     ...overrides,
   };
 }
 
 export function toHex(bytes: Uint8Array): string {
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function signStripePayload(
+export async function signPaymobObject(
   secret: string,
-  timestampSec: number,
-  rawBody: string,
+  obj: Readonly<Record<string, unknown>>,
 ): Promise<string> {
+  const preimage = buildPaymobHmacPreimage(obj);
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
+    { name: "HMAC", hash: "SHA-512" },
     false,
     ["sign"],
   );
-  const payload = new TextEncoder().encode(`${timestampSec}.${rawBody}`);
-  return toHex(new Uint8Array(await crypto.subtle.sign("HMAC", key, payload)));
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(preimage));
+  return toHex(new Uint8Array(sig));
 }
 
-export async function createSignatureHeader(
-  secret: string,
-  timestampSec: number,
-  rawBody: string,
-): Promise<string> {
-  const signature = await signStripePayload(secret, timestampSec, rawBody);
-  return `t=${timestampSec},v1=${signature}`;
+export function buildPaymobTxObj(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: 550011,
+    amount_cents: 25_000,
+    created_at: "2026-12-24T12:00:00.000000",
+    currency: "EGP",
+    error_occured: false,
+    has_parent_transaction: false,
+    integration_id: 1001,
+    is_3d_secure: true,
+    is_auth: false,
+    is_capture: false,
+    is_refunded: false,
+    is_standalone_payment: true,
+    is_voided: false,
+    order: { id: 998877, merchant_order_id: `mjs|${TEST_USER_ID}|topup_200|abc` },
+    owner: 42,
+    pending: false,
+    source_data: { pan: "2346", sub_type: "MasterCard", type: "card" },
+    success: true,
+    payment_key_claims: {
+      extra: {
+        user_id: TEST_USER_ID,
+        product_key: "topup_200",
+        event_kind: "topup_pack",
+        billing_period: "monthly",
+      },
+    },
+    ...overrides,
+  };
 }
 
 export async function buildBillingTestApp(
@@ -121,123 +150,67 @@ export async function buildBillingTestApp(
     readonly accountReader?: IBillingAccountReader;
     readonly ledgerExecutor?: ILedgerSqlExecutor;
     readonly config?: BillingConfig;
-    readonly nowMs?: number;
     readonly omitPublicWebhook?: boolean;
   } = {},
 ) {
-  const clock: TestClock = createTestClock(options.nowMs);
+  const clock = createTestClock(Date.UTC(2026, 11, 24, 12, 0, 0));
   const securityConfig = loadEdgeSecurityConfig(createTestEnv());
   const config = options.config ?? createBillingConfig();
   const adapter = options.adapter ?? createFakeAdapter();
   const accountReader = options.accountReader ?? createFakeAccountReader(false);
-  const ledgerExecutor = options.ledgerExecutor ?? createFakeLedgerExecutor().executor;
+  const ledger =
+    options.ledgerExecutor !== undefined
+      ? { executor: options.ledgerExecutor, query: vi.fn() }
+      : createFakeLedgerExecutor();
   const app = createEdgeSecurityApp({
     config: securityConfig,
     nowFn: clock.now,
     extraPublicRoutes: options.omitPublicWebhook ? [] : BILLING_PUBLIC_ROUTES,
   });
-  registerBillingRoutes(app, { config, adapter, accountReader, ledgerExecutor, nowFn: clock.now });
-  const cookie = await createAccessCookieHeader(securityConfig, { nowMs: clock.now() });
-  return { app, clock, config, securityConfig, adapter, accountReader, ledgerExecutor, cookie };
+  registerBillingRoutes(app, {
+    config,
+    adapter,
+    accountReader,
+    ledgerExecutor: ledger.executor,
+    nowFn: clock.now,
+  });
+  const cookie = await createAccessCookieHeader(securityConfig, {
+    sub: TEST_USER_ID,
+    nowMs: clock.now(),
+  });
+  return { app, clock, config, adapter, accountReader, ledger, cookie };
 }
 
-export async function postCheckout(
-  app: Awaited<ReturnType<typeof buildBillingTestApp>>["app"],
-  cookie: string,
-  body: string,
-  headers: Record<string, string> = {},
-): Promise<Response> {
-  return await app.fetch(
-    new Request(`${TEST_APP_ORIGIN}/api/billing/checkout`, {
+export function webhookRequest(rawBody: string, hmacHex: string): Request {
+  return new Request(
+    `${TEST_APP_ORIGIN}/api/payments/paymob-callback?hmac=${encodeURIComponent(hmacHex)}`,
+    {
       method: "POST",
-      headers: {
-        cookie,
-        origin: TEST_APP_ORIGIN,
-        "content-type": "application/json",
-        ...headers,
-      },
-      body,
-    }),
-  );
-}
-
-export async function postWebhook(
-  app: Awaited<ReturnType<typeof buildBillingTestApp>>["app"],
-  rawBody: string,
-  stripeSignature: string,
-  headers: Record<string, string> = {},
-): Promise<Response> {
-  return await app.fetch(
-    new Request(`${TEST_APP_ORIGIN}/api/billing/webhook`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "stripe-signature": stripeSignature,
-        ...headers,
-      },
+      headers: { "content-type": "application/json" },
       body: rawBody,
-    }),
+    },
   );
 }
 
-export function topupEventBody(
-  overrides: {
-    readonly id?: string;
-    readonly userId?: string;
-    readonly productKey?: string;
-    readonly eventKind?: string;
-    readonly billingPeriod?: string;
-    readonly amountTotal?: number;
-    readonly currency?: string;
-    readonly paymentStatus?: string;
-    readonly metadata?: Record<string, string>;
-  } = {},
-): string {
-  const metadata = overrides.metadata ?? {
-    user_id: overrides.userId ?? TEST_USER_ID,
-    product_key: overrides.productKey ?? "topup_200",
-    event_kind: overrides.eventKind ?? "topup_pack",
-    billing_period: overrides.billingPeriod ?? "monthly",
-  };
-  return JSON.stringify({
-    id: overrides.id ?? "evt_test_topup_1",
-    type: "checkout.session.completed",
-    data: {
-      object: {
-        mode: "payment",
-        payment_status: overrides.paymentStatus ?? "paid",
-        amount_total: overrides.amountTotal ?? 1200,
-        currency: overrides.currency ?? "usd",
-        client_reference_id: overrides.userId ?? TEST_USER_ID,
-        metadata,
-      },
-    },
-  });
-}
-
-export async function seedFreeUser(ctx: LedgerTestDb, email: string): Promise<{ userId: string }> {
-  const seeded = await seedUserProject(ctx, email);
-  return { userId: seeded.userId };
-}
-
-export async function seedPaidUser(ctx: LedgerTestDb, email: string): Promise<{ userId: string }> {
-  const seeded = await seedUserProject(ctx, email);
-  const nowMs = Date.now();
+export async function seedActiveSubscription(
+  ctx: LedgerTestDb,
+  userId: string,
+  clock: TestClock,
+): Promise<void> {
   await ctx.db.insert(subscriptions).values({
-    userId: seeded.userId,
-    planTier: "creator",
+    userId,
+    provider: "paymob",
+    providerSubscriptionId: `pm_sub_${userId.slice(0, 8)}`,
+    planTier: "pro",
     billingPeriod: "monthly",
+    amountCents: 99_900,
+    currency: "EGP",
+    monthlyCreditGrant: 750,
+    rolloverCapCredits: 1500,
     status: "active",
-    provider: "stripe",
-    providerSubscriptionId: `sub_${seeded.userId}`,
-    monthlyCreditGrant: 250,
-    rolloverCapCredits: 500,
-    amountCents: 1900,
-    currency: "USD",
-    currentPeriodStart: new Date(nowMs - 60_000),
-    currentPeriodEnd: new Date(nowMs + 30 * 86_400_000),
+    currentPeriodStart: new Date(clock.now() - 86_400_000),
+    currentPeriodEnd: new Date(clock.now() + 86_400_000),
   });
-  return { userId: seeded.userId };
 }
 
-export { createLedgerTestDb as createBillingTestDb };
+export { createLedgerTestDb, seedUserProject };
