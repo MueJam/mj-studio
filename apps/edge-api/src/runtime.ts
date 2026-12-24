@@ -1,0 +1,104 @@
+import { createDb, createDrizzleLedgerExecutor, sql } from "@muejam/db";
+import { createMuejamEdgeApp, type MuejamEdgeAppDeps } from "./app";
+import { createBetterAuthRuntime, createEnvEmailSender } from "./auth/better-auth";
+import { loadEdgeSecurityConfig } from "./auth/config";
+import { createDrizzleProfileRepository } from "./repositories/profile";
+import { createDrizzleProjectsRepository } from "./repositories/projects";
+import { createDrizzleRecipesRepository } from "./repositories/recipes";
+import { createDrizzleUsageReader } from "./repositories/usage";
+import type { BillingHandlerDeps } from "./routes/billing";
+import { createDrizzleBillingAccountReader } from "./routes/billing/account-reader";
+import { createPaymobBillingAdapter } from "./routes/billing/adapter";
+import { loadBillingConfig } from "./routes/billing/catalog";
+import { createDrizzleBrandKitRepository } from "./routes/brand-kits/repository";
+import type { GraphqlProxyConfig } from "./routes/graphql";
+import { createDrizzleMediaRepository } from "./routes/media/repository";
+import { createWasabiStorageAdapter, loadWasabiConfig } from "./routes/media/wasabi-adapter";
+
+export interface EdgeRuntime {
+  readonly app: ReturnType<typeof createMuejamEdgeApp>;
+}
+
+function hasAll(env: Record<string, string | undefined>, names: readonly string[]): boolean {
+  return names.every((name) => (env[name]?.trim().length ?? 0) > 0);
+}
+
+/**
+ * Production composition root for the Muejam edge API.
+ * - PostgreSQL (`DATABASE_URL`) is the database of record shared with Hasura.
+ * - Better Auth owns email/password sessions and verification/reset email.
+ * - Hasura handles allowlisted app-data GraphQL reads when configured.
+ * - Wasabi handles media and brand-kit logos; Paymob checkout is enabled only when configured.
+ */
+export function createEdgeRuntime(env: Record<string, string | undefined>): EdgeRuntime {
+  const securityConfig = loadEdgeSecurityConfig(env);
+  const databaseUrl = env.DATABASE_URL?.trim() ?? "";
+  const db = createDb(databaseUrl);
+  const storage = createWasabiStorageAdapter(loadWasabiConfig(env));
+  const betterAuthBridge = createBetterAuthRuntime({
+    db,
+    env,
+    emailSender: createEnvEmailSender(env),
+  });
+  const projectsRepo = createDrizzleProjectsRepository(db);
+  const recipesRepo = createDrizzleRecipesRepository(db);
+  const usageReader = createDrizzleUsageReader(db);
+  const mediaRepo = createDrizzleMediaRepository(db);
+  const brandKitRepo = createDrizzleBrandKitRepository(db);
+
+  const hasuraUrl = env.HASURA_GRAPHQL_URL?.trim() ?? "";
+  const hasuraSecret = env.HASURA_JWT_SECRET?.trim() ?? "";
+  const graphql: GraphqlProxyConfig | undefined =
+    hasuraUrl.length > 0 && hasuraSecret.length > 0
+      ? {
+          hasuraEndpoint: hasuraUrl,
+          hasuraJwtSecret: hasuraSecret,
+          resolveSession: betterAuthBridge.resolveSession,
+        }
+      : undefined;
+
+  const billingEnv = [
+    "PAYMOB_API_KEY",
+    "PAYMOB_HMAC_SECRET",
+    "PAYMOB_INTEGRATION_ID",
+    "PAYMOB_WALLET_INTEGRATION_ID",
+    "PAYMOB_IFRAME_ID",
+  ] as const;
+  let billing: BillingHandlerDeps | undefined;
+  if (hasAll(env, billingEnv)) {
+    const billingConfig = loadBillingConfig(env);
+    billing = {
+      config: billingConfig,
+      adapter: createPaymobBillingAdapter({ config: billingConfig }),
+      accountReader: createDrizzleBillingAccountReader(db),
+      ledgerExecutor: createDrizzleLedgerExecutor(db),
+    };
+  }
+
+  const deps: MuejamEdgeAppDeps = {
+    securityConfig,
+    betterAuth: betterAuthBridge,
+    projectsRepo,
+    recipesRepo,
+    usageReader,
+    profile: { repo: createDrizzleProfileRepository(db), storage },
+    media: { repo: mediaRepo, storage },
+    assetProxy: { repo: mediaRepo, storage },
+    brandKits: { repo: brandKitRepo, storage },
+    health: {
+      probes: [
+        {
+          name: "postgres",
+          check: async () => {
+            await db.execute(sql`SELECT 1`);
+            return true;
+          },
+        },
+      ],
+    },
+    ...(graphql !== undefined ? { graphql } : {}),
+    ...(billing !== undefined ? { billing } : {}),
+  };
+
+  return { app: createMuejamEdgeApp(deps) };
+}

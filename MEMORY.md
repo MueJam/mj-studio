@@ -64,6 +64,9 @@
 
 43. **Hasura over PostgreSQL (Session 36):** Hasura is the GraphQL data API over the Muejam PostgreSQL database; it is not a database replacement. `@neondatabase/serverless` is removed — `packages/db` uses `postgres@4.3.0` + `drizzle-orm/postgres-js` with `DATABASE_URL` pointing at Hasura's backing Postgres (Better Auth and single-statement PL/pgSQL ledger functions use that direct connection). `/api/auth/*` stays Better Auth; `/api/graphql` accepts Better Auth sessions via `resolveSession` and mints short-lived HS256 Hasura JWTs (never expose `HASURA_GRAPHQL_ADMIN_SECRET`). Allowlist operations live in `packages/graphql/src/operations.ts`; projects list reads `ListMyProjects` through Hasura.
 
+
+44. **Runnable Edge Runtime & Repositories (Session 37):** `createEdgeRuntime(env)` in `apps/edge-api/src/runtime.ts` composes Better Auth, `createDb(DATABASE_URL)`, Drizzle repositories (`repositories/{projects,recipes,usage,profile}.ts`), Wasabi, Hasura GraphQL (`resolveSession` from Better Auth) and optional Paymob into `createMuejamEdgeApp`; Cloudflare Worker entry is `src/worker.ts` (`wrangler.toml`, `nodejs_compat`). `createDrizzleLedgerExecutor`/`extractDrizzleRows` accept postgres-js RowList, node-postgres `{ rows }` and PGlite results. Project color spaces remain `rec709`/`bt2020_pq`/`bt2020_hlg`. Vite proxies `/api` only when `EDGE_API_ORIGIN` is set.
+
 ## Pruning Protocol
 - When adding a new durable fact, delete or consolidate any obsolete bullet so this file stays strictly under 200 lines.
 - Any architectural decision altering `SRS v1.2.2` must be recorded in `docs/adr/0009-*.md+` first.

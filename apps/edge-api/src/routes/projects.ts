@@ -14,7 +14,7 @@ const createProjectSchema = z
     height: z.number().int().min(16).max(8_192).default(1080),
     fpsNum: z.number().int().min(1).max(240_000).default(30),
     fpsDen: z.number().int().min(1).max(10_000).default(1),
-    colorSpace: z.enum(["rec709", "p3_d65", "rec2020_pq", "rec2020_hlg"]).default("rec709"),
+    colorSpace: z.enum(["rec709", "bt2020_pq", "bt2020_hlg"]).default("rec709"),
     audioSampleRate: z
       .union([z.literal(44100), z.literal(48000), z.literal(88200), z.literal(96000)])
       .default(48000),

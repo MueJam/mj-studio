@@ -276,3 +276,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Docs/config:** removed Neon MCP entry, updated `.env.example`, AGENTS docs, MCP setup and SQL README; README/PROGRESS/CHANGELOG/MEMORY updated; legacy ledger tables/functions remain PostgreSQL (Hasura's backing DB) — Hasura is the GraphQL data API, not a database.
 - **Verification:** `bun run check` PASS; `bun run --cwd apps/web build` PASS; `packages/db/tests` + edge GraphQL/session-repository/GraphQL-session tests 30/30 PASS; Better Auth integration 3/3 PASS (previous session); no direct `@neondatabase/serverless` dependency remains (only optional-peer metadata in bun.lock).
 - **Follow-ups:** Hasura mutations (project create/delete, recipes, brand kits) and Hasura admin/metadata apply need credentials and metadata generation; edge API deployment entry/repositories still pending.
+
+### 2026-12-24 - Session 37 (Runnable Edge Runtime, Drizzle Repositories & Vite API Proxy)
+- **Completed:** `createEdgeRuntime(env)` + Cloudflare Worker entry (`apps/edge-api/src/worker.ts`, `wrangler.toml`) composing Better Auth, PostgreSQL, Hasura GraphQL, Wasabi storage, optional Paymob billing, health DB probe and all route repositories; `apps/edge-api/README.md`.
+- **Repositories:** added Drizzle implementations for projects/tx-log, recipes, usage/wallet/ledger and profile/avatar over the Hasura-backing Postgres; aligned project colorSpace enum with DB; normalized Drizzle `execute()` rows for postgres-js/PGlite/node-postgres in ledger SQL runner.
+- **Web dev:** optional Vite `/api` proxy when `EDGE_API_ORIGIN` is set; `.env.example` documents it.
+- **Verification:** `bun run check` PASS; `bun run --cwd apps/web build` PASS; PGlite repository tests 2/2 + runtime composition test 1/1 PASS; site + vite build/preview + architecture guards PASS (after splitting projects GraphQL helper to keep JSX <= 150 LOC); earlier Hasura/Neon-removal tests (30/30) still green.
+- **Follow-ups:** Hasura CRUD mutations and metadata apply still need hosted Hasura admin credentials; Studio remains locally usable without auth; real MP4 export remains out of scope.

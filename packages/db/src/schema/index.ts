@@ -40,6 +40,8 @@ export const muejamSchema = {
   aiJobs,
 } as const;
 
+export { sql } from "drizzle-orm";
+export { extractDrizzleRows } from "../ledger/sql-runner";
 export {
   authAccounts,
   authSessions,

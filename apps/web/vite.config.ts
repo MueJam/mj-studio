@@ -309,6 +309,8 @@ function sendText(res: ServerResponse, status: number, body: string): void {
   res.end(body);
 }
 
+const edgeApiOrigin = process.env.EDGE_API_ORIGIN?.trim();
+
 export default defineConfig({
   root: WEB_ROOT,
   appType: "mpa",
@@ -349,6 +351,18 @@ export default defineConfig({
       },
     },
   },
-  server: { host: "127.0.0.1", cors: false },
-  preview: { host: "127.0.0.1", cors: false },
+  server: {
+    host: "127.0.0.1",
+    cors: false,
+    ...(edgeApiOrigin !== undefined && edgeApiOrigin.length > 0
+      ? { proxy: { "/api": { target: edgeApiOrigin, changeOrigin: false } } }
+      : {}),
+  },
+  preview: {
+    host: "127.0.0.1",
+    cors: false,
+    ...(edgeApiOrigin !== undefined && edgeApiOrigin.length > 0
+      ? { proxy: { "/api": { target: edgeApiOrigin, changeOrigin: false } } }
+      : {}),
+  },
 });

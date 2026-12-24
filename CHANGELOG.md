@@ -5,6 +5,11 @@ All notable changes to Muejam Studio are documented in this file following [Keep
 ## [Unreleased]
 
 ### Added
+- **Runnable Edge API Runtime & Drizzle Repositories** in `@muejam/edge-api`:
+  - Added `createEdgeRuntime(env)` (`src/runtime.ts`) and Cloudflare Worker entry (`src/worker.ts` + `wrangler.toml`) composing Better Auth, PostgreSQL repositories, Hasura GraphQL proxy, Wasabi media/logo storage, Paymob billing (when configured), health DB probe, profile and usage readers.
+  - Implemented Drizzle repositories for projects/revision transaction log (`projects.ts`), recipes (`recipes.ts`), usage/wallet/ledger/subscription reads (`usage.ts`) and profile/avatar (`profile.ts`); all use Hasura's backing PostgreSQL and are covered by PGlite repository tests.
+  - Project revisions append atomically with conflict reporting (`missing` entries since `baseRev`), workspace provisioning on first project, and 409-compatible append semantics; aligned project color-space validation with the DB enum (`rec709`, `bt2020_pq`, `bt2020_hlg`).
+  - Added optional Vite `/api` proxy via `EDGE_API_ORIGIN`, Worker docs (`apps/edge-api/README.md`) and a runtime composition test proving health, default-deny 401 and Hasura allowlist behavior.
 - **Hasura-over-PostgreSQL Data Layer (Neon Removed)** in `@muejam/db`, `@muejam/edge-api`, `@muejam/graphql` and `@muejam/web`:
   - Removed `@neondatabase/serverless`; replaced the Drizzle client with the standard `postgres` driver (`drizzle-orm/postgres-js`) against the PostgreSQL database that backs Hasura; updated `DATABASE_URL` documentation and `.env.example` (standard Postgres + `HASURA_GRAPHQL_URL`, `HASURA_JWT_SECRET`, server-only `HASURA_GRAPHQL_ADMIN_SECRET`).
   - Wired `POST /api/graphql` Hasura proxy to accept **Better Auth** sessions (new `resolveSession` bridge merged from `betterAuth`) and mint short-lived HS256 Hasura JWTs with `x-hasura-user-id`; expanded allowlisted authenticated operations to match `@muejam/graphql` (`ListMyRecipes`, `GetProjectById`, `GetCreditLedger`). Added PGlite-backed integration tests.
