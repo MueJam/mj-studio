@@ -5,6 +5,10 @@ All notable changes to Muejam Studio are documented in this file following [Keep
 ## [Unreleased]
 
 ### Added
+- **AI Code Mode Chat UI Polish, Sidebar Entry & Real AI API Only** in `@muejam/web`, `@muejam/edge-api` and `@muejam/ui`:
+  - Removed the hardcoded local prompt planner and mock fallback entirely; AI chat now calls only `POST /api/ai/code-mode/plan` and shows clear errors for auth (`Sign in`), missing `AI_API_KEY`/`AI_MODEL`, unreachable provider and invalid responses. Added `code-mode-ai-client.test.ts` (3 tests) and `apps/edge-api/tests/routes/ai.test.ts` (2 tests proving authenticated provider calls + clean 400/401/502 errors).
+  - Replaced the narrow script editor with a larger comfortable Lovable-style chat workspace: AI rail button (`Sparkles`, `data-testid="rail-ai"`) opens the Code tab; when active, the desktop library column widens to `clamp(25rem, 31vw, 33rem)` and the mobile drawer to `min(29rem, 94vw)`; media search hides on non-media tabs; chat bubbles, Markdown plan tables/headings, downloadable `.md` plan, sticky composer and preview cards use dedicated Studio tokens (`packages/ui/src/styles/studio/code-mode.css`) with no horizontal overflow.
+  - Chat messages show only real AI plans (no “Local AI” fallback label); approval still gates saving components to project schema v3.
 - **AI Code Mode Chat (Prompt → Markdown Plan → Approve → Build) + AI_API** in `@muejam/web`, `@muejam/edge-api`:
   - Replaced the raw script editor with a Lovable-style chat panel inside Studio: user prompts, AI returns a Markdown plan with specs/build steps, `.md` download, live component previews, and explicit **Approve & build** / **Discard** actions; approved components are saved to project state (schema v3 `components`, migration from v1/v2, validation + OPFS persistence). Added `react-markdown` for plan rendering.
   - Added deterministic local prompt planner (`code-mode-ai.ts`) covering 3D title cards (three.js primitives/keywords), lower-thirds, badges, progress bars, aspect ratios (`16:9`/`9:16`/`1:1`), durations, colors and quoted text; runs generated SDK code through the real QuickJS sandbox/firewall before preview/approval.

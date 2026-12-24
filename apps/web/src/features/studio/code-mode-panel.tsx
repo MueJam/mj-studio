@@ -70,7 +70,6 @@ export function CodeModePanel(p: CodeModePanelProps) {
           plan: result.plan,
           components: result.components,
           credits: result.credits,
-          source: result.source,
           status: "plan",
         },
       ]);

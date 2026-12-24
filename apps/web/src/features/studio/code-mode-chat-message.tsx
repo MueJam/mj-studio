@@ -1,7 +1,7 @@
 import type { ComponentDefinition } from "@muejam/sdk";
 import ReactMarkdown from "react-markdown";
-import type { CodeModePlan } from "./code-mode-ai";
 import { ComponentPreview } from "./code-mode-preview";
+import type { CodeModePlan } from "./code-mode-types";
 
 export interface ChatMessage {
   readonly id: string;
@@ -10,7 +10,6 @@ export interface ChatMessage {
   readonly plan?: CodeModePlan;
   readonly components?: readonly ComponentDefinition[];
   readonly credits?: number;
-  readonly source?: "ai-api" | "local";
   readonly status?: "plan" | "built" | "discarded";
 }
 
@@ -59,9 +58,6 @@ export function ChatMessageView(p: ChatMessageViewProps) {
           <div className="code-chat__plan" data-testid="code-ai-plan">
             <div className="code-chat__plan-head">
               <span className="badge badge--cobalt">Plan · Markdown</span>
-              <span className="code-chat__plan-source">
-                {message.source === "ai-api" ? "AI API" : "Local AI"}
-              </span>
               <button
                 type="button"
                 className="code-chat__link-btn"

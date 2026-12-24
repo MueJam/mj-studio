@@ -73,6 +73,9 @@
 
 46. **AI Code Mode Chat & AI_API (Session 39):** Studio Code tab is now a prompt -> Markdown plan -> Approve & build chat (`code-mode-panel/chat-message/composer/chat-list/preview`, CSS in `packages/ui/src/styles/studio/code-mode.css`). AI plans go through `POST /api/ai/code-mode/plan` (OpenAI-compatible `AI_API_KEY`/`AI_API_BASE_URL`/`AI_MODEL`) and fall back to deterministic `code-mode-ai.ts` planner; generated SDK scripts always execute in QuickJS firewall before preview. Approval saves component definitions only (project schema v3 `components`, `saveComponentsAction`); timeline transaction commit and kernel ops/export remain future work. `react-markdown@10.1.0` is the only new UI dep; Code panel/three renderer are lazy chunks and Studio entry stays <300 kB.
 
+
+47. **AI Chat Real-API-Only & Sidebar Entry (Session 40):** Studio rail includes an `AI` item (`rail-ai`) opening Code tab; `.studio[data-tool="code"]` widens library column/drawer; chat CSS lives in `packages/ui/src/styles/studio/code-mode.css`. Hardcoded local planner is deleted — `code-mode-runner.ts` calls only `POST /api/ai/code-mode/plan` (`AI_API_KEY`/`AI_API_BASE_URL`/`AI_MODEL` on edge; 401/404/503/invalid produce clear chat errors), parses with `parseAiPlanResponse`, then executes the returned script through QuickJS firewall before preview/approval; approved components save via project schema v3.
+
 ## Pruning Protocol
 - When adding a new durable fact, delete or consolidate any obsolete bullet so this file stays strictly under 200 lines.
 - Any architectural decision altering `SRS v1.2.2` must be recorded in `docs/adr/0009-*.md+` first.

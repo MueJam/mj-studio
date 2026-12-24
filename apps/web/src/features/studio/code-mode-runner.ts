@@ -1,12 +1,11 @@
 import type { ComponentDefinition, ICodeModeHost } from "@muejam/sdk";
-import { type CodeModePlan, planCodeModeFromPrompt } from "./code-mode-ai";
-import { requestRemoteCodeModePlan } from "./code-mode-ai-client";
+import { requestAiCodeModePlan } from "./code-mode-ai-client";
+import type { CodeModePlan } from "./code-mode-types";
 
 export interface CodeModeAiResult {
   readonly plan: CodeModePlan;
   readonly components: readonly ComponentDefinition[];
   readonly credits: number;
-  readonly source: "ai-api" | "local";
 }
 
 function hostContext(host: ICodeModeHost): string {
@@ -30,23 +29,15 @@ async function executePlanScript(host: ICodeModeHost, plan: CodeModePlan) {
   };
 }
 
-/** Prompt -> AI API (fallback local planner) -> QuickJS validation -> frozen components + Markdown plan. */
+/** Prompt -> real AI API plan -> QuickJS sandbox validation -> frozen components + Markdown plan. */
 export async function generateCodeModePlan(
   host: ICodeModeHost,
   prompt: string,
 ): Promise<CodeModeAiResult> {
-  const remote = await requestRemoteCodeModePlan(prompt, hostContext(host));
-  if (remote !== null) {
-    try {
-      const executed = await executePlanScript(host, remote);
-      if (executed.components.length > 0) {
-        return { plan: remote, ...executed, source: "ai-api" };
-      }
-    } catch {
-      // Fall through to the deterministic local planner when the model output is invalid.
-    }
-  }
-  const plan = planCodeModeFromPrompt(prompt);
+  const plan = await requestAiCodeModePlan(prompt, hostContext(host));
   const executed = await executePlanScript(host, plan);
-  return { plan, ...executed, source: "local" };
+  if (executed.components.length === 0) {
+    throw new Error("The AI plan did not contain any buildable components.");
+  }
+  return { plan, ...executed };
 }

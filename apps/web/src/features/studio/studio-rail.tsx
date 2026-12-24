@@ -1,6 +1,15 @@
 import { useCallback, useRef, useState } from "react";
 import type { StudioBinTab, StudioTheme } from "../viewport/types";
-import { BookOpen, FileText, Folder, HelpCircle, Home, Library, Settings } from "./studio-icons";
+import {
+  BookOpen,
+  FileText,
+  Folder,
+  HelpCircle,
+  Home,
+  Library,
+  Settings,
+  Sparkles,
+} from "./studio-icons";
 import { useDismissPopover } from "./studio-popover";
 import { RailAccountButton, RailItemContent, RailNavButton } from "./studio-rail-controls";
 import { RailHelpPopover, RailSettingsPopover } from "./studio-rail-popovers";
@@ -78,6 +87,15 @@ export function StudioRail(p: StudioRailProps) {
           onSelectTab={p.onSelectTab}
         >
           <BookOpen />
+        </RailNavButton>
+        <RailNavButton
+          tab="code"
+          label="AI"
+          activeTab={p.activeTab}
+          testId="rail-ai"
+          onSelectTab={p.onSelectTab}
+        >
+          <Sparkles />
         </RailNavButton>
       </nav>
 

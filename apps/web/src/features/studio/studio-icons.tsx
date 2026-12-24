@@ -58,6 +58,7 @@ export {
   SkipBack,
   SkipForward,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   Trash2,
   Type,

@@ -372,3 +372,73 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
+
+/* Comfortable AI workspace: widen the library column when Code/AI is active. */
+@media (min-width: 1200px) {
+  .studio[data-tool="code"] .studio__workspace {
+    grid-template-columns: clamp(25rem, 31vw, 33rem) minmax(0, 1fr) 17.6rem;
+  }
+}
+
+@media (max-width: 1199px) {
+  .studio[data-tool="code"] .studio__library-col {
+    inline-size: min(29rem, 94vw);
+  }
+}
+
+@media (max-width: 767px) {
+  .studio[data-tool="code"] .studio__library-col {
+    inset: 0.5rem;
+    inline-size: auto;
+  }
+}
+
+.code-chat__row,
+.code-chat__bubble,
+.code-chat__markdown {
+  min-inline-size: 0;
+  overflow-x: hidden;
+}
+
+.code-chat__markdown {
+  overflow-wrap: anywhere;
+}
+
+.code-chat__markdown table {
+  table-layout: fixed;
+}
+
+.code-chat__markdown td:first-child,
+.code-chat__markdown th:first-child {
+  inline-size: 38%;
+}
+
+.code-chat__bubble {
+  padding: 0.75rem 0.85rem;
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+.code-chat {
+  gap: 1rem;
+}
+
+.code-composer textarea {
+  padding: 0.6rem 0.7rem;
+  font-size: 0.84rem;
+}
+
+.code-composer button {
+  flex: 0 0 auto;
+  min-block-size: 2.4rem;
+  padding-inline: 0.9rem;
+  border-radius: var(--st-control-radius);
+}
+
+.code-chat__plan-head {
+  gap: 0.5rem;
+}
+
+.code-chat__plan-source {
+  display: none;
+}

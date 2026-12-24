@@ -45,18 +45,20 @@ export function SiteStudioMediaPanel(p: SiteStudioMediaPanelProps) {
   return (
     <div className="studio__bin studio-library">
       <div className="studio__bin-head studio-library__head">
-        <label className="studio-search">
-          <Search aria-hidden="true" />
-          <input
-            type="search"
-            name="media-filter"
-            placeholder="Search media…"
-            aria-label="Filter media"
-            maxLength={80}
-            value={p.filterText}
-            onChange={(event) => p.onFilterText(event.target.value)}
-          />
-        </label>
+        {p.activeTab === "media" ? (
+          <label className="studio-search">
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              name="media-filter"
+              placeholder="Search media…"
+              aria-label="Filter media"
+              maxLength={80}
+              value={p.filterText}
+              onChange={(event) => p.onFilterText(event.target.value)}
+            />
+          </label>
+        ) : null}
         <div className="studio-library__tabs-row">
           <StudioBinTabs activeTab={p.activeTab} onTabChange={p.onTabChange} />
           {p.activeTab === "media" ? (
