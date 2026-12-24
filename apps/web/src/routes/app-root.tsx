@@ -1,18 +1,12 @@
-import { Card, CardHeader, PageHeader } from "@muejam/ui";
+import { Card, CardHeader, PageHeader, Spinner } from "@muejam/ui";
+import { Suspense } from "react";
 import "../features/app/app-pages.css";
 import { BrandKitsPage, SettingsPage } from "../features/app/account-pages";
 import { AppShell } from "../features/app/app-shell";
-import { BillingPage, BillingReturnPage } from "../features/app/billing-pages";
-import { RecipeDetailPage, ResetPasswordPage, VerifyEmailPage } from "../features/app/extra-pages";
-import { NewProjectPage, ProjectsPage } from "../features/app/projects-pages";
-
-const EXACT_ROUTES: Readonly<Record<string, () => React.JSX.Element>> = {
-  "/projects/new": () => <NewProjectPage />,
-  "/billing/success": () => <BillingReturnPage outcome="success" />,
-  "/billing/cancel": () => <BillingReturnPage outcome="cancel" />,
-  "/auth/reset-password": () => <ResetPasswordPage />,
-  "/auth/verify-email": () => <VerifyEmailPage />,
-};
+import { BillingPage } from "../features/app/billing-pages";
+import { ProjectsPage } from "../features/app/projects-pages";
+import { LocaleProvider, parseLocalePath } from "../features/i18n";
+import { EXACT_ROUTES, renderDynamicRoute } from "./app-lazy-routes";
 
 const PREFIX_ROUTES: ReadonlyArray<readonly [string, () => React.JSX.Element]> = [
   ["/projects", () => <ProjectsPage />],
@@ -28,6 +22,11 @@ const OVERVIEW_LINKS = [
     body: "Create a project, import footage and open it in Studio.",
   },
   {
+    href: "/tools",
+    title: "AI Tools",
+    body: "Launch all 11 studio-ready tools with credit tracking.",
+  },
+  {
     href: "/brand-kits",
     title: "Brand Kits",
     body: "Keep fonts, palette and caption presets for each client.",
@@ -36,6 +35,11 @@ const OVERVIEW_LINKS = [
     href: "/billing",
     title: "Billing & credits",
     body: "Review your plan, credit balance, ledger and Paymob checkout.",
+  },
+  {
+    href: "/youtube",
+    title: "YouTube",
+    body: "Connect channels and track upload jobs.",
   },
   {
     href: "/settings",
@@ -50,7 +54,7 @@ function AccountOverviewPage() {
       <PageHeader
         eyebrow="Account"
         title="Your workspace"
-        description="Manage projects, brand kits, billing and security settings in one place."
+        description="Manage projects, AI tools, brand kits, billing and security settings in one place."
       />
       <div className="mjs-app__grid">
         {OVERVIEW_LINKS.map((item) => (
@@ -68,17 +72,29 @@ function AccountOverviewPage() {
   );
 }
 
-function renderAppPage(pathname: string) {
+function renderAppPage(pathname: string): React.JSX.Element {
   const exact = EXACT_ROUTES[pathname];
   if (exact !== undefined) return exact();
-  if (pathname.startsWith("/r/")) {
-    return <RecipeDetailPage slug={pathname.slice(3).split("/")[0] ?? ""} />;
-  }
+  const dynamic = renderDynamicRoute(pathname);
+  if (dynamic !== null) return dynamic;
   const prefix = PREFIX_ROUTES.find(([p]) => pathname === p || pathname.startsWith(`${p}/`));
   return prefix !== undefined ? prefix[1]() : <AccountOverviewPage />;
 }
 
-export function AppRoot() {
-  const pathname = typeof window === "undefined" ? "/auth" : window.location.pathname;
-  return <AppShell pathname={pathname}>{renderAppPage(pathname)}</AppShell>;
+export interface AppRootProps {
+  readonly initialPathname?: string;
+}
+
+export function AppRoot({ initialPathname }: AppRootProps = {}) {
+  const rawPathname =
+    initialPathname ?? (typeof window === "undefined" ? "/auth" : window.location.pathname);
+  const parsed = parseLocalePath(rawPathname);
+
+  return (
+    <LocaleProvider locale={parsed.locale}>
+      <AppShell pathname={parsed.pathname}>
+        <Suspense fallback={<Spinner />}>{renderAppPage(parsed.pathname)}</Suspense>
+      </AppShell>
+    </LocaleProvider>
+  );
 }
