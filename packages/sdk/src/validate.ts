@@ -1,4 +1,5 @@
 import { canonicalizeJson } from "./canonical-json";
+import { validateComponentLibrary } from "./components-validate";
 import { computeEstimatedCredits, type ValidationResult, validateGenerateIntent } from "./intents";
 import { validateEditingRecipe } from "./recipes";
 import { type GenerateIntent, SCHEMA_VERSION } from "./timeline";
@@ -116,6 +117,9 @@ export function validateDeltaBundle(bundle: DeltaBundle): ValidationResult {
     validateTransactionOps(tx, txIntentMap, errors);
   }
   validateBundleIntentParity(bundle.generateIntents, txIntentMap, errors);
+  if (bundle.components !== undefined) {
+    collectErrors("components", validateComponentLibrary(bundle.components), errors);
+  }
 
   try {
     const expectedTotal = computeEstimatedCredits(bundle.generateIntents);

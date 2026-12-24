@@ -86,6 +86,7 @@ const envelopeSchema = z
     transactions: z.array(z.unknown()).max(MAX_POLICY_INTENTS),
     generateIntents: z.array(z.unknown()).max(MAX_POLICY_INTENTS),
     estimatedCreditsTotal: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    components: z.array(z.unknown()).max(100).optional(),
   })
   .strict();
 

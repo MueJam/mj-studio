@@ -12,6 +12,7 @@ const deltaBundleEnvelopeSchema = z
     transactions: z.array(z.unknown()),
     generateIntents: z.array(z.unknown()),
     estimatedCreditsTotal: z.number().int().nonnegative(),
+    components: z.array(z.unknown()).optional(),
   })
   .strict();
 

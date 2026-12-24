@@ -1,3 +1,5 @@
+import { type ComponentDefinition, freezeJsonClone } from "./components";
+import { validateComponentLibrary } from "./components-validate";
 import {
   type AssetSha256,
   type ClipId,
@@ -66,6 +68,7 @@ export interface DeltaBundle {
   readonly transactions: readonly Transaction[];
   readonly generateIntents: readonly GenerateIntent[];
   readonly estimatedCreditsTotal: Credits;
+  readonly components?: readonly ComponentDefinition[];
 }
 
 /** Constructor options for `TransactionBuilder`. */
@@ -81,6 +84,7 @@ export interface DeltaBundleInput {
   readonly baseRev: RevisionNumber;
   readonly mode: ExecuteMode;
   readonly transactions: readonly Transaction[];
+  readonly components?: readonly ComponentDefinition[];
 }
 
 function assertNonEmptyString(value: string, label: string): void {
@@ -339,6 +343,7 @@ export class TransactionBuilder {
 }
 
 /** Collect `GenerateIntent` entries across transactions and freeze an immutable `DeltaBundle`. */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: builder accumulates intents + components atomically
 export function createDeltaBundle(input: DeltaBundleInput): DeltaBundle {
   assertNonEmptyString(input.bundleId, "bundleId");
   assertSafeInt(input.baseRev, 0, "baseRev");
@@ -361,6 +366,14 @@ export function createDeltaBundle(input: DeltaBundleInput): DeltaBundle {
     }
   }
 
+  let components: readonly ComponentDefinition[] | undefined;
+  if (input.components !== undefined) {
+    const validation = validateComponentLibrary(input.components);
+    if (!validation.ok) {
+      throw new RangeError(`Invalid component library: ${validation.errors.join("; ")}`);
+    }
+    components = Object.freeze(freezeJsonClone(input.components));
+  }
   return Object.freeze({
     schemaVersion: SCHEMA_VERSION,
     sdkVersion: SDK_VERSION,
@@ -370,5 +383,6 @@ export function createDeltaBundle(input: DeltaBundleInput): DeltaBundle {
     transactions: frozenTxs,
     generateIntents: Object.freeze(intents),
     estimatedCreditsTotal: credits(Number(totalCreditsBigInt)),
+    ...(components !== undefined ? { components } : {}),
   });
 }

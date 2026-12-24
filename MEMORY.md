@@ -67,6 +67,9 @@
 
 44. **Runnable Edge Runtime & Repositories (Session 37):** `createEdgeRuntime(env)` in `apps/edge-api/src/runtime.ts` composes Better Auth, `createDb(DATABASE_URL)`, Drizzle repositories (`repositories/{projects,recipes,usage,profile}.ts`), Wasabi, Hasura GraphQL (`resolveSession` from Better Auth) and optional Paymob into `createMuejamEdgeApp`; Cloudflare Worker entry is `src/worker.ts` (`wrangler.toml`, `nodejs_compat`). `createDrizzleLedgerExecutor`/`extractDrizzleRows` accept postgres-js RowList, node-postgres `{ rows }` and PGlite results. Project color spaces remain `rec709`/`bt2020_pq`/`bt2020_hlg`. Vite proxies `/api` only when `EDGE_API_ORIGIN` is set.
 
+
+45. **Code Mode Components & 3D Scenes (Session 38):** `@muejam/sdk` owns a frozen serializable component AST (`ComponentDefinition`/`ComponentElement`) with Remotion-style builders (`defineComponent`, `AbsoluteFill`, `Sequence`, shapes, `Text`, `Image`, `Video`, `Audio`, `HostWidget`, `ComponentRef`, `Keyframes`, `ThreeScene`), `interpolate`/`spring`/easings and deterministic `evaluateComposition(frame)`. `DeltaBundle` carries optional validated `components`; QuickJS virtual modules auto-expose all SDK exports through bootstrap; firewall/spend-quote keep components. `apps/web/src/features/components/component-renderer.tsx` renders React SVG with attributes only (CSP-safe, no inline styles) and `ThreeSceneCanvas` renders declarative three.js scenes (three@0.187.0) inside foreignObject. Remotion itself is intentionally not embedded (React/JSX runtime + license outside pure sandbox). Kernel ops for attaching components/keyframes/effects/audio fades and Studio Code Mode UI are the next phase.
+
 ## Pruning Protocol
 - When adding a new durable fact, delete or consolidate any obsolete bullet so this file stays strictly under 200 lines.
 - Any architectural decision altering `SRS v1.2.2` must be recorded in `docs/adr/0009-*.md+` first.

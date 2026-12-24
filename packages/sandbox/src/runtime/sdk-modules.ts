@@ -1,5 +1,12 @@
 import type { QuickJSRuntime } from "quickjs-emscripten-core";
 import canonicalJsonSource from "../../../sdk/src/canonical-json.ts?raw";
+import componentsSource from "../../../sdk/src/components.ts?raw";
+import componentsBuilderSource from "../../../sdk/src/components-builder.ts?raw";
+import componentsEvalSource from "../../../sdk/src/components-eval.ts?raw";
+import componentsMathSource from "../../../sdk/src/components-math.ts?raw";
+import componentsThreeSource from "../../../sdk/src/components-three.ts?raw";
+import componentsValidateSource from "../../../sdk/src/components-validate.ts?raw";
+import componentsValidateNodeSource from "../../../sdk/src/components-validate-node.ts?raw";
 import flicksSource from "../../../sdk/src/flicks.ts?raw";
 import indexSource from "../../../sdk/src/index.ts?raw";
 import intentsSource from "../../../sdk/src/intents.ts?raw";
@@ -16,6 +23,13 @@ export const SDK_BOOTSTRAP_FILENAME = "muejam:sdk:bootstrap";
 
 const RAW_SDK_MODULES: Readonly<Record<string, string>> = {
   "canonical-json.ts": canonicalJsonSource,
+  "components-builder.ts": componentsBuilderSource,
+  "components-eval.ts": componentsEvalSource,
+  "components-math.ts": componentsMathSource,
+  "components-three.ts": componentsThreeSource,
+  "components-validate-node.ts": componentsValidateNodeSource,
+  "components-validate.ts": componentsValidateSource,
+  "components.ts": componentsSource,
   "flicks.ts": flicksSource,
   "index.ts": indexSource,
   "intents.ts": intentsSource,
