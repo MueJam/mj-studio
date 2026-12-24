@@ -1837,7 +1837,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "17",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-045",
         "T-046",
@@ -1862,8 +1862,12 @@
         "Compiled plans output pure @muejam/sdk DeltaBundle + Component AST payloads executable inside the QuickJS firewall"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/ai/tests/director apps/edge-api/tests/routes/ai-director.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier:d69260f4",
+      "evidence": [
+        "Commit c900d0c on feat/t-048-ai-director (verified PASS by Fresh-Context Verifier d69260f4, 0 blockers, 0 majors)",
+        "Creative Brain idempotency claims running slot before per-attempt reserveCredits; markCompleted persists before settle; SSRF-safe resolvedUrl",
+        "Director jobs persist reservationKey + attempt across create/cancel/delete/retry; 12/12 tests PASS, all files <= 343 LOC"
+      ]
     },
     {
       "id": "T-049",
@@ -1936,7 +1940,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "19",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-041",
         "T-040"
@@ -1958,8 +1962,12 @@
         "Security tests prove tampered/expired YouTube OAuth states fail closed and cross-tenant channel/job access returns 403/404"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/edge-api/tests/routes/youtube-render.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier:7f4538ff",
+      "evidence": [
+        "Commit b544d5d on feat/t-051-youtube-render (verified PASS by Fresh-Context Verifier 7f4538ff, 0 blockers, 0 majors)",
+        "All 9 /api/youtube/* endpoints (WebCrypto AES-256-GCM 6-part vault, HMAC constant-time state, nonce replay 409, missing_refresh_token 400, bounded chunk proxy, redirect:error SSRF) + /api/render + /api/remotion/render",
+        "Zero as unknown as, zero any, zero ffmpeg-static; 8/8 tests PASS"
+      ]
     },
     {
       "id": "T-052",

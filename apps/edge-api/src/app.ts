@@ -7,6 +7,12 @@ import { createEdgeSecurityApp } from "./middleware/security-pipeline";
 import type { EdgeEnv } from "./middleware/types";
 import { type AdminPaymentHandlerDeps, registerAdminPaymentRoutes } from "./routes/admin-payments";
 import { type AiPlanDeps, registerAiRoutes } from "./routes/ai";
+import {
+  type CreativeBrainRouteDeps,
+  registerCreativeBrainRoutes,
+} from "./routes/ai/creative-brain";
+import { type DirectorRouteDeps, registerDirectorRoutes } from "./routes/ai/director";
+import { type DirectorJobsRouteDeps, registerDirectorJobRoutes } from "./routes/ai/director-jobs";
 import { type AssetProxyDeps, registerAssetProxyRoutes } from "./routes/asset-proxy";
 import { type AudioProxyDeps, registerAudioProxyRoutes } from "./routes/audio-proxy";
 import {
@@ -56,6 +62,7 @@ import { type ProfileHandlerDeps, registerProfileRoutes } from "./routes/profile
 import { type ProjectCompatDeps, registerProjectCompatRoutes } from "./routes/project-compat";
 import { type IProjectsRepository, registerProjectsRoutes } from "./routes/projects";
 import { type IRecipesRepository, registerRecipesRoutes } from "./routes/recipes";
+import { type RenderRouteDeps, registerRenderRoutes } from "./routes/render";
 import { registerTemplatesRoutes, type TemplatesRouteDeps } from "./routes/templates";
 import { registerToolsRoutes, type ToolsRouteDeps } from "./routes/tools";
 import {
@@ -66,6 +73,7 @@ import {
 import { registerUploadCompatRoutes, type UploadCompatDeps } from "./routes/upload-compat";
 import { type IUsageReader, registerUsageRoutes } from "./routes/usage";
 import { registerVoiceRoutes, type VoiceRouteDeps } from "./routes/voice";
+import { registerYouTubeRoutes, type YouTubeRouteDeps } from "./routes/youtube";
 
 export interface MuejamEdgeAppDeps {
   readonly securityConfig: EdgeSecurityConfig;
@@ -95,6 +103,11 @@ export interface MuejamEdgeAppDeps {
   readonly voice?: VoiceRouteDeps;
   readonly transcript?: TranscriptRouteDeps;
   readonly tools?: ToolsRouteDeps;
+  readonly creativeBrain?: CreativeBrainRouteDeps;
+  readonly director?: DirectorRouteDeps;
+  readonly directorJobs?: DirectorJobsRouteDeps;
+  readonly youtube?: YouTubeRouteDeps;
+  readonly render?: RenderRouteDeps;
   readonly graphql?: GraphqlProxyConfig;
   readonly health?: HealthRouteOptions;
   readonly cron?: InternalCronDeps;
@@ -189,18 +202,31 @@ function registerGraphqlRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): voi
   });
 }
 
-function registerFeatureRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
-  registerContentRoutes(app, deps);
+function registerBillingAndUsageRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   if (deps.billing !== undefined) registerBillingRoutes(app, deps.billing);
   if (deps.centralPay !== undefined) registerCentralPayRoutes(app, deps.centralPay);
   if (deps.manualPayments !== undefined) registerManualPaymentRoutes(app, deps.manualPayments);
   if (deps.adminPayments !== undefined) registerAdminPaymentRoutes(app, deps.adminPayments);
   if (deps.usageReader !== undefined) registerUsageRoutes(app, deps.usageReader);
+}
+
+function registerAiAndMediaRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   if (deps.voice !== undefined) registerVoiceRoutes(app, deps.voice);
   if (deps.transcript !== undefined) registerTranscriptRoutes(app, deps.transcript);
   if (deps.tools !== undefined) registerToolsRoutes(app, deps.tools);
-  registerGraphqlRoutes(app, deps);
+  if (deps.creativeBrain !== undefined) registerCreativeBrainRoutes(app, deps.creativeBrain);
+  if (deps.director !== undefined) registerDirectorRoutes(app, deps.director);
+  if (deps.directorJobs !== undefined) registerDirectorJobRoutes(app, deps.directorJobs);
   if (deps.ai !== undefined) registerAiRoutes(app, deps.ai);
+}
+
+function registerFeatureRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
+  registerContentRoutes(app, deps);
+  registerBillingAndUsageRoutes(app, deps);
+  registerAiAndMediaRoutes(app, deps);
+  if (deps.youtube !== undefined) registerYouTubeRoutes(app, deps.youtube);
+  if (deps.render !== undefined) registerRenderRoutes(app, deps.render);
+  registerGraphqlRoutes(app, deps);
   if (deps.cron !== undefined) registerInternalCronRoutes(app, deps.cron);
 }
 
