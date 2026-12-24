@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from "react";
 import { findClipLocation } from "../timeline/timeline-queries";
 import { CapabilityWarnings } from "../viewport/capability-fallback";
 import { canExtractAudioFromClip } from "./extract-audio-plan";
@@ -9,7 +10,10 @@ import { resolvePreviewDimensions } from "./studio-stage-geometry";
 import { StudioTopbar } from "./studio-topbar";
 import { StudioWorkspaceGrid } from "./studio-workspace-grid";
 
+const LazyDiffDrawer = lazy(() => import("../diff/diff-drawer"));
+
 export function StudioShellView(p: StudioShellViewProps) {
+  const [diffOpen, setDiffOpen] = useState(false);
   const timeline = p.editor.project.timeline;
   const loc = p.shell.selectedClipId ? findClipLocation(timeline, p.shell.selectedClipId) : null;
   const stageSize = resolvePreviewDimensions(p.shell.aspectId, p.shell.previewQuality);
@@ -62,6 +66,7 @@ export function StudioShellView(p: StudioShellViewProps) {
               onAddBookmark={() => p.controller.addBookmark()}
               onCopyProject={p.onCopyProject}
               onDownloadProject={p.onDownloadProject}
+              onOpenDiff={() => setDiffOpen(true)}
             />
             <main className="studio__shell" id="studio-workspace">
               <StudioWorkspaceGrid
@@ -104,6 +109,17 @@ export function StudioShellView(p: StudioShellViewProps) {
           </div>
         </div>
         <CapabilityWarnings warnings={p.warnings} onDismiss={p.onDismissWarnings} />
+        {diffOpen ? (
+          <Suspense fallback={null}>
+            <LazyDiffDrawer
+              model={timeline}
+              currentRev={p.editor.timelineRev}
+              onCommit={(plan, approval) => p.store.commitDiffPlanAction(plan, approval)}
+              onSeekFlicks={(f) => p.bridge.seekToFlicks(f)}
+              onClose={() => setDiffOpen(false)}
+            />
+          </Suspense>
+        ) : null}
       </div>
     </div>
   );

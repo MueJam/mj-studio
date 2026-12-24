@@ -1,0 +1,215 @@
+/* Visual Timeline Diff drawer (T-032) — Neo-Cairo light & dark token styles. */
+
+.studio-diff-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+  background: rgb(10 10 12 / 0.52);
+}
+
+.studio-diff-drawer {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(32rem, 96vw);
+  block-size: 100%;
+  background: var(--st-panel);
+  color: var(--st-text);
+  border-inline-start: 1px solid var(--st-line-strong);
+  box-shadow: -12px 0 36px rgb(0 0 0 / 0.28);
+}
+
+.studio-diff__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-block-end: 1px solid var(--st-line);
+}
+
+.studio-diff__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.studio-diff__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  color: var(--st-muted);
+}
+
+.studio-diff__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 650;
+  border: 1px solid var(--st-line);
+  background: var(--st-well);
+}
+
+.studio-diff__badge[data-tone="propose"] {
+  border-color: var(--st-action-line);
+  background: var(--st-action-soft);
+  color: var(--st-on-action-soft);
+}
+
+.studio-diff__badge[data-tone="blocked"] {
+  border-color: var(--st-danger);
+  color: var(--st-danger);
+}
+
+.studio-diff__body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+
+.studio-diff__samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.studio-diff__summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--st-line);
+  border-radius: 0.7rem;
+  background: var(--st-panel-2);
+  font-size: 0.66rem;
+}
+
+.studio-diff__stat strong {
+  display: block;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-diff__canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 6rem;
+  border: 1px solid var(--st-line);
+  border-radius: 0.65rem;
+  background: var(--st-well);
+}
+
+.studio-diff__rows {
+  display: grid;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.studio-diff__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.6rem;
+  border: 1px solid var(--st-line);
+  border-radius: 0.55rem;
+  background: var(--st-panel-2);
+  font-size: 0.72rem;
+}
+
+.studio-diff__row[data-severity="warn"] {
+  border-color: #d97706;
+}
+
+.studio-diff__row[data-severity="blocked"] {
+  border-color: var(--st-danger);
+}
+
+.studio-diff__row-btn {
+  flex: 1;
+  text-align: start;
+  color: inherit;
+  min-inline-size: 0;
+}
+
+.studio-diff__spend {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--st-action-line);
+  border-radius: 0.7rem;
+  background: var(--st-panel-2);
+  font-size: 0.72rem;
+}
+
+.studio-diff__spend[data-blocked="true"] {
+  border-color: var(--st-danger);
+}
+
+.studio-diff__intent-list {
+  display: grid;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-block-size: 8.5rem;
+  overflow-y: auto;
+  font-size: 0.66rem;
+  color: var(--st-muted);
+}
+
+.studio-diff__alert {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--st-danger);
+  border-radius: 0.6rem;
+  color: var(--st-danger);
+  font-size: 0.71rem;
+}
+
+.studio-diff__json textarea {
+  inline-size: 100%;
+  min-block-size: 5rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--st-line);
+  border-radius: 0.6rem;
+  background: var(--st-field);
+  color: var(--st-text);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  resize: vertical;
+}
+
+.studio-diff__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding: 0.75rem 1rem;
+  border-block-start: 1px solid var(--st-line);
+}
+
+.studio-diff__cta {
+  padding: 0.48rem 0.85rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--st-action);
+  background: var(--st-action);
+  color: var(--st-action-ink);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.studio-diff__cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

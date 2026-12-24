@@ -16,7 +16,7 @@ import {
   summarizeProject,
 } from "../projects/project-model";
 import type { StudioMediaBinItem } from "../viewport/types";
-import { StudioEditorStoreT031 } from "./editor-store-t031";
+import { StudioEditorStoreT032 } from "./editor-store-t032";
 import type { ImportTaskStatus, StudioEditorStoreDeps } from "./editor-store-types";
 
 export type {
@@ -27,7 +27,7 @@ export type {
   StudioEditorStoreDeps,
 } from "./editor-store-types";
 
-export class StudioEditorStore extends StudioEditorStoreT031 {
+export class StudioEditorStore extends StudioEditorStoreT032 {
   public constructor(deps: StudioEditorStoreDeps = {}) {
     super(deps);
   }

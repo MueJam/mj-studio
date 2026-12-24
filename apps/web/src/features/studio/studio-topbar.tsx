@@ -24,6 +24,7 @@ export interface StudioTopbarProps {
   readonly onAddBookmark: () => void;
   readonly onCopyProject: () => void;
   readonly onDownloadProject: () => void;
+  readonly onOpenDiff?: () => void;
 }
 
 export function StudioTopbar(p: StudioTopbarProps) {
@@ -58,6 +59,7 @@ export function StudioTopbar(p: StudioTopbarProps) {
         onAddCaption={p.onAddCaption}
         onAddOverlay={p.onAddOverlay}
         onAddBookmark={p.onAddBookmark}
+        {...(p.onOpenDiff !== undefined ? { onOpenDiff: p.onOpenDiff } : {})}
       />
       <StudioTopbarRight
         theme={p.theme}

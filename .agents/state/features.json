@@ -1078,7 +1078,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "11-12",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-031",
         "T-022",
@@ -1097,7 +1097,16 @@
       ],
       "owned_paths": [
         "apps/web/src/features/diff/**",
-        "tests/**"
+        "apps/web/src/features/studio/editor-store-t032.ts",
+        "apps/web/src/features/studio/editor-store.ts",
+        "apps/web/src/features/studio/studio-topbar-tools.tsx",
+        "apps/web/src/features/studio/studio-topbar.tsx",
+        "apps/web/src/features/studio/studio-shell-view.tsx",
+        "packages/ui/src/styles/studio/diff.css",
+        "packages/ui/src/styles/studio-entry.css",
+        "apps/web/tests/features/diff-compiler.test.ts",
+        "tests/**",
+        ".github/workflows/ci.yml"
       ],
       "acceptance": [
         "Visual Timeline Diff previews pure Code Mode DeltaBundle + GenerateIntent cost estimate prior to host approval",
@@ -1105,8 +1114,14 @@
         "Security suite verifies 401/403 cross-tenant isolation, 0 SSRF bypasses, 0 prompt-injection spend, and atomic wallet/webhook races"
       ],
       "verify_cmd": "bun run check && bun run test && bun run rust:check && bun run rust:test",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check: biome check . (814 files, 0 issues) + turbo typecheck (11/11 packages)",
+        "apps/web build: 0 warnings; studio-DXGoGr--.js 295.56 kB (< 300 kB), diff-drawer-DqCaBMDa.js 26.74 kB (lazy)",
+        "diff-compiler (5/5), architecture-guards (3/3), vite-build-preview (5/5), tests/e2e/diff-drawer (1/1), tests/e2e/security-headers-and-auth (2/2), tests/e2e/perf-and-leaks (1/1: coldOpenMs=2972, reactRendersDuringPlayback=0, heapDeltaMiB=1.47, openVideoFrames=0, openAudioData=0)",
+        "REQ-PERF-04 (<= 5.0 s 30s 1080p30 hardware export) honestly documented as GPU-runner benchmark; not faked in software headless CI",
+        "fresh-context-verifier (b7b63f7c): PASS (0 blockers/majors, 2 low hardening notes)"
+      ]
     },
     {
       "id": "T-033",

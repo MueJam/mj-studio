@@ -7,6 +7,7 @@ export interface StudioTopbarToolsProps {
   readonly onAddCaption: () => void;
   readonly onAddOverlay: () => void;
   readonly onAddBookmark: () => void;
+  readonly onOpenDiff?: () => void;
 }
 
 function QuickTool(p: {
@@ -51,6 +52,17 @@ export function StudioTopbarTools(p: StudioTopbarToolsProps) {
       <QuickTool label="Add bookmark at playhead" testId="quick-bookmark" onClick={p.onAddBookmark}>
         <Bookmark />
       </QuickTool>
+      {p.onOpenDiff !== undefined ? (
+        <button
+          type="button"
+          className="studio-recipes__btn"
+          data-testid="open-diff-drawer"
+          aria-label="Open Visual Timeline Diff"
+          onClick={p.onOpenDiff}
+        >
+          Diff
+        </button>
+      ) : null}
     </div>
   );
 }
