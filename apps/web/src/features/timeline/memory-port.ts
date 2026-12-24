@@ -2,11 +2,13 @@ import type { StudioMediaBinItem } from "../viewport/types";
 import type {
   AudioClipInsertSpec,
   CaptionClipInsertSpec,
+  ExtractAudioKernelOp,
   InsertBatchOp,
   TimelineKernelPort,
   VideoClipInsertSpec,
 } from "./kernel-types";
 import { TimelineKernelError } from "./kernel-types";
+import { materializeClipItem } from "./materialize";
 import {
   duplicateClipOp,
   moveClipFreeOp,
@@ -19,8 +21,13 @@ import {
   canonicalStateCbor,
   cloneModel,
   createKernelState,
+  findClipLocation,
+  insertDraftItem,
   type KernelState,
   loadSnapshotState,
+  mutateState,
+  requireTrack,
+  requireUnlocked,
   stateDocHashHex,
 } from "./memory/kernel-state";
 import {
@@ -265,6 +272,61 @@ export class MemoryTimelineKernelPort implements TimelineKernelPort {
   public reconcileAnchors(policyCode: number): void {
     reconcileAnchorsOp(this.state, policyCode);
   }
+
+  public extractAudioBatch(spec: ExtractAudioKernelOp): void {
+    mutateState(this.state, "extract_audio", (draft) => {
+      const source = findClipLocation(draft, spec.sourceClipId);
+      if (source === undefined || source.item.kind !== "clip") {
+        throw new TimelineKernelError("source clip not found for extract_audio");
+      }
+      requireUnlocked(source.track);
+      if (source.item.mediaKind !== "video") {
+        throw new TimelineKernelError("extract_audio requires a video clip");
+      }
+      source.item.hasEmbeddedAudio = false;
+      source.item.audioMuted = true;
+      source.item.gainLinear = 0;
+      const targetTrack = ensureTargetAudioTrack(draft, spec);
+      const materialized = materializeClipItem(
+        spec.audioClip,
+        {
+          trackId: targetTrack.trackId,
+          kind: targetTrack.kind,
+          label: targetTrack.label,
+          items: [],
+        },
+        spec.binItems,
+      );
+      const { peaks, ...rest } = materialized;
+      insertDraftItem(draft, targetTrack.trackId, {
+        ...rest,
+        ...(peaks !== undefined ? { peaks: [...peaks] } : {}),
+      });
+    });
+  }
+}
+
+function ensureTargetAudioTrack(
+  draft: Parameters<typeof requireTrack>[0],
+  spec: ExtractAudioKernelOp,
+) {
+  if (spec.createTrack) {
+    if (draft.tracks.some((track) => track.trackId === spec.targetTrackId)) {
+      throw new TimelineKernelError("duplicate track id in timeline");
+    }
+    draft.tracks.push({
+      trackId: spec.targetTrackId,
+      kind: "audio",
+      label: spec.targetTrackLabel,
+      muted: false,
+      locked: false,
+      hidden: false,
+      items: [],
+    });
+  }
+  const targetTrack = requireTrack(draft, spec.targetTrackId);
+  requireUnlocked(targetTrack);
+  return targetTrack;
 }
 
 export { assertAlive };

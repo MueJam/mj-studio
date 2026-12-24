@@ -1,0 +1,54 @@
+import { useEffect, useRef } from "react";
+import { StagePlaybackEngine } from "../viewport/stage-playback-engine";
+import { ViewportGizmoController } from "../viewport/viewport-gizmo";
+import type { UseStageEnginesParams } from "./stage-engines-types";
+
+export type { UseStageEnginesParams } from "./stage-engines-types";
+
+/** Thin hook (`<= 60` LOC) binding main-thread stage playback + `<canvas>` gizmo. */
+export function useStageEngines(p: UseStageEnginesParams): void {
+  const engineRef = useRef<StagePlaybackEngine | null>(null);
+  const gizmoRef = useRef<ViewportGizmoController | null>(null);
+  const refs = useRef(p);
+  refs.current = p;
+
+  useEffect(() => {
+    const video = p.videoCanvasRef.current;
+    if (video === null) return;
+    const engine = new StagePlaybackEngine({
+      canvas: video,
+      bridge: p.bridge,
+      model: refs.current.model,
+      binItems: refs.current.binItems,
+      driftEl: p.driftRef.current,
+    });
+    engineRef.current = engine;
+    return () => {
+      engine.dispose();
+      engineRef.current = null;
+    };
+  }, [p.videoCanvasRef, p.driftRef, p.bridge]);
+
+  useEffect(() => {
+    engineRef.current?.updateScene(p.model, p.binItems);
+  }, [p.model, p.binItems]);
+
+  useEffect(() => {
+    const overlay = p.gizmoCanvasRef.current;
+    if (overlay === null) return;
+    const gizmo = new ViewportGizmoController({
+      canvas: overlay,
+      onCommitTransform: (id, next) => refs.current.onCommitTransform(id, next),
+      onAnnounce: (msg) => refs.current.onAnnounce(msg),
+    });
+    gizmoRef.current = gizmo;
+    return () => {
+      gizmo.dispose();
+      gizmoRef.current = null;
+    };
+  }, [p.gizmoCanvasRef]);
+
+  useEffect(() => {
+    gizmoRef.current?.updateSelection(p.selectedTrack, p.selectedItem);
+  }, [p.selectedTrack, p.selectedItem]);
+}

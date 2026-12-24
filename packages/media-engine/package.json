@@ -7,7 +7,11 @@
     ".": "./src/index.ts",
     "./audio-worklet": "./src/audio/worklet/index.ts",
     "./ingest": "./src/ingest/index.ts",
-    "./audio-dsp": "./src/audio/dsp/index.ts"
+    "./audio-dsp": "./src/audio/dsp/index.ts",
+    "./capabilities": "./src/capabilities/index.ts",
+    "./decode": "./src/decode/index.ts",
+    "./gpu": "./src/gpu/index.ts",
+    "./playback": "./src/playback/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"

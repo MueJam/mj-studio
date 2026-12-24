@@ -173,6 +173,17 @@ export const bookmarkSchema = z
   })
   .strict();
 
+export const audioDuckingSchema = z
+  .object({
+    enabled: z.boolean(),
+    thresholdDb: z.number().finite().min(-60).max(0),
+    ratio: z.number().finite().min(1).max(20),
+    attackMs: z.number().finite().min(1).max(250),
+    releaseMs: z.number().finite().min(10).max(2_000),
+    lookaheadMs: z.number().finite().min(0).max(200),
+  })
+  .strict();
+
 export const projectDocumentSchema = z
   .object({
     schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
@@ -183,6 +194,7 @@ export const projectDocumentSchema = z
     timeline: timelineViewModelSchema,
     binItems: z.array(storedBinItemSchema).max(MAX_PROJECT_BIN_ITEMS),
     bookmarks: z.array(bookmarkSchema).max(MAX_BOOKMARKS).optional(),
+    audioDucking: audioDuckingSchema.optional(),
   })
   .strict()
   .superRefine((doc, ctx) => {

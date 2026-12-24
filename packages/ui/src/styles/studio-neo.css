@@ -824,3 +824,179 @@
   outline: 2px solid var(--st-action);
   outline-offset: 1px;
 }
+
+/* T-039: gizmo overlay, T-011 capability fallback/warnings, real Inspector controls. */
+.studio__gizmo-canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.studio-cap-fallback {
+  max-inline-size: 38rem;
+  margin: 4rem auto;
+  padding: 2rem;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.75rem;
+  background: var(--st-canvas);
+  color: var(--st-ink);
+}
+
+.studio-cap-fallback__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+.studio-cap-fallback__lead {
+  margin: 0 0 1rem;
+  opacity: 0.85;
+}
+
+.studio-cap-fallback__list {
+  margin: 0 0 1.25rem;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.studio-cap-fallback__actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.studio-cap-warnings {
+  position: fixed;
+  inset-block-end: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 40;
+  max-inline-size: min(36rem, calc(100vw - 1.5rem));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.85rem;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.5rem;
+  background: var(--st-canvas);
+  color: var(--st-ink);
+  font-size: 0.76rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.studio-tl-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.55rem;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.45rem;
+  background: var(--st-canvas);
+  color: var(--st-ink);
+}
+
+.studio-tl-menu__title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-inline-end: 0.25rem;
+}
+
+.studio-tl-menu__btn {
+  font: inherit;
+  font-size: 0.74rem;
+  padding: 0.22rem 0.55rem;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.35rem;
+  background: var(--st-well);
+  color: var(--st-ink);
+  cursor: pointer;
+}
+
+.studio-tl-menu__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.studio-insp-quick {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.studio-insp-details {
+  border-block-start: var(--line-hair) solid var(--st-line);
+  padding-block-start: 0.45rem;
+}
+
+.studio-insp-details > summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding-block: 0.2rem;
+  list-style-position: inside;
+}
+
+.studio-cap-warnings__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.studio-insp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.studio-insp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block-start: 0.65rem;
+  border-block-start: var(--line-hair) solid var(--st-line);
+}
+
+.studio-insp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.studio-insp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+}
+
+.studio-insp-field input,
+.studio-insp-field select,
+.studio-insp-field textarea {
+  font: inherit;
+  padding: 0.28rem 0.4rem;
+  border: var(--line-hair) solid var(--st-line);
+  border-radius: 0.35rem;
+  background: var(--st-well);
+  color: var(--st-ink);
+}
+
+.studio-insp-check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+}
+
+.studio-insp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

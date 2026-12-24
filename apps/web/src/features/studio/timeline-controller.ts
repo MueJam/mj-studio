@@ -2,6 +2,7 @@ import type { IAudioClockReader } from "@muejam/media-engine/audio-worklet";
 import { findClipLocation, frameDurationFlicks } from "../timeline/timeline-queries";
 import type { TimelineKeyboardCommand } from "../timeline/timeline-shortcuts";
 import type { StudioEditorStore } from "./editor-store";
+import { canExtractAudioFromClip } from "./extract-audio-plan";
 
 export interface TimelineControllerDeps {
   readonly store: StudioEditorStore;
@@ -25,6 +26,7 @@ export interface TimelineController {
   readonly copy: () => void;
   readonly cut: () => void;
   readonly paste: () => void;
+  readonly extractAudio: () => void;
   readonly addBookmark: () => void;
   readonly removeBookmark: (bookmarkId: string) => void;
   readonly toggleSnap: () => void;
@@ -184,6 +186,20 @@ export function createTimelineController(deps: TimelineControllerDeps): Timeline
     copy,
     cut,
     paste,
+    extractAudio: () => {
+      if (selected === null || !canExtractAudioFromClip(currentModel(deps), selected)) {
+        announce("Select a video clip with embedded audio to extract.");
+        return;
+      }
+      void deps.store.extractAudioFromClipAction(selected).then((extractedId) => {
+        if (extractedId !== null) {
+          deps.onSelectClip(extractedId);
+          announce("Extracted audio to audio track.");
+        } else {
+          announce("Could not extract audio from this clip.");
+        }
+      });
+    },
     addBookmark,
     removeBookmark,
     toggleSnap,
@@ -270,6 +286,7 @@ export function toolbarActionsFromController(
     onCopy: controller.copy,
     onCut: controller.cut,
     onPaste: controller.paste,
+    onExtractAudio: controller.extractAudio,
     onAddBookmark: controller.addBookmark,
     onToggleSnap: controller.toggleSnap,
     onAddTrack: controller.addTrack,

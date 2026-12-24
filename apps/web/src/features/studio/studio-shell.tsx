@@ -1,61 +1,81 @@
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
-import { useEffect, useMemo, useRef } from "react";
-import ProjectsToolbar from "../projects/projects-toolbar";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { findClipLocation } from "../timeline/timeline-queries";
+import { CapabilityFallback, CapabilityWarnings } from "../viewport/capability-fallback";
 import { createLocalSabPlaybackBridge, DEFAULT_BIN_ITEMS } from "../viewport/default-bridge";
+import { type CapabilityProbeFn, useCapabilities } from "../viewport/use-capabilities";
 import { useStudioShell } from "../viewport/use-studio-shell";
 import { useStudioShortcuts } from "../viewport/use-studio-shortcuts";
 import { StudioEditorStore } from "./editor-store";
+import { canExtractAudioFromClip } from "./extract-audio-plan";
 import { SiteStudioBar } from "./studio-bar";
 import StudioChrome from "./studio-chrome";
-import StudioMediaColumn from "./studio-media-column";
-import { SiteStudioStagePanel } from "./studio-stage-panel";
-import { SiteStudioTimelinePanel } from "./studio-timeline-panel";
-import { SiteStudioToolsPanel } from "./studio-tools-panel";
+import { createInspectorCallbacks } from "./studio-shell-actions";
+import { StudioWorkspaceGrid } from "./studio-workspace-grid";
 import { useEditorStore } from "./use-editor-store";
 import { useMediaDrop } from "./use-media-drop";
 
 export interface SiteStudioShellProps {
   readonly onNavigateBilling?: () => void;
+  readonly capabilityProbe?: CapabilityProbeFn;
 }
 
-export function SiteStudioShell({ onNavigateBilling }: SiteStudioShellProps) {
+const countClips = (tracks: readonly { readonly items: readonly unknown[] }[]): number =>
+  tracks.reduce((total, track) => total + track.items.length, 0);
+
+const billingOption = (fn?: () => void) => (fn !== undefined ? { onNavigateBilling: fn } : {});
+
+export function SiteStudioShell({ onNavigateBilling, capabilityProbe }: SiteStudioShellProps) {
   const store = useMemo(() => new StudioEditorStore(), []);
   const editor = useEditorStore(store);
   const timeline = editor.project.timeline;
-  const timelineDuration = Math.max(FLICKS_PER_SECOND, timeline.durationFlicks);
-  const ownBridge = useMemo(
-    () => createLocalSabPlaybackBridge(timelineDuration),
-    [timelineDuration],
-  );
-  const bridge = ownBridge;
+  const duration = Math.max(FLICKS_PER_SECOND, timeline.durationFlicks);
+  const bridge = useMemo(() => createLocalSabPlaybackBridge(duration), [duration]);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const renderCountRef = useRef(0);
-  renderCountRef.current += 1;
-
+  const renders = useRef(0);
+  renders.current += 1;
+  const caps = useCapabilities(capabilityProbe);
+  const [dismissed, setDismissed] = useState(false);
   const shell = useStudioShell(DEFAULT_BIN_ITEMS[0]?.id ?? null);
   const items = editor.project.binItems;
-  const selectedItem = items.find((item) => item.id === shell.selectedClipId) ?? null;
-  const clipCount = timeline.tracks.reduce((count, track) => count + track.items.length, 0);
+  const loc = shell.selectedClipId ? findClipLocation(timeline, shell.selectedClipId) : null;
   const drop = useMediaDrop((files) => {
     shell.announce(`Importing ${files.length} ${files.length === 1 ? "file" : "files"}.`);
     void store.importFiles(files);
   });
-
   useStudioShortcuts({
     enabled: shell.shortcutsOn,
     bridge,
     stepFlicks: FLICKS_PER_SECOND,
-    durationFlicks: timelineDuration,
+    durationFlicks: duration,
     onAnnounce: shell.announce,
   });
-
   useEffect(() => {
-    if (rootRef.current !== null) {
-      rootRef.current.dataset.renderCount = String(renderCountRef.current);
-    }
+    if (rootRef.current) rootRef.current.dataset.renderCount = String(renders.current);
   });
-  useEffect(() => () => ownBridge.dispose(), [ownBridge]);
+  useEffect(() => () => bridge.dispose(), [bridge]);
   useEffect(() => () => store.dispose(), [store]);
+
+  const billing = billingOption(onNavigateBilling);
+  if (caps.status === "blocked") {
+    return (
+      <div
+        ref={rootRef}
+        className="studio"
+        data-testid="studio-workspace"
+        data-theme={shell.theme}
+        data-render-count="1"
+      >
+        <CapabilityFallback
+          decision={caps.decision}
+          errorMessage={caps.errorMessage}
+          {...billing}
+        />
+      </div>
+    );
+  }
+  const inspector = createInspectorCallbacks(store, shell.setSelectedClipId, shell.announce);
+  const warnings = dismissed ? [] : (caps.decision?.warnings ?? []);
 
   return (
     <div
@@ -67,7 +87,7 @@ export function SiteStudioShell({ onNavigateBilling }: SiteStudioShellProps) {
       data-tool={shell.activeBinTab}
       data-shortcuts={shell.shortcutsOn ? "on" : "off"}
       data-save-state={editor.saveState}
-      data-clip-count={clipCount}
+      data-clip-count={countClips(timeline.tracks)}
       data-media-count={items.length}
       data-dragging={drop.dragging ? "true" : "false"}
       data-render-count="1"
@@ -81,64 +101,34 @@ export function SiteStudioShell({ onNavigateBilling }: SiteStudioShellProps) {
           projectNote={`Sequence 01 · ${items.length} clips`}
           onToggleShortcuts={shell.toggleShortcuts}
           onToggleTheme={shell.toggleTheme}
-          {...(onNavigateBilling !== undefined ? { onNavigateBilling } : {})}
+          {...billing}
         />
         <main className="studio__shell" id="studio-workspace">
-          <div className="studio__workspace">
-            <div className="studio__tools-col">
-              <ProjectsToolbar snapshot={editor} store={store} />
-              <SiteStudioToolsPanel
-                selectedItem={selectedItem}
-                fpsNum={timeline.fpsNum}
-                fpsDen={timeline.fpsDen}
-              />
-            </div>
-            <div className="studio__stage-col">
-              <SiteStudioStagePanel
-                aspectId={shell.aspectId}
-                bridge={bridge}
-                durationFlicks={timelineDuration}
-                shortcutsOn={shell.shortcutsOn}
-                onAspectChange={shell.setAspectId}
-                onAnnounce={shell.announce}
-              />
-            </div>
-            <div className="studio__media-col">
-              <StudioMediaColumn
-                editor={editor}
-                store={store}
-                selectedClipId={shell.selectedClipId}
-                activeTab={shell.activeBinTab}
-                onTabChange={shell.setActiveBinTab}
-                onSelectClip={shell.setSelectedClipId}
-                onAnnounce={shell.announce}
-              />
-            </div>
-            <div className="studio__timeline-col">
-              <SiteStudioTimelinePanel
-                editor={editor}
-                store={store}
-                clockReader={bridge.clockReader}
-                selectedClipId={shell.selectedClipId}
-                onSelectClip={shell.setSelectedClipId}
-                zoomPxPerSec={shell.zoomPxPerSec}
-                theme={shell.theme}
-                onZoomChange={shell.setZoomPxPerSec}
-                onSeekFlicks={(flicks) => bridge.seekToFlicks(flicks)}
-                onDropMedia={(itemId, startFlicks) => {
-                  void store.addBinItemToTimelineAction(itemId, startFlicks).then((ok) => {
-                    shell.announce(
-                      ok ? "Added clip to timeline." : "Could not add clip to timeline.",
-                    );
-                  });
-                }}
-                onAnnounce={shell.announce}
-              />
-            </div>
-          </div>
+          <StudioWorkspaceGrid
+            editor={editor}
+            store={store}
+            bridge={bridge}
+            track={loc?.track ?? null}
+            item={loc?.item ?? null}
+            selectedClipId={shell.selectedClipId}
+            activeBinTab={shell.activeBinTab}
+            aspectId={shell.aspectId}
+            zoomPxPerSec={shell.zoomPxPerSec}
+            durationFlicks={duration}
+            shortcutsOn={shell.shortcutsOn}
+            theme={shell.theme}
+            canExtractAudio={canExtractAudioFromClip(timeline, shell.selectedClipId)}
+            onSelectClip={shell.setSelectedClipId}
+            onTabChange={shell.setActiveBinTab}
+            onAspectChange={shell.setAspectId}
+            onZoomChange={shell.setZoomPxPerSec}
+            onAnnounce={shell.announce}
+            inspector={inspector}
+          />
+          <StudioChrome dragging={drop.dragging} announcement={shell.announcement} />
         </main>
+        <CapabilityWarnings warnings={warnings} onDismiss={() => setDismissed(true)} />
       </div>
-      <StudioChrome dragging={drop.dragging} announcement={shell.announcement} />
     </div>
   );
 }

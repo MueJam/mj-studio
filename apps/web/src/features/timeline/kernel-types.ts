@@ -64,6 +64,17 @@ export interface InsertGapBatchOp {
 
 export type InsertBatchOp = InsertClipBatchOp | InsertGapBatchOp;
 
+export interface ExtractAudioKernelOp {
+  readonly sourceTrackId: string;
+  readonly sourceClipId: string;
+  readonly targetTrackId: string;
+  readonly createTrack: boolean;
+  readonly targetTrackLabel: string;
+  readonly audioClip: TimelineItemView;
+  readonly opsCbor: Uint8Array;
+  readonly binItems: readonly StudioMediaBinItem[];
+}
+
 export interface TimelineKernelPort {
   readonly kind: KernelTransportKind;
   loadSnapshotCbor(bytes: Uint8Array): void;
@@ -138,4 +149,5 @@ export interface TimelineKernelPort {
   setClipCaptionStyle(clipId: string, fontFamily: string, fontSizePx: number): void;
   setClipAnchor(clipId: string, parentClipId: string | null, sourcePtsFlicks: number): void;
   reconcileAnchors(policyCode: number): void;
+  extractAudioBatch(spec: ExtractAudioKernelOp): void;
 }

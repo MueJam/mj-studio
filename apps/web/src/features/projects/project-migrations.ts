@@ -1,3 +1,4 @@
+import type { AudioDuckingConfig } from "../inspector/ducking-config";
 import type { TimelineBookmark, TimelineViewModel } from "../timeline/types";
 import type { StudioMediaBinItem } from "../viewport/types";
 import {
@@ -20,6 +21,8 @@ export interface StudioProjectDocument {
   readonly timeline: TimelineViewModel;
   readonly binItems: readonly StudioMediaBinItem[];
   readonly bookmarks?: readonly TimelineBookmark[];
+  /** Persisted project-level bus setting (outside kernel CBOR undo history). */
+  readonly audioDucking?: AudioDuckingConfig;
 }
 
 export type ProjectParseResult =
@@ -76,6 +79,7 @@ export function stripRuntimeFields(doc: StudioProjectDocument): StudioProjectDoc
     timeline: doc.timeline,
     binItems: doc.binItems.map(stripRuntimeBinItem),
     ...(doc.bookmarks !== undefined ? { bookmarks: doc.bookmarks } : {}),
+    ...(doc.audioDucking !== undefined ? { audioDucking: doc.audioDucking } : {}),
   };
 }
 

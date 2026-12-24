@@ -5,6 +5,7 @@ export interface SiteStudioTimelineEditbarProps {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly snapEnabled: boolean;
+  readonly canExtractAudio?: boolean;
   readonly actions: TimelineToolbarActions;
 }
 
@@ -36,6 +37,7 @@ export function SiteStudioTimelineEditbar({
   canUndo,
   canRedo,
   snapEnabled,
+  canExtractAudio = false,
   actions,
 }: SiteStudioTimelineEditbarProps) {
   const hasSelection = selectedClipId !== null;
@@ -90,6 +92,14 @@ export function SiteStudioTimelineEditbar({
         onClick={actions.onCut}
       />
       <EditButton testId="timeline-paste" label="Paste" onClick={actions.onPaste} />
+      {actions.onExtractAudio !== undefined ? (
+        <EditButton
+          testId="timeline-extract-audio"
+          label="Extract Audio"
+          disabled={!canExtractAudio}
+          onClick={actions.onExtractAudio}
+        />
+      ) : null}
       <EditButton testId="timeline-add-bookmark" label="Bookmark" onClick={actions.onAddBookmark} />
       <EditButton
         testId="timeline-snap-toggle"

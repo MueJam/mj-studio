@@ -17,6 +17,7 @@ export interface TimelineToolbarActions {
   readonly onCopy: () => void;
   readonly onCut: () => void;
   readonly onPaste: () => void;
+  readonly onExtractAudio?: () => void;
   readonly onAddBookmark: () => void;
   readonly onToggleSnap: () => void;
   readonly onAddTrack: (kind: "overlay" | "audio" | "caption") => void;
@@ -28,6 +29,7 @@ export interface SiteStudioTimelineToolbarProps {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly snapEnabled: boolean;
+  readonly canExtractAudio?: boolean;
   readonly zoomPxPerSec: ZoomPresetPxPerSec;
   readonly timecodeRef: RefObject<HTMLElement | null>;
   readonly onZoomChange: (zoom: ZoomPresetPxPerSec) => void;
@@ -46,6 +48,7 @@ export function SiteStudioTimelineToolbar({
   canUndo,
   canRedo,
   snapEnabled,
+  canExtractAudio = false,
   zoomPxPerSec,
   timecodeRef,
   onZoomChange,
@@ -83,6 +86,7 @@ export function SiteStudioTimelineToolbar({
         canUndo={canUndo}
         canRedo={canRedo}
         snapEnabled={snapEnabled}
+        canExtractAudio={canExtractAudio}
         actions={actions}
       />
     </div>

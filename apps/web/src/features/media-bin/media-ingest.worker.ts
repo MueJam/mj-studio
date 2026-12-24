@@ -1,7 +1,5 @@
-import {
-  type AudioSampleHandle,
-  createMediabunnyAudioBackend,
-} from "@muejam/media-engine/audio-dsp";
+import type { AudioSampleHandle } from "@muejam/media-engine/audio-dsp";
+import { ChunkAudioDecoder, createMediabunnyAudioBackend } from "@muejam/media-engine/audio-dsp";
 import {
   decodePeakMipmapBinary,
   type IAudioChunkSource,
@@ -17,10 +15,13 @@ import {
 } from "@muejam/media-engine/ingest";
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
 import type {
+  ExtractWavRequest,
   MediaIngestRequest,
   MediaIngestResponse,
   MediaIngestSuccess,
+  WorkerRequest,
 } from "./media-ingest-protocol";
+import { assembleWavBlob, encodeStereoWindowToPcm16, WAV_MAX_DURATION_SEC } from "./wav-export";
 import { reduceWaveformLevels } from "./waveform";
 
 interface IngestWorkerScope {
@@ -173,7 +174,71 @@ async function runIngest(file: File, allowProxy: boolean): Promise<IngestRunResu
   }
 }
 
-async function handleRequest(request: MediaIngestRequest): Promise<void> {
+async function decodeWavChunks(
+  file: File,
+  safeDurationSec: number,
+  sampleRateHz: number,
+): Promise<{ readonly chunks: Uint8Array<ArrayBuffer>[]; readonly totalFrames: number }> {
+  const windowFrames = sampleRateHz * 3;
+  const decoder = new ChunkAudioDecoder(createMediabunnyAudioBackend());
+  try {
+    const left = new Float32Array(windowFrames);
+    const right = new Float32Array(windowFrames);
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
+    let totalFrames = 0;
+    const expected = Math.ceil(safeDurationSec * sampleRateHz);
+    for (let startFrame = 0; startFrame < expected; startFrame += windowFrames) {
+      const frameCount = Math.min(windowFrames, expected - startFrame);
+      const written = await decoder.decodeStereoWindow({
+        stemId: "extract-wav",
+        source: file,
+        sourceStartFrame: startFrame,
+        frameCount,
+        targetSampleRateHz: sampleRateHz,
+        targetLeft: left,
+        targetRight: right,
+      });
+      if (written <= 0) break;
+      chunks.push(encodeStereoWindowToPcm16({ left, right, frameCount: written }));
+      totalFrames += written;
+    }
+    return { chunks, totalFrames };
+  } finally {
+    decoder.dispose();
+  }
+}
+
+async function handleExtractWav(request: ExtractWavRequest): Promise<void> {
+  const base = { kind: "extract_wav" as const, requestId: request.requestId };
+  const safeDuration = Number.isFinite(request.durationSec) ? request.durationSec : 0;
+  if (safeDuration <= 0 || safeDuration > WAV_MAX_DURATION_SEC) {
+    scope.postMessage({
+      ...base,
+      ok: false,
+      message: `WAV export supports clips up to ${WAV_MAX_DURATION_SEC} seconds.`,
+    });
+    return;
+  }
+  const sampleRateHz = 48_000;
+  try {
+    const { chunks, totalFrames } = await decodeWavChunks(request.file, safeDuration, sampleRateHz);
+    if (totalFrames === 0) {
+      scope.postMessage({ ...base, ok: false, message: "No audio samples found in this file." });
+      return;
+    }
+    const blob = assembleWavBlob(chunks, totalFrames, sampleRateHz);
+    scope.postMessage({ ...base, ok: true, blob, sampleRateHz, totalFrames });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to extract WAV audio.";
+    scope.postMessage({ ...base, ok: false, message });
+  }
+}
+
+async function handleRequest(request: WorkerRequest): Promise<void> {
+  if (request.kind === "extract_wav") {
+    await handleExtractWav(request);
+    return;
+  }
   const base = { requestId: request.requestId };
   try {
     const result = await runIngest(request.file, true);
@@ -199,6 +264,6 @@ async function handleRequest(request: MediaIngestRequest): Promise<void> {
   }
 }
 
-scope.onmessage = (event: MessageEvent<MediaIngestRequest>) => {
+scope.onmessage = (event: MessageEvent<WorkerRequest>) => {
   void handleRequest(event.data);
 };

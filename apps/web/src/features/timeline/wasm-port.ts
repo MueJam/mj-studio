@@ -3,6 +3,7 @@ import { encodeInsertOpsCbor } from "./cbor-snapshot";
 import type {
   AudioClipInsertSpec,
   CaptionClipInsertSpec,
+  ExtractAudioKernelOp,
   InsertBatchOp,
   TimelineKernelPort,
   VideoClipInsertSpec,
@@ -291,5 +292,9 @@ export class WasmTimelineKernelPort implements TimelineKernelPort {
 
   public reconcileAnchors(policyCode: number): void {
     invoke(() => this.kernel.reconcile_anchors(policyCode));
+  }
+
+  public extractAudioBatch(spec: ExtractAudioKernelOp): void {
+    invoke(() => this.kernel.apply_command_cbor(spec.opsCbor));
   }
 }
