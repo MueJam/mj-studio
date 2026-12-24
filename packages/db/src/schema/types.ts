@@ -88,7 +88,7 @@ export const safeBigintInt53 = customType<{
 
 /**
  * Web-standard `BYTEA` column mapping directly to `Uint8Array` (zero Node `Buffer` dependency).
- * `toDriver` emits Postgres `\x...` hex strings so `@neondatabase/serverless` HTTP never
+ * `toDriver` emits Postgres `\x...` hex strings so PostgreSQL drivers never
  * JSON-serializes `Uint8Array` into `{"0":...}` objects. On PGlite tests, pass matching
  * `serializers: { 17: (v) => (typeof v === "string" ? v : encodeByteaHex(v)) }`.
  */

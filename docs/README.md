@@ -26,5 +26,5 @@ Organized single-source index for engineers, AI agents, designers, and investors
 | **Visual & Naming** | [STYLE_GUIDE.md](STYLE_GUIDE.md) | OKLCH darkroom/light palette, tabular SMPTE typography, caption safe zones & 60fps Canvas UX |
 | **Identifiers** | [NAMING_RULES.md](NAMING_RULES.md) | Strict naming conventions for files, TS, Rust, WebGPU/WGSL, SQL, APIs, env vars & Git branches |
 | **Decisions (ADRs)** | [adr/README.md](adr/README.md) | Canonical split records [ADR-0001](adr/0001-flicks-timebase-and-int53-wire.md) – [ADR-0008](adr/0008-dual-html-coop-direct-r2-and-allowlist-egress.md) + MADR template for `0009+` |
-| **Operations & Tooling** | [MCP_SETUP.md](MCP_SETUP.md) | Maximum MCP Stack (`serena`, `context7`, `playwright`, `cloudflare`, `sentry`, `github`, `neon`) |
+| **Operations & Tooling** | [MCP_SETUP.md](MCP_SETUP.md) | Maximum MCP Stack (`serena`, `context7`, `playwright`, `cloudflare`, `sentry`, `github`) |
 | **Shift Handoffs** | [PROGRESS.md](PROGRESS.md) | Append-only session log (paired with `< 200`-line [MEMORY.md](../MEMORY.md)) |

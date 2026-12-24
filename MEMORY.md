@@ -61,6 +61,9 @@
 
 42. **Better Auth & Unified Workspace UI (Session 35):** Keep Better Auth as the sole browser/server auth system: `auth_*` tables are isolated from legacy `sessions`, UUID IDs sync to application `users` rows in `databaseHooks.user.create.after`, and `createMuejamEdgeApp` accepts a `betterAuth` bridge that mounts `/api/auth/*` as a validated public prefix and resolves protected API requests via `auth.api.getSession` fallback after legacy access cookies. Never add waitlist/early-access/CutRoom demo or "Soon"/preview placeholder surfaces; rendered site copy is guarded by tests. All app/auth pages share Neo-Cairo tokens + `AppShell` and `lucide-react` icons only; Better Auth password minimum is 10.
 
+
+43. **Hasura over PostgreSQL (Session 36):** Hasura is the GraphQL data API over the Muejam PostgreSQL database; it is not a database replacement. `@neondatabase/serverless` is removed — `packages/db` uses `postgres@4.3.0` + `drizzle-orm/postgres-js` with `DATABASE_URL` pointing at Hasura's backing Postgres (Better Auth and single-statement PL/pgSQL ledger functions use that direct connection). `/api/auth/*` stays Better Auth; `/api/graphql` accepts Better Auth sessions via `resolveSession` and mints short-lived HS256 Hasura JWTs (never expose `HASURA_GRAPHQL_ADMIN_SECRET`). Allowlist operations live in `packages/graphql/src/operations.ts`; projects list reads `ListMyProjects` through Hasura.
+
 ## Pruning Protocol
 - When adding a new durable fact, delete or consolidate any obsolete bullet so this file stays strictly under 200 lines.
 - Any architectural decision altering `SRS v1.2.2` must be recorded in `docs/adr/0009-*.md+` first.

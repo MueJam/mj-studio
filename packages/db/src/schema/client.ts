@@ -1,12 +1,16 @@
-import { neon } from "@neondatabase/serverless";
-import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import { muejamSchema } from "./index";
 
-export type MuejamDatabase = NeonHttpDatabase<typeof muejamSchema>;
+/**
+ * Drizzle database type over the same PostgreSQL instance that backs Hasura.
+ * `DATABASE_URL` points at the PostgreSQL instance that backs Hasura.
+ */
+export type MuejamDatabase = PostgresJsDatabase<typeof muejamSchema>;
 
 function assertPostgresUrl(databaseUrl: string): void {
   if (databaseUrl.length === 0) {
-    throw new Error("DATABASE_URL is required to construct a Neon HTTP database client.");
+    throw new Error("DATABASE_URL is required to construct a PostgreSQL database client.");
   }
   const lowered = databaseUrl.toLowerCase();
   if (!lowered.startsWith("postgres://") && !lowered.startsWith("postgresql://")) {
@@ -15,11 +19,12 @@ function assertPostgresUrl(databaseUrl: string): void {
 }
 
 /**
- * Creates a stateless per-request Drizzle client over the Neon HTTP serverless driver.
- * Never cache TCP `pg` pools at module scope in Cloudflare Workers (`REQ-DATA-03`).
+ * Creates a request-scoped Drizzle client over standard PostgreSQL (`postgres`
+ * driver). Keeps the pool at one connection and disables prepared statements so
+ * it works behind HTTP/serverless adapters and Hasura's backing database.
  */
 export function createDb(databaseUrl: string): MuejamDatabase {
   assertPostgresUrl(databaseUrl);
-  const sql = neon(databaseUrl);
-  return drizzle({ client: sql, schema: muejamSchema });
+  const client = postgres(databaseUrl, { max: 1, prepare: false });
+  return drizzle(client, { schema: muejamSchema });
 }

@@ -26,10 +26,9 @@ Configured with verified Streamable HTTP endpoints in `.agents/plugins/muejam-mc
 | Server | Streamable HTTP Endpoint | Role |
 | :--- | :--- | :--- |
 | **`github`** | `https://api.githubcopilot.com/mcp/` | Issues, Pull Requests, CI logs, branch protection & review threads |
-| **`neon`** | `https://mcp.neon.tech/mcp` | Serverless Postgres 17 schema inspection, `PL/pgSQL` ledger verification & branch previews |
 
 ### How to Enable `.agents/plugins/muejam-mcp/`
-The plugin ships with `"disabled": true` in `.agents/plugins/muejam-mcp/plugin.json` so fresh clones never fail with unauthenticated OAuth prompts. Once you are ready to connect GitHub and Neon:
+The plugin ships with `"disabled": true` in `.agents/plugins/muejam-mcp/plugin.json` so fresh clones never fail with unauthenticated OAuth prompts. Once you are ready to connect GitHub:
 1. Open **Antigravity Settings → Plugins** (or run `agy plugin enable muejam-mcp`).
-2. Complete the browser OAuth sign-in prompts for **GitHub** and **Neon** when requested.
+2. Complete the browser OAuth sign-in prompt for **GitHub** when requested.
 3. **Security Rule:** Never hardcode personal access tokens or database connection strings inside `.agents/plugins/muejam-mcp/mcp_config.json` or commit `.env` files.

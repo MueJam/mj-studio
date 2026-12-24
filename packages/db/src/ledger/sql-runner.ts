@@ -1,6 +1,6 @@
 import type { SQL } from "drizzle-orm";
 
-/** Minimal port allowing identical wrapper execution on Neon HTTP, PGlite, or test spies. */
+/** Minimal port allowing identical wrapper execution on PostgreSQL, PGlite, or test spies. */
 export interface ILedgerSqlExecutor {
   query<T>(statement: SQL): Promise<readonly T[]>;
 }

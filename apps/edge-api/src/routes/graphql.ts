@@ -24,8 +24,11 @@ export const PUBLIC_RECIPE_OPERATIONS = new Set([
 
 export const AUTHENTICATED_GRAPHQL_OPERATIONS = new Set([
   ...PUBLIC_RECIPE_OPERATIONS,
+  "ListMyRecipes",
   "ListMyProjects",
+  "GetProjectById",
   "GetBillingSummary",
+  "GetCreditLedger",
 ]);
 
 export const GRAPHQL_PUBLIC_ROUTES = [
@@ -42,10 +45,15 @@ const graphqlRequestSchema = z
 
 type GraphqlPayload = z.infer<typeof graphqlRequestSchema>;
 
+export type HasuraSessionResolver = (
+  headers: Headers,
+) => Promise<{ readonly sub: string; readonly sid: string } | null>;
+
 export interface GraphqlProxyConfig {
   readonly hasuraEndpoint: string;
   readonly hasuraJwtSecret: string;
   readonly accessTokenSigningKey?: Uint8Array;
+  readonly resolveSession?: HasuraSessionResolver;
   readonly jwtTtlSec?: number;
   readonly fetchImpl?: typeof fetch;
   readonly nowFn?: () => number;
@@ -235,10 +243,17 @@ async function resolveRequestAuth(
 ): Promise<AccessTokenClaims | undefined> {
   const existing = c.get("auth") as AccessTokenClaims | undefined;
   if (existing !== undefined) return existing;
+  const nowMs = config.nowFn !== undefined ? config.nowFn() : Date.now();
+  if (config.resolveSession !== undefined) {
+    const session = await config.resolveSession(c.req.raw.headers);
+    if (session !== null) {
+      const nowSec = Math.floor(nowMs / 1_000);
+      return { sub: session.sub, sid: session.sid, iatSec: nowSec, expSec: nowSec + 300 };
+    }
+  }
   if (config.accessTokenSigningKey === undefined) return undefined;
   const cookieResult = readCookieStrict(c.req.header("cookie"), ACCESS_COOKIE_NAME);
   if (cookieResult.status !== "ok") return undefined;
-  const nowMs = config.nowFn !== undefined ? config.nowFn() : Date.now();
   return (
     (await verifyAccessToken(cookieResult.value, config.accessTokenSigningKey, nowMs)) ?? undefined
   );

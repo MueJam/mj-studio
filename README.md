@@ -18,7 +18,7 @@ Local-first, zero-copy, Code-Mode agent-native web video studio built for 2–3 
 | [Visual, OKLCH & Interaction Style Guide](docs/STYLE_GUIDE.md) | `v1.0` | Darkroom OKLCH palette, tabular typography, HarfRust/MSDF caption rules & 60fps Canvas UX |
 | [Naming Conventions](docs/NAMING_RULES.md) | `v1.0` | Strict identifiers, mandatory unit suffixes, Rust/TS/SQL/API & Git branch conventions |
 | [ADR Catalog](docs/adr/README.md) | `ADR-0001..0008+` | Standalone canonical MADR records split from SRS + template for `ADR-0009+` |
-| [MCP Stack Setup](docs/MCP_SETUP.md) | `v1.0` | Serena, Context7, Playwright, Cloudflare, Sentry, GitHub & Neon MCP setup |
+| [MCP Stack Setup](docs/MCP_SETUP.md) | `v1.0` | Serena, Context7, Playwright, Cloudflare, Sentry & GitHub MCP setup |
 
 ## Engineering Pillars
 

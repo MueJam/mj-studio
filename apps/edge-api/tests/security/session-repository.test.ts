@@ -24,7 +24,7 @@ async function createSessionTestDb() {
   return { pg, repository, user };
 }
 
-describe("Drizzle/Neon session repository", () => {
+describe("Drizzle/PostgreSQL session repository", () => {
   it("creates, retrieves, rotates atomically, detects replay, and revokes", async () => {
     const { pg, repository, user } = await createSessionTestDb();
     try {

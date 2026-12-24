@@ -19,7 +19,7 @@
 - **Exact Time & Units:** Rust/CBOR stores `i64` Flicks (`705,600,000 Hz`); JS/`@muejam/sdk` uses `int53` (`147.75 d`). Always suffix unit variables (`startFlicks`, `durationMs`, `widthPx`, `offsetNorm`).
 - **Exact Space & Anchors (`Eq. 2–3`):** `+x` right, `+y` down, CW `+θ`; `FitMode` binds strictly to master dims (`0 px` proxy drift); speed-exact anchors `t_o = t_k^start + (s_pts - t_k^in) / v_k`.
 - **7-Context Isolation & Handles:** Main UI (`0` re-renders/s) + real-time `AudioWorklet` (zero-alloc stereo SAB + atomic clock) + Kernel + Media + Sandbox + dedicated Storage (OPFS locks) + dedicated ASR (`device.destroy() <= 2 s`). Run `queue.submit()` strictly before `frame.close()`, `audioData.close()` after `copyTo()`, and `encodeQueueSize` backpressure.
-- **Pure Code Mode & Atomic Billing:** `execute()` is pure (`GenerateIntent` only); wallet/webhook ops run in single-statement `PL/pgSQL` (`READ COMMITTED + FOR UPDATE`) over Neon HTTP.
+- **Hasura + PostgreSQL & Atomic Billing:** Hasura GraphQL sits in front of the Muejam PostgreSQL database (the database of record for Better Auth, ledger functions and migrations); `execute()` is pure (`GenerateIntent` only) and wallet/webhook ops run in single-statement `PL/pgSQL` (`READ COMMITTED + FOR UPDATE`) over standard PostgreSQL. Neon serverless is not used.
 - **Security (`REQ-SEC-01..08`):** Default-deny auth + RBAC, `httpOnly` rotating cookies, direct R2 `CORP: cross-origin`, magic-byte `PNG`/`WebP` logos, allowlist stock HTTPS egress, dual-HTML hard-nav COOP/COEP + `no-cache`, `<= 256 KiB` JSON cap.
 
 ## 4. Token Optimization & Swarm Rules

@@ -1,3 +1,9 @@
+import {
+  createMuejamGraphqlClient,
+  LIST_MY_PROJECTS_QUERY,
+  listMyProjectsSchema,
+  MuejamGraphqlError,
+} from "@muejam/graphql";
 import { EmptyState, Notice, PageHeader, Spinner } from "@muejam/ui";
 import { useEffect, useState } from "react";
 import { hardNavigate } from "../../routes/hard-navigation";
@@ -12,15 +18,30 @@ interface ProjectSummary {
   readonly updatedAt: string;
 }
 
+const hasura = createMuejamGraphqlClient({ endpoint: "/api/graphql" });
+
 async function fetchProjects(): Promise<readonly ProjectSummary[]> {
-  const res = await fetch("/api/projects", { credentials: "same-origin" });
-  if (!res.ok) {
-    throw new Error(
-      res.status === 401 ? "Sign in to view your projects." : "Could not load projects.",
-    );
+  try {
+    const data = await hasura.execute({
+      operationName: "ListMyProjects",
+      query: LIST_MY_PROJECTS_QUERY,
+      schema: listMyProjectsSchema,
+    });
+    return data.projects.map((row) => ({
+      id: row.id,
+      title: row.title,
+      width: row.width,
+      height: row.height,
+      fpsNum: row.fps_num,
+      fpsDen: row.fps_den,
+      updatedAt: row.updated_at,
+    }));
+  } catch (error) {
+    if (error instanceof MuejamGraphqlError && error.status === 401) {
+      throw new Error("Sign in to view your projects.");
+    }
+    throw new Error("Could not load projects from Hasura.");
   }
-  const data = (await res.json()) as { projects?: ProjectSummary[] };
-  return data.projects ?? [];
 }
 
 export function ProjectsPage() {
@@ -53,8 +74,11 @@ export function ProjectsPage() {
       method: "DELETE",
       credentials: "same-origin",
     });
-    if (res.ok) setProjects((prev) => prev.filter((p) => p.id !== id));
-    else setMessage("Could not delete that project. Try again.");
+    if (res.ok) {
+      setProjects((prev) => prev.filter((p) => p.id !== id));
+      return;
+    }
+    setMessage("Could not delete that project. Try again.");
   }
 
   return (

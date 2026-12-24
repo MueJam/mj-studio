@@ -38,7 +38,7 @@ describe("generated drizzle/0000_init.sql on live WASM Postgres (PGlite)", () =>
 
   beforeAll(async () => {
     sql = readFileSync(MIGRATION_PATH, "utf8");
-    // Align PGlite OID 17 (bytea) & OID 20 (int8) with @neondatabase/serverless HTTP wire format.
+    // Align PGlite OID 17 (bytea) & OID 20 (int8) with the standard PostgreSQL wire format.
     pg = new PGlite({
       serializers: {
         17: (val: unknown) =>

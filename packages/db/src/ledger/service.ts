@@ -166,7 +166,7 @@ function mapWebhookRow(row: RawWebhookRow | undefined): WebhookSettlementResult 
   };
 }
 
-/** Single-statement Neon-HTTP-safe credit reservation (`reserve_credits`). */
+/** Single-statement PostgreSQL-safe credit reservation (`reserve_credits`). */
 export async function reserveCredits(
   executor: ILedgerSqlExecutor,
   input: ReserveCreditsInput,

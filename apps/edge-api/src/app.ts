@@ -85,15 +85,28 @@ function registerAuthGroup(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   if (deps.profile !== undefined) registerProfileRoutes(app, deps.profile);
 }
 
-function registerFeatureRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
+function registerContentRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   if (deps.projectsRepo !== undefined) registerProjectsRoutes(app, deps.projectsRepo);
   if (deps.recipesRepo !== undefined) registerRecipesRoutes(app, deps.recipesRepo);
   if (deps.media !== undefined) registerMediaRoutes(app, deps.media);
   if (deps.assetProxy !== undefined) registerAssetProxyRoutes(app, deps.assetProxy);
   if (deps.brandKits !== undefined) registerBrandKitRoutes(app, deps.brandKits);
+}
+
+function registerGraphqlRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
+  if (deps.graphql === undefined) return;
+  const resolveSession = deps.graphql.resolveSession ?? deps.betterAuth?.resolveSession;
+  registerGraphqlProxyRoutes(app, {
+    ...deps.graphql,
+    ...(resolveSession !== undefined ? { resolveSession } : {}),
+  });
+}
+
+function registerFeatureRoutes(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
+  registerContentRoutes(app, deps);
   if (deps.billing !== undefined) registerBillingRoutes(app, deps.billing);
   if (deps.usageReader !== undefined) registerUsageRoutes(app, deps.usageReader);
-  if (deps.graphql !== undefined) registerGraphqlProxyRoutes(app, deps.graphql);
+  registerGraphqlRoutes(app, deps);
   if (deps.cron !== undefined) registerInternalCronRoutes(app, deps.cron);
 }
 
