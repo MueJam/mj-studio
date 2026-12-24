@@ -1031,7 +1031,7 @@
       "track": "app-edge",
       "tier": "P0",
       "week": "10",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-030",
         "T-019",
@@ -1045,6 +1045,17 @@
         "apps/web/src/features/transcript/**",
         "apps/web/src/features/recipes/**",
         "apps/web/src/features/brand-kits/**",
+        "apps/web/src/features/studio/editor-store-t031.ts",
+        "apps/web/src/features/studio/editor-store.ts",
+        "apps/web/src/features/studio/studio-media-panel.tsx",
+        "apps/web/src/features/studio/studio-media-column.tsx",
+        "apps/web/src/features/studio/studio-workspace-grid.tsx",
+        "apps/web/src/features/app/account-brand-kits-page.tsx",
+        "apps/web/src/features/app/extra-pages.tsx",
+        "packages/ui/src/styles/studio/t031.css",
+        "packages/ui/src/styles/app-t031.css",
+        "packages/ui/src/styles/studio-entry.css",
+        "packages/ui/src/styles/site.css",
         "apps/web/tests/features/**"
       ],
       "acceptance": [
@@ -1053,8 +1064,13 @@
         "Undo/redo restores exact timeline state in O(1)"
       ],
       "verify_cmd": "bun run check && bun run test -- apps/web/tests/features",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check: biome check . (793 files, 0 issues) + turbo typecheck (11/11 packages)",
+        "bun run --cwd apps/web build: 0 warnings (studio-B-xiG_Mu.js 293.46 kB, media-toolkit 786.02 kB raw / 204.85 kB gzip, recipe-client 31.85 kB)",
+        "apps/web/tests/features: transcript-rough-cut (5/5), recipes-brand-kits (6/6), t031-workspace.browser (1/1), studio-browser (1/1), architecture-guards (3/3), vite-build-preview (5/5) — all PASS; earlier full sweep 27/28 files (100/101) with sole failure (studio-browser eager /api/recipes 404) resolved via local-first listLocal()",
+        "fresh-context-verifier (503d20a1): PASS (0 blockers/majors, 3 low notes deferred)"
+      ]
     },
     {
       "id": "T-032",

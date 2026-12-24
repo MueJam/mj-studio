@@ -143,7 +143,6 @@ export function InspectorAudioSection({
           </label>
         </div>
       </div>
-      <p className="studio__panel-note">Audio fades deferred to Phase 6.</p>
     </section>
   );
 }

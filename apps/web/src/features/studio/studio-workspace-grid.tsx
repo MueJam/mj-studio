@@ -3,6 +3,7 @@ import { X } from "./studio-icons";
 import { StudioInspectorPanel } from "./studio-inspector-panel";
 import StudioMediaColumn from "./studio-media-column";
 import { SiteStudioStagePanel } from "./studio-stage-panel";
+import { computeTrackDisplayNames } from "./studio-timeline-header-names";
 import { SiteStudioTimelinePanel } from "./studio-timeline-panel";
 import type { StudioWorkspaceGridProps } from "./studio-workspace-grid-types";
 
@@ -16,6 +17,8 @@ export function StudioWorkspaceGrid(p: StudioWorkspaceGridProps) {
   const items = p.editor.project.binItems;
   const ducking = p.editor.project.audioDucking ?? DEFAULT_AUDIO_DUCKING;
   const drawerOpen = p.drawer !== null;
+  const trackDisplayName =
+    p.track === null ? undefined : computeTrackDisplayNames(timeline.tracks).get(p.track.trackId);
   return (
     <div
       className="studio__workspace"
@@ -49,7 +52,9 @@ export function StudioWorkspaceGrid(p: StudioWorkspaceGridProps) {
           onTabChange={p.onTabChange}
           onSelectMedia={p.onSelectMedia}
           onImportFiles={p.onImportFiles}
+          onAspectChange={p.onAspectChange}
           getPlayheadFlicks={() => p.bridge.clockReader.getPlayheadFlicks()}
+          onSeekFlicks={(f) => p.bridge.seekToFlicks(f)}
           onAnnounce={p.onAnnounce}
         />
       </section>
@@ -84,6 +89,7 @@ export function StudioWorkspaceGrid(p: StudioWorkspaceGridProps) {
           previewQuality={p.previewQuality}
           stageSize={p.stageSize}
           track={p.track}
+          {...(trackDisplayName !== undefined ? { trackDisplayName } : {})}
           item={p.item}
           fpsNum={timeline.fpsNum}
           fpsDen={timeline.fpsDen}

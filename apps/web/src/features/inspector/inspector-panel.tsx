@@ -7,6 +7,7 @@ import { InspectorTransformSection } from "./inspector-transform-section";
 
 export interface InspectorPanelProps {
   readonly track: TimelineTrackView | null;
+  readonly trackDisplayName?: string;
   readonly item: TimelineItemView | null;
   readonly fpsNum: number;
   readonly fpsDen: number;
@@ -29,10 +30,12 @@ function resolveKind(track: TimelineTrackView | null, item: TimelineItemView) {
   return "video";
 }
 
-function formatTrackLabel(track: TimelineTrackView | null): string {
+function formatTrackLabel(track: TimelineTrackView | null, displayName?: string): string {
   if (track === null) return "Bin";
+  const base =
+    displayName ?? (track.kind === "main" && track.label === "Main" ? "Video 1" : track.label);
   const tags = [track.locked ? "locked" : null, track.hidden ? "hidden" : null].filter(Boolean);
-  return tags.length > 0 ? `${track.label} (${tags.join(", ")})` : track.label;
+  return tags.length > 0 ? `${base} (${tags.join(", ")})` : base;
 }
 
 function QuickExtractAction(p: {
@@ -42,26 +45,23 @@ function QuickExtractAction(p: {
   readonly canExtractAudio: boolean;
   readonly onExtractAudio: (clipId: string) => void;
 }) {
-  if (p.soundRemoved) {
-    return (
-      <div className="studio-insp-quick">
+  return (
+    <div className="studio-insp-quick">
+      {p.soundRemoved ? (
         <p className="studio__panel-note" data-testid="insp-sound-removed">
           Sound removed from video.
         </p>
-      </div>
-    );
-  }
-  return (
-    <div className="studio-insp-quick">
-      <button
-        type="button"
-        className="studio-tl-btn"
-        data-testid="insp-extract-audio"
-        disabled={p.disabled || !p.canExtractAudio}
-        onClick={() => p.onExtractAudio(p.itemId)}
-      >
-        Extract Audio
-      </button>
+      ) : (
+        <button
+          type="button"
+          className="studio-tl-btn"
+          data-testid="insp-extract-audio"
+          disabled={p.disabled || !p.canExtractAudio}
+          onClick={() => p.onExtractAudio(p.itemId)}
+        >
+          Extract Audio
+        </button>
+      )}
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
         </div>
         <div>
           <dt>Track</dt>
-          <dd>{formatTrackLabel(track)}</dd>
+          <dd>{formatTrackLabel(track, props.trackDisplayName)}</dd>
         </div>
         <div>
           <dt>Duration</dt>

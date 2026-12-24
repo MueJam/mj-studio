@@ -113,7 +113,7 @@ export class StageMediaCache {
     el.muted = true;
     el.playsInline = true;
     el.preload = "auto";
-    el.crossOrigin = "anonymous";
+    if (!url.startsWith("blob:") && !url.startsWith("data:")) el.crossOrigin = "anonymous";
     const entry: CachedVideo = { kind: "video", el, url, failed: false };
     el.onloadeddata = () => this.onReady();
     el.oncanplay = () => this.onReady();
@@ -177,10 +177,9 @@ export class StageMediaCache {
     isPlaying: boolean,
   ): DrawableFrame | null {
     const entry = this.ensureVideoEntry(url);
-    if (entry.failed) return null;
-    if (!isPlaying) {
-      // Paused / pointer scrubbing: decode exact sharp frames on demand with WebCodecs
-      // (coalesced to the latest target), so previews never freeze on blurry posters.
+    if (!isPlaying || entry.failed) {
+      // Paused/scrubbing (and unsupported native codecs like OBS .mkv/HEVC): decode exact frames
+      // via WebCodecs/Mediabunny so previews render even when `<video>` fails to load.
       const targetSec = this.computeTargetSec(entry.el, item, timelineFlicks);
       const scrubCanvas = requestScrubFrame(url, sourceBlob, targetSec, this.onReady);
       if (scrubCanvas !== null) {
@@ -191,6 +190,7 @@ export class StageMediaCache {
           isPoster: false,
         };
       }
+      if (entry.failed) return null;
     }
     this.syncVideoElement(entry, item, timelineFlicks, isPlaying);
     if (entry.el.readyState < 2 || entry.el.videoWidth === 0) return null;

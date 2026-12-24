@@ -14,6 +14,7 @@ interface ScrubEntry {
   ctx: CanvasRenderingContext2D | null;
   desiredSec: number | null;
   decodedSec: number | null;
+  missedSec: number | null;
   busy: boolean;
   ready: boolean;
   failed: boolean;
@@ -110,14 +111,16 @@ async function decodeAndDraw(
   entry: ScrubEntry,
   sink: VideoSampleSink,
   targetSec: number,
-): Promise<boolean> {
+): Promise<"ok" | "miss" | "timeout"> {
   const { sample, timedOut } = await sampleWithTimeout(sink, targetSec);
-  if (timedOut || sample === null) return false;
+  if (timedOut) return "timeout";
+  if (sample === null) return "miss";
   try {
-    if (!drawSample(entry, sample)) return false;
+    if (!drawSample(entry, sample)) return "miss";
     entry.decodedSec = targetSec;
+    entry.missedSec = null;
     entry.onReady?.();
-    return true;
+    return "ok";
   } finally {
     sample.close();
   }
@@ -128,10 +131,20 @@ async function pump(entry: ScrubEntry): Promise<void> {
   if (entry.busy || !entry.ready || entry.failed || sink === null) return;
   entry.busy = true;
   try {
-    while (!entry.failed && entry.desiredSec !== null && entry.desiredSec !== entry.decodedSec) {
+    while (
+      !entry.failed &&
+      entry.desiredSec !== null &&
+      entry.desiredSec !== entry.decodedSec &&
+      entry.desiredSec !== entry.missedSec
+    ) {
       const targetSec = entry.desiredSec;
-      if (await decodeAndDraw(entry, sink, targetSec)) continue;
-      entry.failed = true;
+      const status = await decodeAndDraw(entry, sink, targetSec);
+      if (status === "ok") continue;
+      if (status === "timeout") {
+        entry.failed = true;
+        break;
+      }
+      entry.missedSec = targetSec;
     }
   } finally {
     entry.busy = false;
@@ -162,6 +175,7 @@ function createScrubEntry(
     ctx: null,
     desiredSec: null,
     decodedSec: null,
+    missedSec: null,
     busy: false,
     ready: false,
     failed: false,
@@ -189,6 +203,13 @@ export function requestScrubFrame(
     void initEntry(entry);
   } else {
     entry.onReady = onReady;
+    // Recover if an earlier call ran before the OPFS/File Blob finished hydrating.
+    if (entry.source === null && source != null) {
+      entry.source = source;
+      entry.failed = false;
+      entry.missedSec = null;
+      void initEntry(entry);
+    }
   }
   if (entry.failed) return null;
   entry.desiredSec = Math.max(0, sourceSec);

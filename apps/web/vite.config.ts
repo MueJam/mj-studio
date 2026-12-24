@@ -323,10 +323,29 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
+    // Single lazy-loaded media toolkit chunk (media-toolkit-*.js) is ~786 kB raw / ~205 kB gzip;
+    // splitting it internally creates Rollup circular chunk warnings across format registries.
+    chunkSizeWarningLimit: 800,
     rollupOptions: {
       input: {
         studio: resolve(WEB_ROOT, "studio.html"),
         app: resolve(WEB_ROOT, "app.html"),
+      },
+      output: {
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, "/");
+          if (
+            normalized.includes("/node_modules/react/") ||
+            normalized.includes("/node_modules/react-dom/") ||
+            normalized.includes("/node_modules/scheduler/")
+          ) {
+            return "react-vendor";
+          }
+          if (normalized.includes("/node_modules/mediabunny/")) {
+            return "media-toolkit";
+          }
+          return undefined;
+        },
       },
     },
   },

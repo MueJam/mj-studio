@@ -43,8 +43,9 @@ function ensureStrip(
   sourceBlob: Blob | undefined,
   sourceDurationFlicks: number,
 ): StripEntry | null {
-  if (typeof document === "undefined") return null;
+  if (typeof document === "undefined" || sourceBlob === undefined) return null;
   const durationSec = Math.max(0, sourceDurationFlicks) / FLICKS_PER_SECOND;
+  if (durationSec <= 0) return null;
   const existing = strips.get(url);
   if (existing !== undefined) return existing;
   const entry: StripEntry = {

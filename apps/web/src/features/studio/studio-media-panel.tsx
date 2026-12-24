@@ -1,15 +1,21 @@
+import type { BrandKit, EditingRecipe } from "@muejam/sdk";
 import { filterAndSortMedia } from "../media-bin/media-filter";
 import MediaImportToolbar from "../media-bin/media-import-toolbar";
 import MediaItemList from "../media-bin/media-item-list";
 import type { BinSortKey } from "../projects/project-model";
+import { RecipesPanel } from "../recipes/recipes-panel";
+import type { ReplaceTrackUpdate } from "../timeline/kernel-types";
+import type { TimelineItemView, TimelineViewModel } from "../timeline/types";
+import { TranscriptPanel } from "../transcript/transcript-panel";
 import type { StudioBinTab, StudioMediaBinItem } from "../viewport/types";
 import type { ImportTaskStatus } from "./editor-store";
 import StudioBinTabs from "./studio-bin-tabs";
-import { BookOpen, FileText, Search } from "./studio-icons";
+import { Search } from "./studio-icons";
 
 export interface SiteStudioMediaPanelProps {
   readonly activeTab: StudioBinTab;
   readonly items: readonly StudioMediaBinItem[];
+  readonly model?: TimelineViewModel;
   readonly selectedClipId: string | null;
   readonly fpsNum: number;
   readonly fpsDen: number;
@@ -24,6 +30,15 @@ export interface SiteStudioMediaPanelProps {
   readonly onImportFiles: (files: readonly File[]) => void;
   readonly onAddToTimeline: (itemId: string) => void;
   readonly onRemoveItem: (itemId: string) => void;
+  readonly onApplyRoughCut?: (
+    updates: readonly ReplaceTrackUpdate[],
+    hints: Readonly<Record<string, Partial<TimelineItemView>>>,
+    label: string,
+  ) => Promise<boolean>;
+  readonly onApplyRecipe?: (recipe: EditingRecipe) => Promise<boolean>;
+  readonly onApplyBrandKit?: (kit: BrandKit) => Promise<boolean>;
+  readonly onSeekFlicks?: (flicks: number) => void;
+  readonly onAnnounce?: (message: string) => void;
 }
 
 function countLabel(visible: number, total: number): string {
@@ -31,42 +46,64 @@ function countLabel(visible: number, total: number): string {
   return `${visible} of ${total}`;
 }
 
-function LibraryPlaceholder({ tab }: { readonly tab: Exclude<StudioBinTab, "media"> }) {
-  const transcript = tab === "transcript";
+function renderRecipesTab(p: SiteStudioMediaPanelProps) {
   return (
-    <div className="studio-library-empty">
-      <span className="studio-library-empty__icon">{transcript ? <FileText /> : <BookOpen />}</span>
-      <h3>
-        {transcript ? "Transcript editing is not connected yet" : "Recipes are not connected yet"}
-      </h3>
-      <p>
-        {transcript
-          ? "Once the transcript workspace ships, words and silence edits will land here. Timeline editing works normally meanwhile."
-          : "Public JSON recipes and reusable brand kits will appear here once their workspace is connected."}
-      </p>
-    </div>
+    <RecipesPanel
+      onApplyRecipe={p.onApplyRecipe ?? (async () => false)}
+      {...(p.onApplyBrandKit !== undefined ? { onApplyBrandKit: p.onApplyBrandKit } : {})}
+      onAnnounce={p.onAnnounce ?? (() => undefined)}
+    />
   );
 }
 
-export function SiteStudioMediaPanel({
-  activeTab,
-  items,
-  selectedClipId,
-  fpsNum,
-  fpsDen,
-  filterText,
-  sortKey,
-  imports,
-  theme,
-  onTabChange,
-  onSelectClip,
-  onFilterText,
-  onSortKey,
-  onImportFiles,
-  onAddToTimeline,
-  onRemoveItem,
-}: SiteStudioMediaPanelProps) {
-  const visibleItems = filterAndSortMedia(items, filterText, sortKey);
+function renderActiveTab(
+  p: SiteStudioMediaPanelProps,
+  visibleItems: readonly StudioMediaBinItem[],
+) {
+  if (p.activeTab === "transcript" && p.model !== undefined && p.onApplyRoughCut !== undefined) {
+    return (
+      <TranscriptPanel
+        model={p.model}
+        onApplyBatch={p.onApplyRoughCut}
+        onSeekFlicks={p.onSeekFlicks ?? (() => undefined)}
+        onAnnounce={p.onAnnounce ?? (() => undefined)}
+      />
+    );
+  }
+  if (p.activeTab === "recipes" && p.onApplyRecipe !== undefined) return renderRecipesTab(p);
+  return (
+    <>
+      <MediaImportToolbar
+        sortKey={p.sortKey}
+        imports={p.imports}
+        onSortKey={p.onSortKey}
+        onImportFiles={p.onImportFiles}
+      />
+      {visibleItems.length === 0 ? (
+        <p className="studio-bin-empty">
+          {p.items.length === 0
+            ? "No media yet. Import a video, audio clip or image, or drop files anywhere in the window."
+            : "No clips match that search. Try another title or clear the field."}
+        </p>
+      ) : (
+        <MediaItemList
+          items={visibleItems}
+          selectedClipId={p.selectedClipId}
+          fpsNum={p.fpsNum}
+          fpsDen={p.fpsDen}
+          theme={p.theme}
+          onSelectClip={p.onSelectClip}
+          onAddToTimeline={p.onAddToTimeline}
+          onRemoveItem={p.onRemoveItem}
+        />
+      )}
+      <p className="studio-library__hint">Drag a card onto the timeline, or use + to append it.</p>
+    </>
+  );
+}
+
+export function SiteStudioMediaPanel(p: SiteStudioMediaPanelProps) {
+  const visibleItems = filterAndSortMedia(p.items, p.filterText, p.sortKey);
   return (
     <div className="studio__bin studio-library">
       <div className="studio__bin-head studio-library__head">
@@ -78,57 +115,27 @@ export function SiteStudioMediaPanel({
             placeholder="Search media…"
             aria-label="Filter media"
             maxLength={80}
-            value={filterText}
-            onChange={(event) => onFilterText(event.target.value)}
+            value={p.filterText}
+            onChange={(event) => p.onFilterText(event.target.value)}
           />
         </label>
         <div className="studio-library__tabs-row">
-          <StudioBinTabs activeTab={activeTab} onTabChange={onTabChange} />
-          <span className="studio__bin-count">
-            {activeTab === "media" ? countLabel(visibleItems.length, items.length) : "Preview"}
-          </span>
+          <StudioBinTabs activeTab={p.activeTab} onTabChange={p.onTabChange} />
+          {p.activeTab === "media" ? (
+            <span className="studio__bin-count">
+              {countLabel(visibleItems.length, p.items.length)}
+            </span>
+          ) : null}
         </div>
       </div>
       <div className="studio__bin-scroll">
         <div
-          id={`bin-panel-${activeTab}`}
+          id={`bin-panel-${p.activeTab}`}
           role="tabpanel"
-          aria-labelledby={`bin-tab-${activeTab}`}
+          aria-labelledby={`bin-tab-${p.activeTab}`}
           className="studio-bin-panel"
         >
-          {activeTab === "media" ? (
-            <>
-              <MediaImportToolbar
-                sortKey={sortKey}
-                imports={imports}
-                onSortKey={onSortKey}
-                onImportFiles={onImportFiles}
-              />
-              {visibleItems.length === 0 ? (
-                <p className="studio-bin-empty">
-                  {items.length === 0
-                    ? "No media yet. Import a video, audio clip or image, or drop files anywhere in the window."
-                    : "No clips match that search. Try another title or clear the field."}
-                </p>
-              ) : (
-                <MediaItemList
-                  items={visibleItems}
-                  selectedClipId={selectedClipId}
-                  fpsNum={fpsNum}
-                  fpsDen={fpsDen}
-                  theme={theme}
-                  onSelectClip={onSelectClip}
-                  onAddToTimeline={onAddToTimeline}
-                  onRemoveItem={onRemoveItem}
-                />
-              )}
-              <p className="studio-library__hint">
-                Drag a card onto the timeline, or use + to append it.
-              </p>
-            </>
-          ) : (
-            <LibraryPlaceholder tab={activeTab} />
-          )}
+          {renderActiveTab(p, visibleItems)}
         </div>
       </div>
     </div>
