@@ -23,7 +23,7 @@ function readGitBranch() {
 function summarizeTasks() {
   const ledgerPath = path.join(REPO_ROOT, ".agents", "state", "features.json");
   const ledger = JSON.parse(readFileSync(ledgerPath, "utf8"));
-  const tracks = { "core-rust": 0, "media-gpu": 0, "app-edge": 0 };
+  const tracks = { "core-rust": 0, "media-gpu": 0, "app-edge": 0, "frontend-next": 0 };
   let passCount = 0;
 
   for (const task of ledger.tasks) {
@@ -61,8 +61,8 @@ function main() {
     const { total, passCount, tracks } = summarizeTasks();
     const lastSession = latestProgressHeading();
     const brief = [
-      `[Muejam Shift-Change Brief] Branch: ${branch} | P0 Progress: ${passCount}/${total} PASS.`,
-      `Remaining FAIL by track — core-rust: ${tracks["core-rust"]}, media-gpu: ${tracks["media-gpu"]}, app-edge: ${tracks["app-edge"]}.`,
+      `[Muejam Shift-Change Brief] Branch: ${branch} | Task Progress: ${passCount}/${total} PASS.`,
+      `Remaining FAIL by track — core-rust: ${tracks["core-rust"]}, media-gpu: ${tracks["media-gpu"]}, app-edge: ${tracks["app-edge"]}, frontend-next: ${tracks["frontend-next"]}.`,
       `Latest handoff: ${lastSession}.`,
       "Protocol: Read MEMORY.md + docs/PROGRESS.md, run `bun run tasks --ready`, follow TDD + Power of 10, and never flip PASS without fresh-context-verifier.",
     ].join("\n");

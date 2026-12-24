@@ -5,7 +5,8 @@
   "tracks": {
     "core-rust": "Dev A — Rust WASM Kernel, Text Engine & OPFS Storage (rolls to T-031/T-032)",
     "media-gpu": "Dev B — Media Worker, WebCodecs/WebGPU, AudioWorklet & Local ASR (rolls to T-031/T-032)",
-    "app-edge": "Dev C — @muejam/sdk, Code Mode Sandbox, Edge API, Postgres/R2/Stripe & Thin React UI"
+    "app-edge": "Dev C — @muejam/sdk, Code Mode Sandbox, Edge API, Postgres/R2/Stripe & Thin React UI",
+    "frontend-next": "Dev D — Next.js/Tailwind frontend, Cairo Print design system, bilingual public site, workspace & Studio UX"
   },
   "tasks": [
     {
@@ -2099,6 +2100,581 @@
         "All 7 lazy Studio panels & 3 accessible modals (Tab/Shift+Tab focus trap, Escape, focus restore); /studio entry 310.24 kB / 87.94 kB gz",
         "Real useRef(0) render counter + non-vacuous E2E proof (0 re-renders/s during 1.1s playback, crossOriginIsolated===true, CSP clean, 0 leaked handles, 0 as unknown as)"
       ]
+    },
+    {
+      "id": "T-055",
+      "title": "Frontend truth matrix, bilingual route/redirect map & Next.js/OpenNext ADR (Gate 0)",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "21",
+      "status": "FAIL",
+      "depends_on": [],
+      "req_ids": [],
+      "owned_paths": [
+        "docs/design/FRONTEND_TRUTH_MATRIX.md",
+        "docs/design/FRONTEND_ROUTE_MAP.md",
+        "docs/adr/0013-next-opennext-frontend.md",
+        "docs/adr/README.md"
+      ],
+      "acceptance": [
+        "Audits every legacy Studio route and every shipped capability against running UI, routes and API; classifies Live / Beta / Not ready with file-or-route evidence and obtains owner approval before any public copy is written",
+        "Defines canonical /ar and /en routes for public, auth, workspace, admin and Studio, the four jobs (Edit, Speak, Enhance, Publish), the agency path, and every 308 redirect or 410 retirement",
+        "ADR-0013 locks Next 16.5.3 + React 19.3.1 + TypeScript 7 compatibility gate + Tailwind 4.3.5 + Lucide + Base UI + OpenNext Cloudflare on the same origin as the Hono edge API, preserving the Studio engine and CSP/COOP/COEP guarantees"
+      ],
+      "verify_cmd": "bun run tasks --validate && git diff --check"
+    },
+    {
+      "id": "T-056",
+      "title": "Next 16 + OpenNext Cloudflare foundation, same-origin API routing, locale detection & strict CSP/isolation",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "22",
+      "status": "FAIL",
+      "depends_on": [
+        "T-055"
+      ],
+      "req_ids": [
+        "REQ-SEC-04",
+        "REQ-INT-03"
+      ],
+      "owned_paths": [
+        "apps/web/package.json",
+        "apps/web/next.config.ts",
+        "apps/web/open-next.config.ts",
+        "apps/web/wrangler.toml",
+        "apps/web/tsconfig.json",
+        "apps/web/postcss.config.mjs",
+        "apps/web/src/proxy.ts",
+        "apps/web/src/app/(site)/[locale]/layout.tsx",
+        "apps/web/src/app/(auth)/[locale]/layout.tsx",
+        "apps/web/src/app/(app)/[locale]/layout.tsx",
+        "apps/web/src/app/(studio)/[locale]/layout.tsx",
+        "apps/web/src/components/providers/**",
+        "apps/web/src/lib/locale/**",
+        "apps/web/src/lib/security/**",
+        "apps/web/src/lib/http/**",
+        "apps/web/tests/routes/next-foundation.test.ts"
+      ],
+      "acceptance": [
+        "Replaces Vite as the web build runtime; pins Next 16.5.3, React 19.3.1, TypeScript 7.1.2 (or a documented compatible fallback in ADR-0013), Tailwind 4.3.5, Lucide 1.96.0 and Base UI 1.10.0; OpenNext build emits deployable Cloudflare Worker output",
+        "Cloudflare serves /api/* from the existing Hono worker and all documents/assets from Next on one origin; Next dev rewrites /api/* to the edge API; RSC reads forward session cookies and apps/web never imports @muejam/db or server secrets",
+        "proxy.ts detects language at / and forwards to canonical /ar or /en, preserves locale on navigation, emits build-time hash CSP for static pages + per-request nonce CSP for private/Studio pages, and sets COOP/COEP/CORP on /studio/*",
+        "Separate root layouts isolate site, auth, workspace and Studio bundles; crossing into or out of Studio is hard navigation; walking-skeleton build, typecheck and browser isolation test pass"
+      ],
+      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/routes/next-foundation.test.ts"
+    },
+    {
+      "id": "T-057",
+      "title": "Cairo Print design system: tokens, Alexandria/JetBrains fonts, RTL logical layout, core components & states",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "22",
+      "status": "FAIL",
+      "depends_on": [
+        "T-056"
+      ],
+      "req_ids": [
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/styles/**",
+        "apps/web/src/components/ui/**",
+        "apps/web/src/lib/cx.ts",
+        "apps/web/src/lib/motion.ts",
+        "apps/web/tests/design-system/**"
+      ],
+      "acceptance": [
+        "Ships Tailwind 4 @theme tokens for paper, ink, iris, Cairo blue, oxblood, night, type scale, 4px spacing, radii, focus, status, motion durations and the dark Studio scope; self-hosts Alexandria (Arabic + Latin) and JetBrains Mono via next/font/local with zero runtime Google Fonts",
+        "Delivers Base UI-backed primitives (Button, IconButton, Field/Input/Select, Tabs, Dialog/Sheet, Menu, Tooltip, Toast, Notice, Badge, Accordion, Table, Progress, Skeleton, Empty/ErrorState, MediaFrame) with 44px primary targets, 2px focus rings, complete loading/disabled/empty/error/offline states and prefers-reduced-motion",
+        "All layout uses CSS logical properties with RTL/LTR visual tests, Lucide-only icons, zero inline style attributes, passing contrast/keyboard/axe tests and zero imports of legacy @muejam/ui CSS"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/design-system"
+    },
+    {
+      "id": "T-058",
+      "title": "Cairo Print brand assets: vector logo, curated supplied art, 2–3 product illustrations, OG/favicons & media manifest",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "23",
+      "status": "FAIL",
+      "depends_on": [
+        "T-057"
+      ],
+      "req_ids": [
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/public/brand/**",
+        "apps/web/public/art/**",
+        "apps/web/public/og/**",
+        "apps/web/src/components/brand/**",
+        "apps/web/src/modules/marketing/art/**",
+        "apps/web/tests/design-system/brand-assets.test.ts"
+      ],
+      "acceptance": [
+        "Rebuilds the purple Muejam mark and wordmark as clean responsive vector assets (icon, horizontal, mono/light/dark) from the supplied logo; replaces favicon, app icons and default OG images",
+        "Curates supplied artwork into an owner-approved Cairo Print set and generates 2–3 product illustrations showing Edit, Speak and Publish; final images are approved individually and contain no fake text, logos or UI",
+        "Ships a typed manifest with responsive sizes, dimensions, alt text in AR/EN and WebP/AVIF derivatives; no committed file exceeds 500 KiB, no banned binaries are added, and AR/EN visual snapshots pass"
+      ],
+      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/design-system/brand-assets.test.ts"
+    },
+    {
+      "id": "T-059",
+      "title": "Web-native 20–30s hero film: idea → edit → speak → publish with AR/EN captions, pause, poster & reduced-motion fallback",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "23",
+      "status": "FAIL",
+      "depends_on": [
+        "T-057",
+        "T-058"
+      ],
+      "req_ids": [
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/modules/marketing/film/**",
+        "apps/web/public/film/**",
+        "apps/web/tests/marketing/hero-film.browser.test.ts"
+      ],
+      "acceptance": [
+        "Builds a 20–30s muted autoplay film from supplied clips/art and real Muejam UI covering idea → edit → speak → publish, with 16:9 desktop and 9:16 crop, in-page AR/EN captions, poster and closing CTA",
+        "Controls provide pause/play, progress and keyboard access, auto-pause off-screen and a composed-still fallback for prefers-reduced-motion; zero scroll hijacking, zero autoplay audio, zero external fonts/scripts",
+        "Performance gate: poster + first frame <=300 KiB, all film media lazy, no LCP regression on 4G mobile, zero banned video extensions and zero committed files over 500 KiB (clips represented as web-native sequences or optimized chunks)",
+        "Playwright proves pause, caption locale switch, reduced-motion fallback and that every depicted product state is permitted by the approved truth matrix"
+      ],
+      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/marketing/hero-film.browser.test.ts"
+    },
+    {
+      "id": "T-060",
+      "title": "Bilingual content architecture, native AR/EN copy, SEO metadata, JSON-LD, sitemap/robots & Open Graph",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "22",
+      "status": "FAIL",
+      "depends_on": [
+        "T-055",
+        "T-056"
+      ],
+      "req_ids": [
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/content/**",
+        "apps/web/src/lib/i18n/**",
+        "apps/web/src/lib/seo/**",
+        "apps/web/src/app/sitemap.ts",
+        "apps/web/src/app/robots.ts",
+        "apps/web/src/app/manifest.ts",
+        "apps/web/tests/i18n/**",
+        "apps/web/tests/seo/**"
+      ],
+      "acceptance": [
+        "Typed AR/EN dictionaries with 100% key parity; copy is written natively in contemporary MSA with Egyptian warmth (not literal translation), with consistent Edit/Speak/Enhance/Publish vocabulary and zero hardcoded page strings",
+        "Per-locale metadata, canonical URLs, hreflang (ar, en, x-default), Open Graph, JSON-LD, sitemap and robots are generated for all canonically indexable routes; private/auth/workspace/Studio routes are never indexable",
+        "Public copy references only Live/Beta rows from the approved truth matrix, pricing matches the current live EGP catalogue, and zero invented testimonials, logos, counts or metrics appear; parity and placeholder tests pass"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/i18n apps/web/tests/seo"
+    },
+    {
+      "id": "T-061",
+      "title": "Public site: home, four jobs, agency path, creators, pricing, recipes, docs, legal & demos",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "24",
+      "status": "FAIL",
+      "depends_on": [
+        "T-057",
+        "T-058",
+        "T-059",
+        "T-060"
+      ],
+      "req_ids": [
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/app/(site)/[locale]/(marketing)/**",
+        "apps/web/src/modules/marketing/pages/**",
+        "apps/web/src/modules/marketing/sections/**",
+        "apps/web/tests/site/**"
+      ],
+      "acceptance": [
+        "Implements every approved public route in AR and EN with RSC content: home, Edit/Speak/Enhance/Publish job pages, agency path, creators directory and profile, pricing, recipes and /r/[slug], docs, about, contact, legal/privacy/terms, demo and ai-demo",
+        "Applies the Cairo Print editorial system (asymmetric grid, oversized bilingual type, full-bleed art, real product UI proof), truthful pricing and zero fake proof; complete loading/empty/error/offline states and 404 for unknown slugs",
+        "Responsive 360–1440, RTL/LTR, keyboard and axe pass; visual regression covers home, all four job pages, pricing, creators and recipes; public route JS stays within the T-073 entry budget"
+      ],
+      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/site"
+    },
+    {
+      "id": "T-062",
+      "title": "Auth experience: sign-in/up, forgot/reset/verify, Better Auth cookies, safe redirects & real system error pages",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "24",
+      "status": "FAIL",
+      "depends_on": [
+        "T-056",
+        "T-057",
+        "T-060"
+      ],
+      "req_ids": [
+        "REQ-SEC-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/app/(auth)/[locale]/(auth)/**",
+        "apps/web/src/app/not-found.tsx",
+        "apps/web/src/app/error.tsx",
+        "apps/web/src/app/global-error.tsx",
+        "apps/web/src/app/(site)/[locale]/not-found.tsx",
+        "apps/web/src/app/(auth)/[locale]/not-found.tsx",
+        "apps/web/src/app/(app)/[locale]/not-found.tsx",
+        "apps/web/src/app/(studio)/[locale]/not-found.tsx",
+        "apps/web/src/modules/auth/**",
+        "apps/web/tests/auth/**"
+      ],
+      "acceptance": [
+        "Rebuilds sign-in, sign-up, forgot-password, reset-password and verify-email on Better Auth same-origin endpoints (>=10-char policy, MFA/OTP entry where supported), preserving httpOnly cookies and safe next redirects",
+        "Adds bilingual inline validation, pending/error/success/expired states, password visibility, focus management, rate-limit messaging and no token/secret leakage beyond the provider flow",
+        "Provides localized 404, unauthorized, 405 and error boundaries for every root layout; Playwright proves sign-up/sign-in/reset/verify, protected redirect round-trips and no cross-surface cookie corruption"
+      ],
+      "verify_cmd": "bun run test -- apps/web/tests/auth apps/web/tests/routes/system-pages.test.ts"
+    },
+    {
+      "id": "T-063",
+      "title": "Consent-gated PostHog product analytics through a first-party proxy, typed event schema & CSP allowlist",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "23",
+      "status": "FAIL",
+      "depends_on": [
+        "T-056"
+      ],
+      "req_ids": [],
+      "owned_paths": [
+        "apps/web/src/lib/analytics/**",
+        "apps/web/src/components/consent/**",
+        "apps/web/src/app/ingest/**",
+        "apps/web/tests/analytics/**"
+      ],
+      "acceptance": [
+        "Adds a compact consent banner and preferences control (analytics on/off, no dark patterns, remembered choice); no PostHog script, cookie or network request occurs before explicit opt-in, and Global Privacy Control is respected",
+        "Proxies PostHog through first-party /ingest/* (EU region default, env-configurable), disables session replay by default and sends no footage, voice, form inputs or PII; CSP allows only same-origin script/connect for analytics",
+        "Typed event schema and tests cover CTA, sign-up started/completed, project created, first edit approved, tool used, checkout started/completed and consent changes; Playwright proves zero requests before consent and expected events after opt-in"
+      ],
+      "verify_cmd": "bun run test -- apps/web/tests/analytics"
+    },
+    {
+      "id": "T-064",
+      "title": "Account workspace shell: responsive navigation, command palette, protected layouts, session guards & shared states",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "25",
+      "status": "FAIL",
+      "depends_on": [
+        "T-056",
+        "T-057",
+        "T-060"
+      ],
+      "req_ids": [
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/app/(app)/[locale]/layout.tsx",
+        "apps/web/src/app/(app)/[locale]/(workspace)/layout.tsx",
+        "apps/web/src/modules/account/shell/**",
+        "apps/web/src/components/patterns/**",
+        "apps/web/tests/app-shell/**"
+      ],
+      "acceptance": [
+        "Delivers the workspace shell with desktop sidebar/rail, thumb-reach mobile bottom navigation and sheets, locale switcher, account menu, Studio CTA, command palette, skip link, breadcrumbs and active-section semantics",
+        "Server layout resolves the Better Auth session through the edge API with forwarded cookies and redirects unauthenticated users to localized sign-in; no direct DB/secrets; admin/MFA gate remains enforced at the admin layout",
+        "Shared loading skeletons, empty/error/permission/offline states, 360–1440 responsiveness, RTL logical layout and keyboard tests pass; Studio links are plain anchors/hard navigation"
+      ],
+      "verify_cmd": "bun run test -- apps/web/tests/app-shell"
+    },
+    {
+      "id": "T-065",
+      "title": "Projects, templates, project detail & Creation Chat rebuilt on the new bilingual workspace",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "25",
+      "status": "FAIL",
+      "depends_on": [
+        "T-064"
+      ],
+      "req_ids": [
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/app/(app)/[locale]/(workspace)/projects/**",
+        "apps/web/src/app/(app)/[locale]/(workspace)/templates/**",
+        "apps/web/src/modules/projects/**",
+        "apps/web/src/modules/creation/**",
+        "apps/web/tests/projects/**"
+      ],
+      "acceptance": [
+        "Rebuilds /projects (list, usage/credit summary, legacy ?new=true handoff), /projects/new, /projects/[id], /projects/[id]/create and /templates (personal templates from existing template APIs) with ownership, loading, empty and error states",
+        "Preserves Hasura/AI edge API contracts, bounded/abortable Creation Chat SSE streaming, storyboard/tool approvals and add-to-project handoff; opens /studio/[id] only by hard navigation after the project is ready",
+        "All pages are bilingual RTL/LTR, keyboard and touch accessible; Playwright covers create project → chat → open Studio, template reuse, insufficient credits and unauthorized access"
+      ],
+      "verify_cmd": "bun run test -- apps/web/tests/projects"
+    },
+    {
+      "id": "T-066",
+      "title": "AI Tools Hub and all 11 tool workspaces on the new design system",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "26",
+      "status": "FAIL",
+      "depends_on": [
+        "T-064"
+      ],
+      "req_ids": [
+        "REQ-AGT-03",
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/app/(app)/[locale]/(workspace)/tools/**",
+        "apps/web/src/modules/tools/**",
+        "apps/web/tests/tools/**"
+      ],
+      "acceptance": [
+        "Rebuilds /tools and all 11 /tools/[toolId] workspaces from @muejam/sdk TOOLS_REGISTRY: inputs, credit estimate, generate, job history, result preview/download, add-to-project handoff and error/retry/cancel",
+        "Displays approved Live/Beta labels, validates inputs/files at trust boundaries, exposes no provider secrets and preserves existing /api/tools/* behavior",
+        "Hub and tool chunks are lazy-loaded (no tool workspace code in the shell bundle); responsive/RTL, keyboard, axe and Playwright cover hub, media tool, text tool, job failure/retry, credits insufficient and add-to-project"
+      ],
+      "verify_cmd": "bun run test -- apps/web/tests/tools"
+    },
+    {
+      "id": "T-067",
+      "title": "Brand Kits, YouTube manager & Settings (profile, security/MFA, billing overview) with complete parity states",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "27",
+      "status": "FAIL",
+      "depends_on": [
+        "T-064"
+      ],
+      "req_ids": [
+        "REQ-SEC-02",
+        "REQ-SEC-03",
+        "REQ-INT-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/app/(app)/[locale]/(workspace)/brand-kits/**",
+        "apps/web/src/app/(app)/[locale]/(workspace)/youtube/**",
+        "apps/web/src/app/(app)/[locale]/(workspace)/settings/**",
+        "apps/web/src/modules/brand-kits/**",
+        "apps/web/src/modules/youtube/**",
+        "apps/web/src/modules/settings/**",
+        "apps/web/tests/account/**"
+      ],
+      "acceptance": [
+        "Rebuilds Brand Kits (PNG/WebP logo upload, fonts, palette, caption preset, apply to Studio), YouTube (OAuth connect/disconnect, resumable upload jobs and statuses) and Settings routes /settings/profile, /settings/security and /settings/billing",
+        "Restores old missing Settings capability: display name, phone, avatar upload, password change (>=10 chars), TOTP MFA enroll/verify/disable, sessions, plan/usage/invoices/ledger read-only summary and sign out; no secrets in client logs or URLs",
+        "Legacy /settings redirects to /settings/profile; every form has pending/success/validation/error states, AR/EN RTL, mobile thumb reach; Playwright covers avatar, MFA, brand-kit apply and YouTube connect/disconnect"
+      ],
+      "verify_cmd": "bun run test -- apps/web/tests/account"
+    },
+    {
+      "id": "T-068",
+      "title": "Billing, checkout, subscription, payment returns & MFA admin payments on the new bilingual system",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "27",
+      "status": "FAIL",
+      "depends_on": [
+        "T-064"
+      ],
+      "req_ids": [
+        "REQ-SEC-06",
+        "REQ-SEC-07",
+        "REQ-PUB-03"
+      ],
+      "owned_paths": [
+        "apps/web/src/app/(app)/[locale]/(workspace)/billing/**",
+        "apps/web/src/app/(app)/[locale]/(workspace)/checkout/**",
+        "apps/web/src/app/(app)/[locale]/(workspace)/subscription/**",
+        "apps/web/src/app/(admin)/[locale]/admin/payments/**",
+        "apps/web/src/modules/billing/**",
+        "apps/web/src/modules/admin/**",
+        "apps/web/tests/billing/**",
+        "apps/web/tests/admin/**"
+      ],
+      "acceptance": [
+        "Rebuilds /billing, /checkout, /subscription, /billing/success and /billing/cancel from the live EGP product catalogue and wallet/ledger APIs with plan comparison, allowed top-ups, Intl currency formatting and pending/failed/paid states",
+        "Keeps exact provider redirect/form-action allowlists; payment returns are verified server-side and never trust query totals; webhook and PL/pgSQL ledger logic are unchanged and remain covered",
+        "Rebuilds /admin/payments behind RBAC + MFA with review queue, approve/reject confirmation and empty/loading/error/forbidden states; Playwright covers checkout start (sandbox/mock), return states, admin MFA gate and non-admin 403"
+      ],
+      "verify_cmd": "bun run test -- apps/web/tests/billing apps/web/tests/admin"
+    },
+    {
+      "id": "T-069",
+      "title": "Studio runtime extraction, isolated /studio/[id] Next document, deep-link hydration & touch-feasibility gate",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "26",
+      "status": "FAIL",
+      "depends_on": [
+        "T-056"
+      ],
+      "req_ids": [
+        "REQ-SEC-04",
+        "REQ-PERF-01",
+        "REQ-INT-03"
+      ],
+      "owned_paths": [
+        "apps/web/src/studio-runtime/**",
+        "apps/web/src/app/(studio)/[locale]/layout.tsx",
+        "apps/web/src/app/(studio)/[locale]/studio/**",
+        "apps/web/src/modules/studio/route/**",
+        "apps/web/src/modules/studio/runtime-bridge/**",
+        "apps/web/src/modules/studio/touch-spike/**",
+        "apps/web/tests/studio/runtime/**",
+        "tests/e2e/frontend/studio-isolation.browser.test.ts"
+      ],
+      "acceptance": [
+        "Moves tested editor stores, kernel bridge, timeline math, OPFS persistence, workers, stage/audio and export runtime into studio-runtime with behavior unchanged; existing unit suites are ported with assertions intact",
+        "/studio and /studio/[id] run in a dedicated root layout with strict nonce CSP, COOP/COEP/CORP, crossOriginIsolated === true, hard-navigation boundary and no site/workspace JS; project id resolves local OPFS first, then owned cloud project, else localized 404/permission state",
+        "Executable phone-viewport touch spike proves select, scrub, trim, zoom, bottom-sheet inspector and WebGPU/WebCodecs/SAB capability detection with an explicit localized fallback when APIs are missing"
+      ],
+      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/studio/runtime"
+    },
+    {
+      "id": "T-070",
+      "title": "Studio desktop chrome, panels, modals & timeline controls rebuilt in the dark cutting-room system",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "28",
+      "status": "FAIL",
+      "depends_on": [
+        "T-069",
+        "T-057",
+        "T-058"
+      ],
+      "req_ids": [
+        "REQ-INT-01",
+        "REQ-PERF-01"
+      ],
+      "owned_paths": [
+        "apps/web/src/modules/studio/chrome/**",
+        "apps/web/src/modules/studio/panels/**",
+        "apps/web/src/modules/studio/modals/**",
+        "apps/web/src/modules/studio/timeline/**",
+        "apps/web/src/styles/studio/**",
+        "apps/web/tests/studio/chrome/**",
+        "tests/e2e/frontend/studio-desktop.browser.test.ts"
+      ],
+      "acceptance": [
+        "Rebuilds desktop Studio chrome (top bar, tools rail, media/bin tabs, stage, inspector, timeline headers/toolbar/context menu, notifications) and all lazy panels/modals on design-system components while keeping the canvas timeline and CSS Modules isolated",
+        "Every existing Studio feature remains reachable: Voice, Director/Creative Brain, Motion Packs, Captions, Transitions/Effects, Thumbnail Studio, Templates, YouTube Publish, Credits and Code Mode; modals keep tab trap, Escape and focus restore",
+        "Proves 0 React renders/s during 60fps playback, crossOriginIsolated === true, zero CSP/console errors, zero leaked VideoFrame/AudioData handles, and records + enforces the initial Studio JS budget in CI"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/studio/chrome tests/e2e/frontend/studio-desktop.browser.test.ts"
+    },
+    {
+      "id": "T-071",
+      "title": "Studio full editing on phones & tablets: touch gesture model, bottom sheets, responsive timeline & mobile performance",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "29-30",
+      "status": "FAIL",
+      "depends_on": [
+        "T-070"
+      ],
+      "req_ids": [
+        "REQ-PERF-01",
+        "REQ-INT-03"
+      ],
+      "owned_paths": [
+        "apps/web/src/modules/studio/touch/**",
+        "apps/web/src/modules/studio/mobile/**",
+        "apps/web/tests/studio/touch/**",
+        "tests/e2e/frontend/studio-mobile.browser.test.ts"
+      ],
+      "acceptance": [
+        "Delivers full editing parity on supported phones/tablets: tap-select, drag playhead, long-press scrub, trim handles with 44px hit areas, pinch zoom, track reorder, copy/paste/undo/redo, bottom-sheet inspector, thumb-zone transport and safe-area insets",
+        "Preserves timeline/SAB playback performance on mobile (capped DPR, no layout thrash, 0 React renders/s during playback, zero leaked handles); keyboard shortcuts do not fire on touch and gestures never fight page scroll/zoom",
+        "Capability probe gives unsupported devices a clear localized explanation and supported path, never a broken editor; Playwright proves edit/playback/export flows at 390×844, 768×1024 and 1280×800 in AR RTL and EN LTR"
+      ],
+      "verify_cmd": "bun run test -- apps/web/tests/studio/touch && bun run test -- tests/e2e/frontend/studio-mobile.browser.test.ts"
+    },
+    {
+      "id": "T-072",
+      "title": "Legacy frontend retirement, approved 308/410 redirect surface, edge HTML-middleware removal & dependency cleanup",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "31",
+      "status": "FAIL",
+      "depends_on": [
+        "T-061",
+        "T-062",
+        "T-064",
+        "T-065",
+        "T-066",
+        "T-067",
+        "T-068",
+        "T-069",
+        "T-070",
+        "T-071"
+      ],
+      "req_ids": [
+        "REQ-SEC-04"
+      ],
+      "owned_paths": [
+        "apps/web/vite.config.ts",
+        "apps/web/app.html",
+        "apps/web/studio.html",
+        "apps/web/tsconfig.node.json",
+        "apps/web/src/features/**",
+        "apps/web/src/routes/**",
+        "apps/web/scripts/prerender-site.tsx",
+        "apps/web/public/assets/**",
+        "apps/web/src/lib/routing/**",
+        "packages/ui/**",
+        "package.json",
+        "bun.lock",
+        "biome.json",
+        "apps/edge-api/src/app.ts",
+        "apps/edge-api/src/middleware/html-security-headers.ts",
+        "apps/edge-api/tests/security/html-security-headers.test.ts",
+        "apps/web/tests/contracts/legacy-removal.test.ts",
+        "tests/e2e/frontend/redirects.browser.test.ts"
+      ],
+      "acceptance": [
+        "Removes Vite configs/entrypoints, custom router, dual-HTML policy, old site/app/Studio UI/CSS, @muejam/ui and workspace references, obsolete scripts/assets/tests, and edge HTML fallback/nonce injection; a source guard finds zero stale imports",
+        "Implements every approved redirect/retire rule as real 308/410/404 behavior (legacy auth, payment, creator-feature, template, settings and unprefixed English aliases; /remotion-poc and other retired paths return 410; unknown paths return localized 404)",
+        "Updates workspace, Biome, hooks, CI, env and docs references; lockfile is clean; full typecheck/build/tests pass without Vite or @muejam/ui; no file over 500 KiB and no banned binaries are committed"
+      ],
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/contracts/legacy-removal.test.ts tests/e2e/frontend/redirects.browser.test.ts"
+    },
+    {
+      "id": "T-073",
+      "title": "Release proof: full AR/EN E2E, visual/a11y/perf/security budgets, analytics consent, cutover runbook & rollback",
+      "track": "frontend-next",
+      "tier": "P2",
+      "week": "32-33",
+      "status": "FAIL",
+      "depends_on": [
+        "T-072"
+      ],
+      "req_ids": [
+        "REQ-PERF-04",
+        "REQ-SEC-04"
+      ],
+      "owned_paths": [
+        "tests/e2e/frontend/**",
+        "apps/web/tests/contracts/release*.test.ts",
+        "apps/web/playwright.config.ts",
+        "docs/runbooks/frontend-cutover.md",
+        ".github/workflows/ci.yml"
+      ],
+      "acceptance": [
+        "Playwright covers every public, auth, workspace, admin and Studio route in AR and EN (RTL/LTR), plus 404/403/308/410, redirects, keyboard-only paths, reduced motion and offline/error states; axe reports zero critical or serious violations on every template",
+        "CI enforces measured budgets: LCP <=2.0s mobile p75, INP <=200ms, CLS <=0.03, marketing entry JS <=150 KiB gz, film poster + first frame <=300 KiB, zero analytics before consent, Studio isolation/CSP/0 renders/0 handle leaks and three Studio viewport classes",
+        "Cloudflare dry-run cutover + rollback is proven with /api/* → Hono and documents/assets → OpenNext; runbook lists deploy order, cache invalidation, redirect verification, analytics smoke, rollback and post-cutover checks, with owner sign-off recorded"
+      ],
+      "verify_cmd": "bun run check && bun run test -- --maxWorkers=1 && bun run --cwd apps/web build && bunx playwright test tests/e2e/frontend"
     }
   ]
 }

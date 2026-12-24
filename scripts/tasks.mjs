@@ -61,6 +61,10 @@ const TRACK_HEADERS = [
   ["core-rust", "Developer A — Core Rust, Text WASM & OPFS Storage (`core-rust`)"],
   ["media-gpu", "Developer B — Media Worker, WebCodecs/WebGPU, AudioWorklet & ASR (`media-gpu`)"],
   ["app-edge", "Developer C — SDK, Code Mode Sandbox, Edge API, DB/Stripe & React UI (`app-edge`)"],
+  [
+    "frontend-next",
+    "Developer D — Next.js Frontend, Cairo Print Design System & Bilingual Workspace (`frontend-next`)",
+  ],
 ];
 
 function validateTaskFields(task, errors) {
@@ -139,7 +143,9 @@ function renderTrackSummary(tasks, passed) {
     const note =
       key === "app-edge"
         ? "Core UI/API; Dev A/B assist on `T-031`/`T-032`"
-        : `\`${tasks.find((t) => t.track === key)?.track ?? key}\``;
+        : key === "frontend-next"
+          ? "Next.js/Tailwind redesign; owns `apps/web` UI after legacy retirement"
+          : `\`${tasks.find((t) => t.track === key)?.track ?? key}\``;
     lines.push(`| **\`${key}\`** | ${note} | ${group.length} | **${readyN}** | ${passN} |`);
   }
   return lines.join("\n");
@@ -173,7 +179,9 @@ function syncMarkdown(checkOnly) {
   const expected = renderTasksMarkdown(ledger);
   if (!checkOnly) {
     writeFileSync(TASKS_MD_PATH, expected, "utf8");
-    console.log(`Synced TASKS.md (${ledger.tasks.length} tasks across 3 developer tracks).`);
+    console.log(
+      `Synced TASKS.md (${ledger.tasks.length} tasks across ${TRACK_HEADERS.length} developer tracks).`,
+    );
     return;
   }
   const actual = existsSync(TASKS_MD_PATH) ? readFileSync(TASKS_MD_PATH, "utf8") : "";
@@ -200,13 +208,13 @@ function parseArgs(argv) {
 function formatCliTaskLine(t, isReady) {
   const badge = t.status === "PASS" ? "PASS " : isReady ? "READY" : "WAIT ";
   const deps = t.depends_on.length > 0 ? ` [after: ${t.depends_on.join(",")}]` : "";
-  return `  [${badge}] ${t.id} (${t.track.padEnd(9)}) Wk ${t.week.padEnd(5)} | ${t.title}${deps}`;
+  return `  [${badge}] ${t.id} (${t.track.padEnd(13)}) Wk ${t.week.padEnd(5)} | ${t.title}${deps}`;
 }
 
 function printTasks(ledger, opts) {
   const passed = new Set(ledger.tasks.filter((t) => t.status === "PASS").map((t) => t.id));
   console.log(
-    `Muejam Studio P0 Task Board (${passed.size}/${ledger.tasks.length} PASS) — ${ledger.srs_baseline}`,
+    `Muejam Studio Task Board (${passed.size}/${ledger.tasks.length} PASS) — ${ledger.srs_baseline}`,
   );
   const items = ledger.tasks.filter((t) => !opts.track || t.track === opts.track);
   for (const t of items) {
