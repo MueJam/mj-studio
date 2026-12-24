@@ -1,7 +1,8 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { findClipLocation } from "../timeline/timeline-queries";
 import { CapabilityWarnings } from "../viewport/capability-fallback";
 import { canExtractAudioFromClip } from "./extract-audio-plan";
+import { StudioModalBar } from "./modals/studio-modal-bar";
 import StudioChrome from "./studio-chrome";
 import { StudioRail } from "./studio-rail";
 import { createInspectorCallbacks } from "./studio-shell-actions";
@@ -13,6 +14,8 @@ import { StudioWorkspaceGrid } from "./studio-workspace-grid";
 const LazyDiffDrawer = lazy(() => import("../diff/diff-drawer"));
 
 export function StudioShellView(p: StudioShellViewProps) {
+  const renderCountRef = useRef(0);
+  renderCountRef.current += 1;
   const [diffOpen, setDiffOpen] = useState(false);
   const timeline = p.editor.project.timeline;
   const loc = p.shell.selectedClipId ? findClipLocation(timeline, p.shell.selectedClipId) : null;
@@ -32,7 +35,7 @@ export function StudioShellView(p: StudioShellViewProps) {
       data-media-count={p.editor.project.binItems.length}
       data-dragging={p.drop.dragging ? "true" : "false"}
       data-drawer={p.shell.drawer ?? "none"}
-      data-render-count="1"
+      data-render-count={String(renderCountRef.current)}
       {...p.drop.handlers}
     >
       <div className="studio__window">
@@ -108,6 +111,14 @@ export function StudioShellView(p: StudioShellViewProps) {
             </main>
           </div>
         </div>
+        <StudioModalBar
+          projectTitle={p.editor.project.title}
+          projectId={p.editor.project.id}
+          {...(p.billing.onNavigateBilling !== undefined
+            ? { onNavigateBilling: p.billing.onNavigateBilling }
+            : {})}
+          onAnnounce={p.shell.announce}
+        />
         <CapabilityWarnings warnings={p.warnings} onDismiss={p.onDismissWarnings} />
         {diffOpen ? (
           <Suspense fallback={null}>

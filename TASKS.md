@@ -1,13 +1,13 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **53/54 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **54/54 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 11 | **0** | 11 |
 | **`media-gpu`** | `media-gpu` | 10 | **0** | 10 |
-| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 33 | **1** | 32 |
+| **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 33 | **0** | 33 |
 
 ---
 
@@ -82,4 +82,4 @@
 | [x] `T-051` | `PASS` | Wk 19 | YouTube OAuth, resumable upload proxy & declarative Render orchestration endpoints | T-041, T-040 | `REQ-SEC-02` `REQ-SEC-06` `REQ-MED-06` | `apps/edge-api/src/youtube/**`<br>`apps/edge-api/src/routes/youtube.ts`<br>`apps/edge-api/src/routes/render.ts`<br>`apps/edge-api/tests/routes/youtube-render.test.ts` |
 | [x] `T-052` | `PASS` | Wk 19 | AR/EN RTL i18n, /[locale] routing, Studio marketing/docs/creators pages & MFA Admin Payments UI | T-042, T-044 | `REQ-SEC-04` `REQ-INT-01` | `apps/web/src/features/i18n/**`<br>`apps/web/src/features/site/pages/about-page.tsx`<br>`apps/web/src/features/site/pages/compare-page.tsx`<br>`apps/web/src/features/site/pages/contact-page.tsx`<br>`apps/web/src/features/site/pages/docs-page.tsx`<br>`apps/web/src/features/site/pages/legal-page.tsx`<br>`apps/web/src/features/site/pages/product-pages.tsx`<br>`apps/web/src/features/site/pages/solution-pages.tsx`<br>`apps/web/src/features/site/pages/creators-pages.tsx`<br>`apps/web/src/features/app/checkout-page.tsx`<br>`apps/web/src/features/app/admin-payments-page.tsx`<br>`apps/web/tests/site/i18n-and-parity-routes.test.ts` |
 | [x] `T-053` | `PASS` | Wk 20 | AI Tools Hub (/tools, 11 /tools/:toolId), Creation Chat (/projects/:id/create), Project Detail, Demo & YouTube pages | T-047, T-050, T-051, T-052 | `REQ-AGT-03` `REQ-INT-01` | `apps/web/src/features/tools/**`<br>`apps/web/src/features/creation-chat/**`<br>`apps/web/src/features/youtube/**`<br>`apps/web/src/features/demo/**`<br>`apps/web/src/routes/app-root.tsx`<br>`apps/web/tests/features/tools-and-creation-chat.test.ts` |
-| [ ] `T-054` | **READY** | Wk 20 | Full Studio editor panels & modals (Voice, Director, Creative Brain, Motion Packs, Captions, Transitions, Thumbnail Studio, YouTube Publish, Credits) + E2E parity proof | T-039, T-040, T-046, T-048, T-049, T-051, T-053 | `REQ-INT-01` `REQ-PERF-01` `REQ-AGT-03` `REQ-EXT-01` | `apps/web/src/features/studio/panels/**`<br>`apps/web/src/features/studio/modals/**`<br>`apps/web/src/features/studio/studio-media-column.tsx`<br>`apps/web/src/features/studio/studio-shell-view.tsx`<br>`packages/ui/src/styles/studio/**`<br>`tests/e2e/studio-parity.browser.test.ts` |
+| [x] `T-054` | `PASS` | Wk 20 | Full Studio editor panels & modals (Voice, Director, Creative Brain, Motion Packs, Captions, Transitions, Thumbnail Studio, YouTube Publish, Credits) + E2E parity proof | T-039, T-040, T-046, T-048, T-049, T-051, T-053 | `REQ-INT-01` `REQ-PERF-01` `REQ-AGT-03` `REQ-EXT-01` | `apps/web/src/features/studio/panels/**`<br>`apps/web/src/features/studio/modals/**`<br>`apps/web/src/features/studio/studio-media-column.tsx`<br>`apps/web/src/features/studio/studio-shell-view.tsx`<br>`packages/ui/src/styles/studio/**`<br>`tests/e2e/studio-parity.browser.test.ts` |

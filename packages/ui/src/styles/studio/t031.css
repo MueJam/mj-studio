@@ -252,3 +252,56 @@
   border: 1px solid rgb(23 20 17 / 0.25);
   flex-shrink: 0;
 }
+
+/* Lazy Studio panels & accessible modals (T-054) — RTL-safe logical properties. */
+.studio-extra-dock { display: grid; gap: 0.45rem; padding: 0.45rem 0.55rem 0.6rem; border-block-start: 1px solid var(--st-line); background: var(--st-panel); }
+.studio-extra-dock__tabs, .studio-panel-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.studio-extra-panel { display: grid; gap: 0.45rem; padding: 0.55rem; border: 1px solid var(--st-line-strong); border-radius: var(--st-control-radius); background: var(--st-panel-2); color: var(--st-text); }
+.studio-extra-panel__head, .studio-modal__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.studio-extra-panel__head h3, .studio-modal__title { margin: 0; font-size: 0.82rem; font-weight: 700; }
+.studio-modal__titles { display: grid; gap: 0.15rem; }
+.studio-modal__desc, .studio-panel-note { margin: 0; font-size: 0.72rem; color: var(--st-muted); }
+.studio-panel-card, .studio-modal__body { display: grid; gap: 0.5rem; }
+.studio-panel-subtitle { font-size: 0.72rem; font-weight: 650; color: var(--st-ink-soft); }
+.studio-panel-field { display: grid; gap: 0.2rem; font-size: 0.72rem; color: var(--st-ink-soft); }
+.studio-panel-field input, .studio-panel-field select, .studio-panel-field textarea {
+  inline-size: 100%; padding: 0.38rem 0.5rem; border: 1px solid var(--st-line-strong); border-radius: 0.45rem;
+  background: var(--st-field); color: var(--st-text); font: inherit;
+}
+.studio-panel-btn, .studio-modal__close {
+  padding: 0.28rem 0.56rem; border: 1px solid var(--st-line-strong); border-radius: 0.45rem;
+  background: var(--st-well); color: var(--st-text); font-size: 0.7rem; font-weight: 600; cursor: pointer;
+}
+.studio-panel-btn[aria-pressed="true"], .studio-panel-btn[aria-selected="true"], .studio-panel-btn--primary {
+  border-color: var(--st-action-line); background: var(--st-action); color: var(--st-action-ink);
+}
+.studio-panel-list { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+.studio-panel-list__item {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; padding: 0.32rem 0.45rem;
+  border: 1px solid var(--st-line); border-radius: 0.45rem; background: var(--st-panel); font-size: 0.72rem;
+}
+.studio-panel-badge {
+  padding: 0.1rem 0.4rem; border-radius: var(--st-pill-radius);
+  background: var(--st-action-soft); color: var(--st-on-action-soft); font-size: 0.64rem; font-weight: 650;
+}
+.studio-panel-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.studio-panel-metric {
+  display: grid; gap: 0.1rem; padding: 0.45rem; border: 1px solid var(--st-line);
+  border-radius: 0.45rem; background: var(--st-panel); font-size: 0.7rem; color: var(--st-muted);
+}
+.studio-panel-metric strong { color: var(--st-text); font-size: 0.9rem; }
+.studio-thumb-canvas { display: none; }
+.studio-modal-bar {
+  display: flex; align-items: center; justify-content: flex-end; gap: 0.35rem;
+  padding: 0.3rem 0.65rem; border-block-start: 1px solid var(--st-line); background: var(--st-chrome);
+}
+.studio-modal-backdrop {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 1rem;
+  background: rgb(10 10 12 / 0.56);
+}
+.studio-modal-scrim { position: fixed; inset: 0; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.studio-modal {
+  position: relative; z-index: 1; display: grid; gap: 0.75rem; inline-size: min(28rem, 94vw); max-block-size: 88vh; overflow-y: auto;
+  padding: 0.95rem 1.05rem; border: 1px solid var(--st-line-strong); border-radius: var(--st-panel-radius);
+  background: var(--st-panel); color: var(--st-text); box-shadow: var(--st-popover-shadow);
+}
