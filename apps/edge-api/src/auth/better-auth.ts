@@ -1,7 +1,14 @@
-import { betterAuthSchema, type MuejamDatabase, users } from "@muejam/db";
+import {
+  authAccounts,
+  authSessions,
+  authUsers,
+  betterAuthSchema,
+  type MuejamDatabase,
+  users,
+} from "@muejam/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { parseAppOrigin } from "./config";
 
 export interface AuthEmailMessage {
@@ -133,10 +140,11 @@ export interface BetterAuthSession {
 export interface BetterAuthBridge {
   handler(request: Request): Promise<Response>;
   resolveSession(headers: Headers): Promise<BetterAuthSession | null>;
+  resetPasswordByEmail?(emailLower: string, newPassword: string): Promise<boolean>;
 }
 
 /** Adapts a Better Auth instance to the edge middleware and route layer. */
-export function createBetterAuthBridge(auth: MuejamAuth): BetterAuthBridge {
+export function createBetterAuthBridge(auth: MuejamAuth, db?: MuejamDatabase): BetterAuthBridge {
   return {
     handler: (request) => auth.handler(request),
     resolveSession: async (headers) => {
@@ -144,6 +152,31 @@ export function createBetterAuthBridge(auth: MuejamAuth): BetterAuthBridge {
       if (session === null) return null;
       return { sub: session.user.id, sid: session.session.id };
     },
+    ...(db !== undefined
+      ? {
+          resetPasswordByEmail: async (emailLower: string, newPassword: string) => {
+            const rows = await db
+              .select({ id: authUsers.id })
+              .from(authUsers)
+              .where(sql`lower(${authUsers.email}) = ${emailLower}`)
+              .limit(1);
+            const user = rows[0];
+            if (user === undefined) return false;
+            const ctx = await auth.$context;
+            const hash = await ctx.password.hash(newPassword);
+            const updated = await db
+              .update(authAccounts)
+              .set({ password: hash, updatedAt: new Date() })
+              .where(
+                and(eq(authAccounts.userId, user.id), eq(authAccounts.providerId, "credential")),
+              )
+              .returning({ id: authAccounts.id });
+            if (updated.length === 0) return false;
+            await db.delete(authSessions).where(eq(authSessions.userId, user.id));
+            return true;
+          },
+        }
+      : {}),
   };
 }
 
@@ -186,7 +219,7 @@ export function createBetterAuthRuntime(options: BetterAuthRuntimeOptions): Bett
       await db.delete(users).where(eq(users.id, user.id));
     },
   });
-  return createBetterAuthBridge(auth);
+  return createBetterAuthBridge(auth, db);
 }
 
 export function createEnvEmailSender(env: Record<string, string | undefined>): AuthEmailSender {

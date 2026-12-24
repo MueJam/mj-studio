@@ -1,5 +1,13 @@
 import { adminAuditLog, adminRoles, manualPaymentSessions } from "./admin";
 import { authAccounts, authSessions, authUsers, authVerifications } from "./auth";
+import {
+  aiJobEvents,
+  otpCodes,
+  passwordResetTokens,
+  projectShares,
+  projectVoiceSettings,
+  voiceGenerations,
+} from "./auth-parity";
 import { aiJobs, creditLedger, subscriptions, userWallets } from "./billing";
 import { brandKits, recipes } from "./creative";
 import {
@@ -38,6 +46,8 @@ export const muejamSchema = {
   aiJobStatusEnum,
   users,
   sessions,
+  passwordResetTokens,
+  otpCodes,
   authUsers,
   authSessions,
   authAccounts,
@@ -46,6 +56,10 @@ export const muejamSchema = {
   projects,
   projectTxLog,
   projectAssets,
+  projectShares,
+  projectVoiceSettings,
+  aiJobEvents,
+  voiceGenerations,
   brandKits,
   recipes,
   subscriptions,
@@ -79,6 +93,14 @@ export {
   authVerifications,
   betterAuthSchema,
 } from "./auth";
+export {
+  aiJobEvents,
+  otpCodes,
+  passwordResetTokens,
+  projectShares,
+  projectVoiceSettings,
+  voiceGenerations,
+} from "./auth-parity";
 export { aiJobs, creditLedger, subscriptions, userWallets } from "./billing";
 export { createDb, type MuejamDatabase } from "./client";
 export { brandKits, recipes } from "./creative";

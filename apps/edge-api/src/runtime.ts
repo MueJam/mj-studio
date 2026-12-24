@@ -1,7 +1,10 @@
 import { createDb, createDrizzleLedgerExecutor, sql } from "@muejam/db";
 import { createMuejamEdgeApp, type MuejamEdgeAppDeps } from "./app";
-import { createBetterAuthRuntime, createEnvEmailSender } from "./auth/better-auth";
+import { createBetterAuthRuntime } from "./auth/better-auth";
 import { loadEdgeSecurityConfig } from "./auth/config";
+import { createOtpEmailAdapter, createUnifiedEmailSender } from "./auth/email-sender";
+import { createDrizzleAuthExtrasStore } from "./repositories/auth-extras";
+import { createDrizzleMfaRepository } from "./repositories/mfa";
 import { createDrizzleProfileRepository } from "./repositories/profile";
 import { createDrizzleProjectsRepository } from "./repositories/projects";
 import { createDrizzleRecipesRepository } from "./repositories/recipes";
@@ -38,11 +41,32 @@ export function createEdgeRuntime(env: Record<string, string | undefined>): Edge
   const databaseUrl = env.DATABASE_URL?.trim() ?? "";
   const db = createDb(databaseUrl);
   const storage = createWasabiStorageAdapter(loadWasabiConfig(env));
+  const emailSender = createUnifiedEmailSender(env);
   const betterAuthBridge = createBetterAuthRuntime({
     db,
     env,
-    emailSender: createEnvEmailSender(env),
+    emailSender,
   });
+  const authExtras = {
+    store: createDrizzleAuthExtrasStore(db, {
+      ...(betterAuthBridge.resetPasswordByEmail !== undefined
+        ? { onResetPasswordByEmail: betterAuthBridge.resetPasswordByEmail }
+        : {}),
+    }),
+    email: createOtpEmailAdapter(emailSender),
+  };
+  const mfaKeyRaw = env.MFA_ENCRYPTION_KEY?.trim() ?? "";
+  const mfaKeyBytes =
+    mfaKeyRaw.length > 0 ? Uint8Array.from(atob(mfaKeyRaw), (ch) => ch.charCodeAt(0)) : null;
+  const mfa =
+    mfaKeyBytes !== null && mfaKeyBytes.byteLength === 32
+      ? {
+          repo: createDrizzleMfaRepository(db),
+          encryptionKey: mfaKeyBytes,
+          appOrigin: securityConfig.appOrigin,
+          resolveSession: betterAuthBridge.resolveSession,
+        }
+      : undefined;
   const projectsRepo = createDrizzleProjectsRepository(db);
   const recipesRepo = createDrizzleRecipesRepository(db);
   const usageReader = createDrizzleUsageReader(db);
@@ -110,6 +134,13 @@ export function createEdgeRuntime(env: Record<string, string | undefined>): Edge
   const deps: MuejamEdgeAppDeps = {
     securityConfig,
     betterAuth: betterAuthBridge,
+    authExtras,
+    authCompat: {
+      authExtras,
+      betterAuth: betterAuthBridge,
+      appOrigin: securityConfig.appOrigin,
+    },
+    ...(mfa !== undefined ? { mfa } : {}),
     projectsRepo,
     recipesRepo,
     usageReader,

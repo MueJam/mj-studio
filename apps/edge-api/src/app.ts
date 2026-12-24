@@ -143,7 +143,7 @@ function collectPublicRoutes(deps: MuejamEdgeAppDeps): PublicRouteRule[] {
   if (deps.auth !== undefined && deps.betterAuth === undefined) {
     routes.push(...AUTH_PUBLIC_ROUTES);
   }
-  if (deps.authExtras !== undefined && deps.betterAuth === undefined) {
+  if (deps.authExtras !== undefined) {
     routes.push(...AUTH_EXTRAS_PUBLIC_ROUTES);
   }
   if (deps.authCompat !== undefined) routes.push(...AUTH_COMPAT_PUBLIC_ROUTES);
@@ -190,12 +190,12 @@ function registerLegacyAuthRoutes(app: Hono<EdgeEnv>, auth: AuthHandlersOptions)
 function registerAuthGroup(app: Hono<EdgeEnv>, deps: MuejamEdgeAppDeps): void {
   registerMfaRouteGroup(app, deps);
   registerAuthCompatGroup(app, deps);
+  if (deps.authExtras !== undefined) registerAuthExtrasRoutes(app, deps.authExtras);
   const betterAuth = deps.betterAuth;
   if (betterAuth !== undefined) {
     app.all("/api/auth/*", (c) => betterAuth.handler(c.req.raw));
-  } else {
-    if (deps.auth !== undefined) registerLegacyAuthRoutes(app, deps.auth);
-    if (deps.authExtras !== undefined) registerAuthExtrasRoutes(app, deps.authExtras);
+  } else if (deps.auth !== undefined) {
+    registerLegacyAuthRoutes(app, deps.auth);
   }
   if (deps.profile !== undefined) {
     registerProfileRoutes(app, {

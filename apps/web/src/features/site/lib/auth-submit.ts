@@ -1,4 +1,5 @@
-import { currentNextPath, requestPasswordReset, signIn, signUp } from "../../auth/auth-client";
+import { currentNextPath, signIn, signUp } from "../../auth/auth-client";
+import { type OtpPurpose, sendOtpCode } from "../../auth/otp-auth-client";
 import type { AuthMode } from "../data/auth";
 
 export interface AuthFormValues {
@@ -9,6 +10,9 @@ export interface AuthFormValues {
 
 export interface AuthSubmitOutcome {
   readonly redirectTo?: string;
+  readonly otpEmail?: string;
+  readonly otpPurpose?: OtpPurpose;
+  readonly pendingPassword?: string;
 }
 
 function displayNameFor(email: string): string {
@@ -26,14 +30,19 @@ export async function submitAuthCredentials(
 ): Promise<AuthSubmitOutcome> {
   const email = values.email.trim();
   if (mode === "forgot-password") {
-    throwOnError(await requestPasswordReset({ email, redirectTo: "/auth/reset-password" }));
-    return {};
+    await sendOtpCode(email, "reset_password");
+    return { otpEmail: email, otpPurpose: "reset_password" };
   }
   if (mode === "sign-up") {
     throwOnError(
       await signUp.email({ email, password: values.password, name: displayNameFor(email) }),
     );
-    return {};
+    try {
+      await sendOtpCode(email, "verify_email");
+    } catch {
+      // Better Auth already sent a verification link; user can resend OTP from the next step.
+    }
+    return { otpEmail: email, otpPurpose: "verify_email", pendingPassword: values.password };
   }
   throwOnError(await signIn.email({ email, password: values.password }));
   return { redirectTo: currentNextPath() };
