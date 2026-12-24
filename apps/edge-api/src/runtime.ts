@@ -12,7 +12,8 @@ import { createDrizzleBillingAccountReader } from "./routes/billing/account-read
 import { createPaymobBillingAdapter } from "./routes/billing/adapter";
 import { loadBillingConfig } from "./routes/billing/catalog";
 import { createDrizzleBrandKitRepository } from "./routes/brand-kits/repository";
-import type { GraphqlProxyConfig } from "./routes/graphql";
+import { AUTHENTICATED_GRAPHQL_OPERATIONS, type GraphqlProxyConfig } from "./routes/graphql";
+import type { InternalCronDeps } from "./routes/internal-cron";
 import { createDrizzleMediaRepository } from "./routes/media/repository";
 import { createWasabiStorageAdapter, loadWasabiConfig } from "./routes/media/wasabi-adapter";
 
@@ -50,12 +51,23 @@ export function createEdgeRuntime(env: Record<string, string | undefined>): Edge
 
   const hasuraUrl = env.HASURA_GRAPHQL_URL?.trim() ?? "";
   const hasuraSecret = env.HASURA_JWT_SECRET?.trim() ?? "";
+  const STUDIO_AUTHENTICATED_GRAPHQL_OPS = new Set([
+    ...AUTHENTICATED_GRAPHQL_OPERATIONS,
+    "ListPublishedTemplates",
+    "ListEgyptianVoices",
+    "ListMyTemplates",
+    "ListMyFolders",
+    "ListMyToolGenerations",
+    "ListMyYoutubeChannels",
+    "ListMyYoutubeJobs",
+  ]);
   const graphql: GraphqlProxyConfig | undefined =
     hasuraUrl.length > 0 && hasuraSecret.length > 0
       ? {
           hasuraEndpoint: hasuraUrl,
           hasuraJwtSecret: hasuraSecret,
           resolveSession: betterAuthBridge.resolveSession,
+          allowedAuthenticatedOps: STUDIO_AUTHENTICATED_GRAPHQL_OPS,
         }
       : undefined;
 
@@ -86,6 +98,15 @@ export function createEdgeRuntime(env: Record<string, string | undefined>): Edge
         }
       : undefined;
 
+  const cronSecret = env.CRON_SECRET?.trim() ?? "";
+  const cron: InternalCronDeps | undefined =
+    cronSecret.length >= 16
+      ? {
+          cronSecret,
+          ledgerExecutor: createDrizzleLedgerExecutor(db),
+        }
+      : undefined;
+
   const deps: MuejamEdgeAppDeps = {
     securityConfig,
     betterAuth: betterAuthBridge,
@@ -110,6 +131,7 @@ export function createEdgeRuntime(env: Record<string, string | undefined>): Edge
     ...(graphql !== undefined ? { graphql } : {}),
     ...(billing !== undefined ? { billing } : {}),
     ...(ai !== undefined ? { ai } : {}),
+    ...(cron !== undefined ? { cron } : {}),
   };
 
   return { app: createMuejamEdgeApp(deps) };

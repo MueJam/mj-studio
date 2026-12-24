@@ -1550,7 +1550,7 @@
       "track": "app-edge",
       "tier": "P1",
       "week": "15",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-024",
         "T-025",
@@ -1580,8 +1580,13 @@
         "POST /api/internal/cron/recover-reservations is wired into apps/edge-api/src/runtime.ts and packages/graphql allowlist covers Studio read queries without exposing HASURA_GRAPHQL_ADMIN_SECRET"
       ],
       "verify_cmd": "bun run check && bun run test -- packages/db/tests packages/graphql/tests apps/edge-api/tests/repositories/runtime.test.ts",
-      "verified_by": null,
-      "evidence": []
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "0004_studio_parity.sql + Drizzle schemas (admin.ts, youtube.ts, studio-parity.ts) add all 15 Studio parity tables with composite cross-tenant project/folder/asset FKs, non-partial FK indexes, tenant-scoped creative_plan_requests idempotency, RBAC admin_roles + admin_audit_log RESTRICT, and zero hardcoded admin UUIDs",
+        "bun run check (biome 821 files, 0 errors; turbo typecheck 11/11 PASS)",
+        "bun run test -- --maxWorkers=1 packages/db/tests packages/graphql/tests apps/edge-api/tests/repositories/runtime.test.ts (11/11 files, 32/32 tests PASS incl. full 0000+0002+0003+0004 live PGlite migration & runtime cron/GraphQL wiring)",
+        "fresh-context-verifier (13a667b6) PASS after 2nd audit on commit 110a500 (0 blockers, 0 majors, 1 minor note on public unauthenticated GraphQL allowlist in routes/graphql.ts)"
+      ]
     },
     {
       "id": "T-042",

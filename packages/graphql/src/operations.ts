@@ -3,6 +3,8 @@ import { z } from "zod";
 export const PUBLIC_RECIPE_OPERATIONS = new Set([
   "ListPublishedRecipes",
   "GetPublishedRecipeBySlug",
+  "ListPublishedTemplates",
+  "ListEgyptianVoices",
 ]);
 
 export const AUTHENTICATED_GRAPHQL_OPERATIONS = new Set([
@@ -12,6 +14,11 @@ export const AUTHENTICATED_GRAPHQL_OPERATIONS = new Set([
   "GetProjectById",
   "GetBillingSummary",
   "GetCreditLedger",
+  "ListMyTemplates",
+  "ListMyFolders",
+  "ListMyToolGenerations",
+  "ListMyYoutubeChannels",
+  "ListMyYoutubeJobs",
 ]);
 
 export const LIST_PUBLISHED_RECIPES_QUERY = `
@@ -191,4 +198,140 @@ export const billingSummarySchema = z.object({
 
 export const creditLedgerListSchema = z.object({
   credit_ledger: z.array(creditLedgerRowSchema),
+});
+
+export const LIST_PUBLISHED_TEMPLATES_QUERY = `
+query ListPublishedTemplates($limit: Int = 24) {
+  templates(where: { is_public: { _eq: true } }, order_by: { use_count: desc }, limit: $limit) {
+    id
+    name
+    description
+    category
+    thumbnail_r2_key
+    use_count
+    created_at
+    updated_at
+  }
+}`;
+
+export const LIST_MY_TEMPLATES_QUERY = `
+query ListMyTemplates($limit: Int = 50) {
+  templates(order_by: { updated_at: desc }, limit: $limit) {
+    id
+    name
+    description
+    category
+    is_public
+    thumbnail_r2_key
+    use_count
+    updated_at
+  }
+}`;
+
+export const LIST_MY_FOLDERS_QUERY = `
+query ListMyFolders($limit: Int = 50) {
+  project_folders(order_by: { updated_at: desc }, limit: $limit) {
+    id
+    name
+    color_token
+    created_at
+    updated_at
+  }
+}`;
+
+export const LIST_MY_TOOL_GENERATIONS_QUERY = `
+query ListMyToolGenerations($toolId: String, $limit: Int = 50) {
+  ai_tool_generations(
+    where: { archived_at: { _is_null: true }, tool_id: { _eq: $toolId } }
+    order_by: { created_at: desc }
+    limit: $limit
+  ) {
+    id
+    project_id
+    tool_id
+    title
+    status
+    credits_used
+    is_favorite
+    created_at
+  }
+}`;
+
+export const LIST_EGYPTIAN_VOICES_QUERY = `
+query ListEgyptianVoices($limit: Int = 50) {
+  egyptian_voice_catalog(
+    where: { is_active: { _eq: true } }
+    order_by: { sort_order: asc }
+    limit: $limit
+  ) {
+    id
+    voice_id
+    provider
+    display_name_ar
+    display_name_en
+    dialect
+    gender
+    style_tags_json
+    preview_r2_key
+  }
+}`;
+
+export const LIST_MY_YOUTUBE_CHANNELS_QUERY = `
+query ListMyYoutubeChannels {
+  youtube_channels(where: { is_active: { _eq: true } }, order_by: { updated_at: desc }) {
+    id
+    channel_id
+    channel_title
+    thumbnail_url
+    is_active
+    updated_at
+  }
+}`;
+
+export const LIST_MY_YOUTUBE_JOBS_QUERY = `
+query ListMyYoutubeJobs($limit: Int = 50) {
+  youtube_publish_jobs(order_by: { created_at: desc }, limit: $limit) {
+    id
+    project_id
+    channel_id
+    youtube_video_id
+    title
+    privacy_status
+    status
+    upload_progress_pct
+    created_at
+    completed_at
+  }
+}`;
+
+export const templateSummarySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().default(""),
+  category: z.string(),
+  is_public: z.boolean().optional(),
+  thumbnail_r2_key: z.string().nullable().optional(),
+  use_count: z.number().int().nonnegative(),
+  created_at: z.string().optional(),
+  updated_at: z.string(),
+});
+
+export const folderSummarySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  color_token: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const egyptianVoiceRowSchema = z.object({
+  id: z.string(),
+  voice_id: z.string(),
+  provider: z.string(),
+  display_name_ar: z.string(),
+  display_name_en: z.string(),
+  dialect: z.string(),
+  gender: z.string(),
+  style_tags_json: z.unknown(),
+  preview_r2_key: z.string().nullable().optional(),
 });

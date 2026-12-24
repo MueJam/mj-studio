@@ -1,3 +1,4 @@
+import { adminAuditLog, adminRoles, manualPaymentSessions } from "./admin";
 import { authAccounts, authSessions, authUsers, authVerifications } from "./auth";
 import { aiJobs, creditLedger, subscriptions, userWallets } from "./billing";
 import { brandKits, recipes } from "./creative";
@@ -12,8 +13,21 @@ import {
 } from "./enums";
 import { sessions, users, workspaces } from "./identity";
 import { projectAssets, projects, projectTxLog } from "./projects";
+import {
+  aiGenerationJobs,
+  aiGenerationOutputs,
+  aiToolGenerations,
+  creationProductionJobs,
+  creativePlanRequests,
+  egyptianVoiceCatalog,
+  projectBlocks,
+  projectFolders,
+  templates,
+  transcriptJobs,
+} from "./studio-parity";
+import { youtubeChannels, youtubePublishJobs } from "./youtube";
 
-/** Complete `P0` Drizzle schema registry (`12` tables + `7` enums; zero `P1`/`P2` tables). */
+/** Complete Drizzle schema registry (`12` P0 + `4` Better Auth + `15` Studio parity tables + `7` enums). */
 export const muejamSchema = {
   planTierEnum,
   billingPeriodEnum,
@@ -38,10 +52,26 @@ export const muejamSchema = {
   userWallets,
   creditLedger,
   aiJobs,
+  adminRoles,
+  adminAuditLog,
+  manualPaymentSessions,
+  projectFolders,
+  projectBlocks,
+  templates,
+  aiToolGenerations,
+  aiGenerationJobs,
+  aiGenerationOutputs,
+  creationProductionJobs,
+  creativePlanRequests,
+  egyptianVoiceCatalog,
+  transcriptJobs,
+  youtubeChannels,
+  youtubePublishJobs,
 } as const;
 
 export { sql } from "drizzle-orm";
 export { extractDrizzleRows } from "../ledger/sql-runner";
+export { adminAuditLog, adminRoles, manualPaymentSessions } from "./admin";
 export {
   authAccounts,
   authSessions,
@@ -64,6 +94,18 @@ export {
 export { sessions, users, workspaces } from "./identity";
 export { projectAssets, projects, projectTxLog } from "./projects";
 export {
+  aiGenerationJobs,
+  aiGenerationOutputs,
+  aiToolGenerations,
+  creationProductionJobs,
+  creativePlanRequests,
+  egyptianVoiceCatalog,
+  projectBlocks,
+  projectFolders,
+  templates,
+  transcriptJobs,
+} from "./studio-parity";
+export {
   bytea,
   decodeByteaHex,
   encodeByteaHex,
@@ -71,3 +113,4 @@ export {
   parseBigintToInt53,
   safeBigintInt53,
 } from "./types";
+export { youtubeChannels, youtubePublishJobs } from "./youtube";

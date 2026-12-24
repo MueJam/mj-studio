@@ -14,6 +14,7 @@ function runtimeEnv(): Record<string, string> {
     WASABI_SECRET_ACCESS_KEY: "secret",
     HASURA_GRAPHQL_URL: "https://graphql.muejam.com/v1/graphql",
     HASURA_JWT_SECRET: "test-hasura-hs256-jwt-secret-key-at-least-32-chars",
+    CRON_SECRET: "test-cron-secret-value-at-least-24-chars",
   };
 }
 
@@ -36,5 +37,20 @@ describe("edge runtime composition", () => {
       }),
     });
     expect(graphql.status).toBe(401);
+
+    const cronUnauthorized = await runtime.app.request(
+      "https://studio.muejam.test/api/internal/cron/recover-reservations",
+      {
+        method: "POST",
+        headers: { origin: "https://studio.muejam.test", "x-cron-secret": "wrong-secret" },
+      },
+    );
+    expect(cronUnauthorized.status).toBe(401);
+    expect(await cronUnauthorized.json()).toEqual({
+      error: {
+        code: "unauthorized",
+        message: "Invalid cron secret.",
+      },
+    });
   });
 });
