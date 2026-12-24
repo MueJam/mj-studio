@@ -4,6 +4,7 @@ import type {
   CaptionClipInsertSpec,
   ExtractAudioKernelOp,
   InsertBatchOp,
+  ReplaceTrackUpdate,
   TimelineKernelPort,
   VideoClipInsertSpec,
 } from "./kernel-types";
@@ -54,6 +55,7 @@ import {
   insertGapOp,
   insertVideoClipOp,
   removeTrackOp,
+  replaceTracksBatchOp,
   setTrackStateOp,
 } from "./memory/track-ops";
 
@@ -156,6 +158,13 @@ export class MemoryTimelineKernelPort implements TimelineKernelPort {
     binItems: readonly StudioMediaBinItem[],
   ): void {
     insertClipsBatchOp(this.state, ops, binItems);
+  }
+
+  public replaceTracksBatch(
+    updates: readonly ReplaceTrackUpdate[],
+    binItems: readonly StudioMediaBinItem[],
+  ): void {
+    replaceTracksBatchOp(this.state, updates, binItems);
   }
 
   public rippleDelete(trackId: string, itemId: string, policyCode: number): void {

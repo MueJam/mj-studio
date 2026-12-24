@@ -12,6 +12,13 @@ export class EditorAssetUrls {
     return url;
   }
 
+  public createFromBlob(blob: Blob): string | null {
+    if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return null;
+    const url = URL.createObjectURL(blob);
+    this.urls.add(url);
+    return url;
+  }
+
   public revokeAll(): void {
     if (typeof URL === "undefined" || typeof URL.revokeObjectURL !== "function") {
       this.urls.clear();
@@ -21,19 +28,32 @@ export class EditorAssetUrls {
     this.urls.clear();
   }
 
+  private async hydrateOne(
+    persistence: BrowserPersistence,
+    projectId: string,
+    item: StudioMediaBinItem,
+  ): Promise<StudioMediaBinItem> {
+    if (item.assetId === undefined || item.kind === "audio" || item.kind === "caption") return item;
+    const thumbBytes = await persistence.assetStore.readAssetFile(projectId, item.assetId, "thumb");
+    const thumbUrl = thumbBytes === null ? null : this.create(thumbBytes, "image/webp");
+    const origBytes = await persistence.assetStore.readOriginal(projectId, item.assetId);
+    const fallbackMime = item.kind === "image" ? "image/png" : "video/mp4";
+    const sourceUrl =
+      origBytes === null ? null : this.create(origBytes, item.mimeType || fallbackMime);
+    return {
+      ...item,
+      ...(thumbUrl !== null ? { thumbnailUrl: thumbUrl } : {}),
+      ...(sourceUrl !== null ? { sourceUrl } : {}),
+    };
+  }
+
   public async hydrate(
     persistence: BrowserPersistence,
     doc: StudioProjectDocument,
   ): Promise<StudioProjectDocument> {
     const binItems: StudioMediaBinItem[] = [];
     for (const item of doc.binItems) {
-      if (item.assetId === undefined || item.kind === "audio" || item.kind === "caption") {
-        binItems.push(item);
-        continue;
-      }
-      const thumbBytes = await persistence.assetStore.readAssetFile(doc.id, item.assetId, "thumb");
-      const url = thumbBytes === null ? null : this.create(thumbBytes, "image/webp");
-      binItems.push(url === null ? item : { ...item, thumbnailUrl: url });
+      binItems.push(await this.hydrateOne(persistence, doc.id, item));
     }
     return { ...doc, binItems };
   }

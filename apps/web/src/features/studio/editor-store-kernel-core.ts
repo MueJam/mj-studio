@@ -22,6 +22,11 @@ import {
 } from "../timeline/timeline-queries";
 import type { TimelineItemView } from "../timeline/types";
 import { StudioEditorStoreBase } from "./editor-store-base";
+import {
+  type MainMoveContext,
+  moveMainClipAction,
+  moveOverlayClip,
+} from "./editor-store-main-move";
 import type { KernelApplyOutcome } from "./timeline-kernel-bridge";
 
 function resolveTrimMediaKind(
@@ -127,44 +132,38 @@ export class StudioEditorStoreKernelCore extends StudioEditorStoreBase {
     });
   }
 
+  private mainMoveContext(): MainMoveContext {
+    return {
+      model: this.snapshot.project.timeline,
+      binItems: this.snapshot.project.binItems,
+      executeKernelEdit: (args) => this.executeKernelEdit(args),
+      reorderMainClip: (clip, trackIdValue, requested) =>
+        this.reorderMainClip(clip, trackIdValue, requested),
+    };
+  }
+
   public moveClipAction(clip: string, targetTrack: string, startFlicks: number): Promise<boolean> {
     const model = this.snapshot.project.timeline;
     const location = findClipLocation(model, clip);
     const target = findTrack(model, targetTrack);
     if (location === null || target === null) return Promise.resolve(false);
     const requested = quantizeToFrame(clampTimelineFlicks(startFlicks, MAX_FLICKS_INT53), model);
+    const ctx = this.mainMoveContext();
     if (location.track.kind === "main") {
-      if (target.kind !== "main" || target.trackId !== location.track.trackId) {
-        return Promise.resolve(
-          this.rejectWithNotice("Main track clips can only be reordered on the Main track."),
-        );
-      }
-      return this.reorderMainClip(clip, location.track.trackId, requested);
+      return moveMainClipAction(ctx, clip, location, target, requested, (message) =>
+        this.rejectWithNotice(message),
+      );
     }
     if (target.kind === "main") {
-      return Promise.resolve(this.rejectWithNotice("Drag non-Main clips onto non-Main tracks."));
+      return Promise.resolve(this.rejectWithNotice("Drag overlay clips onto Video 2+ tracks."));
     }
-    const start = findNonOverlappingTrackStart(
-      target,
-      requested,
-      location.item.durationFlicks,
-      clip,
-    );
-    return this.executeKernelEdit({
-      label: "move_clip_free",
-      configure: (builder) =>
-        builder.moveClip(clipId(clip), trackId(targetTrack), nonNegativeFlicks(start)),
-      mutate: (port) => port.moveClipFree(clip, targetTrack, start, 0),
-    });
+    return moveOverlayClip(ctx, clip, target, location.item.durationFlicks, requested);
   }
 
   public nudgeClipAction(clip: string, deltaFlicks: number): Promise<boolean> {
     const model = this.snapshot.project.timeline;
     const location = findClipLocation(model, clip);
     if (location === null) return Promise.resolve(false);
-    if (location.track.kind === "main") {
-      return Promise.resolve(this.rejectWithNotice("Main track clips cannot be nudged freely."));
-    }
     const start = Math.max(0, Math.round(location.item.startFlicks + deltaFlicks));
     return this.moveClipAction(clip, location.track.trackId, start);
   }

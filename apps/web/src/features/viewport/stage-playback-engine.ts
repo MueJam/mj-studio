@@ -7,6 +7,7 @@ import {
 } from "@muejam/media-engine/playback";
 import { formatSmpteTimecode } from "../timeline/time-format";
 import type { TimelineItemView, TimelineViewModel } from "../timeline/types";
+import { computeFitBox, StageMediaCache } from "./stage-media-cache";
 import {
   selectActiveAudioClips,
   selectActiveVisualClips,
@@ -35,10 +36,10 @@ const NOOP_COMPOSITOR: ICompositorPort = {
 };
 
 /**
- * Main-thread stage playback engine (`T-039`, Guard #1).
- * Never calls `transferControlToOffscreen()` — acquires 2D fallback directly when no
- * WebGPU compositor/frame provider is injected, and drives `T-017` `PlaybackCoordinator`
- * with zero React re-renders/s.
+ * Main-thread stage playback engine (`T-039`).
+ * Renders real decoded `<video>`/`<img>` frames (honoring fitMode, transform, and multi-track
+ * stacking order: `main` bottom → `overlay` above → `caption` top), falling back to a slate
+ * box only when no media source is loaded yet.
  */
 export class StagePlaybackEngine {
   private readonly canvas: HTMLCanvasElement;
@@ -47,6 +48,7 @@ export class StagePlaybackEngine {
   private readonly driftEl: HTMLElement | null;
   private readonly coordinator: PlaybackCoordinator;
   private readonly useFallback2d: boolean;
+  private readonly mediaCache: StageMediaCache;
   private model: TimelineViewModel;
   private binItems: readonly StudioMediaBinItem[];
   private rafId: number | null = null;
@@ -61,6 +63,9 @@ export class StagePlaybackEngine {
     this.driftEl = options.driftEl ?? null;
     this.useFallback2d = options.compositor === undefined || options.frameProvider === undefined;
     this.ctx2d = this.useFallback2d ? options.canvas.getContext("2d") : null;
+    this.mediaCache = new StageMediaCache(() => {
+      this.lastDrawnKey = "";
+    });
     this.coordinator = new PlaybackCoordinator({
       clockReader: options.bridge.clockReader,
       frameProvider: options.frameProvider ?? NOOP_FRAME_PROVIDER,
@@ -115,6 +120,7 @@ export class StagePlaybackEngine {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.mediaCache.dispose();
     this.coordinator.dispose();
   }
 
@@ -130,10 +136,15 @@ export class StagePlaybackEngine {
   private draw2dFallback(flicks: number): void {
     const ctx = this.ctx2d;
     if (ctx === null) return;
+    const isPlaying = this.bridge.isPlaying();
+    if (!isPlaying) this.mediaCache.pauseAll();
     const active = selectActiveVisualClips(this.model, flicks);
-    const key = `${Math.floor(flicks / (FLICKS_PER_MS * 16))}:${active.map((a) => `${a.item.id}:${a.item.transform?.positionNorm.xNorm.toFixed(3)}:${a.item.transform?.opacityNorm.toFixed(2)}:${a.item.captionText ?? ""}`).join("|")}`;
-    if (key === this.lastDrawnKey) return;
-    this.lastDrawnKey = key;
+    const ordered = [...active].sort((a, b) => {
+      const rank = (k: string) => (k === "main" ? 0 : k === "overlay" ? 1 : 2);
+      return rank(a.track.kind) - rank(b.track.kind);
+    });
+    const key = `${isPlaying ? "P" : "S"}:${Math.floor(flicks / (FLICKS_PER_MS * 16))}:${ordered.map((a) => `${a.item.id}:${a.item.transform?.positionNorm.xNorm.toFixed(3)}:${a.item.transform?.opacityNorm.toFixed(2)}:${a.item.captionText ?? ""}`).join("|")}`;
+    if (!isPlaying && key === this.lastDrawnKey) return;
 
     const w = this.canvas.width;
     const h = this.canvas.height;
@@ -141,33 +152,74 @@ export class StagePlaybackEngine {
     ctx.fillStyle = "#111113";
     ctx.fillRect(0, 0, w, h);
 
-    for (const { item } of active) {
-      this.drawFallbackLayer(ctx, item, w, h);
+    let allDecoded = true;
+    for (const { item } of ordered) {
+      if (!this.drawFallbackLayer(ctx, item, flicks, isPlaying, w, h)) allDecoded = false;
     }
+    this.lastDrawnKey = allDecoded ? key : "";
+  }
+
+  private findBinForItem(item: TimelineItemView): StudioMediaBinItem | undefined {
+    if (item.sourceId !== undefined) {
+      const bySource = this.binItems.find((b) => b.id === item.sourceId);
+      if (bySource !== undefined) return bySource;
+    }
+    if (item.assetId !== undefined && item.assetId.length > 0) {
+      const byAsset = this.binItems.find((b) => b.assetId === item.assetId);
+      if (byAsset !== undefined) return byAsset;
+    }
+    return this.binItems.find((b) => b.title === item.label);
+  }
+
+  private drawVisualFallback(
+    ctx: CanvasRenderingContext2D,
+    item: TimelineItemView,
+    flicks: number,
+    isPlaying: boolean,
+    w: number,
+    h: number,
+  ): boolean {
+    const t = item.transform;
+    const bin = this.findBinForItem(item);
+    const drawable = this.mediaCache.getDrawable(item, bin, flicks, isPlaying);
+    if (drawable !== null) {
+      const fit = computeFitBox(drawable.width, drawable.height, w, h, t?.fitMode ?? "contain");
+      const dw = fit.w * (t?.scale.x ?? 1);
+      const dh = fit.h * (t?.scale.y ?? 1);
+      ctx.drawImage(drawable.source, -dw * 0.5, -dh * 0.5, dw, dh);
+      return !drawable.isPoster;
+    }
+    this.drawBoxFallback(
+      ctx,
+      bin?.title ?? item.label,
+      item.mediaKind,
+      w * 0.5 * Math.abs(t?.scale.x ?? 1),
+      h * 0.5 * Math.abs(t?.scale.y ?? 1),
+    );
+    return false;
   }
 
   private drawFallbackLayer(
     ctx: CanvasRenderingContext2D,
     item: TimelineItemView,
+    flicks: number,
+    isPlaying: boolean,
     w: number,
     h: number,
-  ): void {
+  ): boolean {
     const t = item.transform;
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, t?.opacityNorm ?? 1));
     ctx.translate((t?.positionNorm.xNorm ?? 0.5) * w, (t?.positionNorm.yNorm ?? 0.5) * h);
     ctx.rotate(t?.rotationRad ?? 0);
+    let decoded = true;
     if (item.mediaKind === "caption") {
       this.drawCaptionFallback(ctx, item);
     } else {
-      this.drawBoxFallback(
-        ctx,
-        item,
-        w * 0.5 * Math.abs(t?.scale.x ?? 1),
-        h * 0.5 * Math.abs(t?.scale.y ?? 1),
-      );
+      decoded = this.drawVisualFallback(ctx, item, flicks, isPlaying, w, h);
     }
     ctx.restore();
+    return decoded;
   }
 
   private drawCaptionFallback(ctx: CanvasRenderingContext2D, item: TimelineItemView): void {
@@ -181,12 +233,12 @@ export class StagePlaybackEngine {
 
   private drawBoxFallback(
     ctx: CanvasRenderingContext2D,
-    item: TimelineItemView,
+    label: string,
+    mediaKind: TimelineItemView["mediaKind"],
     rw: number,
     rh: number,
   ): void {
-    const bin = this.binItems.find((b) => b.id === item.sourceId || b.assetId === item.assetId);
-    ctx.fillStyle = item.mediaKind === "image" ? "#2d1f4e" : "#1f2937";
+    ctx.fillStyle = mediaKind === "image" ? "#2d1f4e" : "#1f2937";
     ctx.fillRect(-rw * 0.5, -rh * 0.5, rw, rh);
     ctx.strokeStyle = "rgba(246, 240, 230, 0.35)";
     ctx.strokeRect(-rw * 0.5, -rh * 0.5, rw, rh);
@@ -194,6 +246,6 @@ export class StagePlaybackEngine {
     ctx.font = "500 18px system-ui";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(bin?.title ?? item.label, 0, 0);
+    ctx.fillText(label, 0, 0);
   }
 }

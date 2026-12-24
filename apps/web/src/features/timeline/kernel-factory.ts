@@ -1,6 +1,10 @@
 import type { TimelineKernelPort } from "./kernel-types";
-import { MemoryTimelineKernelPort } from "./memory-port";
 import { type WasmGlueModule, WasmTimelineKernelPort } from "./wasm-port";
+
+async function createMemoryPort(): Promise<TimelineKernelPort> {
+  const { MemoryTimelineKernelPort } = await import("./memory-port");
+  return new MemoryTimelineKernelPort();
+}
 
 export interface KernelFactoryOptions {
   readonly wasmModuleUrl?: string;
@@ -22,12 +26,12 @@ export async function createTimelineKernelPort(
   options: KernelFactoryOptions = {},
 ): Promise<TimelineKernelPort> {
   if (options.forceMemory === true || typeof WebAssembly === "undefined") {
-    return new MemoryTimelineKernelPort();
+    return createMemoryPort();
   }
   try {
     const glue = await loadWasmGlue(options.wasmModuleUrl ?? "/wasm/muejam_kernel.js");
     return new WasmTimelineKernelPort(glue);
   } catch {
-    return new MemoryTimelineKernelPort();
+    return createMemoryPort();
   }
 }

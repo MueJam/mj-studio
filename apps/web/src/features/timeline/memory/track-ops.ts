@@ -3,12 +3,13 @@ import {
   type AudioClipInsertSpec,
   type CaptionClipInsertSpec,
   type InsertBatchOp,
+  type ReplaceTrackUpdate,
   TimelineKernelError,
   type VideoClipInsertSpec,
 } from "../kernel-types";
 import { materializeClipItem } from "../materialize";
 import { createIdentityTransform } from "../types";
-import type { DraftItem, DraftTrack } from "./draft-types";
+import { cloneItem, type DraftItem, type DraftModel, type DraftTrack } from "./draft-types";
 import {
   insertDraftItem,
   type KernelState,
@@ -180,6 +181,64 @@ export function insertGapOp(
       durationFlicks,
     };
     insertDraftItem(draft, trackId, item);
+  });
+}
+
+function assertMainContiguous(items: readonly DraftItem[]): void {
+  let cursor = 0;
+  for (const item of items) {
+    if (item.startFlicks !== cursor) {
+      throw new TimelineKernelError("main track items must be contiguous from 0");
+    }
+    if (item.durationFlicks < 1) throw new TimelineKernelError("duration must be positive");
+    cursor += item.durationFlicks;
+  }
+}
+
+function assertUniqueDraftIds(model: DraftModel): void {
+  const seen = new Set<string>();
+  for (const track of model.tracks) {
+    for (const item of track.items) {
+      if (seen.has(item.id))
+        throw new TimelineKernelError("duplicate clip or gap id across timeline");
+      seen.add(item.id);
+    }
+  }
+}
+
+export function replaceTracksBatchOp(
+  state: KernelState,
+  updates: readonly ReplaceTrackUpdate[],
+  binItems: readonly StudioMediaBinItem[],
+): void {
+  mutateState(state, "replace_tracks_batch", (draft) => {
+    const seenTracks = new Set<string>();
+    for (const update of updates) {
+      if (seenTracks.has(update.trackId)) {
+        throw new TimelineKernelError("duplicate track id in batch");
+      }
+      seenTracks.add(update.trackId);
+      const track = requireTrack(draft, update.trackId);
+      requireUnlocked(track);
+      const items: DraftItem[] = update.items.map((item) => {
+        if (item.kind === "gap") {
+          if (track.kind !== "main") {
+            throw new TimelineKernelError("explicit gap items are not allowed on this track");
+          }
+          return cloneItem(item);
+        }
+        return materializeClipItem(
+          item,
+          { trackId: track.trackId, kind: track.kind, label: track.label, items: [] },
+          binItems,
+        ) as unknown as DraftItem;
+      });
+      if (track.kind === "main") assertMainContiguous(items);
+      draft.tracks = draft.tracks.map((candidate) =>
+        candidate.trackId === update.trackId ? { ...candidate, items } : candidate,
+      );
+    }
+    assertUniqueDraftIds(draft);
   });
 }
 

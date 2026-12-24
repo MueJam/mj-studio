@@ -209,9 +209,32 @@ describe("T-038 interactive canvas timeline, kernel ops & CSP-safe headers", () 
     );
     await selectMirrorClip(page, "clip-broll");
     await page.getByTestId("timeline-delete").click();
-    await waitClipCount(page, 7);
-    await page.getByTestId("timeline-undo").click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-testid="timeline-mirror"] [data-clip-id="clip-broll"]') ===
+          null &&
+        Array.from(
+          document.querySelectorAll(
+            '[data-testid="timeline-mirror"] [data-track-kind="main"] [data-clip-id]',
+          ),
+        ).some((node) => (node.textContent ?? "").includes("Gap")),
+      undefined,
+      { timeout: 10_000 },
+    );
     await waitClipCount(page, 8);
+    await page.getByTestId("timeline-undo").click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-testid="timeline-mirror"] [data-clip-id="clip-broll"]') !==
+          null &&
+        !Array.from(
+          document.querySelectorAll(
+            '[data-testid="timeline-mirror"] [data-track-kind="main"] [data-clip-id]',
+          ),
+        ).some((node) => (node.textContent ?? "").includes("Gap")),
+      undefined,
+      { timeout: 10_000 },
+    );
 
     // Bookmark + track add/remove/mute/lock/hide controls.
     await page.getByTestId("timeline-add-bookmark").click();

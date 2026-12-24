@@ -1,5 +1,6 @@
 import { trackHeaderClass } from "../timeline/timeline-geometry";
 import type { TimelineTrackView } from "../timeline/types";
+import { computeTrackDisplayNames } from "./studio-timeline-header-names";
 
 export interface SiteStudioTimelineHeadersProps {
   readonly tracks: readonly TimelineTrackView[];
@@ -11,6 +12,7 @@ export interface SiteStudioTimelineHeadersProps {
 
 interface HeaderProps {
   readonly track: TimelineTrackView;
+  readonly displayName: string;
   readonly onToggleMute: (trackId: string) => void;
   readonly onToggleLock: (trackId: string) => void;
   readonly onToggleHidden: (trackId: string) => void;
@@ -41,6 +43,7 @@ function TrackHeaderButton(props: {
 
 function TrackHeader({
   track,
+  displayName,
   onToggleMute,
   onToggleLock,
   onToggleHidden,
@@ -56,12 +59,12 @@ function TrackHeader({
       data-locked={track.locked === true ? "true" : "false"}
       data-hidden={track.hidden === true ? "true" : "false"}
     >
-      <span className="studio-tl-header__name" title={track.label}>
-        {track.label}
+      <span className="studio-tl-header__name" title={displayName}>
+        {displayName}
       </span>
       <div className="studio-tl-header__controls">
         <TrackHeaderButton
-          label={`Mute ${track.label}`}
+          label={`Mute ${displayName}`}
           pressed={track.muted === true}
           testId={`track-mute-${track.trackId}`}
           onClick={() => onToggleMute(track.trackId)}
@@ -69,7 +72,7 @@ function TrackHeader({
           M
         </TrackHeaderButton>
         <TrackHeaderButton
-          label={`Lock ${track.label}`}
+          label={`Lock ${displayName}`}
           pressed={track.locked === true}
           testId={`track-lock-${track.trackId}`}
           onClick={() => onToggleLock(track.trackId)}
@@ -77,7 +80,7 @@ function TrackHeader({
           L
         </TrackHeaderButton>
         <TrackHeaderButton
-          label={`Hide ${track.label}`}
+          label={`Hide ${displayName}`}
           pressed={track.hidden === true}
           testId={`track-hide-${track.trackId}`}
           onClick={() => onToggleHidden(track.trackId)}
@@ -87,8 +90,10 @@ function TrackHeader({
         <button
           type="button"
           className="studio-tl-header__btn"
-          aria-label={`Remove ${track.label}`}
-          title={track.kind === "main" ? "Main track cannot be removed" : `Remove ${track.label}`}
+          aria-label={`Remove ${displayName}`}
+          title={
+            track.kind === "main" ? "Video 1 track cannot be removed" : `Remove ${displayName}`
+          }
           data-testid={`track-remove-${track.trackId}`}
           disabled={track.kind === "main"}
           onClick={() => onRemoveTrack(track.trackId)}
@@ -100,7 +105,6 @@ function TrackHeader({
   );
 }
 
-/** CSP-safe DOM track headers (no inline height/top; static classes match timeline-geometry.ts). */
 export function SiteStudioTimelineHeaders({
   tracks,
   onToggleMute,
@@ -108,6 +112,7 @@ export function SiteStudioTimelineHeaders({
   onToggleHidden,
   onRemoveTrack,
 }: SiteStudioTimelineHeadersProps) {
+  const displayNames = computeTrackDisplayNames(tracks);
   return (
     <div className="studio__tl-headers" data-testid="timeline-track-headers">
       <div className="studio-tl-ruler-spacer" aria-hidden="true" />
@@ -115,6 +120,7 @@ export function SiteStudioTimelineHeaders({
         <TrackHeader
           key={track.trackId}
           track={track}
+          displayName={displayNames.get(track.trackId) ?? track.label}
           onToggleMute={onToggleMute}
           onToggleLock={onToggleLock}
           onToggleHidden={onToggleHidden}

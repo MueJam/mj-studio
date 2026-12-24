@@ -210,7 +210,9 @@ export class StudioEditorStoreClipProps extends StudioEditorStoreKernelCore {
   public addTrackAction(kind: "overlay" | "audio" | "caption"): Promise<string | null> {
     const model = this.snapshot.project.timeline;
     const id = uniqueTrackId(model, kind);
-    const label = kind === "overlay" ? "Overlay" : kind === "audio" ? "Audio" : "Captions";
+    const videoCount = model.tracks.filter((t) => t.kind === "main" || t.kind === "overlay").length;
+    const label =
+      kind === "overlay" ? `Video ${videoCount + 1}` : kind === "audio" ? "Audio" : "Captions";
     return this.executeKernelEdit({
       label: "add_track",
       configure: (builder) => builder.addTrack(trackId(id), kind, label),

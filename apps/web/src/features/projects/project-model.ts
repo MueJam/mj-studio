@@ -67,8 +67,8 @@ export function createEmptyProject(
       fpsNum,
       fpsDen,
       tracks: [
-        emptyTrack("trk-overlay", "overlay", "Overlay"),
-        emptyTrack("trk-main", "main", "Main"),
+        emptyTrack("trk-overlay", "overlay", "Video 2"),
+        emptyTrack("trk-main", "main", "Video 1"),
         emptyTrack("trk-audio", "audio", "Audio"),
         emptyTrack("trk-caption", "caption", "Captions"),
       ],

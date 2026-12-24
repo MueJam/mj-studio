@@ -57,6 +57,18 @@ describe("real-browser crossOriginIsolated proof on dual HTML documents", () => 
     const page = await browser.newPage();
     const errors = watchPageErrors(page);
     await installViolationCollector(page);
+    await page.route("**/api/usage**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          availableCredits: 0,
+          reservedCredits: 0,
+          planTier: "free",
+          entries: [],
+        }),
+      }),
+    );
 
     const studioResponse = await page.goto(`${server.origin}/studio/workspace`, {
       waitUntil: "load",

@@ -3,7 +3,6 @@ import { decodeTimelineSnapshotCbor, encodeTimelineSnapshotCbor } from "../timel
 import { createTimelineKernelPort } from "../timeline/kernel-factory";
 import type { TimelineKernelPort } from "../timeline/kernel-types";
 import { materializeTimelineModel } from "../timeline/materialize";
-import { MemoryTimelineKernelPort } from "../timeline/memory-port";
 import { mergeDecodedTimeline } from "../timeline/snapshot-merge";
 import { type CompileContext, compileTransaction } from "../timeline/transaction-compiler";
 import type { TimelineItemView, TimelineViewModel } from "../timeline/types";
@@ -105,6 +104,7 @@ export class TimelineKernelBridge {
         throw error;
       }
       candidate.dispose();
+      const { MemoryTimelineKernelPort } = await import("../timeline/memory-port");
       const fallback = new MemoryTimelineKernelPort();
       fallback.loadSnapshotCbor(cbor);
       this.port = fallback;

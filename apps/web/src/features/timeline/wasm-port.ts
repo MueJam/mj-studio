@@ -1,10 +1,11 @@
 import type { StudioMediaBinItem } from "../viewport/types";
-import { encodeInsertOpsCbor } from "./cbor-snapshot";
+import { encodeInsertOpsCbor, encodeReplaceTracksBatchCbor } from "./cbor-snapshot";
 import type {
   AudioClipInsertSpec,
   CaptionClipInsertSpec,
   ExtractAudioKernelOp,
   InsertBatchOp,
+  ReplaceTrackUpdate,
   TimelineKernelPort,
   VideoClipInsertSpec,
 } from "./kernel-types";
@@ -170,6 +171,14 @@ export class WasmTimelineKernelPort implements TimelineKernelPort {
       ),
       binItems,
     );
+    invoke(() => this.kernel.apply_command_cbor(bytes));
+  }
+
+  public replaceTracksBatch(
+    updates: readonly ReplaceTrackUpdate[],
+    binItems: readonly StudioMediaBinItem[],
+  ): void {
+    const bytes = encodeReplaceTracksBatchCbor(updates, binItems);
     invoke(() => this.kernel.apply_command_cbor(bytes));
   }
 

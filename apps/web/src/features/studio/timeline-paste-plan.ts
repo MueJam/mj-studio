@@ -201,12 +201,32 @@ export interface BinTimelineInsertPlan {
   readonly hints: Record<string, Partial<TimelineItemView>>;
 }
 
+function resolveInsertTrack(
+  model: TimelineViewModel,
+  binItem: StudioMediaBinItem,
+  requestedTrackId?: string,
+) {
+  if (requestedTrackId !== undefined) {
+    const hit = findTrack(model, requestedTrackId);
+    const isVisual = binItem.kind === "video" || binItem.kind === "image";
+    const compatible =
+      hit !== null &&
+      hit.locked !== true &&
+      ((isVisual && (hit.kind === "overlay" || hit.kind === "main")) ||
+        (binItem.kind === "audio" && hit.kind === "audio") ||
+        (binItem.kind === "caption" && hit.kind === "caption"));
+    if (compatible) return hit;
+  }
+  return findTrackByKind(model, mediaTrackKindFor(binItem.kind));
+}
+
 export function buildBinTimelineInsertPlan(
   model: TimelineViewModel,
   binItem: StudioMediaBinItem,
   startFlicks?: number,
+  requestedTrackId?: string,
 ): BinTimelineInsertPlan | null {
-  const targetTrack = findTrackByKind(model, mediaTrackKindFor(binItem.kind));
+  const targetTrack = resolveInsertTrack(model, binItem, requestedTrackId);
   if (targetTrack === null) return null;
   const end = trackEndFlicks(targetTrack);
   const requested = startFlicks === undefined ? end : quantizeToFrame(startFlicks, model);

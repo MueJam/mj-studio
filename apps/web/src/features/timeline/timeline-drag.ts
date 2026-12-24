@@ -1,5 +1,6 @@
 import type { TrackKind } from "@muejam/sdk";
 import { frameFlicks, trackAtY } from "./timeline-geometry";
+import { canPlaceClipOnMainAt } from "./timeline-main-layout";
 import { collectSnapTargets, snapEdgeToTargets, snapMoveStart } from "./timeline-snap";
 import type {
   TimelineDragPreview,
@@ -91,16 +92,18 @@ export function mainReorderPreviewStart(args: {
   return bestStart;
 }
 
-export function computeMovePreview(drag: DragState, ctx: DragComputeContext): DragPreviewResult {
-  if (drag.sourceTrackKind === "main") {
-    const desired = Math.max(0, quantize(ctx.flicksAtPointer - drag.offsetFlicks, ctx.model));
+function mainStayPreview(drag: DragState, ctx: DragComputeContext): DragPreviewResult {
+  const sourceTrack = ctx.model.tracks.find((track) => track.trackId === drag.sourceTrackId);
+  const rawStart = Math.max(0, quantize(ctx.flicksAtPointer - drag.offsetFlicks, ctx.model));
+  const snapped = ctx.snapEnabled
+    ? snapMoveStart(rawStart, drag.originalDuration, ctx.targets, ctx.zoomPxPerSec)
+    : { flicks: rawStart, guideFlicks: null };
+  if (
+    sourceTrack !== undefined &&
+    canPlaceClipOnMainAt(sourceTrack, drag.clipId, snapped.flicks, drag.originalDuration)
+  ) {
     drag.targetTrackId = drag.sourceTrackId;
-    drag.previewStart = mainReorderPreviewStart({
-      model: ctx.model,
-      trackId: drag.sourceTrackId,
-      clipId: drag.clipId,
-      desiredStartFlicks: desired,
-    });
+    drag.previewStart = snapped.flicks;
     drag.previewDuration = drag.originalDuration;
     return {
       preview: {
@@ -110,8 +113,37 @@ export function computeMovePreview(drag: DragState, ctx: DragComputeContext): Dr
         startFlicks: drag.previewStart,
         durationFlicks: drag.previewDuration,
       },
-      guideFlicks: null,
+      guideFlicks: snapped.guideFlicks,
     };
+  }
+  drag.targetTrackId = drag.sourceTrackId;
+  drag.previewStart = mainReorderPreviewStart({
+    model: ctx.model,
+    trackId: drag.sourceTrackId,
+    clipId: drag.clipId,
+    desiredStartFlicks: rawStart,
+  });
+  drag.previewDuration = drag.originalDuration;
+  return {
+    preview: {
+      kind: "move",
+      clipId: drag.clipId,
+      trackId: drag.sourceTrackId,
+      startFlicks: drag.previewStart,
+      durationFlicks: drag.previewDuration,
+    },
+    guideFlicks: null,
+  };
+}
+
+export function computeMovePreview(drag: DragState, ctx: DragComputeContext): DragPreviewResult {
+  const trackHit = trackAtY(ctx.model.tracks, ctx.y);
+  const canMoveToHit =
+    trackHit !== null &&
+    trackHit.track.trackId !== drag.sourceTrackId &&
+    canDropClipOnTrack(drag, trackHit.track);
+  if (drag.sourceTrackKind === "main" && !canMoveToHit) {
+    return mainStayPreview(drag, ctx);
   }
   const rawStart = Math.max(0, quantize(ctx.flicksAtPointer - drag.offsetFlicks, ctx.model));
   const snapped = ctx.snapEnabled
@@ -119,7 +151,6 @@ export function computeMovePreview(drag: DragState, ctx: DragComputeContext): Dr
     : { flicks: rawStart, guideFlicks: null };
   drag.previewStart = snapped.flicks;
   drag.previewDuration = drag.originalDuration;
-  const trackHit = trackAtY(ctx.model.tracks, ctx.y);
   drag.targetTrackId =
     trackHit !== null && canDropClipOnTrack(drag, trackHit.track)
       ? trackHit.track.trackId

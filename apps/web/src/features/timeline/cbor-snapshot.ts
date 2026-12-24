@@ -3,6 +3,7 @@ import type { StudioMediaBinItem } from "../viewport/types";
 import { CborWriter } from "./cbor-codec";
 import { decodeTimelineSnapshotCbor } from "./cbor-snapshot-read";
 import { encodeTimelineSnapshotCbor, writeClipValue, writeGapValue } from "./cbor-snapshot-write";
+import type { ReplaceTrackUpdate } from "./kernel-types";
 import { materializeClipItem } from "./materialize";
 import type { TimelineItemView, TimelineTrackView, TimelineViewModel } from "./types";
 
@@ -62,4 +63,39 @@ export function encodeClipTimelineSnapshot(
   binItems: readonly StudioMediaBinItem[] = [],
 ): Uint8Array {
   return encodeTimelineSnapshotCbor(model, binItems);
+}
+
+/** Encodes a canonical `replace_tracks_batch` KernelOp for atomic multi-track layout edits. */
+export function encodeReplaceTracksBatchCbor(
+  updates: readonly ReplaceTrackUpdate[],
+  binItems: readonly StudioMediaBinItem[] = [],
+): Uint8Array {
+  const writer = new CborWriter();
+  writer.arrayHeader(1);
+  writer.map([
+    ["op", () => writer.text("replace_tracks_batch")],
+    [
+      "updates",
+      () => {
+        writer.arrayHeader(updates.length);
+        for (const update of updates) {
+          const track = minimalTrack(update.trackId, update.trackKind);
+          writer.map([
+            [
+              "items",
+              () => {
+                writer.arrayHeader(update.items.length);
+                for (const item of update.items) {
+                  if (item.kind === "gap") writeGapValue(writer, item);
+                  else writeClipValue(writer, materializeClipItem(item, track, binItems));
+                }
+              },
+            ],
+            ["track_id", () => writer.text(update.trackId)],
+          ]);
+        }
+      },
+    ],
+  ]);
+  return writer.toBytes();
 }

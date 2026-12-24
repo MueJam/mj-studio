@@ -109,7 +109,7 @@ export function SiteStudioTimelineEditbar({
       />
       <EditButton
         testId="timeline-add-overlay"
-        label="+Overlay"
+        label="+Video"
         onClick={() => actions.onAddTrack("overlay")}
       />
       <EditButton

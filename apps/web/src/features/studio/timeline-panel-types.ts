@@ -13,6 +13,6 @@ export interface SiteStudioTimelinePanelProps {
   readonly onZoomChange: (zoom: ZoomPresetPxPerSec) => void;
   readonly theme: "dark" | "light";
   readonly onSeekFlicks: (flicks: number) => void;
-  readonly onDropMedia: (itemId: string, startFlicks: number) => void;
+  readonly onDropMedia: (itemId: string, startFlicks: number, targetTrackId?: string) => void;
   readonly onAnnounce: (message: string) => void;
 }

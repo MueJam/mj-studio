@@ -31,7 +31,7 @@ export class StudioEditorStoreTimeline extends StudioEditorStoreClipProps {
 
   public async cutClipAction(clip: string): Promise<boolean> {
     if (!this.copyClipAction(clip)) return false;
-    return this.rippleDeleteClipAction(clip);
+    return this.liftDeleteClipAction(clip);
   }
 
   public pasteClipboardAction(atFlicks: number): Promise<boolean> {
@@ -47,11 +47,15 @@ export class StudioEditorStoreTimeline extends StudioEditorStoreClipProps {
     });
   }
 
-  public addBinItemToTimelineAction(binItemId: string, startFlicks?: number): Promise<boolean> {
+  public addBinItemToTimelineAction(
+    binItemId: string,
+    startFlicks?: number,
+    targetTrackId?: string,
+  ): Promise<boolean> {
     const doc = this.snapshot.project;
     const binItem = doc.binItems.find((item) => item.id === binItemId);
     if (binItem === undefined) return Promise.resolve(false);
-    const plan = buildBinTimelineInsertPlan(doc.timeline, binItem, startFlicks);
+    const plan = buildBinTimelineInsertPlan(doc.timeline, binItem, startFlicks, targetTrackId);
     if (plan === null) return Promise.resolve(false);
     return this.executeKernelEdit({
       label: "insert_clip",

@@ -64,6 +64,12 @@ export interface InsertGapBatchOp {
 
 export type InsertBatchOp = InsertClipBatchOp | InsertGapBatchOp;
 
+export interface ReplaceTrackUpdate {
+  readonly trackId: string;
+  readonly trackKind: TrackKind;
+  readonly items: readonly TimelineItemView[];
+}
+
 export interface ExtractAudioKernelOp {
   readonly sourceTrackId: string;
   readonly sourceClipId: string;
@@ -99,6 +105,10 @@ export interface TimelineKernelPort {
   insertCaptionClip(spec: CaptionClipInsertSpec): void;
   insertGap(trackId: string, gapId: string, startFlicks: number, durationFlicks: number): void;
   insertClipsBatch(ops: readonly InsertBatchOp[], binItems: readonly StudioMediaBinItem[]): void;
+  replaceTracksBatch(
+    updates: readonly ReplaceTrackUpdate[],
+    binItems: readonly StudioMediaBinItem[],
+  ): void;
   rippleDelete(trackId: string, itemId: string, policyCode: number): void;
   rippleMove(trackId: string, itemId: string, targetIndex: number, policyCode: number): void;
   rippleTrim(

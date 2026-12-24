@@ -1,6 +1,7 @@
 import { type DragEvent, type RefObject, useState } from "react";
 import { MEDIA_DRAG_MIME } from "../media-bin/media-kinds";
 import { canvasXToFlicks } from "../timeline/time-format";
+import { trackAtY } from "../timeline/timeline-geometry";
 import type { TimelineViewModel } from "../timeline/types";
 
 function isMediaDrag(event: DragEvent<HTMLElement>): boolean {
@@ -11,7 +12,7 @@ export interface TimelineMediaDropParams {
   readonly model: TimelineViewModel;
   readonly zoomPxPerSec: number;
   readonly canvasRef: RefObject<HTMLCanvasElement | null>;
-  readonly onDropMedia: (itemId: string, startFlicks: number) => void;
+  readonly onDropMedia: (itemId: string, startFlicks: number, targetTrackId?: string) => void;
 }
 
 export function useTimelineMediaDrop(params: TimelineMediaDropParams) {
@@ -42,7 +43,8 @@ export function useTimelineMediaDrop(params: TimelineMediaDropParams) {
       0,
       model.durationFlicks,
     );
-    onDropMedia(itemId, startFlicks);
+    const hitTrack = trackAtY(model.tracks, event.clientY - rect.top);
+    onDropMedia(itemId, startFlicks, hitTrack?.track.trackId);
   };
   return { dropActive, onDragOver, onDragLeave, onDrop };
 }

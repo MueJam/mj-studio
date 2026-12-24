@@ -102,7 +102,7 @@ export function StudioWorkspaceGrid(p: StudioWorkspaceGridProps) {
           onZoomChange={p.onZoomChange}
           theme={p.theme}
           onSeekFlicks={(f) => p.bridge.seekToFlicks(f)}
-          onDropMedia={(id, f) => void p.store.addBinItemToTimelineAction(id, f)}
+          onDropMedia={(id, f, trackId) => void p.store.addBinItemToTimelineAction(id, f, trackId)}
           onAnnounce={p.onAnnounce}
         />
       </div>

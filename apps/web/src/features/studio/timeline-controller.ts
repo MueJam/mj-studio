@@ -249,7 +249,9 @@ function runDelete(deps: TimelineControllerDeps, liftToGap: boolean): void {
     deps.onAnnounce("Select a clip to delete.");
     return;
   }
-  const action = liftToGap
+  const location = findClipLocation(currentModel(deps), clipId);
+  const preservesGap = liftToGap || location?.track.kind === "main";
+  const action = preservesGap
     ? deps.store.liftDeleteClipAction(clipId)
     : deps.store.rippleDeleteClipAction(clipId);
   void action.then((ok) => {

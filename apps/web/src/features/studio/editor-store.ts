@@ -206,12 +206,23 @@ export class StudioEditorStore extends StudioEditorStoreTimeline {
     }
   }
 
-  private withThumbnailUrl(
+  private withPreviewUrls(
     prepared: Awaited<ReturnType<typeof prepareImportedMedia>>,
+    file: File,
   ): StudioMediaBinItem {
-    if (prepared.thumbnailBytes === null) return prepared.item;
-    const thumbnailUrl = this.assetUrls.create(prepared.thumbnailBytes, "image/webp");
-    return thumbnailUrl === null ? prepared.item : { ...prepared.item, thumbnailUrl };
+    const thumbnailUrl =
+      prepared.thumbnailBytes === null
+        ? null
+        : this.assetUrls.create(prepared.thumbnailBytes, "image/webp");
+    const sourceUrl =
+      prepared.item.kind === "video" || prepared.item.kind === "image"
+        ? this.assetUrls.createFromBlob(file)
+        : null;
+    return {
+      ...prepared.item,
+      ...(thumbnailUrl !== null ? { thumbnailUrl } : {}),
+      ...(sourceUrl !== null ? { sourceUrl } : {}),
+    };
   }
 
   private async cleanupOrphanAsset(
@@ -273,7 +284,7 @@ export class StudioEditorStore extends StudioEditorStoreTimeline {
       });
       const applied = await this.commitPreparedImport(
         targetProjectId,
-        this.withThumbnailUrl(prepared),
+        this.withPreviewUrls(prepared, file),
         persistence,
       );
       if (!applied) {

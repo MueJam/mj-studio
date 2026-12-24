@@ -16,7 +16,7 @@ export interface AppShellProps {
 
 export function AppShell({ pathname, children }: AppShellProps) {
   return (
-    <div className="mjs-app" data-document="app" data-pathname={pathname}>
+    <div className="mjs-app">
       <header className="mjs-app__nav">
         <a href="/" className="mjs-app__brand">
           <strong>Muejam Studio</strong>
@@ -41,7 +41,9 @@ export function AppShell({ pathname, children }: AppShellProps) {
           </button>
         </nav>
       </header>
-      <main className="mjs-app__main">{children}</main>
+      <main className="mjs-app__main" data-document="app" data-pathname={pathname}>
+        {children}
+      </main>
     </div>
   );
 }

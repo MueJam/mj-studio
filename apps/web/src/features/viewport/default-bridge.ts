@@ -50,7 +50,7 @@ export const DEFAULT_TIMELINE_MODEL: TimelineViewModel = {
     {
       trackId: "trk-overlay",
       kind: "overlay",
-      label: "Overlay",
+      label: "Video 2",
       items: [
         {
           id: "clip-ovl",
@@ -64,7 +64,7 @@ export const DEFAULT_TIMELINE_MODEL: TimelineViewModel = {
     {
       trackId: "trk-main",
       kind: "main",
-      label: "Main",
+      label: "Video 1",
       items: [
         {
           id: "clip-intro",

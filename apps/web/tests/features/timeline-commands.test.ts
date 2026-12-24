@@ -230,15 +230,27 @@ describe("T-038 kernel-backed timeline commands", () => {
     expect(mainItems.map((item) => item.id)).toEqual(["clip-intro", "clip-broll"]);
     expect(mainItems[0]?.startFlicks).toBe(0);
     expect(mainItems[1]?.startFlicks).toBe(6 * SEC);
-    expect(await store.moveClipAction("clip-intro", "trk-overlay", 0)).toBe(false);
+    expect(await store.moveClipAction("clip-intro", "trk-overlay", 0)).toBe(true);
+    expect(track(store, "trk-overlay")?.items.some((item) => item.id === "clip-intro")).toBe(true);
+    expect(track(store, "trk-main")?.items.some((item) => item.kind === "gap")).toBe(true);
+    expect(await store.undoAction()).toBe(true);
+    expect(track(store, "trk-main")?.items.map((item) => item.id)).toEqual([
+      "clip-intro",
+      "clip-broll",
+    ]);
     store.dispose();
   });
 
-  it("routes Main magnetic ripple/lift edits and rejects Main free moves", async () => {
+  it("routes Main magnetic ripple/lift edits and keeps gaps intact", async () => {
     const store = await makeStore();
-    expect(await store.moveClipAction("clip-intro", "trk-overlay", 0)).toBe(false);
-    expect(store.getSnapshot().notice?.tone).toBe("error");
-    expect(await store.nudgeClipAction("clip-intro", SEC)).toBe(false);
+    expect(await store.nudgeClipAction("clip-broll", SEC)).toBe(true);
+    expect(store.getSnapshot().notice).toBeNull();
+    expect(
+      track(store, "trk-main")?.items.some(
+        (item) => item.kind === "gap" && item.startFlicks === 6 * SEC,
+      ),
+    ).toBe(true);
+    expect(await store.undoAction()).toBe(true);
 
     expect(await store.liftDeleteClipAction("clip-broll")).toBe(true);
     const mainAfterLift = track(store, "trk-main");
