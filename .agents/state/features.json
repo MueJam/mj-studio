@@ -2389,7 +2389,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "24",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-057",
         "T-058",
@@ -2410,7 +2410,18 @@
         "Applies the Cairo Print editorial system (asymmetric grid, oversized bilingual type, full-bleed art, real product UI proof), truthful pricing and zero fake proof; complete loading/empty/error/offline states and 404 for unknown slugs",
         "Responsive 360–1440, RTL/LTR, keyboard and axe pass; visual regression covers home, all four job pages, pricing, creators and recipes; public route JS stays within the T-073 entry budget"
       ],
-      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/site"
+      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/site",
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Gate 0 Option B approved scope: 7 open static routes + 3 starter /r/[slug] routes (20 localized URLs); 10 gated routes remain unlinked returning HTTP 404",
+        "T-059 dependency seam: HeroMediaSlot renders ART_MANIFEST.plateTiger (priority, explicit dimensions) + typed filmSlot?: ReactNode on home-page.tsx for zero-CLS T-059 drop-in",
+        "bun run check (PASS: 0 Biome errors, 9 pre-existing warnings, 11/11 typecheck) on 21639c9",
+        "bun run --cwd apps/web build (PASS: 20 SSG routes, 382 inline script hashes verified for muejam-static)",
+        "bun run test -- apps/web/tests/site (PASS: 6/6 files, 37/37 tests incl. legacy suites, marketing-guards, marketing-seo, public-routes.browser)",
+        "bun run test -- apps/web/tests/i18n apps/web/tests/seo apps/web/tests/design-system/design-system-guards.test.ts (PASS)",
+        "bun run guard:test && bun run tasks --validate (PASS: 73 tasks, 0 cycles, 47/47 P0 reqs)",
+        "fresh-context-verifier PASS Pass 2 (agent fe8a0bdb-b7da-44c5-a9de-669b6d514630; 0 blockers, 0 majors, 4 deferred out-of-owned_paths minors; commits dded196, 21639c9)"
+      ]
     },
     {
       "id": "T-062",
