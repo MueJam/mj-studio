@@ -34,11 +34,30 @@ function isIsolatedStaticAsset(pathname: string): boolean {
   return pathname.startsWith("/_next/static/") || pathname.startsWith("/wasm/");
 }
 
+function plainAssetResponse(
+  status: number,
+  body: string,
+  extraHeaders: Readonly<Record<string, string>> = {},
+): Response {
+  return new Response(body, {
+    status,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+      "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+      ...ISOLATED_ASSET_HEADERS,
+      ...extraHeaders,
+    },
+  });
+}
+
 async function serveStaticAsset(request: Request, env: WebWorkerEnv): Promise<Response | null> {
   const url = new URL(request.url);
   if (!isIsolatedStaticAsset(url.pathname)) return null;
-  if (request.method !== "GET" && request.method !== "HEAD") return null;
-  if (env.ASSETS === undefined) return null;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return plainAssetResponse(405, "Method Not Allowed", { Allow: "GET, HEAD" });
+  }
+  if (env.ASSETS === undefined) return plainAssetResponse(404, "Not Found");
   const assetUrl = new URL(url.pathname, "https://assets.local");
   const asset = await env.ASSETS.fetch(assetUrl, {
     method: request.method,
@@ -47,15 +66,7 @@ async function serveStaticAsset(request: Request, env: WebWorkerEnv): Promise<Re
   });
   if (asset.status === 404) {
     await asset.body?.cancel();
-    return new Response("Not Found", {
-      status: 404,
-      headers: {
-        "content-type": "text/plain; charset=utf-8",
-        "cache-control": "no-store",
-        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-        ...ISOLATED_ASSET_HEADERS,
-      },
-    });
+    return plainAssetResponse(404, "Not Found");
   }
   const headers = new Headers(asset.headers);
   for (const [name, value] of Object.entries(assetHeaders(url.pathname))) {

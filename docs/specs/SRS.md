@@ -335,7 +335,7 @@ muejam/
 │
 ├── apps/                            # Deployable entrypoints ONLY (thin wiring, zero core math)
 │   ├── web/                         # [P0] Next.js 16 App Router + React 19 + Tailwind 4 + OpenNext Cloudflare (ADR-0013; legacy Vite removed T-072)
-│   │   ├── src/routes/              # Next App Router route groups (site/auth/app/studio) + proxy.ts CSP/COOP/COEP + hard nav
+│   │   ├── src/app/                 # Next App Router route groups (site/auth/app/studio) + proxy.ts CSP/COOP/COEP + hard nav
 │   │   ├── src/workers/             # 5 dedicated shims: kernel, media, sandbox, storage, asr
 │   │   └── src/features/            # Feature-sliced UI (timeline-canvas, viewport, inspector, diff)
 │   ├── edge-api/                    # [P0] Cloudflare Workers + Hono + Neon HTTP + PL/pgSQL atomic ledger
@@ -425,7 +425,7 @@ Full context, rejected alternatives, quantitative rationale, and verification ga
 | `REQ-MED-01..08` | Headless WebGPU golden-frame + DPB/handle auditor | `[P0]` 60 fps @ 0 React re-renders/s; **0 cached `VideoFrame`/`AudioData`**; `encodeQueueSize` bounded; $-14 \pm 0.5\text{ LUFS}$ ($-1\text{ dBTP}$ 4× oversampled export). `[P1]` Pre-encode RGBA browser vs. cloud $\text{SSIM} \ge 0.995$ (matched GPU backend). |
 | `REQ-AGT-01..06` | Patched `@jitl/quickjs-ng`/V8 fuzz + prompt-injection spend test | `[P0]` 0 sandbox escapes/hangs; fixed SDK prompt $\le 1{,}000\text{ tokens}$; adversarial transcript triggers **0** unauthorized API calls; Stage 1 catches 100% injected faults. `[P1]` Stage 2 repair converges $K \le 2$. |
 | `REQ-SEM-01..04` | ASR alignment + teardown + $L_1$ smoothness test | `[P0]` Word timestamp MAE $\le 40\text{ ms}$; `device.destroy()` + ASR Worker terminated $\le 2\text{ s}$ with 0 retained GPU buffer refs and intact OPFS locks. `[P1]` Zero $\Delta_1$ micro-jitter at 30 & 60 fps. |
-| `REQ-SEC-01..08` | DAST/SSRF/IDOR pentest + `PL/pgSQL` wallet/webhook race | `[P0]` 100% 401/403 on cross-tenant/hash-oracle probes; 0 allowlist/redirect bypasses; 50 concurrent webhooks credit **once**; 20 concurrent jobs never overdraft `user_wallets`; dual-HTML hard-nav confirms `crossOriginIsolated === true` & `no-cache`. |
+| `REQ-SEC-01..08` | DAST/SSRF/IDOR pentest + `PL/pgSQL` wallet/webhook race | `[P0]` 100% 401/403 on cross-tenant/hash-oracle probes; 0 allowlist/redirect bypasses; 50 concurrent webhooks credit **once**; 20 concurrent jobs never overdraft `user_wallets`; Next route-group hard-nav + `proxy.ts` confirm `crossOriginIsolated === true` & `no-cache` on Studio (`ADR-0013`). |
 
 ### 7.2 Browser Feature-Detection & Risk Fallback Matrix
 | Browser / Risk Scenario | Detection Signal | Deterministic Mitigation |

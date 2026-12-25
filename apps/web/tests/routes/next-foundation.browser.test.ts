@@ -248,6 +248,10 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
       "/favicon.ico",
       "/_global-error",
       "/wasm/missing.wasm",
+      "/_next/static",
+      "/_next/staticfoo",
+      "/robots.txtfoo",
+      "/robots.txt/x",
     ];
     for (const path of notFoundPaths) {
       const response = await fetch(`${server.origin}${path}`);

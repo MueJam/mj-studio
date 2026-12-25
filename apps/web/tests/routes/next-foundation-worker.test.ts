@@ -17,6 +17,21 @@ import {
 let worker: RunningServer;
 let stub: StubEdgeServer;
 
+async function expectMethodNotAllowed(origin: string, path: string): Promise<void> {
+  for (const method of ["POST", "OPTIONS"]) {
+    const response = await fetch(`${origin}${path}`, { method });
+    expect(response.status, `${method} ${path}`).toBe(405);
+    expect(response.headers.get("content-type") ?? "", path).toContain("text/plain");
+    expect(response.headers.get("allow"), path).toBe("GET, HEAD");
+    expect(response.headers.get("content-security-policy"), path).toContain("default-src 'none'");
+    expect(response.headers.get("cross-origin-embedder-policy"), path).toBe("require-corp");
+    expect(response.headers.get("cross-origin-resource-policy"), path).toBe("same-origin");
+    const body = await response.text();
+    expect(body, path).toBe("Method Not Allowed");
+    expect(body, path).not.toContain("<script");
+  }
+}
+
 function inlineScriptAttributes(html: string): string[] {
   return [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi)]
     .filter((match) => !/\bsrc\s*=/i.test(match[1] ?? ""))
@@ -167,6 +182,10 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
         "/sitemap.xml",
         "/favicon.ico",
         "/_global-error",
+        "/_next/static",
+        "/_next/staticfoo",
+        "/robots.txtfoo",
+        "/robots.txt/x",
       ]) {
         const response = await fetch(`${worker.origin}${path}`);
         expect(response.status, path).toBe(404);
@@ -238,6 +257,13 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
       expect(missing.headers.get("cross-origin-embedder-policy"), path).toBe("require-corp");
       expect(missing.headers.get("cross-origin-resource-policy"), path).toBe("same-origin");
       expect(await missing.text(), path).toBe("Not Found");
+    }
+
+    const pageHtml = await (await fetch(`${worker.origin}/en`)).text();
+    const scriptPath = /src="(\/_next\/static\/[^"]+\.js)"/.exec(pageHtml)?.[1] ?? "";
+    expect(scriptPath).not.toBe("");
+    for (const path of [scriptPath, "/_next/static/missing.js", "/wasm/csp-probe.txt"]) {
+      await expectMethodNotAllowed(worker.origin, path);
     }
   });
 });
