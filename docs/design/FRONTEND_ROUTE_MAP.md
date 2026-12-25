@@ -49,16 +49,16 @@ Each group owns its own root layout so crossing groups performs a full document 
 | `/en/publish` | `/ar/publish` | Job 04 — Publish | **Gated** — YouTube/render/export Not ready; aspect preview is not a publish capability | Yes |
 | `/en/for-agencies` | `/ar/for-agencies` | Agency path | Limited to Live rows (local editing, Recipes/Brand Kits, project-file handoff); no team/shared/SSO claims | Yes |
 | `/en/creators` | `/ar/creators` | Creator directory | **Gated** — only real, opted-in profiles; empty directory is omitted from nav/sitemap | Yes |
-| `/en/creators/[slug]` | `/ar/creators/[slug]` | Creator profile | Existing approved slugs only; unknown slug = localized 404 (never fallback to first creator) | Yes |
+| `/en/creators/[slug]` | `/ar/creators/[slug]` | Creator profile | **Gated** — existing approved real slugs only; with zero approved slugs every request returns localized 404 (never fallback to first creator) | Yes when launched |
 | `/en/pricing` | `/ar/pricing` | Pricing | Route reserved; **purchase CTA gated** by `ACCOUNT-09`/`ACCOUNT-10` and claim corrections | Yes |
 | `/en/recipes` | `/ar/recipes` | Recipes overview | Starter + public recipes; gated by `EDIT-07/08` | Yes |
 | `/en/r/[slug]` | `/ar/r/[slug]` | Shared recipe viewer | `RECIPE_SLUG_REGEX`; missing/private = 404; gated by `EDIT-07/08` | Yes (public only) |
 | `/en/docs` | `/ar/docs` | Docs | Only documents shipped behavior; no Not-ready feature docs | Yes |
 | `/en/about` | `/ar/about` | About | Copy limited to verified story/claims | Yes |
 | `/en/contact` | `/ar/contact` | Contact | **Gated** — only with real inbox/endpoint; no fake form success | Yes |
-| `/en/legal` | `/ar/legal` | Legal hub | After legal review + factual alignment (`ACCOUNT-14`) | Yes |
-| `/en/privacy` | `/ar/privacy` | Privacy | After legal review + factual alignment | Yes |
-| `/en/terms` | `/ar/terms` | Terms | After legal review + factual alignment | Yes |
+| `/en/legal` | `/ar/legal` | Legal hub | **Gated** — after legal review + factual alignment (`ACCOUNT-14`) | Yes when launched |
+| `/en/privacy` | `/ar/privacy` | Privacy | **Gated** — after legal review + factual alignment | Yes when launched |
+| `/en/terms` | `/ar/terms` | Terms | **Gated** — after legal review + factual alignment | Yes when launched |
 | `/en/demo` | `/ar/demo` | Voice-led demo | **Gated** — `SPEAK-05` Not ready | Yes when launched |
 | `/en/ai-demo` | `/ar/ai-demo` | AI demo | **Gated** — `ENHANCE-07` Not ready | Yes when launched |
 
@@ -75,7 +75,7 @@ Each group owns its own root layout so crossing groups performs a full document 
 | non-GET/HEAD on page pattern | same | `405` with `Allow: GET, HEAD` in-place | — | No |
 | any render failure | same | Group-level `error`; root `global-error` fallback | — | No |
 
-Unprefixed `/auth/reset-password?token=…` and `/auth/verify-email?token=…` are old email links and must `308` to `/en/auth/...` preserving `token` and `callbackURL`. `T-062`/`T-072` must update Better Auth email templates to emit localized links (`/ar/auth/...` or `/en/auth/...`) and never break these redirects.
+Auth email links currently emitted by Better Auth: **reset** emails use unprefixed `/auth/reset-password?token=…`; **verification** emails use `/api/auth/verify-email?token=…&callbackURL=/auth/verify-email` (served by the Better Auth wildcard), which then sends the browser to the callback `/auth/verify-email`. The old unprefixed `/auth/reset-password` and `/auth/verify-email` paths must `308` to `/en/auth/...` preserving `token`/`callbackURL` where present. `T-062`/`T-072` update the email templates/callbacks to localized URLs (`/ar/auth/...` or `/en/auth/...`) without breaking the legacy redirects. The verify page itself reads only the `error` query parameter; it must not be described as consuming a token directly.
 
 ### 3.3 Workspace (`(app)`, authenticated, noindex)
 
@@ -167,7 +167,7 @@ Studio routes are always hard-navigated from outside `(studio)`. Every `/studio/
 | `/solutions/content-creators`, `/solutions/marketers` | unprefixed | `/en` / `/en/for-agencies` | Current Muejam routes |
 | `/{locale}/compare` | ar, en | `/{locale}/pricing` | Unverified competitor claims; retire comparison page |
 | `/compare` | unprefixed | `/en/pricing` | Current Muejam exact route |
-| `/{unprefixed canonical pattern}` | all remaining paths listed in §3 | `/en/{same path + functional query}` | Old Muejam default-English URLs; applies to `/recipes`, `/pricing`, `/privacy`, `/terms`, `/sign-in`, `/sign-up`, `/forgot-password`, `/about`, `/contact`, `/creators*`, `/docs`, `/legal`, `/for-agencies`, `/edit`, `/speak`, `/enhance`, `/publish`, `/r/*`, `/projects*`, `/templates`, `/tools*`, `/brand-kits*`, `/youtube`, `/billing*`, `/checkout`, `/subscription`, `/admin/payments`, `/auth/reset-password`, `/auth/verify-email`, `/demo`, `/ai-demo`, `/studio*` |
+| `/{unprefixed canonical pattern}` | all remaining paths listed in §3 | `/en/{same path + functional query}` | Old Muejam default-English URLs; applies to `/recipes`, `/pricing`, `/privacy`, `/terms`, `/sign-in`, `/sign-up`, `/forgot-password`, `/about`, `/contact`, `/creators*`, `/docs`, `/legal`, `/for-agencies`, `/edit`, `/speak`, `/enhance`, `/publish`, `/r/*`, `/projects*`, `/templates`, `/tools*`, `/brand-kits*`, `/youtube`, `/billing*`, `/checkout`, `/subscription`, `/admin/payments`, `/auth/reset-password`, `/auth/verify-email`, `/demo`, `/ai-demo`, `/settings*` (bare `/settings` has the more specific `/en/settings/profile` rule; `/settings/profile|security|billing` map to their `/en` equivalents), `/studio*` |
 
 Redirect chains are forbidden: no rule redirects to another redirect source. Locale-less legacy targets resolve directly to a final canonical route.
 

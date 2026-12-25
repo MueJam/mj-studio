@@ -22,7 +22,7 @@ Canonical MADR records extracted from [docs/specs/SRS.md](../specs/SRS.md) (`MJS
 
 ---
 
-## MADR Template (`0009-short-title.md+`)
+## MADR Template (`NNNN-short-title.md+`)
 
 ```markdown
 # ADR-NNNN: <Short Decision Title>

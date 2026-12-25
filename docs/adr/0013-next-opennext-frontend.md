@@ -13,7 +13,7 @@ The backend already has a Cloudflare Worker Hono application (`apps/edge-api/src
 
 The T-055 audit established two facts that constrain this ADR:
 
-- `createEdgeRuntime()` currently mounts 40 baseline route paths plus optional billing, Hasura GraphQL, MFA, AI Code Mode and cron groups. Twenty-four handler groups exist and are unit-tested but are not composed into the runtime; the truth matrix classifies them **Not ready**, not Live.
+- `createEdgeRuntime()` currently mounts 48 method+path registrations across 38 distinct path patterns, plus the Better Auth `/api/auth/*` wildcard, with optional billing, Hasura GraphQL, MFA, AI Code Mode and cron groups. Twenty-five optional handler groups (24 listed groups plus legacy auth handlers) exist and are unit-tested but are not composed into the runtime; the truth matrix classifies them **Not ready**, not Live.
 - Some Studio flows are local-only and working (editing, local OPFS persistence, transcript-JSON rough cut, starter Recipes, local diff review, WAV export), while video export's default frame source and several AI panels are placeholder/not wired.
 
 This ADR chooses the frontend runtime, deployment topology, isolation model, rendering/security contract and Studio integration boundary. It does not claim any Not-ready capability; the truth matrix governs public copy until each row is upgraded by evidence.
@@ -46,7 +46,7 @@ Replace the `apps/web` Vite application with **Next.js 16.5.3 App Router** using
 - **Local development:** Next `rewrites` proxy `/api/*` to the local Hono edge worker (`EDGE_API_ORIGIN`). Without it, pages must degrade honestly (local Studio still works; account routes redirect to sign-in).
 - **Server Components that need private data** call the edge API through a server-only HTTP client using the internal edge URL/service binding and forward the user's cookies. `apps/web` never imports `@muejam/db`, Drizzle, database URLs or server secrets (Biome restricted import + architecture tests).
 - **Cookies:** Better Auth `httpOnly` cookies remain issued by the same origin; no cross-domain cookie or CORS expansion. Hosted payment redirects keep exact same-origin return URLs.
-- **Email links:** unprefixed legacy `/auth/reset-password` and `/auth/verify-email` links redirect to canonical `/en/auth/*` preserving `token`/`callbackURL`; email templates are updated to localized URLs in T-062/T-072.
+- **Email links:** reset emails currently use unprefixed `/auth/reset-password?token=…`; verification emails use `/api/auth/verify-email?token=…&callbackURL=/auth/verify-email` (Better Auth wildcard) and then land on `/auth/verify-email`. Unprefixed legacy `/auth/reset-password` and `/auth/verify-email` redirect to canonical `/en/auth/*` preserving `token`/`callbackURL`; email templates and callbacks are updated to localized URLs in T-062/T-072.
 - **Analytics proxy:** PostHog EU (configurable) is reached only through a first-party `/ingest/*` route handler/proxy after consent; no third-party script origin is added to CSP.
 
 ### 3. Routing, locales and document boundaries
