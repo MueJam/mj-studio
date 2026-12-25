@@ -2230,7 +2230,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "22",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-056"
       ],
@@ -2265,7 +2265,14 @@
         "Delivers Base UI-backed primitives (Button, IconButton, Field/Input/Select, Tabs, Dialog/Sheet, Menu, Tooltip, Toast, Notice, Badge, Accordion, Table, Progress, Skeleton, Empty/ErrorState, MediaFrame) with 44px primary targets, 2px focus rings, complete loading/disabled/empty/error/offline states and prefers-reduced-motion",
         "All layout uses CSS logical properties with RTL/LTR visual tests, Lucide-only icons, zero inline style attributes, passing contrast/keyboard/axe tests and zero imports of legacy @muejam/ui CSS"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/web/tests/design-system"
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/design-system",
+      "verified_by": "fresh-context-verifier:ses_d534dfda9ffeK8YT1QuYokcebt",
+      "evidence": [
+        "verify_cmd PASS on HEAD 36550da: bun run check (Biome 0 errors / 9 pre-existing warnings, Turbo 11/11 typecheck) && bun run test -- apps/web/tests/design-system (4 files / 18 tests; gated EN/AR harness, forced local Alexandria Arabic/Latin + JetBrains Mono FontFace load, axe AA, contrast, 44px targets incl 44x44 IconButton, 2px focus, keyboard overlays + tooltip aria-describedby/Escape, menu checkbox/ArrowUp-last + viewport bounds 320-1440, RTL tabs/sheet geometry + direction-aware sheet vars, dialog scroll lock, open-overlay viewport bounds, zero [style]/CSP violations, reduced motion, 150 LOC/direct RuntimeStyleGuard guards)",
+        "T-056 next-foundation regression suite PASS after T-057: 6 files / 31 tests; full bun run test -- --maxWorkers=1 PASS: 191 files / 938 tests; rust:check, rust:test, guard:test and tasks --validate PASS",
+        "fresh-context-verifier PASS (ses_d534dfda9ffeK8YT1QuYokcebt, 0 findings) on HEAD 36550da; prior findings fixed across 9f429a0/ca32357/3b2cc18/ba5fb47",
+        "Commits: 5cd0e06, 9f429a0, ca32357, 3b2cc18, ba5fb47, 36550da + ledger sync commit"
+      ]
     },
     {
       "id": "T-058",

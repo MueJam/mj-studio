@@ -333,3 +333,10 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
 - **Commits:** `f250d71`, `78ee421`, `a704e1d`, `3c38d83`, `2009852`, `6556086`, `b34daa2` + ledger sync commit.
 - **Follow-ups (minor, verifier PASS):** import `foundation.css` in `global-error.tsx` for standalone error styling; keep Next-start preview unhandled `/api/*` returning non-HTML JSON (workerd already routes it to Hono); clarify FRONTEND_ROUTE_MAP 405 wording for Next page methods/Server Actions (isolated static assets already 405).
 - **Next:** `T-057` (Cairo Print design system/tokens/fonts/core components) is now READY.
+
+### 2026-12-25 - T-057 Cairo Print design system (`PASS`)
+- **Completed:** `T-057` (`PASS`, `verified_by: fresh-context-verifier:ses_d534dfda9ffeK8YT1QuYokcebt`, 0 findings on HEAD `36550da`).
+- **Implemented:** Tailwind 4 `@theme static` Cairo Print tokens + scoped dark Studio scope; self-hosted Alexandria Arabic/Latin + JetBrains Mono via three `next/font/local` loaders; CSP-safe Base UI/native primitive library (Button/IconButton, Field/Input/Select, Tabs, Dialog/Sheet, Menu, Tooltip, Toast, Notice, Badge, Accordion, Table, Progress, Skeleton, Empty/Error/OfflineState, MediaFrame, DirectionProvider, RuntimeStyleGuard) with 44px targets, 2px focus rings, full states, reduced motion, logical RTL/LTR, CSS Anchor Positioning viewport fallbacks and modal scroll lock; env-gated `/{locale}/harness/design-system`; axe-core 4.14.1; direct RuntimeStyleGuard layout imports.
+- **Verification:** `bun run check` PASS (11/11 typecheck, 9 pre-existing warnings); T-057 `verify_cmd` PASS (4 files / 18 tests; EN/AR axe/contrast/fonts/RTL/keyboard/reduced-motion/320-1440 open-overlay bounds/CSP/zero `[style]`); T-056 next-foundation PASS (6 files / 31 tests); full `bun run test -- --maxWorkers=1` PASS (191 files / 938 tests); `rust:check`/`rust:test`, `tasks --validate`, `guard:test` PASS.
+- **Commits:** `5cd0e06`, `9f429a0`, `ca32357`, `3b2cc18`, `ba5fb47`, `36550da` + ledger sync commit.
+- **Next:** `T-058` etc ready per `bun run tasks --ready --track frontend-next`; legacy Vite/`@muejam/ui` removal remains `T-072`.
