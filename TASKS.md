@@ -1,14 +1,14 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **61/73 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **62/73 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 11 | **0** | 11 |
 | **`media-gpu`** | `media-gpu` | 10 | **0** | 10 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 33 | **0** | 33 |
-| **`frontend-next`** | Next.js/Tailwind redesign; owns `apps/web` UI after legacy retirement | 19 | **5** | 7 |
+| **`frontend-next`** | Next.js/Tailwind redesign; owns `apps/web` UI after legacy retirement | 19 | **4** | 8 |
 
 ---
 
@@ -98,7 +98,7 @@
 | [ ] `T-059` | **READY** | Wk 23 | Web-native 20–30s hero film: idea → edit → speak → publish with AR/EN captions, pause, poster & reduced-motion fallback | T-057, T-058 | `REQ-INT-01` | `apps/web/src/modules/marketing/film/**`<br>`apps/web/public/film/**`<br>`apps/web/tests/marketing/hero-film.browser.test.ts` |
 | [x] `T-060` | `PASS` | Wk 22 | Bilingual content architecture, native AR/EN copy, SEO metadata, JSON-LD, sitemap/robots & Open Graph | T-055, T-056 | `REQ-INT-01` | `apps/web/src/content/**`<br>`apps/web/src/lib/i18n/**`<br>`apps/web/src/lib/seo/**`<br>`apps/web/src/app/sitemap.ts`<br>`apps/web/src/app/robots.ts`<br>`apps/web/src/app/manifest.ts`<br>`apps/web/tests/i18n/**`<br>`apps/web/tests/seo/**` |
 | [x] `T-061` | `PASS` | Wk 24 | Public site: home, four jobs, agency path, creators, pricing, recipes, docs, legal & demos | T-057, T-058, T-059, T-060 | `REQ-INT-01` | `apps/web/src/app/(site)/[locale]/(marketing)/**`<br>`apps/web/src/modules/marketing/pages/**`<br>`apps/web/src/modules/marketing/sections/**`<br>`apps/web/tests/site/**` |
-| [ ] `T-062` | **READY** | Wk 24 | Auth experience: sign-in/up, forgot/reset/verify, Better Auth cookies, safe redirects & real system error pages | T-056, T-057, T-060 | `REQ-SEC-01` | `apps/web/src/app/(auth)/[locale]/(auth)/**`<br>`apps/web/src/app/not-found.tsx`<br>`apps/web/src/app/error.tsx`<br>`apps/web/src/app/global-error.tsx`<br>`apps/web/src/app/(site)/[locale]/not-found.tsx`<br>`apps/web/src/app/(auth)/[locale]/not-found.tsx`<br>`apps/web/src/app/(app)/[locale]/not-found.tsx`<br>`apps/web/src/app/(studio)/[locale]/not-found.tsx`<br>`apps/web/src/modules/auth/**`<br>`apps/web/tests/auth/**` |
+| [x] `T-062` | `PASS` | Wk 24 | Auth experience: sign-in/up, forgot/reset/verify, Better Auth cookies, safe redirects & real system error pages | T-056, T-057, T-060 | `REQ-SEC-01` | `apps/web/src/app/(auth)/[locale]/(auth)/**`<br>`apps/web/src/app/not-found.tsx`<br>`apps/web/src/app/error.tsx`<br>`apps/web/src/app/global-error.tsx`<br>`apps/web/src/app/(site)/[locale]/not-found.tsx`<br>`apps/web/src/app/(auth)/[locale]/not-found.tsx`<br>`apps/web/src/app/(app)/[locale]/not-found.tsx`<br>`apps/web/src/app/(studio)/[locale]/not-found.tsx`<br>`apps/web/src/modules/auth/**`<br>`apps/web/tests/auth/**` |
 | [ ] `T-063` | **READY** | Wk 23 | Consent-gated PostHog product analytics through a first-party proxy, typed event schema & CSP allowlist | T-056 |  | `apps/web/src/lib/analytics/**`<br>`apps/web/src/components/consent/**`<br>`apps/web/src/app/ingest/**`<br>`apps/web/tests/analytics/**` |
 | [ ] `T-064` | **READY** | Wk 25 | Account workspace shell: responsive navigation, command palette, protected layouts, session guards & shared states | T-056, T-057, T-060 | `REQ-INT-01` | `apps/web/src/app/(app)/[locale]/layout.tsx`<br>`apps/web/src/app/(app)/[locale]/(workspace)/layout.tsx`<br>`apps/web/src/modules/account/shell/**`<br>`apps/web/src/components/patterns/**`<br>`apps/web/tests/app-shell/**` |
 | [ ] `T-065` | WAIT | Wk 25 | Projects, templates, project detail & Creation Chat rebuilt on the new bilingual workspace | T-064 | `REQ-INT-01` | `apps/web/src/app/(app)/[locale]/(workspace)/projects/**`<br>`apps/web/src/app/(app)/[locale]/(workspace)/templates/**`<br>`apps/web/src/modules/projects/**`<br>`apps/web/src/modules/creation/**`<br>`apps/web/tests/projects/**` |

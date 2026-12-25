@@ -2429,7 +2429,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "24",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-056",
         "T-057",
@@ -2455,7 +2455,9 @@
         "Adds bilingual inline validation, pending/error/success/expired states, password visibility, focus management, rate-limit messaging and no token/secret leakage beyond the provider flow",
         "Provides localized 404, unauthorized, 405 and error boundaries for every root layout; Playwright proves sign-up/sign-in/reset/verify, protected redirect round-trips and no cross-surface cookie corruption"
       ],
-      "verify_cmd": "bun run test -- apps/web/tests/auth apps/web/tests/routes/system-pages.test.ts"
+      "verify_cmd": "bun run test -- apps/web/tests/auth apps/web/tests/routes/system-pages.test.ts",
+      "verified_by": "fresh-context-verifier:17281f11-7c3a-4f43-b6d8-79d6443e4215",
+      "evidence": "HEAD 5494b3b (merged ff into main): build-next 2-pass PASS (20 static pages / 382 CSP hashes verified); verify_cmd 6/6 files / 26/26 tests PASS (incl. 5/5 Playwright E2E EN/AR 320-1440px axe/CSP/RTL/405/redirect/HttpOnly/Studio isolation); design-system-guards/next-foundation/auth-client PASS; bun run check PASS (0 Biome errors, 11/11 tsc). Deferred: better-auth.ts email link localization (T-072), TRU-06 /privacy+/terms (Gate 0 §8.5 launch blocker)."
     },
     {
       "id": "T-063",
