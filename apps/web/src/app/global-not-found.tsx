@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "../styles/foundation.css";
+import { RuntimeStyleGuard } from "../components/ui";
+import { fontVariables } from "../styles/fonts";
 
 export const metadata: Metadata = {
   title: "Page not found · Muejam Studio",
@@ -15,15 +17,15 @@ export const viewport: Viewport = {
 
 export const dynamic = "force-dynamic";
 
-const FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4300db]";
-const HOME_LINK = `inline-flex min-h-11 items-center justify-center border-2 border-[#1b1714] px-5 text-base font-semibold text-[#1b1714] hover:bg-[#1b1714] hover:text-[#f6f0e6] ${FOCUS}`;
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const HOME_LINK = `inline-flex min-h-11 items-center justify-center border-2 border-border px-5 text-base font-semibold text-ink hover:bg-ink hover:text-paper ${FOCUS}`;
 
 export default async function GlobalNotFound() {
   await headers();
   return (
-    <html lang="en" dir="ltr">
-      <body className="min-h-dvh bg-[#f6f0e6] text-[#1b1714] antialiased">
+    <html lang="en" dir="ltr" className={fontVariables}>
+      <body className="min-h-dvh bg-paper text-ink antialiased">
+        <RuntimeStyleGuard />
         <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center gap-6 px-4 py-16">
           <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
             Page not found
@@ -35,7 +37,7 @@ export default async function GlobalNotFound() {
             lang="ar"
             dir="rtl"
             aria-labelledby="not-found-ar-heading"
-            className="flex flex-col gap-2 border-t-2 border-[#1b1714] pt-6"
+            className="flex flex-col gap-2 border-t-2 border-border pt-6"
           >
             <h2 id="not-found-ar-heading" className="text-2xl font-bold leading-tight">
               الصفحة غير موجودة

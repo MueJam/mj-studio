@@ -1,14 +1,18 @@
 "use client";
 
-const FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4300db]";
-const PRIMARY_BUTTON = `inline-flex min-h-11 items-center justify-center border-2 border-[#1b1714] bg-[#4300db] px-5 text-base font-semibold text-[#f6f0e6] hover:bg-[#1b1714] ${FOCUS}`;
-const HOME_LINK = `inline-flex min-h-11 items-center justify-center border-2 border-[#1b1714] px-5 text-base font-semibold text-[#1b1714] hover:bg-[#1b1714] hover:text-[#f6f0e6] ${FOCUS}`;
+import "../styles/foundation.css";
+import { RuntimeStyleGuard } from "../components/ui";
+import { fontVariables } from "../styles/fonts";
+
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const PRIMARY_BUTTON = `inline-flex min-h-11 items-center justify-center border-2 border-border bg-iris px-5 text-base font-semibold text-on-iris hover:bg-ink ${FOCUS}`;
+const HOME_LINK = `inline-flex min-h-11 items-center justify-center border-2 border-border px-5 text-base font-semibold text-ink hover:bg-ink hover:text-paper ${FOCUS}`;
 
 export default function GlobalError({ reset }: { reset: () => void }) {
   return (
-    <html lang="en" dir="ltr">
-      <body className="min-h-dvh bg-[#f6f0e6] text-[#1b1714] antialiased">
+    <html lang="en" dir="ltr" className={fontVariables}>
+      <body className="min-h-dvh bg-paper text-ink antialiased">
+        <RuntimeStyleGuard />
         <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center gap-6 px-4 py-16">
           <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
             Something went wrong

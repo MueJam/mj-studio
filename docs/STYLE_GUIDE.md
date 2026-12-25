@@ -2,7 +2,7 @@
 
 Design contract for `packages/ui` (`T-030`), `apps/web` (`T-030..T-032`), and deterministic `crates/muejam-text` caption presets (`T-009`), implementing `REQ-INT-01` and `REQ-MED-05`.
 
-> **Canonical default (2026-12-23):** The web site and `/studio` now use the MJw **Neo-Cairo Paper / Iris** design system (`docs/design/DESIGN.md`, `packages/ui/src/tokens.css`, `@muejam/ui` styles) as the default light scope. The darkroom palette in this guide remains available as the optional `[data-theme="dark"]` studio scope. Video stages keep the dark `--stage: #111113` backdrop.
+> **Canonical default (2026-12-25, T-057):** The Next.js frontend uses the **Cairo Print** design system in `apps/web/src/components/ui/**` and Tailwind 4 tokens in `apps/web/src/styles/tokens.css` (`docs/design/DESIGN.md`): flat paper/ink/iris/Cairo blue/oxblood/night palette, self-hosted Alexandria (Arabic + Latin) + JetBrains Mono, Base UI-backed/CSP-safe primitives, RTL logical properties, 44px targets, 2px focus rings and scoped `[data-surface="studio"][data-theme="dark"]` Studio tokens. The legacy `packages/ui` / `@muejam/ui` / Instrument-font Vite guidance below is historical and removed by T-072; do not import it into new Next code. Video stages keep the dark `#111113` backdrop.
 
 
 ---

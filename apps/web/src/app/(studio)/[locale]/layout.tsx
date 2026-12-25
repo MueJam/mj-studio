@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getLocaleDirection, isLocale, SUPPORTED_LOCALES } from "../../../lib/locale";
 import "../../../styles/foundation.css";
+import { RuntimeStyleGuard } from "../../../components/ui";
+import { fontVariables } from "../../../styles/fonts";
 
 export const metadata: Metadata = {
   title: "Muejam Studio",
@@ -32,8 +34,11 @@ export default async function StudioRootLayout({
   if (!isLocale(locale)) notFound();
 
   return (
-    <html lang={locale} dir={getLocaleDirection(locale)}>
-      <body className="min-h-dvh bg-[#f6f0e6] text-[#1b1714] antialiased">{children}</body>
+    <html lang={locale} dir={getLocaleDirection(locale)} className={fontVariables}>
+      <body className="min-h-dvh bg-paper text-ink antialiased">
+        <RuntimeStyleGuard />
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,6 +1,6 @@
 ---
 name: Muejam Studio
-description: Neo-Cairo editorial marketing site with a warm light, OpenCut-style editing workspace preview.
+description: Cairo Print editorial design system (paper, ink, iris, Cairo blue, night) with Alexandria + JetBrains Mono typography and a scoped dark Studio palette.
 colors:
   primary: "#4300DB"
   primary-pressed: "#3500B3"
@@ -25,13 +25,13 @@ colors:
   caption-sage: "#79D6A4"
 typography:
   display:
-    fontFamily: "Instrument Serif, Iowan Old Style, Georgia, serif"
+    fontFamily: "Alexandria Variable, sans-serif"
     fontSize: "clamp(3.1rem, 7.1vw, 6.6rem)"
     fontWeight: 400
     lineHeight: 1.04
     letterSpacing: "-0.022em"
   body:
-    fontFamily: "Instrument Sans Variable, Instrument Sans, system-ui, sans-serif"
+    fontFamily: "Alexandria Variable, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.6
@@ -96,6 +96,8 @@ components:
 
 # Design System: Muejam Studio
 
+> **Canonical Next design system (2026-12-25, T-057):** The active implementation for the Next.js 16 App Router frontend lives in `apps/web/src/styles/tokens.css`, `apps/web/src/styles/foundation.css`, `apps/web/src/styles/fonts.ts` and `apps/web/src/components/ui/**`. Colors are the flat Cairo Print palette (paper `#f6f0e6`, ink `#1b1714`, iris `#4300db`, Cairo blue `#1f408a`, oxblood `#5c1b21`, night `#111113`) with a scoped `[data-surface="studio"][data-theme="dark"]` dark palette. Typography is self-hosted **Alexandria** (Arabic + Latin) and **JetBrains Mono** via `next/font/local`; Instrument Serif/Sans and gradient wash paragraphs below describe the legacy Vite/Phase 0 direction retained only until T-072 and are superseded for new work.
+
 ## Overview
 
 **Creative North Star: "Neo-Cairo editorial meets a quiet cutting room."**
@@ -120,9 +122,9 @@ Muejam's own palette. Brand palette only - no lime, no drifting ambient glows, n
 
 - Warm paper/ink surfaces with iris `#4300DB` for actions and focus, cobalt `#1F408A` for editorial voice.
 - Restrained motion with one authored moment per interaction: 140–240 ms ease-out feedback, press
-  scale 0.97, a sliding segmented indicator, an icon-swap blur on play/pause, a 12% slider-thumb
-  stretch while dragging, and one-shot success pulses instead of looping ambient motion.
-- Data and measurement use JetBrains Mono with tabular numerals; prose uses Instrument Sans.
+  color/border press feedback (no button transform), a sliding segmented indicator, one-shot
+  success pulses instead of looping ambient motion, and a 12% slider-thumb stretch while dragging.
+- Data and measurement use JetBrains Mono with tabular numerals; prose uses Alexandria.
 - Honest, product-first UI: every visible control works; no decorative sliders or invented claims.
 
 ## Colors
@@ -167,19 +169,15 @@ text; the Studio preview itself stays on light paper surfaces.
 
 ## Typography
 
-**Display / Body / Label-Mono Fonts:** Instrument Serif (400 roman + italic) for editorial voice;
-Instrument Sans Variable for UI and body; JetBrains Mono for timecodes, labels and measurements.
-Four Latin WOFF2 files, 92.2 KB total. The transactional email (`emails/`) is the one exception:
-Georgia for its display line and Arial/Helvetica for body and labels, because email clients must
-not depend on downloaded web fonts or CSS font embedding.
+**Display / Body / Label-Mono Fonts (T-057 canonical):** Alexandria Variable (self-hosted Latin + Arabic WOFF2 subsets) for display, UI and body; JetBrains Mono (self-hosted WOFF2) for timecodes, labels and measurements. No runtime Google Fonts or Fontsource imports. The transactional email (`emails/`) is the one exception: Georgia for its display line and Arial/Helvetica for body and labels, because email clients must not depend on downloaded web fonts or CSS font embedding.
 
 ### Hierarchy
 
 - **Display** (400, clamp 3.1–6.6rem, lh 1.04, tracking -0.022em, balance): marketing hero and
   section headlines; italic accent clause carries the emotional half.
-- **Panel title** (Instrument Serif, 1.5rem; flow title clamp 1.75–2rem, lh 1.04): studio tool,
+- **Panel title** (Alexandria semibold/bold, 1.25rem token `--text-h3`; flow heading `--text-h2`): studio tool,
   media and Inspector headings.
-- **Body** (Instrument Sans, 1.0625rem, lh 1.6): marketing prose and ledes; 0.88rem in studio panels.
+- **Body** (Alexandria, 1rem, lh 1.6, `--text-body`): marketing prose and ledes; `--text-lead` 1.125rem for ledes.
 - **Label** (JetBrains Mono, 0.7–0.8rem, tabular numerals): plate indexes, timecodes, frame
   counts, track labels and zoom controls. Marketing and content labels never drop below 0.75rem.
 - **No eyebrows.** Section headings carry their own context; decorative `01 / 02 / 03` indexes
@@ -274,12 +272,24 @@ active-rail indicator. Arch shapes are reserved for editorial art plates and the
 - Entrances use `--ease-out` at 140–240 ms; exits run about 20% shorter (Studio tablet drawers open
   in 260 ms and close in 208 ms; backdrop 200/160 ms). Mobile nav and menus scale from 0.95 at the
   trigger origin. No bounce on everyday UI.
-- Press feedback is a 0.97 scale. Slider thumbs stretch to 1.12× horizontally while dragged with no
-  transform transition during the hold. Play/pause swaps a keyed icon with a 160 ms fade, 0.86→1
-  scale and 2 px blur; billing switches fade-rise in 180 ms; mobile nav links stagger 30 ms.
+- Press feedback uses color/border changes only (no button scale/bounce/tilt, MOT-07). Slider thumbs
+  may stretch to 1.12× horizontally while dragged with no transform transition during the hold;
+  billing switches fade-rise in 180 ms; T-057 dialog/sheet/popover/toast entrances use 120-280ms
+  tokens and transform/opacity only.
 - Success icons in auth and waitlist pulse once (420 ms) and never loop. Scroll reveals use a
   240 ms ease-out; hero and closing gradient washes bloom once (`wash-bloom`, 1.1 s) and stop.
   `prefers-reduced-motion` removes every animation and transition.
+
+## T-057 Component System, States & CSP Rules
+
+- **Tokens:** `apps/web/src/styles/tokens.css` uses Tailwind 4 `@theme static`: `--color-paper`, `--color-paper-raised`, `--color-paper-deep`, `--color-ink`, `--color-ink-muted`, `--color-iris`/`-pressed`/`-soft`, `--color-on-iris`, `--color-cairo-blue`/`-deep`/`-soft`, `--color-oxblood`, `--color-on-oxblood-muted`, `--color-night`/`-raised`/`-deep`, `--color-stage`, `--color-on-dark`/`-muted`, status fg/bg/border pairs, caption accents, `--font-sans` (Alexandria Latin + Arabic), `--font-mono` (JetBrains Mono), `--text-display/h1/h2/h3/lead/body/small/label`, `--spacing: 0.25rem`, `--radius-xs..pill`, `--focus-ring-width: 2px`, `--motion-duration-fast/base/slow` (120/180/280ms), `--ease-standard`, `--ease-emphasized`.
+- **Dark Studio scope:** `[data-surface="studio"][data-theme="dark"]` overrides surfaces to night `#111113`, text to warm paper `#f6f0e6`/muted `#cfc7bd`, focus to `#d5c9ff`, iris actions to `#b9a7ff` with `#111113` text, and status pairs to accessible dark tones. Iris/Cairo blue are never used as raw text/focus on dark.
+- **Fonts:** `apps/web/src/styles/fonts.ts` calls `next/font/local` three times with separate Alexandria Latin/Arabic loaders (`weight: "100 900"`, explicit `unicode-range`, `adjustFontFallback: false`) plus JetBrains Mono 400; font files + OFL licenses live in `apps/web/src/styles/fonts/`. No `next/font/google`, Fontsource runtime import or `fonts.googleapis/gstatic` requests.
+- **Components (`apps/web/src/components/ui/**`):** server-safe barrel exports `Button`, `IconButton`, `Field`, `Input`, `Select`, `Tabs`, `Dialog`, `Sheet`, `Menu`, `Tooltip`, `Toast`/`ToastRegion`, `Notice`, `Badge`, `Accordion`, `Table` (+ parts), `Progress`, `Skeleton`, `EmptyState`, `ErrorState`, `OfflineState`, `MediaFrame`, `DirectionProvider`, `RuntimeStyleGuard`. All have 44px targets, 2px focus rings, complete loading/disabled/empty/error/offline states where applicable, Lucide-only icons and logical-property layout.
+- **Base UI 1.9.0 mapping:** Base UI backs `Button`, `IconButton`, `Field.Root`/`Field.Label`, `Tabs` (without `Indicator`) and `DirectionProvider`. Installed Base UI `SelectRoot`, `Progress`, `AccordionPanel`, `Dialog` portal/focus guards and Floating UI `Menu`/`Tooltip`/`Toast` positioners write inline `style` attributes (or prehydration inline scripts) incompatible with T-057's literal "zero inline style attributes" + strict `style-src 'self'` CSP. Therefore `Select` is a native `<select>` inside Base UI `Field`, `Dialog`/`Sheet` use native `<dialog>` with `showModal()`/Escape/focus trap/restore, `Progress` uses native `<progress>`, `Accordion` uses semantic button/section ARIA, `Menu`/`Tooltip` use non-portal CSS logical positioning, and `Toast` uses an `aria-live` region; all are documented as the CSP-safe implementation of the same accessible primitives.
+- **Zero inline styles:** Source uses no `style={{...}}`, inline `<style>` or raw hex colors in components; `RuntimeStyleGuard` moves Next's App Router announcer `position:absolute` style attribute onto `.mj-route-announcer` so even the light DOM has zero `[style]` attributes. Verified in production Playwright with `securitypolicyviolation` collector.
+- **Motion:** 120–280ms CSS transitions/keyframes with `transform`/`opacity` only, no button scale/bounce (color/border hover + focus ring instead), one-shot dialog/sheet/popover/toast entrances, skeleton pulse disabled under `prefers-reduced-motion` along with all animations/transitions (0.01ms). Content is visible by default.
+- **Harness:** `/{locale}/harness/design-system` is dynamic, `noindex`, returns `404` unless `MUEJAM_DESIGN_SYSTEM_HARNESS=1`; tests cover EN/AR, LTR/RTL, light/dark Studio, axe AA, computed contrast including disabled/placeholder/status, keyboard focus traps, reduced motion, 320–1440 overflow, self-hosted font loading and zero CSP violations.
 
 ## Do's and Don'ts
 
