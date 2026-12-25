@@ -9,6 +9,9 @@ export interface ProjectsCopy {
   readonly searchPlaceholder: string;
   readonly newProject: string;
   readonly openInStudio: string;
+  readonly openDetail: string;
+  readonly openCreationChat: string;
+  readonly templatesLink: string;
   readonly rename: string;
   readonly delete: string;
   readonly close: string;
@@ -48,6 +51,40 @@ export interface ProjectsCopy {
   readonly loadingLabel: string;
   readonly homeLink: string;
   readonly pricingLink: string;
+  readonly backToProjects: string;
+  readonly usagePlanLabel: string;
+  readonly usageCreditsLabel: string;
+  readonly usageReservedLabel: string;
+  readonly usageFreeRunsLabel: string;
+  readonly wizardHeading: string;
+  readonly wizardLead: string;
+  readonly aspectLabel: string;
+  readonly fpsLabel: string;
+  readonly colorSpaceLabel: string;
+  readonly sampleRateLabel: string;
+  readonly templateSeedNotice: (name: string) => string;
+  readonly templateUnavailableNotice: string;
+  readonly detailHeading: string;
+  readonly detailSpecsTitle: string;
+  readonly detailNotFoundTitle: string;
+  readonly detailNotFoundBody: string;
+  readonly revisionLabel: string;
+  readonly templatesHeading: string;
+  readonly templatesLead: string;
+  readonly templatesTabsLabel: string;
+  readonly scopeAll: string;
+  readonly scopeMine: string;
+  readonly scopePublic: string;
+  readonly categoryLabel: string;
+  readonly categoryAll: string;
+  readonly useTemplateAction: string;
+  readonly duplicateTemplateAction: string;
+  readonly templatesEmptyTitle: string;
+  readonly templatesEmptyBody: string;
+  readonly templatesUnavailableTitle: string;
+  readonly templatesUnavailableBody: string;
+  readonly deleteTemplateTitle: string;
+  readonly deleteTemplateDesc: (name: string) => string;
 }
 
 const EN_COPY: ProjectsCopy = {
@@ -59,6 +96,9 @@ const EN_COPY: ProjectsCopy = {
   searchPlaceholder: "Search by title or description…",
   newProject: "New project",
   openInStudio: "Open in Studio",
+  openDetail: "Project details",
+  openCreationChat: "Creation Chat",
+  templatesLink: "Templates",
   rename: "Rename",
   delete: "Delete",
   close: "Close dialog",
@@ -90,7 +130,7 @@ const EN_COPY: ProjectsCopy = {
   retry: "Retry",
   limitTitle: "Project limit reached",
   limitBody:
-    "Your current plan has reached its project limit. Upgrade your plan to create more projects without deleting existing work.",
+    "Your current plan has reached its project limit. View plans to upgrade without deleting existing work.",
   upgradeAction: "View plans & upgrade",
   signedOutTitle: "Sign in to view your projects",
   signedOutBody: "Your saved cloud projects and edits appear once you sign in to your account.",
@@ -100,6 +140,42 @@ const EN_COPY: ProjectsCopy = {
   loadingLabel: "Loading projects…",
   homeLink: "Home",
   pricingLink: "Plans",
+  backToProjects: "Back to projects",
+  usagePlanLabel: "Plan",
+  usageCreditsLabel: "Available credits",
+  usageReservedLabel: "Reserved",
+  usageFreeRunsLabel: "Free runs",
+  wizardHeading: "New project",
+  wizardLead: "Choose your timeline format, frame rate, and color space.",
+  aspectLabel: "Dimensions & aspect",
+  fpsLabel: "Frame rate",
+  colorSpaceLabel: "Color space",
+  sampleRateLabel: "Audio sample rate",
+  templateSeedNotice: (name) => `Pre-filled from template: ${name}.`,
+  templateUnavailableNotice:
+    "That template could not be loaded. You can still configure a new project manually.",
+  detailHeading: "Project details",
+  detailSpecsTitle: "Timeline specs",
+  detailNotFoundTitle: "Project not found",
+  detailNotFoundBody: "This project does not exist or belongs to another account.",
+  revisionLabel: "Revision",
+  templatesHeading: "Templates",
+  templatesLead: "Reuse saved timelines or start from published project layouts.",
+  templatesTabsLabel: "Template visibility filter",
+  scopeAll: "All",
+  scopeMine: "Mine",
+  scopePublic: "Public",
+  categoryLabel: "Category",
+  categoryAll: "All categories",
+  useTemplateAction: "Use template",
+  duplicateTemplateAction: "Duplicate",
+  templatesEmptyTitle: "No templates found",
+  templatesEmptyBody: "No templates match this filter yet.",
+  templatesUnavailableTitle: "Templates unavailable",
+  templatesUnavailableBody:
+    "Cloud templates API is not currently enabled on this server. You can still start a project from scratch or use local Recipes inside Studio.",
+  deleteTemplateTitle: "Delete template?",
+  deleteTemplateDesc: (name) => `“${name}” will be permanently deleted from your library.`,
 };
 
 const AR_COPY: ProjectsCopy = {
@@ -111,6 +187,9 @@ const AR_COPY: ProjectsCopy = {
   searchPlaceholder: "ابحث بالاسم أو الوصف…",
   newProject: "مشروع جديد",
   openInStudio: "افتح في الاستوديو",
+  openDetail: "تفاصيل المشروع",
+  openCreationChat: "محادثة الإنشاء",
+  templatesLink: "القوالب",
   rename: "إعادة التسمية",
   delete: "حذف",
   close: "إغلاق النافذة",
@@ -141,7 +220,7 @@ const AR_COPY: ProjectsCopy = {
   retry: "إعادة المحاولة",
   limitTitle: "وصلت إلى حدّ المشاريع المسموح به",
   limitBody:
-    "وصلت خطتك الحالية إلى الحدّ الأقصى للمشاريع. رقِّ خطتك لإنشاء مشاريع إضافية دون حذف أعمالك الحالية.",
+    "وصلت خطتك الحالية إلى الحدّ الأقصى للمشاريع. اطّلع على الخطط للترقية دون حذف أعمالك الحالية.",
   upgradeAction: "عرض الخطط والترقية",
   signedOutTitle: "سجّل الدخول لعرض مشاريعك",
   signedOutBody: "تظهر مشاريعك السحابية وتعديلاتك فور تسجيل الدخول إلى حسابك.",
@@ -151,6 +230,41 @@ const AR_COPY: ProjectsCopy = {
   loadingLabel: "جارٍ تحميل المشاريع…",
   homeLink: "الرئيسية",
   pricingLink: "الخطط",
+  backToProjects: "العودة للمشاريع",
+  usagePlanLabel: "الخطة",
+  usageCreditsLabel: "الرصيد المتاح",
+  usageReservedLabel: "المحجوز",
+  usageFreeRunsLabel: "التشغيلات المجانية",
+  wizardHeading: "مشروع جديد",
+  wizardLead: "اختر أبعاد الخط الزمني ومعدل الإطارات ومساحة الألوان.",
+  aspectLabel: "الأبعاد والنسبة",
+  fpsLabel: "معدل الإطارات",
+  colorSpaceLabel: "مساحة الألوان",
+  sampleRateLabel: "معدل عينة الصوت",
+  templateSeedNotice: (name) => `تمت التعبئة من القالب: ${name}.`,
+  templateUnavailableNotice: "تعذّر تحميل القالب. يمكنك إعداد المشروع الجديد يدوياً.",
+  detailHeading: "تفاصيل المشروع",
+  detailSpecsTitle: "مواصفات الخط الزمني",
+  detailNotFoundTitle: "المشروع غير موجود",
+  detailNotFoundBody: "هذا المشروع غير موجود أو يتبع لحساب آخر.",
+  revisionLabel: "المراجعة",
+  templatesHeading: "القوالب",
+  templatesLead: "أعد استخدام الخطوط الزمنية المحفوظة أو ابدأ من قالب منشور.",
+  templatesTabsLabel: "تصفية القوالب",
+  scopeAll: "الكل",
+  scopeMine: "قوالبي",
+  scopePublic: "عامة",
+  categoryLabel: "التصنيف",
+  categoryAll: "كل التصنيفات",
+  useTemplateAction: "استخدام القالب",
+  duplicateTemplateAction: "نسخ",
+  templatesEmptyTitle: "لا توجد قوالب",
+  templatesEmptyBody: "لا توجد قوالب مطابقة للتصفية الحالية بعد.",
+  templatesUnavailableTitle: "القوالب غير متاحة",
+  templatesUnavailableBody:
+    "واجهة القوالب السحابية غير مفعّلة حالياً على هذا الخادم. يمكنك بدء مشروع جديد أو استخدام الوصفات المحلية داخل الاستوديو.",
+  deleteTemplateTitle: "حذف القالب؟",
+  deleteTemplateDesc: (name) => `سيُحذف القالب «${name}» نهائياً من مكتبتك.`,
 };
 
 export function getProjectsCopy(locale: Locale): ProjectsCopy {

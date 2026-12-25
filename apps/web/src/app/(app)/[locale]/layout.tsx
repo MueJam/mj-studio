@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { ConsentBanner } from "../../../components/consent/consent-banner";
 import { DirectionProvider } from "../../../components/ui/direction";
 import { RuntimeStyleGuard } from "../../../components/ui/runtime-style-guard";
 import { getDictionary } from "../../../lib/i18n";
@@ -50,6 +51,7 @@ export default async function AppRootLayout({
       <body className="min-h-dvh bg-paper text-ink antialiased">
         <RuntimeStyleGuard />
         <DirectionProvider direction={dir}>{children}</DirectionProvider>
+        <ConsentBanner locale={locale} />
       </body>
     </html>
   );
