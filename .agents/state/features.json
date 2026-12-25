@@ -2137,7 +2137,8 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "22",
-      "status": "FAIL",
+      "status": "PASS",
+      "verified_by": "fresh-context-verifier:ses_d5485791dffeRJ0PswbrAWIgCx",
       "depends_on": [
         "T-055"
       ],
@@ -2214,7 +2215,14 @@
         "proxy.ts detects language at / and forwards to canonical /ar or /en, preserves locale on navigation, emits build-time hash CSP for static pages + per-request nonce CSP for private/Studio pages, and sets COOP/COEP/CORP on /studio/*",
         "Separate root layouts isolate site, auth, workspace and Studio bundles; crossing into or out of Studio is hard navigation; walking-skeleton build, typecheck and browser isolation test pass"
       ],
-      "verify_cmd": "bun run --cwd apps/web build && bun run --cwd apps/web build:worker && bun run test -- apps/web/tests/routes/next-foundation"
+      "verify_cmd": "bun run --cwd apps/web build && bun run --cwd apps/web build:worker && bun run test -- apps/web/tests/routes/next-foundation",
+      "evidence": [
+        "verify_cmd PASS on HEAD b34daa2: 6 test files / 31 tests; Next build verified 2 static pages / 16 inline hashes; build:worker verified OpenNext worker + assets, stripped 74 non-public env keys, removed unserved static _global-error cache, populated Workers static assets cache, verified 2 served cache HTML documents / 16 hashes, zero skipped docs and no embedded local secrets",
+        "Parallel clean-like repro PASS: removed .open-next stamp, ran bun run test -- apps/web/tests/routes/next-foundation (default parallel workers, no prebuild) -> 6 files / 31 tests; atomic .next-build.lock serializes builds and all Next suites await ensureWorkerBuild",
+        "Gates PASS: bun run check (Biome 0 errors / 9 pre-existing warnings, Turbo 11/11 typecheck), bun run rust:check, bun run rust:test, bun run test -- --maxWorkers=1 (187 files / 920 tests), Next start UI audit 8 pages x 5 widths (320/375/768/1024/1440) with no overflow/console errors, seeded fonts, focus ring and 44px links",
+        "fresh-context-verifier PASS (ses_d5485791dffeRJ0PswbrAWIgCx, 0 blockers/majors) on HEAD b34daa2; 3 minor follow-ups recorded in docs/PROGRESS.md: global-error stylesheet import, Next-start unhandled /api HTML 404 outside the ADR-0013 dev rewrite, route-map 405 wording for Next page methods",
+        "Commits: f250d71, 78ee421, a704e1d, 3c38d83, 2009852, 6556086, b34daa2; pre-existing full-suite blockers fixed in 6561417, 315de12, 36f7261"
+      ]
     },
     {
       "id": "T-057",
