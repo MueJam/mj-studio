@@ -2147,29 +2147,43 @@
       ],
       "owned_paths": [
         "apps/web/package.json",
+        "bun.lock",
         "apps/web/next.config.ts",
         "apps/web/open-next.config.ts",
         "apps/web/wrangler.toml",
         "apps/web/tsconfig.json",
+        "apps/web/tsconfig.node.json",
         "apps/web/postcss.config.mjs",
+        "apps/web/.gitignore",
         "apps/web/src/proxy.ts",
+        "apps/web/src/app/global-not-found.tsx",
         "apps/web/src/app/(site)/[locale]/layout.tsx",
+        "apps/web/src/app/(site)/[locale]/(marketing)/page.tsx",
         "apps/web/src/app/(auth)/[locale]/layout.tsx",
+        "apps/web/src/app/(auth)/[locale]/(auth)/sign-in/page.tsx",
         "apps/web/src/app/(app)/[locale]/layout.tsx",
+        "apps/web/src/app/(app)/[locale]/(workspace)/projects/page.tsx",
         "apps/web/src/app/(studio)/[locale]/layout.tsx",
+        "apps/web/src/app/(studio)/[locale]/studio/page.tsx",
         "apps/web/src/components/providers/**",
         "apps/web/src/lib/locale/**",
         "apps/web/src/lib/security/**",
         "apps/web/src/lib/http/**",
-        "apps/web/tests/routes/next-foundation.test.ts"
+        "apps/web/src/styles/foundation.css",
+        "apps/web/scripts/build-next.mjs",
+        "apps/web/scripts/generate-csp-hashes.mjs",
+        "apps/web/scripts/verify-opennext.mjs",
+        "apps/web/tests/routes/next-foundation*.ts",
+        "docs/adr/0013-next-opennext-frontend.md",
+        "docs/design/FRONTEND_ROUTE_MAP.md"
       ],
       "acceptance": [
-        "Replaces Vite as the web build runtime; pins Next 16.5.3, React 19.3.1, TypeScript 7.1.2 (or a documented compatible fallback in ADR-0013), Tailwind 4.3.5, Lucide 1.96.0 and Base UI 1.10.0; OpenNext build emits deployable Cloudflare Worker output",
+        "Replaces Vite as the web build runtime; pins Next 16.5.3, React 19.3.1, TypeScript 7.1.2 (or documented compatible fallback in ADR-0013), Tailwind 4.3.5, Lucide 1.94.0 (quarantine-compliant per ADR addendum) and Base UI 1.9.0; OpenNext build emits deployable Cloudflare Worker output",
         "Cloudflare serves /api/* from the existing Hono worker and all documents/assets from Next on one origin; Next dev rewrites /api/* to the edge API; RSC reads forward session cookies and apps/web never imports @muejam/db or server secrets",
         "proxy.ts detects language at / and forwards to canonical /ar or /en, preserves locale on navigation, emits build-time hash CSP for static pages + per-request nonce CSP for private/Studio pages, and sets COOP/COEP/CORP on /studio/*",
         "Separate root layouts isolate site, auth, workspace and Studio bundles; crossing into or out of Studio is hard navigation; walking-skeleton build, typecheck and browser isolation test pass"
       ],
-      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/routes/next-foundation.test.ts"
+      "verify_cmd": "bun run --cwd apps/web build && bun run --cwd apps/web build:worker && bun run test -- apps/web/tests/routes/next-foundation"
     },
     {
       "id": "T-057",

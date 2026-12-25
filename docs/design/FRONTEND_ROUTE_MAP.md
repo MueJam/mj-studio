@@ -243,7 +243,7 @@ Old Studio used `/creators/transcript`, `/workflow`, `/tts`, `/clone`, `/ai-chat
 - **`<html lang>` and `dir`:** `ar` → `lang="ar" dir="rtl"`; `en` → `lang="en" dir="ltr"`.
 - **Canonical / hreflang:** every indexable page emits self-canonical, `hreflang="ar"`, `hreflang="en"`, and `x-default` = `/` (the language detector). Never emit hreflang for noindex routes.
 - **Open Graph:** per-page localized title/description/image; no builder defaults or stale year.
-- **Cache:** marketing pages may be static/ISR with build-time CSP hashes; account/admin/Studio pages are dynamic, `Cache-Control: private, no-store`, shared-nothing; root locale redirect is `private, no-store`.
+- **Cache:** marketing pages may be static/ISR with build-time CSP hashes; auth/app/admin pages are dynamic with `Cache-Control: private, no-store`; Studio uses `Cache-Control: private, no-cache` per ADR-0013 (dated clarification 2026-12-25 below); root locale redirect is `private, no-store`.
 - **Sitemap/robots:** sitemap lists only indexable localized public routes that are actually launched; auth/workspace/admin/Studio and gated/unlaunched routes are excluded. `robots.txt` disallows no private page paths needed for security (noindex + auth guards are the control).
 - **RTL:** all components use logical properties; locale switch keeps path/query/hash; admin/account status data (numbers, timecodes) stays `dir="ltr"` where needed.
 
@@ -258,3 +258,6 @@ Approved by the owner on **2026-12-25** together with the truth matrix and ADR-0
 5. **Missing proof inputs:** no real support inbox, opted-in creator dataset or legal review was supplied; `/contact`, `/creators`, `/legal`, `/privacy` and `/terms` remain gated until they are provided.
 
 No route in this document is implemented by T-055; implementation starts in T-056 onward. Any change to an approved route, redirect, retirement or launch gate requires a dated amendment here.
+## 9. Dated clarifications
+
+- **2026-12-25 — cache-control wording (T-056):** Studio responses use `Cache-Control: private, no-cache` to preserve the existing dual-HTML isolation invariant and ADR-0013 §4; auth, app/workspace and admin dynamic pages use `private, no-store`; public static/ISR pages remain cacheable. This corrects the earlier broad wording in §7 that grouped Studio under `no-store`.

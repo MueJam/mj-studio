@@ -106,3 +106,21 @@ Replace the `apps/web` Vite application with **Next.js 16.5.3 App Router** using
 - **Tradeoff / risk 4 — mobile Studio performance:** touch editing and export frame source are gated; T-069/T-071/T-073 require browser proof on 390×844, 768×1024 and 1280×800 plus real-device smoke before cutover.
 - **Tradeoff / risk 5 — truth debt:** 34 of 62 audited capability rows are Not ready. The frontend cannot market them; either wire them in new Dev C/B tasks or keep them out of navigation/film/pricing as recorded in the truth matrix.
 - **Verification gates:** T-056 (`bun run --cwd apps/web build`, foundation route/header tests, browser isolation/CSP checks); T-057/58/59/60/61 (design system, media budgets, i18n/SEO); T-062–068 (auth, analytics consent, workspace, billing); T-069–071 (runtime extraction, desktop Studio, mobile touch); T-072 (legacy removal/redirect tests); T-073 (`bun run check`, full unit suite, `bun run --cwd apps/web build`, Playwright `tests/e2e/frontend/**`, axe/Lighthouse/budgets, Cloudflare dry-run cutover + rollback).
+
+## Addendum — 2026-12-25: quarantine-compliant dependency pins (T-056)
+
+The owner approved using the closest quarantine-compliant pins under the repository's 7-day npm release quarantine (`bunfig.toml` `minimumReleaseAge = 604800`, `REQ-SEC-08`) rather than adding release-age exclusions. `bunfig.toml` is unchanged.
+
+| Package | Initial ADR pin | Approved pin | Reason |
+| :--- | :--- | :--- | :--- |
+| `next` | `16.5.3` | `16.5.3` | Within quarantine window |
+| `react` / `react-dom` | `19.3.1` | `19.3.1` | Existing repo baseline |
+| `typescript` | `7.1.2` | `7.1.2` | Within quarantine window; T-056 Wave 0 spike passed Next 16.5.3 build + OpenNext build on TS 7.1.2 |
+| `tailwindcss` / `@tailwindcss/postcss` | `4.3.5` | `4.3.5` | Within quarantine window |
+| `lucide-react` | `1.96.0` | `1.94.0` | `1.96.0` blocked until 2026-12-30 by 7-day quarantine |
+| `@base-ui/react` | `1.10.0` | `1.9.0` | `1.10.0` still inside 7-day quarantine at approval time |
+| `@opennextjs/cloudflare` | `1.21.2` | `1.21.1` | `1.21.2` still inside 7-day quarantine; same `next >=16.5.2` peer range |
+| `wrangler` | not listed | `4.160.1` | OpenNext peer `^4.160.1`; required by OpenNext build |
+| `playwright-core` | not listed | `1.66.0` | Existing repo version reused for T-056; `@playwright/test@1.66.1` deferred to T-073 |
+
+T-056 acceptance wording is updated for Lucide `1.94.0` and Base UI `1.9.0`; all other architecture decisions in this ADR are unchanged. This addendum becomes effective when T-056 verification passes and the task ledger is flipped to `PASS`.
