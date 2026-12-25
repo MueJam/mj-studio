@@ -1,39 +1,36 @@
-import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { fetchEdgeViewer } from "../../../../../lib/http";
 import { isLocale } from "../../../../../lib/locale";
-import { getAuthCopy, resolveSafeNextPath } from "../../../../../modules/auth/auth-copy";
-import { AuthForm } from "../../../../../modules/auth/auth-form";
+import { AuthShell } from "../../../../../modules/auth/auth-shell";
+import { resolveSafeAuthNext } from "../../../../../modules/auth/auth-validation";
+import { SignInForm } from "../../../../../modules/auth/sign-in-form";
+
+async function safeViewer(): Promise<boolean> {
+  try {
+    return (await fetchEdgeViewer(new Headers(await headers()))) !== null;
+  } catch {
+    return false;
+  }
+}
 
 export default async function SignInPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; verified?: string; reset?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const resolvedSearch = await searchParams;
-  const copy = getAuthCopy(locale);
-  const safeNext = resolveSafeNextPath(resolvedSearch.next, locale);
+  const query = await searchParams;
+  const safeNext = resolveSafeAuthNext(query.next, locale);
+  if (await safeViewer()) redirect(safeNext);
+  const banner = query.verified === "1" ? "verified" : query.reset === "1" ? "reset" : null;
 
   return (
-    <main
-      data-surface="auth"
-      className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-12"
-    >
-      <a
-        href={`/${locale}`}
-        className="inline-flex min-h-11 items-center self-start text-lg font-bold tracking-tight text-ink hover:text-iris"
-      >
-        {copy.brand}
-      </a>
-      <AuthForm locale={locale} nextPath={safeNext} />
-      <a
-        href={`/${locale}`}
-        className="inline-flex min-h-11 items-center self-start text-small font-semibold text-ink-muted hover:text-ink"
-      >
-        {copy.backHome}
-      </a>
-    </main>
+    <AuthShell locale={locale} routePath="/sign-in" nextPath={safeNext}>
+      <SignInForm locale={locale} nextPath={safeNext} banner={banner} />
+    </AuthShell>
   );
 }

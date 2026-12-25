@@ -63,7 +63,23 @@ function nextWithHeaders(
   return applySecurityHeaders(response, surface, csp);
 }
 
+function methodNotAllowedResponse(): NextResponse {
+  return new NextResponse("Method Not Allowed", {
+    status: 405,
+    headers: {
+      Allow: "GET, HEAD",
+      "Cache-Control": "no-store",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
 export function proxy(request: NextRequest): NextResponse {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return methodNotAllowedResponse();
+  }
   const redirect = localeRedirect(request);
   if (redirect !== null) return redirect;
   const { pathname } = request.nextUrl;
