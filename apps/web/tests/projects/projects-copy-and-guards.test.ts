@@ -35,6 +35,9 @@ describe("T-065 copy parity, LOC caps, CSP, RTL, and cross-surface link guards",
     expect(Object.keys(getProjectsCopy("ar")).sort()).toEqual(
       Object.keys(getProjectsCopy("en")).sort(),
     );
+    expect(Object.keys(getProjectsCopy("ar").categoryLabels).sort()).toEqual(
+      Object.keys(getProjectsCopy("en").categoryLabels).sort(),
+    );
     expect(Object.keys(getCreationCopy("ar")).sort()).toEqual(
       Object.keys(getCreationCopy("en")).sort(),
     );

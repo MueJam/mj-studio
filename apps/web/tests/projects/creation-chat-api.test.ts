@@ -160,5 +160,25 @@ describe("T-065 Creation Chat SSE streaming, UTF-8 splits, retention cap, and er
       updatedAtMs: 2,
     });
     expect(scenes).toHaveLength(32);
+
+    const draftScenes = extractStoryboardScenes({
+      id: "j2",
+      projectId: "p1",
+      prompt: "draft",
+      status: "running",
+      attempt: 1,
+      reservedCredits: 10,
+      configJson: {
+        storyboard: [{ sceneId: "d1", title: "Draft Scene", narration: "ok", durationSec: 2 }],
+      },
+      resultJson: null,
+      errorMessage: null,
+      createdAtMs: 1,
+      updatedAtMs: 2,
+    });
+    expect(draftScenes[0]?.sceneId).toBe("d1");
+
+    const ev = { id: "dup-1", seq: 1, eventType: "progress", payload: {}, createdAtMs: 1 };
+    expect(appendBoundedEvents([ev], ev)).toHaveLength(1);
   });
 });

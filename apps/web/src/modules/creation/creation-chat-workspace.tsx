@@ -1,19 +1,45 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { Button, ErrorState, Notice, Skeleton } from "../../components/ui";
 import type { Locale } from "../../lib/locale";
 import { SystemStateView } from "../auth/system-state-view";
-import { buildStudioHardHref } from "../projects/project-id";
 import { ActiveJobCard } from "./active-job-card";
 import { AssetTray } from "./asset-tray";
 import { extractStoryboardScenes } from "./creation-chat-api";
 import { getCreationCopy } from "./creation-copy";
-import { CreationPromptForm } from "./creation-prompt-form";
+import { CreationHeaderBar, CreationPromptForm } from "./creation-prompt-form";
 import { StoryboardView } from "./storyboard-view";
-import { useCreationChat } from "./use-creation-chat";
+import { type CreationNoticeState, useCreationChat } from "./use-creation-chat";
+
+function CreationNoticeBanner({
+  locale,
+  notice,
+  viewPlans,
+}: {
+  readonly locale: Locale;
+  readonly notice: CreationNoticeState;
+  readonly viewPlans: string;
+}) {
+  return (
+    <Notice
+      tone={notice.tone}
+      title={notice.title}
+      action={
+        notice.showPlans ? (
+          <a
+            href={`/${locale}/pricing`}
+            className="mj-focus-ring inline-flex min-h-11 items-center border-2 border-border bg-paper-raised px-4 text-small font-semibold text-ink no-underline hover:bg-paper-deep"
+          >
+            {viewPlans}
+          </a>
+        ) : undefined
+      }
+    >
+      {notice.text}
+    </Notice>
+  );
+}
 
 export function CreationChatWorkspace({
   locale,
@@ -39,19 +65,25 @@ export function CreationChatWorkspace({
   }
   if (chat.phase === "error") {
     return (
-      <ErrorState
-        title={copy.errorNotice}
-        description={copy.lead}
-        action={
-          <Button type="button" variant="secondary" onClick={chat.reloadProject}>
-            {copy.retry}
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-4">
+        <h1 className="m-0 text-h1 font-bold text-ink">{copy.heading}</h1>
+        <ErrorState
+          title={copy.errorNotice}
+          description={copy.lead}
+          action={
+            <Button type="button" variant="secondary" onClick={chat.reloadProject}>
+              {copy.retry}
+            </Button>
+          }
+        />
+      </div>
     );
   }
 
-  const scenes = chat.activeJob ? extractStoryboardScenes(chat.activeJob) : [];
+  const job = chat.activeJob;
+  const isTerminal =
+    job?.status === "completed" || job?.status === "failed" || job?.status === "cancelled";
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const trimmed = prompt.trim();
@@ -62,27 +94,7 @@ export function CreationChatWorkspace({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="m-0 text-h1 font-bold text-ink">{copy.heading}</h1>
-        <p className="m-0 max-w-2xl text-lead text-ink-muted">{copy.lead}</p>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href={`/${locale}/projects/${encodeURIComponent(projectId)}`}
-          className="mj-focus-ring inline-flex min-h-11 items-center gap-2 text-small font-semibold text-ink-muted no-underline hover:text-ink"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
-          {copy.backToProject}
-        </Link>
-        <a
-          href={buildStudioHardHref(locale, projectId)}
-          data-hard-nav="studio"
-          className="mj-focus-ring inline-flex min-h-11 items-center gap-2 border-2 border-border bg-iris px-4 text-small font-semibold text-on-iris no-underline hover:bg-iris-pressed"
-        >
-          {copy.openInStudio}
-          <ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-        </a>
-      </div>
+      <CreationHeaderBar locale={locale} projectId={projectId} copy={copy} />
       {chat.unavailable ? (
         <div data-testid="creation-unavailable">
           <Notice tone="info" title={copy.unavailableTitle}>
@@ -91,22 +103,7 @@ export function CreationChatWorkspace({
         </div>
       ) : null}
       {chat.notice ? (
-        <Notice
-          tone={chat.notice.tone}
-          title={chat.notice.title}
-          action={
-            chat.notice.showPlans ? (
-              <a
-                href={`/${locale}/pricing`}
-                className="mj-focus-ring inline-flex min-h-11 items-center border-2 border-border bg-paper-raised px-4 text-small font-semibold text-ink no-underline hover:bg-paper-deep"
-              >
-                {copy.viewPlans}
-              </a>
-            ) : undefined
-          }
-        >
-          {chat.notice.text}
-        </Notice>
+        <CreationNoticeBanner locale={locale} notice={chat.notice} viewPlans={copy.viewPlans} />
       ) : null}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
@@ -121,9 +118,9 @@ export function CreationChatWorkspace({
             }}
             onSubmit={(event) => void handleSubmit(event)}
           />
-          {chat.activeJob ? (
+          {job ? (
             <ActiveJobCard
-              job={chat.activeJob}
+              job={job}
               events={chat.events}
               copy={copy}
               busy={chat.busy}
@@ -133,11 +130,15 @@ export function CreationChatWorkspace({
             />
           ) : null}
           <StoryboardView
-            key={chat.activeJob?.id ?? "none"}
+            key={job?.id ?? "none"}
             locale={locale}
             projectId={projectId}
-            scenes={scenes}
+            scenes={job ? extractStoryboardScenes(job) : []}
             copy={copy}
+            busy={chat.busy}
+            isTerminal={isTerminal}
+            onApprove={() => chat.controlJob("steer", "approve_storyboard")}
+            onRevise={() => chat.controlJob("steer", "revise_storyboard")}
           />
         </div>
         <AssetTray assets={chat.assets} copy={copy} />

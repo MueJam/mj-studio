@@ -55,15 +55,18 @@ export function ProjectDetailView({
   }
   if (state.kind === "error") {
     return (
-      <ErrorState
-        title={copy.errorTitle}
-        description={copy.errorBody}
-        action={
-          <Button type="button" variant="secondary" onClick={() => void load()}>
-            {copy.retry}
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-4">
+        <h1 className="m-0 text-h1 font-bold text-ink">{copy.detailHeading}</h1>
+        <ErrorState
+          title={copy.errorTitle}
+          description={copy.errorBody}
+          action={
+            <Button type="button" variant="secondary" onClick={() => void load()}>
+              {copy.retry}
+            </Button>
+          }
+        />
+      </div>
     );
   }
 

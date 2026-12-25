@@ -75,6 +75,7 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
   const [assets, setAssets] = useState<readonly CreationChatAsset[]>([]);
   const [busy, setBusy] = useState(false);
   const streamAbortRef = useRef<AbortController | null>(null);
+  const loadSeqRef = useRef(0);
 
   const handleFailure = useCallback(
     (kind: CreationApiFailure["kind"]) => {
@@ -110,8 +111,8 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
       if (res.kind === "unauthenticated") return redirectSignIn(locale);
       if (res.kind === "missing") return setPhase("missing");
       if (res.kind === "error") return setPhase("error");
-      if (res.unavailable) setUnavailable(true);
-      if (res.job) setActiveJob(res.job);
+      setUnavailable(res.unavailable);
+      setActiveJob(res.job);
       setAssets(res.assets);
       setPhase("ready");
     },
@@ -119,17 +120,24 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
   );
 
   const reloadProject = useCallback(() => {
+    const seq = loadSeqRef.current + 1;
+    loadSeqRef.current = seq;
     setPhase("loading");
-    void loadInitialChatState(projectId).then(applyInitial);
+    setUnavailable(false);
+    setNotice(null);
+    void loadInitialChatState(projectId).then((res) => {
+      if (loadSeqRef.current === seq) applyInitial(res);
+    });
   }, [applyInitial, projectId]);
 
   useEffect(() => {
-    let active = true;
+    const seq = loadSeqRef.current + 1;
+    loadSeqRef.current = seq;
     void loadInitialChatState(projectId).then((res) => {
-      if (active) applyInitial(res);
+      if (loadSeqRef.current === seq) applyInitial(res);
     });
     return () => {
-      active = false;
+      loadSeqRef.current += 1;
       streamAbortRef.current?.abort();
     };
   }, [applyInitial, projectId]);
@@ -148,13 +156,21 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
     return true;
   };
 
-  const controlJob = async (action: CreationChatControlAction, instruction?: string) => {
-    if (!activeJob) return;
+  const controlJob = async (
+    action: CreationChatControlAction,
+    instruction?: string,
+  ): Promise<boolean> => {
+    if (!activeJob) return false;
     setBusy(true);
     const res = await controlChatJob(activeJob.id, action, instruction);
     setBusy(false);
-    if (res.kind === "ok") setActiveJob(res.job);
-    else handleFailure(res.kind);
+    if (res.kind === "ok") {
+      setNotice(null);
+      setActiveJob(res.job);
+      return true;
+    }
+    handleFailure(res.kind);
+    return false;
   };
 
   const cancelJob = async () => {
@@ -164,6 +180,7 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
     setBusy(false);
     if (res.kind === "ok") {
       streamAbortRef.current?.abort();
+      setNotice(null);
       setActiveJob(res.job);
     } else handleFailure(res.kind);
   };
@@ -174,6 +191,7 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
     const res = await retryChatJob(activeJob.id);
     setBusy(false);
     if (res.kind === "ok") {
+      setNotice(null);
       setActiveJob(res.job);
       startStream(res.job.id);
     } else handleFailure(res.kind);

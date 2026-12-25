@@ -68,7 +68,9 @@ export function NewProjectWizard({
     if (templateId && appliedRef.current !== templateId) {
       appliedRef.current = templateId;
       void useTemplate(templateId).then((res) => {
-        if (mountedRef.current) applyTemplateRef.current(res);
+        if (mountedRef.current && appliedRef.current === templateId) {
+          applyTemplateRef.current(res);
+        }
       });
     }
     return () => {

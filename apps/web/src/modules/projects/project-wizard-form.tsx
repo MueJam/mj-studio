@@ -42,8 +42,12 @@ export function resolvePresetDims(seed: TemplateProjectSeed): string | null {
   return ASPECT_PRESETS.some((p) => p.value === dims) ? dims : null;
 }
 
+const SUPPORTED_FPS = [24, 25, 30, 50, 60] as const;
+
 export function resolveSeedFps(seed: TemplateProjectSeed): number | null {
-  return seed.fpsNum > 0 && seed.fpsDen > 0 ? Math.round(seed.fpsNum / seed.fpsDen) : null;
+  if (seed.fpsNum <= 0 || seed.fpsDen <= 0) return null;
+  const rounded = Math.round(seed.fpsNum / seed.fpsDen);
+  return (SUPPORTED_FPS as readonly number[]).includes(rounded) ? rounded : null;
 }
 
 export function ProjectWizardForm(props: {
@@ -94,9 +98,11 @@ export function ProjectWizardForm(props: {
             value={String(props.fpsNum)}
             onChange={(event) => props.onFpsChange(Number(event.target.value))}
           >
-            <option value="24">24 fps</option>
-            <option value="30">30 fps</option>
-            <option value="60">60 fps</option>
+            {SUPPORTED_FPS.map((fps) => (
+              <option key={fps} value={String(fps)}>
+                {fps} fps
+              </option>
+            ))}
           </Select>
         </Field>
         <Field label={copy.colorSpaceLabel}>

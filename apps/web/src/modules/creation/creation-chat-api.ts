@@ -81,12 +81,13 @@ export function appendBoundedEvents(
   next: CreationChatEvent,
   cap: number = MAX_CHAT_EVENTS,
 ): readonly CreationChatEvent[] {
+  if (next.id.length > 0 && current.some((item) => item.id === next.id)) return current;
   const combined = [...current, next];
   return combined.length <= cap ? combined : combined.slice(combined.length - cap);
 }
 
 export function extractStoryboardScenes(job: CreationChatJob): readonly StoryboardScene[] {
-  const raw = job.resultJson?.storyboard;
+  const raw = job.resultJson?.storyboard ?? job.configJson?.storyboard;
   if (!Array.isArray(raw)) return [];
   const scenes: StoryboardScene[] = [];
   for (const item of raw) {
@@ -251,6 +252,14 @@ function emitSseBlocks(
   return count;
 }
 
+function splitSseBuffer(buffer: string): {
+  readonly parts: readonly string[];
+  readonly rest: string;
+} {
+  const parts = buffer.replace(/\r\n/g, "\n").split("\n\n");
+  return { parts, rest: parts.pop() ?? "" };
+}
+
 async function readSseStream(
   body: ReadableStream<Uint8Array>,
   onEvent: (event: CreationChatEvent) => void,
@@ -264,11 +273,11 @@ async function readSseStream(
   try {
     while (!signal.aborted && framesRead < MAX_SSE_FRAMES) {
       const { value, done } = await reader.read();
-      if (done) break;
+      if (done || signal.aborted) break;
       buffer += decoder.decode(value, { stream: true });
       if (encoder.encode(buffer).byteLength > MAX_SSE_BUFFER_BYTES) return { kind: "error" };
-      const parts = buffer.replace(/\r\n/g, "\n").split("\n\n");
-      buffer = parts.pop() ?? "";
+      const { parts, rest } = splitSseBuffer(buffer);
+      buffer = rest;
       framesRead = emitSseBlocks(parts, framesRead, onEvent);
     }
     const tail = (buffer + decoder.decode()).trim();

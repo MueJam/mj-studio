@@ -83,7 +83,7 @@ export function TemplatesWorkspace({ locale }: { readonly locale: Locale }) {
               <option value="all">{copy.categoryAll}</option>
               {TEMPLATE_CATEGORIES.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {copy.categoryLabels[item] ?? item}
                 </option>
               ))}
             </Select>

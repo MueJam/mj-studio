@@ -31,7 +31,7 @@ export function TemplateCard({
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
           <h2 className="m-0 line-clamp-2 text-h3 font-semibold text-ink">{template.name}</h2>
-          <Badge tone="info">{template.category}</Badge>
+          <Badge tone="info">{copy.categoryLabels[template.category] ?? template.category}</Badge>
         </div>
         {template.description ? (
           <p className="m-0 line-clamp-2 text-small text-ink-muted">{template.description}</p>

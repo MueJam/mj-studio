@@ -28,6 +28,8 @@ export interface CreationCopy {
   readonly eventsEmpty: string;
   readonly storyboardHeading: string;
   readonly approveStoryboard: string;
+  readonly requestRevision: string;
+  readonly revisionRequested: string;
   readonly storyboardApproved: string;
   readonly assetsHeading: string;
   readonly assetsEmpty: string;
@@ -72,6 +74,8 @@ const EN_COPY: CreationCopy = {
   eventsEmpty: "Progress updates appear here as the job streams.",
   storyboardHeading: "Storyboard",
   approveStoryboard: "Approve & open Studio",
+  requestRevision: "Request revision",
+  revisionRequested: "Revision requested for the storyboard.",
   storyboardApproved: "Storyboard approved — ready to open in Studio.",
   assetsHeading: "Project assets",
   assetsEmpty: "No project assets uploaded yet.",
@@ -116,6 +120,8 @@ const AR_COPY: CreationCopy = {
   eventsEmpty: "تظهر تحديثات التقدم هنا أثناء بث المهمة.",
   storyboardHeading: "القصة المصورة",
   approveStoryboard: "اعتماد وفتح الاستوديو",
+  requestRevision: "طلب تعديل",
+  revisionRequested: "تم إرسال طلب تعديل للقصة المصورة.",
   storyboardApproved: "تم اعتماد القصة المصورة — جاهزة للفتح في الاستوديو.",
   assetsHeading: "أصول المشروع",
   assetsEmpty: "لم تُرفع أصول لهذا المشروع بعد.",

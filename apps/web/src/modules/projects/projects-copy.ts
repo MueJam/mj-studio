@@ -77,6 +77,7 @@ export interface ProjectsCopy {
   readonly scopePublic: string;
   readonly categoryLabel: string;
   readonly categoryAll: string;
+  readonly categoryLabels: Readonly<Record<string, string>>;
   readonly useTemplateAction: string;
   readonly duplicateTemplateAction: string;
   readonly templatesEmptyTitle: string;
@@ -167,6 +168,17 @@ const EN_COPY: ProjectsCopy = {
   scopePublic: "Public",
   categoryLabel: "Category",
   categoryAll: "All categories",
+  categoryLabels: {
+    video: "Video",
+    shorts: "Shorts",
+    podcast: "Podcast",
+    education: "Education",
+    marketing: "Marketing",
+    motion: "Motion",
+    captions: "Captions",
+    thumbnail: "Thumbnail",
+    general: "General",
+  },
   useTemplateAction: "Use template",
   duplicateTemplateAction: "Duplicate",
   templatesEmptyTitle: "No templates found",
@@ -256,6 +268,17 @@ const AR_COPY: ProjectsCopy = {
   scopePublic: "عامة",
   categoryLabel: "التصنيف",
   categoryAll: "كل التصنيفات",
+  categoryLabels: {
+    video: "فيديو",
+    shorts: "مقاطع قصيرة",
+    podcast: "بودكاست",
+    education: "تعليم",
+    marketing: "تسويق",
+    motion: "موشن جرافيك",
+    captions: "ترجمة نصية",
+    thumbnail: "صورة مصغّرة",
+    general: "عام",
+  },
   useTemplateAction: "استخدام القالب",
   duplicateTemplateAction: "نسخ",
   templatesEmptyTitle: "لا توجد قوالب",
