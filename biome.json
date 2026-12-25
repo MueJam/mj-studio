@@ -10,12 +10,16 @@
       "package.json",
       "turbo.json",
       "tsconfig.base.json",
+      "!**/.next",
+      "!**/.open-next",
+      "!**/.wrangler",
       "!**/dist",
       "!**/pkg",
       "!**/generated",
       "!**/drizzle",
       "!**/node_modules",
       "!apps/web/public",
+      "!apps/web/next-env.d.ts",
       "!**/*.md"
     ]
   },

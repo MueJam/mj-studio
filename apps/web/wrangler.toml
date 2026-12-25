@@ -1,0 +1,11 @@
+name = "muejam-web"
+main = ".open-next/worker.js"
+compatibility_date = "2026-11-15"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"

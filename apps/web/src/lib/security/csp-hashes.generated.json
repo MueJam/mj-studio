@@ -1,5 +1,30 @@
 {
   "version": 1,
-  "buildId": "unbuilt",
-  "pages": {}
+  "buildId": "muejam-static",
+  "pages": {
+    "/ar": {
+      "scriptHashes": [
+        "sha256-8JTZGDJnS+3l3zjoQF1JKP1vcoyM5jkMRU+3fZxzGqo=",
+        "sha256-C25P4+dgRD3dO2q9S3IWTwNWu0cUHoQtelbaQq7fBYY=",
+        "sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=",
+        "sha256-P1WcItQJqorVtHPl5zXOf44dcpPfVA86U1CB5G8E2do=",
+        "sha256-WcHbPnCrNYz2dzZKYOQdIrPJSDZo+bo6ZOsfUZmdy/o=",
+        "sha256-Ym9/Mng6O1WJcSwrqNk5cLMW+/FDywcRPwrbfIamqfg=",
+        "sha256-lJr/sNGWUnO3PlBwcmsCOJG/Lc2vhtayPYmY+EKjjlM=",
+        "sha256-mNZvA8DGhlUu4F2QXE5om7KJVilo30qMuCNyNZprvCA="
+      ]
+    },
+    "/en": {
+      "scriptHashes": [
+        "sha256-5nHhmKoTvGyCi56OFe8e6mvclDPpe0FD3OrvqxJpMkA=",
+        "sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=",
+        "sha256-P1WcItQJqorVtHPl5zXOf44dcpPfVA86U1CB5G8E2do=",
+        "sha256-ecwLHM/xVufbcE+I7F7hq1hQ6VsHrNJyniRjbc3Vzws=",
+        "sha256-lJr/sNGWUnO3PlBwcmsCOJG/Lc2vhtayPYmY+EKjjlM=",
+        "sha256-mNZvA8DGhlUu4F2QXE5om7KJVilo30qMuCNyNZprvCA=",
+        "sha256-t8iFd1BPrYIzIt6RplUEWn70PlbfH/8dxhi2u3WRmXY=",
+        "sha256-y094uyvV73J+ZVT3c0g/eWv9isRrFuDz1QdzFFtgBi4="
+      ]
+    }
+  }
 }
