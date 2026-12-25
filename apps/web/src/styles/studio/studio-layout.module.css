@@ -1,0 +1,179 @@
+.workspace {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+  inline-size: 100%;
+  overflow: hidden;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.window {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.625rem;
+  padding-inline: 0.25rem;
+  background-color: var(--color-paper-raised);
+  border-inline-end: 1px solid var(--color-border-subtle);
+}
+
+.railGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.railBrand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-xs);
+}
+
+.main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 3.25rem;
+  padding-block: 0.375rem;
+  padding-inline: 0.75rem;
+  background-color: var(--color-paper-raised);
+  border-block-end: 1px solid var(--color-border-subtle);
+  overflow-x: auto;
+}
+
+.topbarGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.topbarTitle {
+  max-inline-size: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 18.5rem minmax(0, 1fr) 17.5rem;
+  grid-template-rows: minmax(0, 1fr) 14rem;
+  grid-template-areas:
+    "library stage inspector"
+    "timeline timeline timeline";
+  min-block-size: 0;
+  min-inline-size: 0;
+  position: relative;
+}
+
+.grid[data-timeline-size="compact"] {
+  grid-template-rows: minmax(0, 1fr) 10rem;
+}
+
+.grid[data-timeline-size="tall"] {
+  grid-template-rows: minmax(0, 1fr) 21rem;
+}
+
+.libraryCol {
+  grid-area: library;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background-color: var(--color-paper-raised);
+  border-inline-end: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+}
+
+.stageCol {
+  grid-area: stage;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background-color: var(--color-paper-deep);
+  display: flex;
+  flex-direction: column;
+}
+
+.inspectorCol {
+  grid-area: inspector;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background-color: var(--color-paper-raised);
+  border-inline-start: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineCol {
+  grid-area: timeline;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background-color: var(--color-paper-raised);
+  border-block-start: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+}
+
+.dropOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--color-stage) 72%, transparent);
+  pointer-events: none;
+}
+
+.dropCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  padding-block: 1.5rem;
+  padding-inline: 2rem;
+  border: 2px dashed var(--color-iris);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper-raised);
+  color: var(--color-ink);
+}
+
+.toastWrap {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 70;
+  max-inline-size: 24rem;
+}
+
+@media (max-width: 1279px) {
+  .grid {
+    grid-template-columns: 16rem minmax(0, 1fr) 15.5rem;
+  }
+}

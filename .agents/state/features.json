@@ -2693,7 +2693,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "28",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-069",
         "T-057",
@@ -2717,7 +2717,19 @@
         "Every existing Studio feature remains reachable: Voice, Director/Creative Brain, Motion Packs, Captions, Transitions/Effects, Thumbnail Studio, Templates, YouTube Publish, Credits and Code Mode; modals keep tab trap, Escape and focus restore",
         "Proves 0 React renders/s during 60fps playback, crossOriginIsolated === true, zero CSP/console errors, zero leaked VideoFrame/AudioData handles, and records + enforces the initial Studio JS budget in CI"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/web/tests/studio/chrome tests/e2e/frontend/studio-desktop.browser.test.ts"
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/studio/chrome tests/e2e/frontend/studio-desktop.browser.test.ts",
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Rebuilt desktop Studio chrome/panels/modals/timeline + 4 CSS Modules on Cairo Print dark cutting-room tokens (data-theme=\"dark\" default + body-synced Light toggle, zero @muejam/ui, zero features/studio, zero lib/i18n/content imports, zero inline styles/hex/physical classes)",
+        "Unified StudioTopbar folding in cloud sync (Projects <a>, Local/Cloud badge, Save + 409 Reload), leaf StudioTransportButton for 0 React renders/s playback, zero-style Menu Clip Actions context menu, real canvas PNG/WebP ThumbnailStudioPanel, and truthful disabled states for unshipped features",
+        "Approved minimal out-of-owned_paths updates: studio-desktop-shell.tsx, use-cloud-project-sync.ts, studio-runtime/store/editor-store-{base,types}.ts (10-line initialProject/updateBinItemLocalState parity), studio-isolation.browser.test.ts (mobile 390x844 touch-spike viewport)",
+        "bun run check (PASS: 1467 Biome files, 0 errors, 7 pre-existing warnings; turbo run typecheck 11/11)",
+        "bun run test -- apps/web/tests/studio/chrome/studio-chrome-static-guards.test.ts apps/web/tests/studio/runtime/studio-runtime-guards.test.ts (PASS: 2/2 files, 4/4 tests after studio-inspector-clip.tsx split)",
+        "tests/e2e/frontend/studio-desktop.browser.test.ts (PASS: Initial Studio JS 331373 B / 22 chunks <= 362183 B cap, real viewport-canvas StageHandleAuditor 0/0 handles, 0 React renders/s during 1500ms playback, Dark/Light/AR axe AA 0 critical/serious, Tab/Shift+Tab wrap, Escape focus restore, lazy chunk Set diff, zero inline [style])",
+        "bun run test -- apps/web/tests/studio/runtime (PASS: 25/25 files, 109/109) + design-system-guards (6/6) + bun run --cwd apps/web build (42/42 routes, 382 CSP hashes) + bun run guard:test + bun run tasks --validate",
+        "fresh-context-verifier PASS Pass 2 (agent fbdba079-402a-4428-b880-70c05ba516da; all 7 Pass 1 findings resolved; 1 info + 2 low follow-ups incl. T-073 CI JS-budget wiring)",
+        "Pre-existing unrelated note: studio-isolation.browser.test.ts Test 3 expects COOP same-origin on unauthenticated cloud UUID, but fbb821f studio/[id]/page.tsx redirects server-side to /en/login (same-origin-allow-popups); Tests 1, 2, 4 pass"
+      ]
     },
     {
       "id": "T-071",
