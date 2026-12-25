@@ -89,7 +89,13 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
       expect(responseStatus).toBe(200);
       expect(await page.locator("html").getAttribute("dir")).toBe(locale === "ar" ? "rtl" : "ltr");
       expect(await page.locator("html").getAttribute("lang")).toBe(locale);
-      const fontInfo = await page.evaluate(() => {
+      const fontInfo = await page.evaluate(async () => {
+        const [arabicFaces, latinFaces, monoFaces] = await Promise.all([
+          document.fonts.load('16px "alexandriaArabic"', "نظام"),
+          document.fonts.load('16px "alexandriaLatin"', "Cairo"),
+          document.fonts.load('16px "jetbrainsMono"', "Mono"),
+        ]);
+        await document.fonts.ready;
         const family = getComputedStyle(document.body).fontFamily;
         const first = family.split(",")[0]?.trim().replace(/["']/g, "") ?? "";
         return {
@@ -97,6 +103,10 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
           loaded: document.fonts.check(`16px "${first}"`),
           latinLoaded: document.fonts.check("16px alexandriaLatin", "Cairo"),
           arabicLoaded: document.fonts.check("16px alexandriaArabic", "نظام"),
+          monoLoaded: document.fonts.check("16px jetbrainsMono", "Mono"),
+          arabicFaces: arabicFaces.length,
+          latinFaces: latinFaces.length,
+          monoFaces: monoFaces.length,
           fontFaces: document.fonts.size,
           status: document.fonts.status,
         };
@@ -105,11 +115,18 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
       expect(fontInfo.loaded).toBe(true);
       expect(fontInfo.latinLoaded).toBe(true);
       expect(fontInfo.arabicLoaded).toBe(true);
+      expect(fontInfo.monoLoaded).toBe(true);
+      expect(fontInfo.arabicFaces).toBeGreaterThan(0);
+      expect(fontInfo.latinFaces).toBeGreaterThan(0);
+      expect(fontInfo.monoFaces).toBeGreaterThan(0);
       expect(fontInfo.fontFaces).toBeGreaterThan(0);
       expect(fontInfo.status).toBe("loaded");
       const woff2Requests = requests.filter((url) => url.endsWith(".woff2"));
       expect(woff2Requests.length).toBeGreaterThan(0);
       expect(woff2Requests.every((url) => url.startsWith(harnessServer.origin))).toBe(true);
+      expect(woff2Requests.some((url) => url.includes("alexandria_arabic"))).toBe(true);
+      expect(woff2Requests.some((url) => url.includes("alexandria_latin"))).toBe(true);
+      expect(woff2Requests.some((url) => url.includes("jetbrains_mono"))).toBe(true);
       expect(
         requests.some((url) =>
           /fonts\.googleapis|fonts\.gstatic|\/assets\/fonts\/instrument/i.test(url),
