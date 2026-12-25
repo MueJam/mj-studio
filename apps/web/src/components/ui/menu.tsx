@@ -4,7 +4,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState 
 import { cx } from "../../lib/cx";
 import { MENU_KEY_ACTIONS, type MenuFocusPosition, resolveMenuTarget } from "./menu-focus";
 import { type MenuItem, MenuPanel } from "./menu-panel";
-import { BUTTON_BASE, BUTTON_VARIANTS } from "./styles";
+import { BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS } from "./styles";
 
 export type { MenuItem } from "./menu-panel";
 
@@ -97,7 +97,7 @@ export function Menu({ trigger, items, label, align = "start", className }: Menu
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        className={cx(BUTTON_BASE, BUTTON_VARIANTS.secondary)}
+        className={cx(BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS.secondary)}
         onClick={() => {
           if (open) setOpen(false);
           else openWithFocus("first");

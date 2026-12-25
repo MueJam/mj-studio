@@ -1,7 +1,9 @@
 export const FOCUS_RING = "mj-focus-ring";
 
 export const BUTTON_BASE =
-  "mj-focus-ring inline-flex min-h-11 items-center justify-center gap-2 border-2 px-5 text-base font-semibold transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-paper-deep disabled:text-ink-muted";
+  "mj-focus-ring inline-flex min-h-11 items-center justify-center gap-2 border-2 text-base font-semibold transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-paper-deep disabled:text-ink-muted";
+
+export const BUTTON_PADDING = "px-5";
 
 export const BUTTON_VARIANTS = {
   primary: "border-border bg-iris text-on-iris hover:bg-iris-pressed",

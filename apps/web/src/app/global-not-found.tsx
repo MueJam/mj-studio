@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "../styles/foundation.css";
-import { RuntimeStyleGuard } from "../components/ui";
+import { RuntimeStyleGuard } from "../components/ui/runtime-style-guard";
 import { fontVariables } from "../styles/fonts";
 
 export const metadata: Metadata = {

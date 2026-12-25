@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import * as UI from "../../src/components/ui";
+import { resolveMenuTarget } from "../../src/components/ui/menu-focus";
 
 const REQUIRED_EXPORTS = [
   "Button",
@@ -207,5 +208,16 @@ describe("T-057 Base UI/CSP-safe component contract", () => {
     expect(media).toContain('data-state="error"');
     expect(render(<UI.Progress label="Export" value={40} />)).toContain("<progress");
     expect(render(<UI.Skeleton />)).toContain('aria-hidden="true"');
+  });
+
+  it("resolves menu focus targets from no active item and skips disabled entries", () => {
+    expect(resolveMenuTarget("next", [0, 2, 3], -1)).toBe(0);
+    expect(resolveMenuTarget("previous", [0, 2, 3], -1)).toBe(3);
+    expect(resolveMenuTarget("next", [0, 2, 3], 0)).toBe(2);
+    expect(resolveMenuTarget("previous", [0, 2, 3], 2)).toBe(0);
+    expect(resolveMenuTarget("previous", [0, 2, 3], 3)).toBe(2);
+    expect(resolveMenuTarget("first", [0, 2], 2)).toBe(0);
+    expect(resolveMenuTarget("last", [0, 2], 0)).toBe(2);
+    expect(resolveMenuTarget("next", [], -1)).toBe(-1);
   });
 });

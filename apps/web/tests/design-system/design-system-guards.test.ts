@@ -79,6 +79,22 @@ describe("T-057 architecture, CSP and RTL static guards", () => {
     }
   });
 
+  it("imports RuntimeStyleGuard directly in layouts and global boundaries to avoid barrel JS", () => {
+    for (const file of [
+      "src/app/(site)/[locale]/layout.tsx",
+      "src/app/(auth)/[locale]/layout.tsx",
+      "src/app/(app)/[locale]/layout.tsx",
+      "src/app/(studio)/[locale]/layout.tsx",
+      "src/app/(design-system-harness)/[locale]/layout.tsx",
+      "src/app/global-not-found.tsx",
+      "src/app/global-error.tsx",
+    ]) {
+      const source = readFileSync(resolve(WEB_ROOT, file), "utf8");
+      expect(source, file).toMatch(/components\/ui\/runtime-style-guard"/);
+      expect(source, file).not.toMatch(/import \{[^}]*RuntimeStyleGuard[^}]*\} from "[^"]*\/ui"/);
+    }
+  });
+
   it("uses Lucide icons only in new UI and preserves zero legacy CSS imports", () => {
     const files = scannedCodeFiles();
     const lucideUsers = files.filter((file) =>

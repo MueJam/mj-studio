@@ -4,7 +4,7 @@ import { Button as BaseButton } from "@base-ui/react/button";
 import { LoaderCircle } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "../../lib/cx";
-import { BUTTON_BASE, BUTTON_VARIANTS } from "./styles";
+import { BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS } from "./styles";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -30,7 +30,7 @@ export function Button({
       {...rest}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cx(BUTTON_BASE, BUTTON_VARIANTS[variant], className)}
+      className={cx(BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS[variant], className)}
     >
       {loading ? (
         <LoaderCircle

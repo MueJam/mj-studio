@@ -1,7 +1,7 @@
 "use client";
 
 import "../styles/foundation.css";
-import { RuntimeStyleGuard } from "../components/ui";
+import { RuntimeStyleGuard } from "../components/ui/runtime-style-guard";
 import { fontVariables } from "../styles/fonts";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";

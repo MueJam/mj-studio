@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getLocaleDirection, isLocale, SUPPORTED_LOCALES } from "../../../lib/locale";
 import "../../../styles/foundation.css";
-import { RuntimeStyleGuard } from "../../../components/ui";
+import { RuntimeStyleGuard } from "../../../components/ui/runtime-style-guard";
 import { fontVariables } from "../../../styles/fonts";
 
 export const metadata: Metadata = {

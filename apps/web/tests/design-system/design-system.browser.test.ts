@@ -231,6 +231,10 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
           .filter((item) => item.height < 43.5);
       });
       expect(smallTargets, locale).toEqual([]);
+      const addItemBox = await page.getByRole("button", { name: "Add item" }).boundingBox();
+      expect(addItemBox).not.toBeNull();
+      expect(Math.round(addItemBox?.width ?? 0)).toBe(44);
+      expect(Math.round(addItemBox?.height ?? 0)).toBe(44);
 
       await page.keyboard.press("Tab");
       const focusStyle = await page.evaluate(() => {
@@ -316,6 +320,19 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
     const ltrSheet = await page.locator("dialog[open]").boundingBox();
     expect(ltrSheet).not.toBeNull();
     expect((ltrSheet?.x ?? 0) + (ltrSheet?.width ?? 0)).toBeGreaterThan(640);
+    expect(
+      await page
+        .locator("dialog[open]")
+        .evaluate((node) => getComputedStyle(node).getPropertyValue("--mj-sheet-enter-x").trim()),
+    ).toBe("1.25rem");
+    await page.keyboard.press("Escape");
+    expect(await page.locator("dialog[open]").count()).toBe(0);
+    await page.getByRole("button", { name: "Bottom sheet" }).click();
+    expect(
+      await page
+        .locator("dialog[open]")
+        .evaluate((node) => getComputedStyle(node).getPropertyValue("--mj-sheet-enter-y").trim()),
+    ).toBe("1.25rem");
     await page.keyboard.press("Escape");
     expect(await page.locator("dialog[open]").count()).toBe(0);
 
@@ -352,6 +369,11 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
     const rtlSheet = await rtl.page.locator("dialog[open]").boundingBox();
     expect(rtlSheet).not.toBeNull();
     expect(rtlSheet?.x ?? 0).toBeLessThan(320);
+    expect(
+      await rtl.page
+        .locator("dialog[open]")
+        .evaluate((node) => getComputedStyle(node).getPropertyValue("--mj-sheet-enter-x").trim()),
+    ).toBe("-1.25rem");
     await rtl.page.keyboard.press("Escape");
     expect(await rtl.page.evaluate(() => document.querySelectorAll("[style]").length)).toBe(0);
     expect(await readViolations(rtl.page)).toEqual([]);

@@ -86,6 +86,12 @@ describe("T-057 Cairo Print token and font contract", () => {
     expect(foundation).toContain("prefers-reduced-motion: reduce");
     expect(foundation).not.toContain("Instrument");
     expect(foundation).toContain(":focus-visible");
+    expect(foundation).toContain("--mj-sheet-enter-x");
+    expect(foundation).toContain(":dir(rtl)");
+    expect(foundation).toContain(
+      "translate(var(--mj-sheet-enter-x, 0rem), var(--mj-sheet-enter-y, 0rem))",
+    );
+    expect(foundation).not.toContain("translateX(1.25rem)");
   });
 
   it("self-hosts Alexandria Arabic/Latin and JetBrains Mono via next/font/local only", () => {
