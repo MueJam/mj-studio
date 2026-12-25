@@ -1,9 +1,9 @@
 "use client";
 
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { cx } from "../../lib/cx";
-import { DirectionProvider, type UiDirection } from "./direction";
+import { DirectionProvider, type UiDirection, useContainingDirection } from "./direction";
 
 export interface TabItem {
   readonly value: string;
@@ -22,18 +22,31 @@ export interface TabsProps {
   readonly className?: string;
 }
 
+function readDocumentDirection(): UiDirection {
+  const value = document.documentElement.dir;
+  return value === "rtl" ? "rtl" : "ltr";
+}
+
 export function Tabs({
   items,
   defaultValue,
   value,
   onValueChange,
   label,
-  dir = "ltr",
+  dir,
   className,
 }: TabsProps) {
+  const containingDir = useContainingDirection();
+  const [ambientDir, setAmbientDir] = useState<UiDirection | undefined>(undefined);
+  useEffect(() => {
+    if (dir === undefined && containingDir === undefined) {
+      setAmbientDir(readDocumentDirection());
+    }
+  }, [dir, containingDir]);
+  const resolvedDir = dir ?? containingDir ?? ambientDir ?? "ltr";
   const fallback = defaultValue ?? items[0]?.value;
   return (
-    <DirectionProvider direction={dir}>
+    <DirectionProvider direction={resolvedDir}>
       <BaseTabs.Root
         defaultValue={value === undefined ? fallback : undefined}
         value={value}

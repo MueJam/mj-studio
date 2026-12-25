@@ -67,6 +67,18 @@ describe("T-057 architecture, CSP and RTL static guards", () => {
     }
   });
 
+  it("keeps declarative JSX component files within the 150 LOC app cap", () => {
+    const componentFiles = [
+      ...walk(resolve(WEB_ROOT, "src/components/ui")),
+      ...walk(resolve(WEB_ROOT, "src/app/(design-system-harness)")),
+    ].filter((file) => file.endsWith(".tsx"));
+    expect(componentFiles.length).toBeGreaterThan(0);
+    for (const file of componentFiles) {
+      const lines = readFileSync(file, "utf8").split(/\r?\n/).length;
+      expect(lines, relative(WEB_ROOT, file)).toBeLessThanOrEqual(150);
+    }
+  });
+
   it("uses Lucide icons only in new UI and preserves zero legacy CSS imports", () => {
     const files = scannedCodeFiles();
     const lucideUsers = files.filter((file) =>

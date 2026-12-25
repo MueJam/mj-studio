@@ -1,9 +1,10 @@
 "use client";
 
 import { X } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cx } from "../../lib/cx";
 import { Button } from "./button";
+import { trapDialogFocus } from "./dialog-focus";
 
 export type SheetSide = "inline-start" | "inline-end" | "bottom";
 
@@ -23,41 +24,6 @@ export interface DialogProps {
 interface ModalDialogProps extends DialogProps {
   readonly variant: "dialog" | "sheet";
   readonly side?: SheetSide;
-}
-
-function focusableElements(dialog: HTMLDialogElement): HTMLElement[] {
-  return [
-    ...dialog.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-    ),
-  ].filter((element) => !element.hasAttribute("disabled") && element.getClientRects().length > 0);
-}
-
-function trapDialogFocus(event: KeyboardEvent<HTMLDialogElement>, close: () => void): void {
-  if (event.key === "Escape") {
-    event.preventDefault();
-    close();
-    return;
-  }
-  if (event.key !== "Tab") return;
-  const dialog = event.currentTarget;
-  const focusable = focusableElements(dialog);
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  if (first === undefined || last === undefined) {
-    event.preventDefault();
-    return;
-  }
-  const active = document.activeElement;
-  const shouldWrapBack = event.shiftKey && (active === first || !dialog.contains(active));
-  const shouldWrapForward = !event.shiftKey && (active === last || !dialog.contains(active));
-  if (shouldWrapBack) {
-    event.preventDefault();
-    last.focus();
-  } else if (shouldWrapForward) {
-    event.preventDefault();
-    first.focus();
-  }
 }
 
 function ModalDialog({

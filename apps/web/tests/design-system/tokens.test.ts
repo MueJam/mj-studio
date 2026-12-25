@@ -7,6 +7,40 @@ function readWeb(rel: string): string {
   return readFileSync(resolve(WEB_ROOT, rel), "utf8");
 }
 
+function extractBlock(css: string, selector: string): string {
+  const start = css.indexOf(`${selector} {`);
+  if (start === -1) throw new Error(`Missing selector ${selector}`);
+  const end = css.indexOf("}", start);
+  if (end === -1) throw new Error(`Unclosed selector ${selector}`);
+  return css.slice(start, end);
+}
+
+function tokenMap(block: string): Record<string, string> {
+  return Object.fromEntries(
+    [...block.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/gi)].map((match) => [
+      match[1],
+      match[2]?.trim(),
+    ]),
+  );
+}
+
+function luminance(hex: string): number {
+  const value = hex.replace("#", "");
+  const channels = [0, 2, 4].map(
+    (offset) => Number.parseInt(value.slice(offset, offset + 2), 16) / 255,
+  );
+  const linear = channels.map((channel) =>
+    channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
+}
+
+function contrastRatio(first: string, second: string): number {
+  const a = luminance(first);
+  const b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
 describe("T-057 Cairo Print token and font contract", () => {
   it("ships Tailwind 4 @theme tokens for palette, type, spacing, radii, focus, status and motion", () => {
     const tokens = readWeb("src/styles/tokens.css");
@@ -105,6 +139,47 @@ describe("T-057 Cairo Print token and font contract", () => {
       css?: { parser?: { tailwindDirectives?: boolean } };
     };
     expect(biome.css?.parser?.tailwindDirectives).toBe(true);
+  });
+
+  it("keeps light and dark Studio palette pairs at WCAG AA contrast", () => {
+    const tokens = readWeb("src/styles/tokens.css");
+    const light = tokenMap(extractBlock(tokens, "@theme static"));
+    const dark = {
+      ...light,
+      ...tokenMap(extractBlock(tokens, '[data-surface="studio"][data-theme="dark"]')),
+    };
+    const pairs: Array<[string, string]> = [
+      ["--color-ink", "--color-paper"],
+      ["--color-ink-muted", "--color-paper"],
+      ["--color-on-iris", "--color-iris"],
+      ["--color-on-oxblood-muted", "--color-oxblood"],
+      ["--color-on-dark", "--color-night"],
+      ["--color-on-dark-muted", "--color-night"],
+      ["--color-status-success-fg", "--color-status-success-bg"],
+      ["--color-status-warning-fg", "--color-status-warning-bg"],
+      ["--color-status-error-fg", "--color-status-error-bg"],
+      ["--color-status-info-fg", "--color-status-info-bg"],
+      ["--color-status-offline-fg", "--color-status-offline-bg"],
+    ];
+    for (const [name, map] of [
+      ["light", light],
+      ["dark", dark],
+    ] as const) {
+      for (const [foreground, background] of pairs) {
+        const fg = map[foreground];
+        const bg = map[background];
+        expect(fg, `${name} ${foreground}`).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(bg, `${name} ${background}`).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(
+          contrastRatio(fg ?? "#000000", bg ?? "#ffffff"),
+          `${name} ${foreground}/${background}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(
+        contrastRatio(map["--color-focus"] ?? "#000000", map["--color-paper"] ?? "#ffffff"),
+        `${name} focus/paper`,
+      ).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it("keeps motion helper constants in parity with CSS motion tokens", () => {

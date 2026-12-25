@@ -257,18 +257,40 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
       "true",
     );
 
-    await page.getByRole("button", { name: "Open menu" }).click();
+    const menuTrigger = page.getByRole("button", { name: "Open menu" });
+    await menuTrigger.click();
     expect(await page.getByRole("menu").isVisible()).toBe(true);
+    expect(
+      await page.getByRole("menuitemcheckbox", { name: "Grid view" }).getAttribute("aria-checked"),
+    ).toBe("true");
+    expect(await page.getByRole("menuitem", { name: "Rename" }).count()).toBe(1);
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Escape");
     expect(await page.getByRole("menu").count()).toBe(0);
-    expect(
-      await page
-        .getByRole("button", { name: "Open menu" })
-        .evaluate((el) => el === document.activeElement),
-    ).toBe(true);
+    expect(await menuTrigger.evaluate((el) => el === document.activeElement)).toBe(true);
+    await menuTrigger.focus();
+    await page.keyboard.press("ArrowUp");
+    expect(await page.getByRole("menu").isVisible()).toBe(true);
+    expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe("Delete");
+    await page.keyboard.press("Escape");
+    expect(await page.getByRole("menu").count()).toBe(0);
 
-    await page.getByRole("button", { name: "Tooltip target" }).focus();
+    const tooltipTarget = page.getByRole("button", { name: "Tooltip target" });
+    await tooltipTarget.focus();
+    expect(await page.getByRole("tooltip").isVisible()).toBe(true);
+    const tooltipDescription = await tooltipTarget.getAttribute("aria-describedby");
+    expect(tooltipDescription).toBeTruthy();
+    expect(
+      await page.evaluate((id) => {
+        const node = document.getElementById(id ?? "");
+        return node?.getAttribute("role") === "tooltip" ? node.textContent : null;
+      }, tooltipDescription),
+    ).toBe("Tooltip detail");
+    await page.keyboard.press("Escape");
+    expect(await page.getByRole("tooltip").count()).toBe(0);
+    expect(await tooltipTarget.getAttribute("aria-describedby")).toBeNull();
+    await page.getByRole("button", { name: "Show toast" }).focus();
+    await tooltipTarget.hover();
     await page.waitForTimeout(300);
     expect(await page.getByRole("tooltip").isVisible()).toBe(true);
     await page.keyboard.press("Escape");
@@ -298,10 +320,21 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
     expect(await page.locator("dialog[open]").count()).toBe(0);
 
     const firstAccordion = page.getByRole("button", { name: "First section" });
+    const secondAccordion = page.getByRole("button", { name: "Second section" });
+    expect(await page.getByRole("button", { name: "Disabled section" }).isDisabled()).toBe(true);
+    await secondAccordion.focus();
+    await page.keyboard.press("ArrowDown");
+    expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe(
+      "First section",
+    );
+    await page.keyboard.press("End");
+    expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe(
+      "Second section",
+    );
     await firstAccordion.click();
     expect(await firstAccordion.getAttribute("aria-expanded")).toBe("true");
     expect(await page.getByText("First panel content.").isVisible()).toBe(true);
-    await page.getByRole("button", { name: "Second section" }).click();
+    await secondAccordion.click();
     expect(await firstAccordion.getAttribute("aria-expanded")).toBe("false");
     expect(await page.evaluate(() => document.querySelectorAll("[style]").length)).toBe(0);
     expect(await readViolations(page)).toEqual([]);

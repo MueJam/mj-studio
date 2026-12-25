@@ -38,26 +38,31 @@ export function Accordion({
     });
   }
 
+  const focusableIndexes = items
+    .map((item, index) => (item.disabled ? -1 : index))
+    .filter((index) => index >= 0);
+
   function focusTrigger(index: number): void {
-    const count = items.length;
+    const count = focusableIndexes.length;
     if (count === 0) return;
-    const next = ((index % count) + count) % count;
-    triggerRefs.current[next]?.focus();
+    const next = focusableIndexes[((index % count) + count) % count];
+    if (next !== undefined) triggerRefs.current[next]?.focus();
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number): void {
+    const position = focusableIndexes.indexOf(index);
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      focusTrigger(index + 1);
+      focusTrigger(position + 1);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      focusTrigger(index - 1);
+      focusTrigger(position - 1);
     } else if (event.key === "Home") {
       event.preventDefault();
       focusTrigger(0);
     } else if (event.key === "End") {
       event.preventDefault();
-      focusTrigger(items.length - 1);
+      focusTrigger(focusableIndexes.length - 1);
     }
   }
 

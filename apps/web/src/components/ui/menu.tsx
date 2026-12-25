@@ -1,18 +1,12 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cx } from "../../lib/cx";
+import { MENU_KEY_ACTIONS, type MenuFocusPosition, resolveMenuTarget } from "./menu-focus";
+import { type MenuItem, MenuPanel } from "./menu-panel";
 import { BUTTON_BASE, BUTTON_VARIANTS } from "./styles";
 
-export interface MenuItem {
-  readonly id: string;
-  readonly label: ReactNode;
-  readonly onSelect?: () => void;
-  readonly disabled?: boolean;
-  readonly destructive?: boolean;
-  readonly selected?: boolean;
-}
+export type { MenuItem } from "./menu-panel";
 
 export interface MenuProps {
   readonly trigger: ReactNode;
@@ -22,38 +16,14 @@ export interface MenuProps {
   readonly className?: string;
 }
 
-type MenuFocusPosition = "first" | "last" | "next" | "previous";
-
-const MENU_KEY_ACTIONS: Readonly<Record<string, MenuFocusPosition>> = {
-  ArrowDown: "next",
-  ArrowUp: "previous",
-  Home: "first",
-  End: "last",
-};
-
-function resolveMenuTarget(
-  position: MenuFocusPosition,
-  enabledIndexes: readonly number[],
-  activeIndex: number,
-): number {
-  if (enabledIndexes.length === 0) return -1;
-  if (position === "first") return enabledIndexes[0] ?? -1;
-  if (position === "last") return enabledIndexes[enabledIndexes.length - 1] ?? -1;
-  const current = enabledIndexes.indexOf(activeIndex);
-  const offset = position === "next" ? 1 : -1;
-  const next =
-    current === -1 ? 0 : (current + offset + enabledIndexes.length) % enabledIndexes.length;
-  return enabledIndexes[next] ?? -1;
-}
-
 export function Menu({ trigger, items, label, align = "start", className }: MenuProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const openFocusRef = useRef<MenuFocusPosition>("first");
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const menuId = useId();
   const triggerId = useId();
-
   const enabledIndexes = items
     .map((item, index) => (item.disabled ? -1 : index))
     .filter((index) => index >= 0);
@@ -71,9 +41,14 @@ export function Menu({ trigger, items, label, align = "start", className }: Menu
     if (restoreFocus) triggerRef.current?.focus();
   }
 
+  function openWithFocus(position: MenuFocusPosition): void {
+    openFocusRef.current = position;
+    setOpen(true);
+  }
+
   useEffect(() => {
     if (!open) return;
-    focusItem("first");
+    focusItem(openFocusRef.current);
     const onPointerDown = (event: PointerEvent): void => {
       if (!(event.target instanceof Node)) return;
       if (wrapperRef.current?.contains(event.target)) return;
@@ -87,7 +62,7 @@ export function Menu({ trigger, items, label, align = "start", className }: Menu
   function handleTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      setOpen(true);
+      openWithFocus(event.key === "ArrowUp" ? "last" : "first");
     }
   }
 
@@ -108,6 +83,11 @@ export function Menu({ trigger, items, label, align = "start", className }: Menu
     }
   }
 
+  function selectItem(item: MenuItem): void {
+    item.onSelect?.();
+    close();
+  }
+
   return (
     <div ref={wrapperRef} className={cx("relative inline-flex", className)}>
       <button
@@ -118,48 +98,25 @@ export function Menu({ trigger, items, label, align = "start", className }: Menu
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         className={cx(BUTTON_BASE, BUTTON_VARIANTS.secondary)}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {
+          if (open) setOpen(false);
+          else openWithFocus("first");
+        }}
         onKeyDown={handleTriggerKeyDown}
       >
         <span>{trigger}</span>
       </button>
       {open ? (
-        <div
-          id={menuId}
-          role="menu"
-          aria-labelledby={triggerId}
-          aria-label={label}
-          className="mj-popover-panel"
-          data-align={align}
+        <MenuPanel
+          menuId={menuId}
+          triggerId={triggerId}
+          label={label}
+          align={align}
+          items={items}
+          itemRefs={itemRefs}
           onKeyDown={handleMenuKeyDown}
-        >
-          {items.map((item, index) => (
-            <button
-              key={item.id}
-              ref={(element) => {
-                itemRefs.current[index] = element;
-              }}
-              type="button"
-              role="menuitem"
-              disabled={item.disabled}
-              className={cx(
-                "mj-focus-ring flex min-h-11 w-full items-center justify-between gap-2 px-3 text-start text-base text-ink hover:bg-paper-deep disabled:cursor-not-allowed disabled:text-ink-muted",
-                item.destructive && "text-status-error-fg hover:bg-status-error-bg",
-              )}
-              onClick={() => {
-                item.onSelect?.();
-                close();
-              }}
-            >
-              <span className="inline-flex items-center gap-2">
-                <span aria-hidden="true" className="inline-flex size-4 items-center justify-center">
-                  {item.selected ? <Check className="size-4" /> : null}
-                </span>
-                {item.label}
-              </span>
-            </button>
-          ))}
-        </div>
+          onSelect={selectItem}
+        />
       ) : null}
     </div>
   );
