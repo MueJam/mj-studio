@@ -1,5 +1,6 @@
 import type { QuickJSRuntime } from "quickjs-emscripten-core";
 import canonicalJsonSource from "../../../sdk/src/canonical-json.ts?raw";
+import captionTemplatesSource from "../../../sdk/src/caption-templates.ts?raw";
 import componentsSource from "../../../sdk/src/components.ts?raw";
 import componentsBuilderSource from "../../../sdk/src/components-builder.ts?raw";
 import componentsEvalSource from "../../../sdk/src/components-eval.ts?raw";
@@ -11,10 +12,14 @@ import flicksSource from "../../../sdk/src/flicks.ts?raw";
 import indexSource from "../../../sdk/src/index.ts?raw";
 import intentsSource from "../../../sdk/src/intents.ts?raw";
 import manifestSource from "../../../sdk/src/manifest.ts?raw";
+import motionPacksSource from "../../../sdk/src/motion-packs.ts?raw";
 import recipesSource from "../../../sdk/src/recipes.ts?raw";
+import thumbnailPresetsSource from "../../../sdk/src/thumbnail-presets.ts?raw";
 import timelineSource from "../../../sdk/src/timeline.ts?raw";
+import toolsRegistrySource from "../../../sdk/src/tools-registry.ts?raw";
 import transactionSource from "../../../sdk/src/transaction.ts?raw";
 import transactionFreezeSource from "../../../sdk/src/transaction-freeze.ts?raw";
+import transitionsSource from "../../../sdk/src/transitions.ts?raw";
 import validateSource from "../../../sdk/src/validate.ts?raw";
 import { stripErasableTypes } from "./type-stripper";
 
@@ -23,6 +28,7 @@ export const SDK_BOOTSTRAP_FILENAME = "muejam:sdk:bootstrap";
 
 const RAW_SDK_MODULES: Readonly<Record<string, string>> = {
   "canonical-json.ts": canonicalJsonSource,
+  "caption-templates.ts": captionTemplatesSource,
   "components-builder.ts": componentsBuilderSource,
   "components-eval.ts": componentsEvalSource,
   "components-math.ts": componentsMathSource,
@@ -34,10 +40,14 @@ const RAW_SDK_MODULES: Readonly<Record<string, string>> = {
   "index.ts": indexSource,
   "intents.ts": intentsSource,
   "manifest.ts": manifestSource,
+  "motion-packs.ts": motionPacksSource,
   "recipes.ts": recipesSource,
+  "thumbnail-presets.ts": thumbnailPresetsSource,
   "timeline.ts": timelineSource,
+  "tools-registry.ts": toolsRegistrySource,
   "transaction-freeze.ts": transactionFreezeSource,
   "transaction.ts": transactionSource,
+  "transitions.ts": transitionsSource,
   "validate.ts": validateSource,
 };
 

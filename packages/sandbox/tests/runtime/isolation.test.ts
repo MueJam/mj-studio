@@ -141,7 +141,7 @@ describe("sandbox isolation boundary", () => {
 
   it("allows only stripped SDK virtual modules and blocks all network, fs, data, and traversal imports", () => {
     const modules = getStrippedSdkModules();
-    expect(modules.size).toBe(17);
+    expect(modules.size).toBe(22);
     expect(modules.has("muejam:sdk/index.ts")).toBe(true);
     expect(modules.has("muejam:sdk/flicks.ts")).toBe(true);
     for (const [name, source] of modules) {
