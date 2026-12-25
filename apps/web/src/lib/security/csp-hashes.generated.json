@@ -4,8 +4,8 @@
   "pages": {
     "/ar": {
       "scriptHashes": [
+        "sha256-2Y+ZiIeTzUhCnGO8KzmsXYBCDKXLrTZA6bP2mERg9K0=",
         "sha256-31d8u/omQqQeZxICMqwl4QkbTDZHW5mFwsOsnzWfDYU=",
-        "sha256-6fmWJnbJpLlxw09neS07zq36S03+1wZe8XNUmMgdfIA=",
         "sha256-Hy+383ac0ai7lyXvJ2TeuQG8gNkc9Vn4LuHvifmzK3E=",
         "sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=",
         "sha256-P1WcItQJqorVtHPl5zXOf44dcpPfVA86U1CB5G8E2do=",
@@ -16,7 +16,7 @@
     },
     "/en": {
       "scriptHashes": [
-        "sha256-6fmWJnbJpLlxw09neS07zq36S03+1wZe8XNUmMgdfIA=",
+        "sha256-2Y+ZiIeTzUhCnGO8KzmsXYBCDKXLrTZA6bP2mERg9K0=",
         "sha256-7olj8/n1cMUEsvcs7WOeNuUEKGCeIGnVaHAp5EKnEVA=",
         "sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=",
         "sha256-P1WcItQJqorVtHPl5zXOf44dcpPfVA86U1CB5G8E2do=",
