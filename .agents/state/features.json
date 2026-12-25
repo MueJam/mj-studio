@@ -2491,7 +2491,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "25",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-056",
         "T-057",
@@ -2512,7 +2512,18 @@
         "Server layout resolves the Better Auth session through the edge API with forwarded cookies and redirects unauthenticated users to localized sign-in; no direct DB/secrets; admin/MFA gate remains enforced at the admin layout",
         "Shared loading skeletons, empty/error/permission/offline states, 360–1440 responsiveness, RTL logical layout and keyboard tests pass; Studio links are plain anchors/hard navigation"
       ],
-      "verify_cmd": "bun run test -- apps/web/tests/app-shell"
+      "verify_cmd": "bun run test -- apps/web/tests/app-shell",
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "Option A approved: stripped outer <header>, <main>, and legacy /login redirect from apps/web/src/app/(app)/[locale]/(workspace)/projects/page.tsx so (workspace)/layout.tsx owns single <main id=\"workspace-main\"> and redirects to canonical /{locale}/sign-in",
+        "Unimplemented workspace nav routes remain declared with implemented: false and hidden until T-065..T-068",
+        "bun run test -- apps/web/tests/app-shell (PASS: 4/4 files, 10/10 tests incl. app-shell.browser with offline EDGE_API_ORIGIN stub, 401 redirect, 503 no-loop, 360px AR overflow, >=44px tap target, Ctrl+K palette + aria-activedescendant + 500 error + Escape focus restore + 200 hard logout, noindex/zero hreflang, axe-core 0 critical/serious)",
+        "bun run test -- apps/web/tests/app-shell/session-guard.test.ts (PASS: 3/3 after normalizeLocaleNext refactor + invalid EDGE_API_ORIGIN fail-closed check)",
+        "bun run test -- apps/web/tests/design-system/design-system-guards.test.ts apps/web/tests/routes/next-foundation.test.ts (PASS: 6/6 and 10/10)",
+        "bunx biome check on T-064 files (PASS: 25 files, 0 errors); bun run typecheck (PASS: 11/11 packages)",
+        "bun run --cwd apps/web build (PASS: 2 passes, 34/34 static pages, CSP hashes verified: 20 pages, 382 inline script hashes)",
+        "fresh-context-verifier PASS Pass 2 (agent 5039fcb7-1dcb-4226-93c1-61dc8f7b2d9e; 0 blockers, 0 majors, 0 mediums, 3 non-blocking info notes)"
+      ]
     },
     {
       "id": "T-065",

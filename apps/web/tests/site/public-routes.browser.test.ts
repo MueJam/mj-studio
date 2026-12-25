@@ -52,6 +52,13 @@ async function openTracked(path: string): Promise<{
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await installViolationCollector(page);
   const tracker = trackPage(page);
+  await page.route("**/api/auth/get-session", async (route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "application/json" },
+      body: "null",
+    });
+  });
   const response = await page.goto(`${server.origin}${path}`, { waitUntil: "load" });
   return {
     page,
