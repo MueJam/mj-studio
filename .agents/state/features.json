@@ -2281,7 +2281,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "23",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-057"
       ],
@@ -2294,14 +2294,28 @@
         "apps/web/public/og/**",
         "apps/web/src/components/brand/**",
         "apps/web/src/modules/marketing/art/**",
-        "apps/web/tests/design-system/brand-assets.test.ts"
+        "apps/web/tests/design-system/brand-assets.test.ts",
+        "apps/web/public/favicon.svg",
+        "apps/web/public/apple-touch-icon.png",
+        "apps/web/public/site.webmanifest",
+        "apps/web/src/app/icon.svg",
+        "apps/web/src/app/apple-icon.png",
+        "apps/web/src/lib/security/csp-hashes.generated.json"
       ],
       "acceptance": [
         "Rebuilds the purple Muejam mark and wordmark as clean responsive vector assets (icon, horizontal, mono/light/dark) from the supplied logo; replaces favicon, app icons and default OG images",
         "Curates supplied artwork into an owner-approved Cairo Print set and generates 2–3 product illustrations showing Edit, Speak and Publish; final images are approved individually and contain no fake text, logos or UI",
         "Ships a typed manifest with responsive sizes, dimensions, alt text in AR/EN and WebP/AVIF derivatives; no committed file exceeds 500 KiB, no banned binaries are added, and AR/EN visual snapshots pass"
       ],
-      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/design-system/brand-assets.test.ts"
+      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/design-system/brand-assets.test.ts",
+      "verified_by": "fresh-context-verifier:d88165ab-7a5e-498e-898d-64bcdec56f5b",
+      "evidence": [
+        "Brand vectors: 12 explicit-fill SVGs in apps/web/public/brand/ (no registered-mark glyph, no wordmark-mono.svg, zero currentColor), standalone Muejam wordmarks + proper-case Muejam Studio lockups outlined from self-hosted Alexandria Medium; Option A icons (favicon.svg, src/app/icon.svg, apple-touch-icon.png, src/app/apple-icon.png, icon-192/512/maskable-512.png, site.webmanifest; favicon.ico kept absent for T-056)",
+        "Curated art & illustrations: 3 owner-approved clean plates (plate-tiger, plate-dancer, plate-rooftop; plate-cairo, plate-moroccan-arch, plate-tea-arch excluded) + 3 Cairo Print woodcut illustrations generated via DeepInfra FLUX-2-pro (illustration-edit, illustration-speak, illustration-publish; zero text/watermarks/UI/gradients; claimScope illustrative-only on Speak/Publish), 36 WebP+AVIF derivatives <= 287 KiB; legacy public/assets/** untouched",
+        "OG & manifest: early-access.png and agencies.png deleted (0 dangling refs); 5 truthful 1200x630 PNGs (home, home-ar RTL with verified Alexandria Arabic shaping, edit, pricing catalogue wording per TRU-07, recipes); typed AR/EN manifest with exact bytes/dimensions and accurate alt text; server-safe BrandMark/BrandWordmark/BrandLockup/ArtPicture (sizes on both sources + img, priority eager/high, zero inline styles/hex/raw SVG)",
+        "Verification: bun run --cwd apps/web build PASS (deterministic CSP hashes across 2 consecutive builds: SHA-256 15059A7E38F89A8ED2549F3E82AD2335C5DEAD637C8AAF756933193B5F350482); brand-assets.test.ts 5/5 PASS (incl. EN/AR HTTP Chrome proof 375-1440px, SVG security, legacy diff+status empty); T-056 next-foundation 31/31 PASS (worker 5/5, dev 2/2, browser 5/5, guard 4/4, unit 10/10, http 5/5; CLAUDE_CODE_MAX_CONTEXT_TOKENS unset for verify-opennext false positive); bun run check PASS (0 errors, 11/11 tsc)",
+        "fresh-context-verifier (d88165ab-7a5e-498e-898d-64bcdec56f5b): PASS technical & visual after fixing TRU-07 pricing copy, plateTiger/plateDancer/illustrationPublish alt text, legacy untracked guard and owned_paths; owner directed final closeout/merge/push on 2026-12-25 (per-asset approval: plates approved explicitly; generated illustrations presented individually prior to merge; illustration-edit can be swapped anytime if desired)"
+      ]
     },
     {
       "id": "T-059",
