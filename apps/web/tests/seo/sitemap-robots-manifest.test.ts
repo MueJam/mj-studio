@@ -14,20 +14,40 @@ const WEB_ROOT = resolve(import.meta.dirname, "../..");
 const PUBLIC_ROOT = resolve(WEB_ROOT, "public");
 
 describe("T-060 sitemap, robots, manifest & route indexability", () => {
-  it("emits only open && implemented routes by default with deterministic lastModified", () => {
+  it("emits all 20 open && implemented localized routes by default with deterministic lastModified", () => {
     const entries = buildSitemapEntries();
+    expect(entries).toHaveLength(20);
     expect(entries.map((e) => e.url).sort()).toEqual([
       "https://muejam.com/ar",
+      "https://muejam.com/ar/about",
+      "https://muejam.com/ar/docs",
+      "https://muejam.com/ar/edit",
+      "https://muejam.com/ar/for-agencies",
+      "https://muejam.com/ar/pricing",
+      "https://muejam.com/ar/r/editorial",
+      "https://muejam.com/ar/r/fast-shorts",
+      "https://muejam.com/ar/r/founder-explainer",
+      "https://muejam.com/ar/recipes",
       "https://muejam.com/en",
+      "https://muejam.com/en/about",
+      "https://muejam.com/en/docs",
+      "https://muejam.com/en/edit",
+      "https://muejam.com/en/for-agencies",
+      "https://muejam.com/en/pricing",
+      "https://muejam.com/en/r/editorial",
+      "https://muejam.com/en/r/fast-shorts",
+      "https://muejam.com/en/r/founder-explainer",
+      "https://muejam.com/en/recipes",
     ]);
     for (const entry of entries) {
       expect(entry.lastModified).toBe(CONTENT_LAST_MODIFIED);
-      expect(entry.alternates.languages).toEqual({
-        ar: "https://muejam.com/ar",
-        en: "https://muejam.com/en",
-        "x-default": "https://muejam.com/",
-      });
     }
+    const homeEn = entries.find((e) => e.url === "https://muejam.com/en");
+    expect(homeEn?.alternates.languages).toEqual({
+      ar: "https://muejam.com/ar",
+      en: "https://muejam.com/en",
+      "x-default": "https://muejam.com/",
+    });
     expect(readFileSync(resolve(WEB_ROOT, "src/app/sitemap.ts"), "utf8")).toContain(
       "buildSitemapEntries()",
     );
