@@ -232,7 +232,7 @@ Old Studio used `/creators/transcript`, `/workflow`, `/tts`, `/clone`, `/ai-chat
 | :--- | :---: | :--- |
 | Site routes (`/`, `/recipes`, `/pricing`, `/privacy`, `/terms`, `/404`, `/405`, `/sign-in`, `/sign-up`, `/forgot-password`) | 10 | `/` special 307; four public pages unprefixed → `/en/*`; `/sign-in|sign-up|forgot-password` → `/en/*`; `/404|405` → 410 |
 | Exact app routes (`/projects/new` … `/solutions/marketers`) | 23 | Canonical localized equivalents in §3, except `/payment/success` → `/billing/success`, `/compare` → `/pricing`, products → `/speak`, solutions → home/agency; `/admin/payments` gated; all unprefixed enter via 308 `/en/*` |
-| Dynamic routes (`/tools/:toolId`, `/projects/:id/create`, `/projects/:id`, `/creators/:slug`, `/r/:slug`) | 5 | Canonical patterns in §3.2–§3.5; unprefixed 308 to `/en/*` |
+| Dynamic routes (`/tools/:toolId`, `/projects/:id/create`, `/projects/:id`, `/creators/:slug`, `/r/:slug`) | 5 | Canonical patterns in §3; unprefixed 308 to `/en/*` |
 | Prefix routes (`/projects`, `/brand-kits`, `/billing`, `/settings`) | 4 | Canonical localized equivalents in §3.3; `/settings` → `/settings/profile`; unprefixed 308 `/en/*` |
 | Studio (`/studio`, `/studio/*`) | 2 | Canonical `/{locale}/studio` and `/{locale}/studio/[id]`; unprefixed 308 `/en/*` |
 
