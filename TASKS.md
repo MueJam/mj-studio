@@ -1,14 +1,14 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **65/73 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **66/73 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 11 | **0** | 11 |
 | **`media-gpu`** | `media-gpu` | 10 | **0** | 10 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 33 | **0** | 33 |
-| **`frontend-next`** | Next.js/Tailwind redesign; owns `apps/web` UI after legacy retirement | 19 | **5** | 11 |
+| **`frontend-next`** | Next.js/Tailwind redesign; owns `apps/web` UI after legacy retirement | 19 | **4** | 12 |
 
 ---
 
@@ -102,7 +102,7 @@
 | [x] `T-063` | `PASS` | Wk 23 | Consent-gated PostHog product analytics through a first-party proxy, typed event schema & CSP allowlist | T-056 |  | `apps/web/src/lib/analytics/**`<br>`apps/web/src/components/consent/**`<br>`apps/web/src/app/ingest/**`<br>`apps/web/tests/analytics/**` |
 | [x] `T-064` | `PASS` | Wk 25 | Account workspace shell: responsive navigation, command palette, protected layouts, session guards & shared states | T-056, T-057, T-060 | `REQ-INT-01` | `apps/web/src/app/(app)/[locale]/layout.tsx`<br>`apps/web/src/app/(app)/[locale]/(workspace)/layout.tsx`<br>`apps/web/src/modules/account/shell/**`<br>`apps/web/src/components/patterns/**`<br>`apps/web/tests/app-shell/**` |
 | [x] `T-065` | `PASS` | Wk 25 | Projects, templates, project detail & Creation Chat rebuilt on the new bilingual workspace | T-064 | `REQ-INT-01` | `apps/web/src/app/(app)/[locale]/(workspace)/projects/**`<br>`apps/web/src/app/(app)/[locale]/(workspace)/templates/**`<br>`apps/web/src/app/(app)/[locale]/layout.tsx`<br>`apps/web/src/lib/security/csp-hashes.generated.json`<br>`apps/web/src/modules/projects/**`<br>`apps/web/src/modules/creation/**`<br>`apps/web/tests/projects/**` |
-| [ ] `T-066` | **READY** | Wk 26 | AI Tools Hub and all 11 tool workspaces on the new design system | T-064 | `REQ-AGT-03` `REQ-INT-01` | `apps/web/src/app/(app)/[locale]/(workspace)/tools/**`<br>`apps/web/src/modules/tools/**`<br>`apps/web/tests/tools/**` |
+| [x] `T-066` | `PASS` | Wk 26 | AI Tools Hub and all 11 tool workspaces on the new design system | T-064 | `REQ-AGT-03` `REQ-INT-01` | `apps/web/src/app/(app)/[locale]/(workspace)/tools/**`<br>`apps/web/src/lib/security/csp-hashes.generated.json`<br>`apps/web/src/modules/tools/**`<br>`apps/web/tests/tools/**` |
 | [ ] `T-067` | **READY** | Wk 27 | Brand Kits, YouTube manager & Settings (profile, security/MFA, billing overview) with complete parity states | T-064 | `REQ-SEC-02` `REQ-SEC-03` `REQ-INT-01` | `apps/web/src/app/(app)/[locale]/(workspace)/brand-kits/**`<br>`apps/web/src/app/(app)/[locale]/(workspace)/youtube/**`<br>`apps/web/src/app/(app)/[locale]/(workspace)/settings/**`<br>`apps/web/src/modules/brand-kits/**`<br>`apps/web/src/modules/youtube/**`<br>`apps/web/src/modules/settings/**`<br>`apps/web/tests/account/**` |
 | [ ] `T-068` | **READY** | Wk 27 | Billing, checkout, subscription, payment returns & MFA admin payments on the new bilingual system | T-064 | `REQ-SEC-06` `REQ-SEC-07` `REQ-PUB-03` | `apps/web/src/app/(app)/[locale]/(workspace)/billing/**`<br>`apps/web/src/app/(app)/[locale]/(workspace)/checkout/**`<br>`apps/web/src/app/(app)/[locale]/(workspace)/subscription/**`<br>`apps/web/src/app/(admin)/[locale]/admin/payments/**`<br>`apps/web/src/modules/billing/**`<br>`apps/web/src/modules/admin/**`<br>`apps/web/tests/billing/**`<br>`apps/web/tests/admin/**` |
 | [x] `T-069` | `PASS` | Wk 26 | Studio runtime extraction, isolated /studio/[id] Next document, deep-link hydration & touch-feasibility gate | T-056 | `REQ-SEC-04` `REQ-PERF-01` `REQ-INT-03` | `apps/web/src/studio-runtime/**`<br>`apps/web/src/app/(studio)/[locale]/layout.tsx`<br>`apps/web/src/app/(studio)/[locale]/studio/**`<br>`apps/web/src/modules/studio/route/**`<br>`apps/web/src/modules/studio/runtime-bridge/**`<br>`apps/web/src/modules/studio/touch-spike/**`<br>`apps/web/tests/studio/runtime/**`<br>`tests/e2e/frontend/studio-isolation.browser.test.ts` |

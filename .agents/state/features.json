@@ -2562,7 +2562,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "26",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-064"
       ],
@@ -2572,6 +2572,7 @@
       ],
       "owned_paths": [
         "apps/web/src/app/(app)/[locale]/(workspace)/tools/**",
+        "apps/web/src/lib/security/csp-hashes.generated.json",
         "apps/web/src/modules/tools/**",
         "apps/web/tests/tools/**"
       ],
@@ -2580,7 +2581,9 @@
         "Displays approved Live/Beta labels, validates inputs/files at trust boundaries, exposes no provider secrets and preserves existing /api/tools/* behavior",
         "Hub and tool chunks are lazy-loaded (no tool workspace code in the shell bundle); responsive/RTL, keyboard, axe and Playwright cover hub, media tool, text tool, job failure/retry, credits insufficient and add-to-project"
       ],
-      "verify_cmd": "bun run test -- apps/web/tests/tools"
+      "verify_cmd": "bun run test -- apps/web/tests/tools",
+      "verified_by": "fresh-context-verifier:f8adafbb-e9be-4b93-b770-7e61d7388137",
+      "evidence": "85b7d70 (ff-merged from feat/t-066-tools, base 3b44662): unit/guard 2/2 files (6/6 passed), tools-flow.browser.test.ts 3/3 passed (auth redirect, SSR 404 on unknown tool, EN/AR RTL 360/768/1440px zero overflow, 0 critical/serious axe, 0 CSP violations incl. stock-sfx, 0 video-studio /api/tools/* calls, single h1, estimate->generate->attach->Studio crossOriginIsolated===true, 502 fail->history hydrate->real Retry click, cancel, 402->/en/pricing, 404 unavailable), regressions app-shell/design-system-guards/next-foundation 6/6 files (26/26 passed), build-next 2-pass 48/48 paths (20 pages / 386 CSP hashes verified), biome check 0 errors, turbo typecheck 11/11 passed, git-guard --staged passed."
     },
     {
       "id": "T-067",
