@@ -14,6 +14,8 @@ import {
   axeViolations,
   contrastFailures,
 } from "./design-system-browser-helpers";
+import { HARNESS_LABELS } from "./design-system-harness-labels";
+import { exerciseArabicOverlayParity } from "./design-system-localization";
 
 let gatedServer: RunningServer;
 let harnessServer: RunningServer;
@@ -155,7 +157,9 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
           .filter((item) => item.height < 43.5);
       });
       expect(smallTargets, locale).toEqual([]);
-      const addItemBox = await page.getByRole("button", { name: "Add item" }).boundingBox();
+      const addItemBox = await page
+        .getByRole("button", { name: HARNESS_LABELS[locale].addItem })
+        .boundingBox();
       expect(addItemBox).not.toBeNull();
       expect(Math.round(addItemBox?.width ?? 0)).toBe(44);
       expect(Math.round(addItemBox?.height ?? 0)).toBe(44);
@@ -178,16 +182,17 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
 
   it("handles keyboard overlays, RTL tab direction and zero inline styles after interactions", async () => {
     const { context, page, errors } = await openHarness("en");
-    const overview = page.getByRole("tab", { name: "Overview" });
+    const labels = HARNESS_LABELS.en;
+    const overview = page.getByRole("tab", { name: labels.tabOverview });
     await overview.focus();
     await page.keyboard.press("ArrowRight");
-    expect(await page.getByRole("tab", { name: "Details" }).getAttribute("aria-selected")).toBe(
-      "true",
-    );
+    expect(
+      await page.getByRole("tab", { name: labels.tabDetails }).getAttribute("aria-selected"),
+    ).toBe("true");
 
-    const menuTrigger = page.getByRole("button", { name: "Open menu" });
+    const menuTrigger = page.getByRole("button", { name: labels.openMenu });
     await menuTrigger.click();
-    expect(await page.getByRole("menu").isVisible()).toBe(true);
+    expect(await page.getByRole("menu", { name: labels.menuLabel }).isVisible()).toBe(true);
     expect(
       await page.getByRole("menuitemcheckbox", { name: "Grid view" }).getAttribute("aria-checked"),
     ).toBe("true");
@@ -198,12 +203,12 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
     expect(await menuTrigger.evaluate((el) => el === document.activeElement)).toBe(true);
     await menuTrigger.focus();
     await page.keyboard.press("ArrowUp");
-    expect(await page.getByRole("menu").isVisible()).toBe(true);
+    expect(await page.getByRole("menu", { name: labels.menuLabel }).isVisible()).toBe(true);
     expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe("Delete");
     await page.keyboard.press("Escape");
     expect(await page.getByRole("menu").count()).toBe(0);
 
-    const tooltipTarget = page.getByRole("button", { name: "Tooltip target" });
+    const tooltipTarget = page.getByRole("button", { name: labels.tooltipTarget });
     await tooltipTarget.focus();
     expect(await page.getByRole("tooltip").isVisible()).toBe(true);
     const tooltipDescription = await tooltipTarget.getAttribute("aria-describedby");
@@ -213,23 +218,26 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
         const node = document.getElementById(id ?? "");
         return node?.getAttribute("role") === "tooltip" ? node.textContent : null;
       }, tooltipDescription),
-    ).toBe("Tooltip detail");
+    ).toBe(labels.tooltipDetail);
     await page.keyboard.press("Escape");
     expect(await page.getByRole("tooltip").count()).toBe(0);
     expect(await tooltipTarget.getAttribute("aria-describedby")).toBeNull();
-    await page.getByRole("button", { name: "Show toast" }).focus();
+    const showToast = page.getByRole("button", { name: labels.showToast });
+    await showToast.focus();
     await tooltipTarget.hover();
     await page.waitForTimeout(300);
     expect(await page.getByRole("tooltip").isVisible()).toBe(true);
     await page.keyboard.press("Escape");
     expect(await page.getByRole("tooltip").count()).toBe(0);
 
-    await page.getByRole("button", { name: "Show toast" }).click();
-    expect(await page.getByText("Saved", { exact: true }).isVisible()).toBe(true);
-    await page.getByRole("button", { name: "Dismiss notification" }).click();
-    expect(await page.getByText("Saved", { exact: true }).count()).toBe(0);
+    await showToast.click();
+    expect(await page.getByText(labels.saved, { exact: true }).isVisible()).toBe(true);
+    await page.getByRole("button", { name: labels.dismissToast }).click();
+    expect(await page.getByText(labels.saved, { exact: true }).count()).toBe(0);
+    expect(await showToast.evaluate((el) => el === document.activeElement)).toBe(true);
 
-    await page.getByRole("button", { name: "Open dialog" }).click();
+    const openDialog = page.getByRole("button", { name: labels.openDialog });
+    await openDialog.click();
     const dialog = page.locator("dialog[open]");
     expect(await dialog.isVisible()).toBe(true);
     expect(await axeViolations(page)).toEqual([]);
@@ -239,14 +247,13 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
     }
     await page.keyboard.press("Escape");
     expect(await page.locator("dialog[open]").count()).toBe(0);
+    expect(await openDialog.evaluate((el) => el === document.activeElement)).toBe(true);
 
     await page.setViewportSize({ width: 1280, height: 500 });
     await page.evaluate(() => window.scrollTo(0, 250));
     const lockedScroll = await page.evaluate(() => window.scrollY);
     expect(lockedScroll).toBeGreaterThan(0);
-    await page
-      .getByRole("button", { name: "Open dialog" })
-      .evaluate((node) => (node as HTMLButtonElement).click());
+    await openDialog.evaluate((node) => (node as HTMLButtonElement).click());
     expect(await page.locator("dialog[open]").isVisible()).toBe(true);
     expect(
       await page.evaluate(() => document.documentElement.classList.contains("mj-scroll-locked")),
@@ -262,7 +269,7 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
     ).toBe(false);
     await page.setViewportSize({ width: 1280, height: 900 });
 
-    await page.getByRole("button", { name: "Open sheet" }).click();
+    await page.getByRole("button", { name: labels.openSheet }).click();
     const ltrSheet = await page.locator("dialog[open]").boundingBox();
     expect(ltrSheet).not.toBeNull();
     expect((ltrSheet?.x ?? 0) + (ltrSheet?.width ?? 0)).toBeGreaterThan(640);
@@ -305,13 +312,15 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
     await context.close();
 
     const rtl = await openHarness("ar");
-    const arabicOverview = rtl.page.getByRole("tab", { name: "Overview" });
+    const arLabels = HARNESS_LABELS.ar;
+    const arabicOverview = rtl.page.getByRole("tab", { name: arLabels.tabOverview });
     await arabicOverview.focus();
     await rtl.page.keyboard.press("ArrowLeft");
-    expect(await rtl.page.getByRole("tab", { name: "Details" }).getAttribute("aria-selected")).toBe(
-      "true",
-    );
-    await rtl.page.getByRole("button", { name: "Open sheet" }).click();
+    expect(
+      await rtl.page.getByRole("tab", { name: arLabels.tabDetails }).getAttribute("aria-selected"),
+    ).toBe("true");
+    await exerciseArabicOverlayParity(rtl.page);
+    await rtl.page.getByRole("button", { name: arLabels.openSheet }).click();
     const rtlSheet = await rtl.page.locator("dialog[open]").boundingBox();
     expect(rtlSheet).not.toBeNull();
     expect(rtlSheet?.x ?? 0).toBeLessThan(320);
@@ -337,7 +346,7 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
         );
         expect(overflow, `${locale}@${width}`).toBe(false);
 
-        await assertOverlaysFitViewport(page, `${locale}@${width}`, width, 900);
+        await assertOverlaysFitViewport(page, locale, `${locale}@${width}`, width, 900);
       }
       await context.close();
     }
@@ -354,7 +363,7 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
       value.endsWith("ms") ? Number.parseFloat(value) : Number.parseFloat(value) * 1000;
     expect(parseDurationMs(durations.skeletonAnimation)).toBeLessThanOrEqual(0.02);
     expect(parseDurationMs(durations.buttonTransition)).toBeLessThanOrEqual(0.02);
-    await reduced.page.getByRole("button", { name: "Open dialog" }).click();
+    await reduced.page.getByRole("button", { name: HARNESS_LABELS.en.openDialog }).click();
     expect(await reduced.page.locator("dialog[open]").isVisible()).toBe(true);
     const dialogAnimation = await reduced.page
       .locator("dialog[open]")

@@ -9,6 +9,7 @@ interface StateMessageProps {
   readonly body?: ReactNode;
   readonly action?: ReactNode;
   readonly icon?: ReactNode;
+  readonly headingLevel?: "h2" | "h3";
   readonly className?: string;
 }
 
@@ -25,6 +26,7 @@ function StateMessageBase({
   body,
   action,
   icon,
+  headingLevel = "h2",
   defaultIcon,
   role = "status",
   className,
@@ -42,7 +44,11 @@ function StateMessageBase({
         {icon ?? defaultIcon}
       </span>
       <div className="flex flex-col gap-1">
-        <h2 className="text-h3 font-semibold">{title}</h2>
+        {headingLevel === "h3" ? (
+          <h3 className="text-h3 font-semibold">{title}</h3>
+        ) : (
+          <h2 className="text-h3 font-semibold">{title}</h2>
+        )}
         {(description ?? body) ? (
           <p className="max-w-prose text-body">{description ?? body}</p>
         ) : null}

@@ -72,12 +72,17 @@ describe("T-057 Base UI/CSP-safe component contract", () => {
         />,
       ),
       render(
-        <UI.Dialog trigger="Open dialog" title="Dialog" description="Description">
+        <UI.Dialog
+          trigger="Open dialog"
+          title="Dialog"
+          description="Description"
+          closeLabel="Close"
+        >
           Body
         </UI.Dialog>,
       ),
       render(
-        <UI.Sheet trigger="Open sheet" title="Sheet" side="inline-end">
+        <UI.Sheet trigger="Open sheet" title="Sheet" closeLabel="Close" side="inline-end">
           Body
         </UI.Sheet>,
       ),
@@ -88,7 +93,12 @@ describe("T-057 Base UI/CSP-safe component contract", () => {
         </UI.Tooltip>,
       ),
       render(
-        <UI.Toast title="Saved" tone="success" onDismiss={() => undefined}>
+        <UI.Toast
+          title="Saved"
+          tone="success"
+          dismissLabel="Dismiss notification"
+          onDismiss={() => undefined}
+        >
           Done
         </UI.Toast>,
       ),
@@ -206,6 +216,14 @@ describe("T-057 Base UI/CSP-safe component contract", () => {
     expect(media).toContain("Unavailable");
     expect(media).toContain('aria-label="Preview"');
     expect(media).toContain('data-state="error"');
+    const mediaWithoutFallback = render(
+      <UI.MediaFrame aspect="16/9" state="empty" label="Preview" />,
+    );
+    expect(mediaWithoutFallback).not.toContain("Media unavailable");
+    expect(mediaWithoutFallback).not.toContain("No media selected");
+    expect(
+      render(<UI.EmptyState headingLevel="h3" title="Empty" description="No data" />),
+    ).toContain("<h3");
     expect(render(<UI.Progress label="Export" value={40} />)).toContain("<progress");
     expect(render(<UI.Skeleton />)).toContain('aria-hidden="true"');
 

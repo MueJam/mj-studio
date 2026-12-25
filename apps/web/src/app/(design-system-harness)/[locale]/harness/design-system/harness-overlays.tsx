@@ -12,54 +12,72 @@ import {
   ToastRegion,
   Tooltip,
 } from "../../../../../components/ui";
+import type { HarnessCopy } from "./harness-copy";
 
-export function HarnessOverlays({ isArabic }: { readonly isArabic: boolean }) {
+export function HarnessOverlays({ copy }: { readonly copy: HarnessCopy }) {
   const [toastOpen, setToastOpen] = useState(false);
+  const overlays = copy.overlays;
   return (
     <section aria-labelledby="overlays-heading" className="flex flex-col gap-3">
       <h2 id="overlays-heading" className="text-h2 font-bold">
-        {isArabic ? "الطبقات" : "Overlays"}
+        {overlays.heading}
       </h2>
       <div className="flex flex-wrap items-center gap-3">
         <Dialog
-          trigger="Open dialog"
-          title="Dialog title"
-          description="Dialog description"
+          trigger={overlays.openDialog}
+          title={overlays.dialogTitle}
+          description={overlays.dialogDescription}
+          closeLabel={overlays.close}
           footer={
             <>
-              <Button variant="secondary">Cancel</Button>
-              <Button>Confirm</Button>
+              <Button variant="secondary">{overlays.cancel}</Button>
+              <Button>{overlays.confirm}</Button>
             </>
           }
         >
-          Dialog body content.
+          {overlays.dialogBody}
         </Dialog>
-        <Sheet trigger="Open sheet" title="Sheet title" side="inline-end">
-          Sheet body content.
+        <Sheet
+          trigger={overlays.openSheet}
+          title={overlays.sheetTitle}
+          closeLabel={overlays.close}
+          side="inline-end"
+        >
+          {overlays.sheetBody}
         </Sheet>
-        <Sheet trigger="Bottom sheet" title="Bottom sheet" side="bottom">
-          Bottom sheet content.
+        <Sheet
+          trigger={overlays.bottomSheet}
+          title={overlays.bottomSheetTitle}
+          closeLabel={overlays.close}
+          side="bottom"
+        >
+          {overlays.bottomSheetBody}
         </Sheet>
         <Menu
-          trigger="Open menu"
-          label="Actions"
+          trigger={overlays.openMenu}
+          label={overlays.menuLabel}
           items={[
-            { id: "rename", label: "Rename" },
-            { id: "duplicate", label: "Duplicate" },
-            { id: "grid", label: "Grid view", selected: true },
-            { id: "delete", label: "Delete", destructive: true },
+            { id: "rename", label: overlays.rename },
+            { id: "duplicate", label: overlays.duplicate },
+            { id: "grid", label: overlays.gridView, selected: true },
+            { id: "delete", label: overlays.delete, destructive: true },
           ]}
         />
-        <Tooltip content="Tooltip detail">
-          <IconButton label="Tooltip target" icon={<Plus className="size-5" />} />
+        <Tooltip content={overlays.tooltipDetail}>
+          <IconButton label={overlays.tooltipTarget} icon={<Plus className="size-5" />} />
         </Tooltip>
         <Button variant="secondary" onClick={() => setToastOpen(true)}>
-          Show toast
+          {overlays.showToast}
         </Button>
-        <ToastRegion label="Notifications">
+        <ToastRegion label={overlays.notifications}>
           {toastOpen ? (
-            <Toast title="Saved" tone="success" onDismiss={() => setToastOpen(false)}>
-              Changes are stored on this device.
+            <Toast
+              title={overlays.saved}
+              tone="success"
+              dismissLabel={overlays.dismiss}
+              onDismiss={() => setToastOpen(false)}
+            >
+              {overlays.savedBody}
             </Toast>
           ) : null}
         </ToastRegion>

@@ -18,7 +18,7 @@ export interface DialogProps {
   readonly open?: boolean;
   readonly defaultOpen?: boolean;
   readonly onOpenChange?: (open: boolean) => void;
-  readonly closeLabel?: string;
+  readonly closeLabel: string;
   readonly className?: string;
 }
 
@@ -38,7 +38,7 @@ function ModalDialog({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
-  closeLabel = "Close",
+  closeLabel,
   className,
 }: ModalDialogProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);

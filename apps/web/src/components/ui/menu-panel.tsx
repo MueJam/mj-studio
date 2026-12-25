@@ -38,7 +38,7 @@ export function MenuPanel({
     <div
       id={menuId}
       role="menu"
-      aria-labelledby={triggerId}
+      aria-labelledby={label ? undefined : triggerId}
       aria-label={label}
       className="mj-popover-panel"
       data-align={align}

@@ -49,9 +49,7 @@ export function MediaFrame({
             <Skeleton lines={2} />
           </div>
         ) : state === "error" || state === "empty" ? (
-          <div className="p-4 text-center text-small text-on-dark">
-            {fallback ?? (state === "error" ? "Media unavailable" : "No media selected")}
-          </div>
+          <div className="p-4 text-center text-small text-on-dark">{fallback}</div>
         ) : (
           children
         )}

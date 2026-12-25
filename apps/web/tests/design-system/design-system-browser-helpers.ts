@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { Page } from "playwright-core";
+import type { Locator, Page } from "playwright-core";
 import { expect } from "vitest";
+import { HARNESS_LABELS } from "./design-system-harness-labels";
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -121,6 +122,14 @@ function expectBoxWithinViewport(
   expect((box?.y ?? 0) + (box?.height ?? 0), `${label} bottom`).toBeLessThanOrEqual(height + 0.5);
 }
 
+async function settleAnimations(locator: Locator): Promise<void> {
+  await locator.evaluate(async (node) => {
+    await Promise.all(
+      node.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+}
+
 async function expectNoOverflow(page: Page, width: number, label: string): Promise<void> {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 0.5,
@@ -134,23 +143,63 @@ async function expectNoOverflow(page: Page, width: number, label: string): Promi
 
 export async function assertOverlaysFitViewport(
   page: Page,
+  locale: "en" | "ar",
   label: string,
   width: number,
   height: number,
 ): Promise<void> {
-  await page.getByRole("button", { name: "Open menu" }).click();
-  const menu = page.getByRole("menu");
+  const labels = HARNESS_LABELS[locale];
+  await page.getByRole("button", { name: labels.openMenu }).click();
+  const menu = page.getByRole("menu", { name: labels.menuLabel });
   expect(await menu.isVisible(), `${label} menu visible`).toBe(true);
+  await settleAnimations(menu);
   expectBoxWithinViewport(await menu.boundingBox(), width, height, `${label} menu`);
   await expectNoOverflow(page, width, `${label} menu`);
   await page.keyboard.press("Escape");
   expect(await menu.count(), `${label} menu closed`).toBe(0);
 
-  await page.getByRole("button", { name: "Tooltip target" }).focus();
+  await page.getByRole("button", { name: labels.tooltipTarget }).focus();
   const tooltip = page.getByRole("tooltip");
   expect(await tooltip.isVisible(), `${label} tooltip visible`).toBe(true);
+  expect(await tooltip.textContent(), `${label} tooltip copy`).toBe(labels.tooltipDetail);
+  await settleAnimations(tooltip);
   expectBoxWithinViewport(await tooltip.boundingBox(), width, height, `${label} tooltip`);
   await expectNoOverflow(page, width, `${label} tooltip`);
   await page.keyboard.press("Escape");
   expect(await tooltip.count(), `${label} tooltip closed`).toBe(0);
+
+  const openDialog = page.getByRole("button", { name: labels.openDialog });
+  await openDialog.click();
+  const openModal = page.locator("dialog[open]");
+  expect(await openModal.isVisible(), `${label} dialog visible`).toBe(true);
+  await settleAnimations(openModal);
+  expectBoxWithinViewport(await openModal.boundingBox(), width, height, `${label} dialog`);
+  await expectNoOverflow(page, width, `${label} dialog`);
+  await page.keyboard.press("Escape");
+  expect(await page.locator("dialog[open]").count(), `${label} dialog closed`).toBe(0);
+
+  await page.getByRole("button", { name: labels.openSheet }).click();
+  expect(await openModal.isVisible(), `${label} sheet visible`).toBe(true);
+  await settleAnimations(openModal);
+  expectBoxWithinViewport(await openModal.boundingBox(), width, height, `${label} sheet`);
+  await expectNoOverflow(page, width, `${label} sheet`);
+  await page.keyboard.press("Escape");
+  expect(await page.locator("dialog[open]").count(), `${label} sheet closed`).toBe(0);
+
+  await page.getByRole("button", { name: labels.bottomSheet }).click();
+  expect(await openModal.isVisible(), `${label} bottom sheet visible`).toBe(true);
+  await settleAnimations(openModal);
+  expectBoxWithinViewport(await openModal.boundingBox(), width, height, `${label} bottom sheet`);
+  await expectNoOverflow(page, width, `${label} bottom sheet`);
+  await page.keyboard.press("Escape");
+  expect(await page.locator("dialog[open]").count(), `${label} bottom sheet closed`).toBe(0);
+
+  await page.getByRole("button", { name: labels.showToast }).click();
+  const toast = page.locator(".mj-toast");
+  expect(await toast.isVisible(), `${label} toast visible`).toBe(true);
+  await settleAnimations(toast);
+  expectBoxWithinViewport(await toast.boundingBox(), width, height, `${label} toast`);
+  await expectNoOverflow(page, width, `${label} toast`);
+  await page.getByRole("button", { name: labels.dismissToast }).click();
+  expect(await toast.count(), `${label} toast closed`).toBe(0);
 }

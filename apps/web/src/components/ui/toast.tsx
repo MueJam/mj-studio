@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cx } from "../../lib/cx";
 import { TONE_CLASSES, type Tone } from "./styles";
 
@@ -10,7 +10,7 @@ export interface ToastProps {
   readonly title: ReactNode;
   readonly children?: ReactNode;
   readonly action?: ReactNode;
-  readonly dismissLabel?: string;
+  readonly dismissLabel: string;
   readonly open?: boolean;
   readonly onDismiss?: () => void;
   readonly autoDismissMs?: number;
@@ -29,19 +29,33 @@ export function Toast({
   title,
   children,
   action,
-  dismissLabel = "Dismiss notification",
+  dismissLabel,
   open: controlledOpen,
   onDismiss,
   autoDismissMs,
   className,
 }: ToastProps) {
   const [internalOpen, setInternalOpen] = useState(true);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
   const open = controlledOpen ?? internalOpen;
   const Icon = TOAST_ICONS[tone];
+
+  useEffect(() => {
+    restoreFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }, []);
 
   function dismiss(): void {
     if (controlledOpen === undefined) setInternalOpen(false);
     onDismiss?.();
+  }
+
+  function dismissFromButton(): void {
+    const restore = restoreFocusRef.current;
+    dismiss();
+    if (restore !== null && document.contains(restore)) {
+      queueMicrotask(() => restore.focus());
+    }
   }
 
   useEffect(() => {
@@ -70,7 +84,7 @@ export function Toast({
           type="button"
           aria-label={dismissLabel}
           className="mj-focus-ring inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center border-2 border-current bg-transparent"
-          onClick={dismiss}
+          onClick={dismissFromButton}
         >
           <X aria-hidden="true" className="size-4" />
         </button>

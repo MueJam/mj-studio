@@ -292,13 +292,13 @@ active-rail indicator. Arch shapes are reserved for editorial art plates and the
 - **Interaction and accessibility refinements:** `Tabs` resolves direction from explicit `dir`, an enclosing `DirectionProvider`, or `document.dir` when callers omit it; `Tooltip` attaches `aria-describedby` to its focusable trigger while open and dismisses on `Escape` for hover and focus; `Menu` exposes selected options as `menuitemcheckbox` + `aria-checked` and focuses the last item on trigger `ArrowUp`; `Accordion` keyboard navigation skips disabled headers. All declarative JSX component files remain within the 150 LOC app cap.
 - **Zero inline styles:** Source uses no `style={{...}}`, inline `<style>` or raw hex colors in components; `RuntimeStyleGuard` moves Next's App Router announcer `position:absolute` style attribute onto `.mj-route-announcer` so even the light DOM has zero `[style]` attributes. Verified in production Playwright with `securitypolicyviolation` collector.
 - **Motion:** 120–280ms CSS transitions/keyframes with `transform`/`opacity` only, no button scale/bounce (color/border hover + focus ring instead), one-shot dialog/sheet/popover/toast entrances, skeleton pulse disabled under `prefers-reduced-motion` along with all animations/transitions (0.01ms). Sheet entrances use `--mj-sheet-enter-x`/`--mj-sheet-enter-y` so inline-start/inline-end sides enter from the anchored edge in both LTR and RTL (`:dir(rtl)`). Content is visible by default.
-- **Harness:** `/{locale}/harness/design-system` is dynamic, `noindex`, returns `404` unless `MUEJAM_DESIGN_SYSTEM_HARNESS=1`; tests cover EN/AR, LTR/RTL, light/dark Studio, axe AA, computed contrast including disabled/placeholder/status, keyboard focus traps, reduced motion, 320–1440 overflow, self-hosted font loading and zero CSP violations.
+- **Harness:** `/{locale}/harness/design-system` is dynamic, `noindex`, returns `404` unless `MUEJAM_DESIGN_SYSTEM_HARNESS=1`; all demo copy is natively localized per locale (`harness-copy.ts`) and reusable primitives carry no hardcoded English defaults (`Dialog`/`Sheet` `closeLabel`, `Toast` `dismissLabel` and `MediaFrame` error/empty fallbacks are explicit caller-supplied strings). Tests cover EN/AR, LTR/RTL, light/dark Studio, axe AA, computed contrast including disabled/placeholder/status, keyboard focus traps/restoration, reduced motion, 320-1440 overflow, self-hosted font loading and zero CSP violations.
 
 ## Do's and Don'ts
 
 - **Do** keep iris and cobalt off dark surfaces; they re-bind to paper inside `.on-dark`/`.on-oxblood`
   marketing scopes and never appear as text over the video stage.
-- **Do** use logical CSS properties (enforced by `bun run check:logical`).
+- **Do** use logical CSS properties (enforced by the T-057 `design-system-guards` test scanning TS/TSX for physical utilities plus CSS review).
 - **Do** gate hover motion behind `@media (hover: hover) and (pointer: fine)` and disable motion
   under `prefers-reduced-motion`.
 - **Do** put every new user-facing string in `src/data/` and keep copy honest and specific.
