@@ -2107,7 +2107,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "21",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [],
       "req_ids": [],
       "owned_paths": [
@@ -2121,7 +2121,15 @@
         "Defines canonical /ar and /en routes for public, auth, workspace, admin and Studio, the four jobs (Edit, Speak, Enhance, Publish), the agency path, and every 308 redirect or 410 retirement",
         "ADR-0013 locks Next 16.5.3 + React 19.3.1 + TypeScript 7 compatibility gate + Tailwind 4.3.5 + Lucide + Base UI + OpenNext Cloudflare on the same origin as the Hono edge API, preserving the Studio engine and CSP/COOP/COEP guarantees"
       ],
-      "verify_cmd": "bun run tasks --validate && git diff --check"
+      "verify_cmd": "bun run tasks --validate && git diff --check",
+      "verified_by": "fresh-context-verifier:ses_d556c8205ffetMiNVxugysNiUZ",
+      "evidence": [
+        "Truth audit: createEdgeRuntime mounts 48 method+path registrations across 38 distinct path patterns plus /api/auth/* wildcard; 25 optional handler groups unmounted (24 listed + legacy auth); 62 capability rows = 18 Live / 10 Beta / 34 Not ready; 29 legacy Studio pages + 44 current Muejam route patterns reconciled",
+        "Docs: 2d358a5 (truth matrix, route map, ADR-0013), 4e5b274 (owner approval recorded; ADR-0013 Accepted), 068a435 + 61a30c2 (fresh-context evidence/precision corrections, no status change)",
+        "Owner approval: 2026-12-25 reply 'Approved'; recorded in FRONTEND_TRUTH_MATRIX.md §6 and FRONTEND_ROUTE_MAP.md §8; launch scope Option B truth-first cutover approved (34 Not-ready rows gated)",
+        "Verification: bun run tasks --validate && git diff --check PASS (73 tasks, 0 cycles, 47/47 P0); bun run check PASS 11/11 typecheck (9 pre-existing Biome warnings); bun run rust:check PASS; targeted audit 8 files / 38 tests PASS",
+        "fresh-context-verifier PASS (ses_d556c8205ffetMiNVxugysNiUZ, 0 findings) on HEAD 61a30c2 after correction passes"
+      ]
     },
     {
       "id": "T-056",

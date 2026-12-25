@@ -314,3 +314,13 @@ Append-only handoff log for multi-session continuity (newest entries at the bott
   - **Wave H (`7bff173`):** `T-054` (`95a57d8`, verifier `6bd25ac9`, E2E 1/1 PASS) 7 lazy Studio panels, 3 accessible modals (`Tab`/`Shift+Tab` trap, `Escape`, focus restore), real `useRef(0)` render counter (`0` re-renders/s), `/studio` chunk `310.24 kB` / `87.94 kB gz`.
 - **Verification:** `bun run tasks --validate` (`54 tasks validated, 0 cycles, 47/47 P0 SRS requirements covered`), `bun run check` (`0` errors, `11/11` packages typechecked), all external worktrees removed.
 - **Follow-ups (non-blocking):** wire production `projectExistsForOwner`/`consumeNonce` adapters in `apps/edge-api/src/runtime.ts`, split pre-existing `admin-payments-page.tsx` (234 LOC) & `inspector-audio-section.tsx` (153 LOC) under 150 LOC `.tsx` cap, and add thumbnail download URL + worker handle-tracking wrapper.
+
+### 2026-12-25 — T-055 Gate 0 (Frontend truth matrix, bilingual route map, ADR-0013)
+
+- **Completed:** `T-055` (`PASS`, `verified_by: fresh-context-verifier:ses_d556c8205ffetMiNVxugysNiUZ`, 0 findings on HEAD `61a30c2`); owner approved truth matrix, claim corrections, launch gates, route map and ADR-0013 on 2026-12-25 (`Approved`), launch scope set to truth-first cutover (Option B).
+- **Truth matrix:** `docs/design/FRONTEND_TRUTH_MATRIX.md` — 62 capability rows = **18 Live / 10 Beta / 34 Not ready**; `createEdgeRuntime` mounts 48 registrations / 38 patterns + `/api/auth/*` wildcard; 25 optional handler groups unmounted; public claim corrections and paid-credit/export blockers recorded.
+- **Route map:** `docs/design/FRONTEND_ROUTE_MAP.md` — canonical `/ar` + `/en` routes (44 localized page patterns), root `307` detector, old unprefixed `308` → `/en/*`, legacy 308/410 rules, dynamic-segment rules, all 29 legacy Studio pages + 44 current Muejam patterns reconciled; launch-gated routes marked.
+- **ADR:** `docs/adr/0013-next-opennext-frontend.md` Accepted; Next 16.5.3 + React 19.3.1 + TypeScript 7.1.2 gate + Tailwind 4.3.5 + Lucide 1.96.0 + Base UI 1.10.0 + OpenNext 1.21.2 on Cloudflare with same-origin Hono edge API and Studio COOP/COEP preservation.
+- **Verification:** `bun run tasks --validate && git diff --check` PASS (73 tasks, 0 cycles, 47/47 P0); `bun run check` PASS 11/11 typecheck (9 pre-existing warnings); `bun run rust:check` PASS; targeted audit 8 files / 38 tests PASS.
+- **Commits:** `2d358a5`, `4e5b274`, `068a435`, `61a30c2` + ledger sync commit.
+- **Next:** `T-056` now READY (Next 16 + OpenNext foundation); resolve 24 unmounted handler groups and placeholder export frame source before any public claim or paid CTA.
