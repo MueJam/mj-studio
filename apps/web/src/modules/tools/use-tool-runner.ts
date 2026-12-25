@@ -37,6 +37,7 @@ export function useToolRunner(
   locale: Locale,
   copy: ToolsCopy,
   onJobCreated: (job: ToolJobRecord) => void,
+  onExecutionFailed: () => void,
 ) {
   const [values, setValues] = useState<Record<string, string>>(() =>
     buildDefaultToolInput(tool.id),
@@ -48,15 +49,19 @@ export function useToolRunner(
   const [notice, setNotice] = useState<RunnerNotice | null>(null);
   const runAbortRef = useRef<AbortController | null>(null);
   const estimateAbortRef = useRef<AbortController | null>(null);
-  const seqRef = useRef(0);
+  const runSeqRef = useRef(0);
+  const estimateSeqRef = useRef(0);
 
   useEffect(() => {
     setValues(buildDefaultToolInput(tool.id));
     setErrors({});
     setEstimate(tool.estimatedCredits);
+    setEstimating(false);
+    setRunning(false);
     setNotice(null);
     return () => {
-      seqRef.current += 1;
+      runSeqRef.current += 1;
+      estimateSeqRef.current += 1;
       runAbortRef.current?.abort();
       estimateAbortRef.current?.abort();
     };
@@ -73,6 +78,7 @@ export function useToolRunner(
   }, []);
 
   const cancelRun = useCallback(() => {
+    runSeqRef.current += 1;
     runAbortRef.current?.abort();
     runAbortRef.current = null;
     setRunning(false);
@@ -83,12 +89,11 @@ export function useToolRunner(
     estimateAbortRef.current?.abort();
     const ac = new AbortController();
     estimateAbortRef.current = ac;
-    const seq = seqRef.current + 1;
-    seqRef.current = seq;
+    const seq = ++estimateSeqRef.current;
     setEstimating(true);
     setNotice(null);
     const res = await estimateToolJob(tool.id, values, ac.signal);
-    if (seqRef.current !== seq) return;
+    if (estimateSeqRef.current !== seq) return;
     setEstimating(false);
     if (res.kind === "unauthenticated") return window.location.assign(`/${locale}/sign-in`);
     if (res.kind === "ok") setEstimate(res.estimatedCredits);
@@ -101,9 +106,12 @@ export function useToolRunner(
       if (res.kind === "ok") {
         setNotice({ tone: "success", text: copy.jobSucceededNotice });
         onJobCreated(res.job);
-      } else setNotice(noticeForFailure(res.kind, copy));
+        return;
+      }
+      setNotice(noticeForFailure(res.kind, copy));
+      if (res.kind === "execution_failed") onExecutionFailed();
     },
-    [copy, locale, onJobCreated],
+    [copy, locale, onExecutionFailed, onJobCreated],
   );
 
   const execute = useCallback(
@@ -116,11 +124,11 @@ export function useToolRunner(
       runAbortRef.current?.abort();
       const ac = new AbortController();
       runAbortRef.current = ac;
-      const seq = ++seqRef.current;
+      const seq = ++runSeqRef.current;
       setRunning(true);
       setNotice(null);
       const res = await runToolJob(tool.id, payload, ac.signal);
-      if (seqRef.current !== seq) return;
+      if (runSeqRef.current !== seq) return;
       setRunning(false);
       applyRunResult(res);
     },

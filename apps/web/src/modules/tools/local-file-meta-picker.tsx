@@ -55,7 +55,7 @@ export function LocalFileMetaPicker({
       </label>
       <p className="m-0 text-label text-ink-muted">{copy.fileMetadataHonestyNote}</p>
       {fileError ? (
-        <p role="alert" className="m-0 text-label text-danger">
+        <p role="alert" className="m-0 text-label font-semibold text-status-error-fg">
           {fileError}
         </p>
       ) : null}

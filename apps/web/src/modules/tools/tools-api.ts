@@ -126,9 +126,10 @@ export async function runToolJob(
 }
 
 export async function listToolJobs(
-  limit = 20,
+  limit = 100,
   offset = 0,
   fetchImpl: typeof fetch = fetch,
+  signal?: AbortSignal,
 ): Promise<{ readonly kind: "ok"; readonly jobs: readonly ToolJobRecord[] } | ToolApiFailure> {
   const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
   const safeOffset = Math.max(0, Math.trunc(offset));
@@ -137,12 +138,13 @@ export async function listToolJobs(
       method: "GET",
       credentials: "same-origin",
       cache: "no-store",
+      ...(signal ? { signal } : {}),
     });
     if (!res.ok) return mapStatus(res.status);
     const parsed = z.object({ jobs: z.array(toolJobSchema) }).safeParse(await res.json());
     return parsed.success ? { kind: "ok", jobs: parsed.data.jobs } : { kind: "error" };
-  } catch {
-    return { kind: "error" };
+  } catch (err) {
+    return isAbortError(err) ? { kind: "cancelled" } : { kind: "error" };
   }
 }
 
@@ -150,6 +152,7 @@ export async function attachJobToProject(
   jobId: string,
   projectId: string,
   fetchImpl: typeof fetch = fetch,
+  signal?: AbortSignal,
 ): Promise<{ readonly kind: "ok"; readonly job: ToolJobRecord } | ToolApiFailure> {
   const trimmedProject = projectId.trim();
   if (!UUID_RE.test(trimmedProject)) return { kind: "invalid_input" };
@@ -160,12 +163,13 @@ export async function attachJobToProject(
       cache: "no-store",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ projectId: trimmedProject }),
+      ...(signal ? { signal } : {}),
     });
     if (!res.ok) return mapStatus(res.status);
     const parsed = z.object({ job: toolJobSchema }).safeParse(await res.json());
     return parsed.success ? { kind: "ok", job: parsed.data.job } : { kind: "error" };
-  } catch {
-    return { kind: "error" };
+  } catch (err) {
+    return isAbortError(err) ? { kind: "cancelled" } : { kind: "error" };
   }
 }
 

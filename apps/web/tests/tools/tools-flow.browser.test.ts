@@ -145,7 +145,7 @@ describe("T-066 AI Tools Hub & 11 workspaces Playwright E2E", () => {
     await page.getByLabel(/creative brief/i).fill("Write a hook");
     await page.getByRole("button", { name: /run tool/i }).click();
     await page.getByText(/credit hold was released/i).waitFor();
-    await page.getByRole("button", { name: /run tool/i }).click();
+    await page.getByRole("button", { name: /^retry$/i }).click();
     await page.getByText(/hook -> demo -> cta/i).waitFor();
 
     stub.state.mode = "slow";

@@ -30,12 +30,31 @@ export function ToolsHubWorkspace({
 
   const filtered = useMemo(() => filterTools(TOOLS_REGISTRY, category, query), [category, query]);
 
+  const panelContent =
+    filtered.length === 0 ? (
+      <EmptyState
+        title={copy.noMatchesTitle}
+        description={copy.noMatchesBody}
+        action={
+          <Button type="button" variant="secondary" onClick={() => setQuery("")}>
+            {copy.clearSearch}
+          </Button>
+        }
+      />
+    ) : (
+      <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((tool) => (
+          <ToolCard key={tool.id} tool={tool} locale={locale} copy={copy} />
+        ))}
+      </ul>
+    );
+
   const tabItems = [
-    { value: "all", label: copy.categoryAll, content: null },
+    { value: "all", label: copy.categoryAll, content: category === "all" ? panelContent : null },
     ...CATEGORY_ORDER.map((id) => ({
       value: id,
       label: copy.categoryLabels[id],
-      content: null,
+      content: category === id ? panelContent : null,
     })),
   ];
 
@@ -66,23 +85,6 @@ export function ToolsHubWorkspace({
           onValueChange={(next) => setCategory(next as ToolCategory | "all")}
         />
       </div>
-      {filtered.length === 0 ? (
-        <EmptyState
-          title={copy.noMatchesTitle}
-          description={copy.noMatchesBody}
-          action={
-            <Button type="button" variant="secondary" onClick={() => setQuery("")}>
-              {copy.clearSearch}
-            </Button>
-          }
-        />
-      ) : (
-        <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((tool) => (
-            <ToolCard key={tool.id} tool={tool} locale={locale} copy={copy} />
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

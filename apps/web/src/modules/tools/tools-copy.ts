@@ -49,6 +49,7 @@ export interface ToolsCopy {
   readonly downloadAction: string;
   readonly attachProjectLabel: string;
   readonly attachProjectPlaceholder: string;
+  readonly attachUuidLabel: string;
   readonly attachUuidPlaceholder: string;
   readonly attachAction: string;
   readonly attachedNotice: string;
@@ -135,7 +136,8 @@ const EN_COPY: ToolsCopy = {
   downloadAction: "Download JSON",
   attachProjectLabel: "Project",
   attachProjectPlaceholder: "Select a project",
-  attachUuidPlaceholder: "Or paste project UUID",
+  attachUuidLabel: "Project UUID",
+  attachUuidPlaceholder: "Paste a project UUID",
   attachAction: "Add to project",
   attachedNotice: "Attached result to project.",
   openProjectInStudio: "Open project in Studio",
@@ -218,7 +220,8 @@ const AR_COPY: ToolsCopy = {
   downloadAction: "تنزيل JSON",
   attachProjectLabel: "المشروع",
   attachProjectPlaceholder: "اختر مشروعاً",
-  attachUuidPlaceholder: "أو الصق UUID المشروع",
+  attachUuidLabel: "معرّف المشروع (UUID)",
+  attachUuidPlaceholder: "الصق معرّف المشروع",
   attachAction: "إضافة للمشروع",
   attachedNotice: "تم ربط النتيجة بالمشروع.",
   openProjectInStudio: "فتح المشروع في الاستوديو",

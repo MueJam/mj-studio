@@ -111,7 +111,7 @@ export function ToolPreviewAndActions({
             </div>
           ) : null}
           <div className="flex-1">
-            <Field label={copy.attachUuidPlaceholder}>
+            <Field label={copy.attachUuidLabel}>
               <Input
                 value={manualUuid}
                 placeholder={copy.attachUuidPlaceholder}

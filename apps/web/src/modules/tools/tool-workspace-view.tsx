@@ -28,18 +28,19 @@ function CloudToolSection({
   readonly copy: ToolsCopy;
 }) {
   const history = useToolHistory(tool.id, locale);
-  const runner = useToolRunner(tool, locale, copy, history.prependJob);
+  const runner = useToolRunner(tool, locale, copy, history.prependJob, () => {
+    void history.hydrate();
+  });
 
   async function handleAttach(jobId: string, projectId: string) {
     const res = await history.attachProject(jobId, projectId);
+    if (res.kind === "cancelled" || res.kind === "unauthenticated") return;
     if (res.kind === "ok") runner.setNotice({ tone: "success", text: copy.attachedNotice });
     else if (res.kind === "invalid_input") {
       runner.setNotice({ tone: "warning", text: copy.invalidProjectIdNotice });
     } else if (res.kind === "unavailable") {
       runner.setNotice({ tone: "info", title: copy.unavailableTitle, text: copy.unavailableBody });
-    } else if (res.kind !== "unauthenticated") {
-      runner.setNotice({ tone: "error", text: copy.genericErrorNotice });
-    }
+    } else runner.setNotice({ tone: "error", text: copy.genericErrorNotice });
   }
 
   return (

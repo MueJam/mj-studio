@@ -58,7 +58,12 @@ export function StockResultsList({
         >
           {copy.stockPrevPage}
         </Button>
-        <Button type="button" variant="secondary" onClick={() => onPageChange(page + 1)}>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={items.length < 12 || page >= 20}
+          onClick={() => onPageChange(page + 1)}
+        >
           {copy.stockNextPage}
         </Button>
       </div>
