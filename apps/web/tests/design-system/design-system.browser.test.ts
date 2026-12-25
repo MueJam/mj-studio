@@ -9,7 +9,11 @@ import {
   startNextProduction,
   trackPage,
 } from "../routes/next-foundation-helpers";
-import { axeViolations, contrastFailures } from "./design-system-browser-helpers";
+import {
+  assertOverlaysFitViewport,
+  axeViolations,
+  contrastFailures,
+} from "./design-system-browser-helpers";
 
 let gatedServer: RunningServer;
 let harnessServer: RunningServer;
@@ -219,6 +223,28 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
     await page.keyboard.press("Escape");
     expect(await page.locator("dialog[open]").count()).toBe(0);
 
+    await page.setViewportSize({ width: 1280, height: 500 });
+    await page.evaluate(() => window.scrollTo(0, 250));
+    const lockedScroll = await page.evaluate(() => window.scrollY);
+    expect(lockedScroll).toBeGreaterThan(0);
+    await page
+      .getByRole("button", { name: "Open dialog" })
+      .evaluate((node) => (node as HTMLButtonElement).click());
+    expect(await page.locator("dialog[open]").isVisible()).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.classList.contains("mj-scroll-locked")),
+    ).toBe(true);
+    await page.mouse.move(640, 250);
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(100);
+    expect(await page.evaluate(() => window.scrollY)).toBe(lockedScroll);
+    await page.keyboard.press("Escape");
+    expect(await page.locator("dialog[open]").count()).toBe(0);
+    expect(
+      await page.evaluate(() => document.documentElement.classList.contains("mj-scroll-locked")),
+    ).toBe(false);
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     await page.getByRole("button", { name: "Open sheet" }).click();
     const ltrSheet = await page.locator("dialog[open]").boundingBox();
     expect(ltrSheet).not.toBeNull();
@@ -293,6 +319,8 @@ describe("T-057 design system browser, RTL, axe and CSP proof", () => {
           () => document.documentElement.scrollWidth > window.innerWidth + 0.5,
         );
         expect(overflow, `${locale}@${width}`).toBe(false);
+
+        await assertOverlaysFitViewport(page, `${locale}@${width}`, width, 900);
       }
       await context.close();
     }

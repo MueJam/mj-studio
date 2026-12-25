@@ -89,7 +89,7 @@ export function Menu({ trigger, items, label, align = "start", className }: Menu
   }
 
   return (
-    <div ref={wrapperRef} className={cx("relative inline-flex", className)}>
+    <div ref={wrapperRef} className={cx("mj-popover relative inline-flex", className)}>
       <button
         ref={triggerRef}
         id={triggerId}

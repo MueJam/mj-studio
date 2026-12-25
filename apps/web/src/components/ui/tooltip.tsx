@@ -77,7 +77,7 @@ export function Tooltip({ content, children, delayMs = 200, className }: Tooltip
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: tooltip wrapper forwards hover/focus from its trigger child.
     <span
-      className={cx("relative inline-flex", className)}
+      className={cx("mj-popover relative inline-flex", className)}
       onMouseEnter={scheduleOpen}
       onMouseLeave={hide}
       onFocus={() => {

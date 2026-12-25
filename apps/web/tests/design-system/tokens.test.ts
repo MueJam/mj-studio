@@ -95,6 +95,13 @@ describe("T-057 Cairo Print token and font contract", () => {
     expect(foundation).toContain("env(safe-area-inset-bottom)");
     expect(foundation).toContain("env(safe-area-inset-left)");
     expect(foundation).toContain("env(safe-area-inset-right)");
+    expect(foundation).toContain("anchor-name: --mj-popover-anchor");
+    expect(foundation).toContain("anchor-scope: --mj-popover-anchor");
+    expect(foundation).toContain("position-anchor: --mj-popover-anchor");
+    expect(foundation).toContain("position-try-fallbacks");
+    expect(foundation).toContain("@position-try --mj-menu-clamp-below");
+    expect(foundation).toContain("@position-try --mj-tooltip-clamp-above");
+    expect(foundation).toContain("html.mj-scroll-locked");
   });
 
   it("self-hosts Alexandria Arabic/Latin and JetBrains Mono via next/font/local only", () => {

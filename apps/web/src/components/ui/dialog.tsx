@@ -1,10 +1,11 @@
 "use client";
 
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { cx } from "../../lib/cx";
 import { Button } from "./button";
 import { trapDialogFocus } from "./dialog-focus";
+import { useDialogLifecycle } from "./dialog-lifecycle";
 
 export type SheetSide = "inline-start" | "inline-end" | "bottom";
 
@@ -51,22 +52,7 @@ function ModalDialog({
     onOpenChange?.(next);
   }
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog === null) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    return () => {
-      if (dialog?.open) dialog.close();
-    };
-  }, []);
+  useDialogLifecycle(dialogRef, open);
 
   const sheet = variant === "sheet";
 

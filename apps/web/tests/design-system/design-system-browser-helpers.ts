@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { Page } from "playwright-core";
+import { expect } from "vitest";
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -98,4 +99,58 @@ export async function contrastFailures(
   return pairs
     .map((pair) => ({ text: pair.text, ratio: contrastRatio(pair.color, pair.background) }))
     .filter((pair) => pair.ratio < 4.5);
+}
+
+interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+function expectBoxWithinViewport(
+  box: Box | null,
+  width: number,
+  height: number,
+  label: string,
+): void {
+  expect(box, label).not.toBeNull();
+  expect(box?.x ?? -1, `${label} left`).toBeGreaterThanOrEqual(-0.5);
+  expect((box?.x ?? 0) + (box?.width ?? 0), `${label} right`).toBeLessThanOrEqual(width + 0.5);
+  expect(box?.y ?? -1, `${label} top`).toBeGreaterThanOrEqual(-0.5);
+  expect((box?.y ?? 0) + (box?.height ?? 0), `${label} bottom`).toBeLessThanOrEqual(height + 0.5);
+}
+
+async function expectNoOverflow(page: Page, width: number, label: string): Promise<void> {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 0.5,
+  );
+  expect(overflow, label).toBe(false);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    `${label} scrollWidth`,
+  ).toBeLessThanOrEqual(width + 0.5);
+}
+
+export async function assertOverlaysFitViewport(
+  page: Page,
+  label: string,
+  width: number,
+  height: number,
+): Promise<void> {
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("menu");
+  expect(await menu.isVisible(), `${label} menu visible`).toBe(true);
+  expectBoxWithinViewport(await menu.boundingBox(), width, height, `${label} menu`);
+  await expectNoOverflow(page, width, `${label} menu`);
+  await page.keyboard.press("Escape");
+  expect(await menu.count(), `${label} menu closed`).toBe(0);
+
+  await page.getByRole("button", { name: "Tooltip target" }).focus();
+  const tooltip = page.getByRole("tooltip");
+  expect(await tooltip.isVisible(), `${label} tooltip visible`).toBe(true);
+  expectBoxWithinViewport(await tooltip.boundingBox(), width, height, `${label} tooltip`);
+  await expectNoOverflow(page, width, `${label} tooltip`);
+  await page.keyboard.press("Escape");
+  expect(await tooltip.count(), `${label} tooltip closed`).toBe(0);
 }
