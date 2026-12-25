@@ -2,7 +2,6 @@ import { Hono, type MiddlewareHandler } from "hono";
 import type { EdgeSecurityConfig } from "../auth/config";
 import { createCsrfOriginGuard } from "./csrf";
 import { createDefaultDenyAuth } from "./default-deny-auth";
-import { createHtmlSecurityHeaders } from "./html-security-headers";
 import { toHttpErrorResponse } from "./http-errors";
 import { createRequestBodyLimit } from "./json-body-limit";
 import { createOwnerOverrideGuard } from "./ownership";
@@ -17,7 +16,6 @@ export interface EdgeSecurityDeps {
   readonly verifySession?: (headers: Headers) => Promise<{ sub: string; sid: string } | null>;
   readonly rateLimiter?: IRateLimiter;
   readonly nowFn?: () => number;
-  readonly nonceGenerator?: () => string;
   readonly publicRecipeRateLimit?: {
     readonly limit?: number;
     readonly windowMs?: number;
@@ -40,9 +38,6 @@ export function createEdgeSecurityApp(deps: EdgeSecurityDeps): Hono<EdgeEnv> {
 
 function buildSecurityMiddleware(deps: EdgeSecurityDeps): readonly MiddlewareHandler<EdgeEnv>[] {
   return [
-    createHtmlSecurityHeaders({
-      ...(deps.nonceGenerator !== undefined ? { generateNonce: deps.nonceGenerator } : {}),
-    }),
     createCsrfOriginGuard({ appOrigin: deps.config.appOrigin }),
     createRequestBodyLimit(),
     createDefaultDenyAuth({

@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -7,6 +6,7 @@ import { chromium } from "playwright-core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import manifestRoute from "../../src/app/manifest";
 import {
   BRAND_ICON_PNGS,
   BRAND_LOCKUP_ASSETS,
@@ -17,7 +17,7 @@ import {
   BrandWordmark,
 } from "../../src/components/brand";
 import { ART_MANIFEST, ArtPicture, OG_ASSETS } from "../../src/modules/marketing/art";
-import { REPO_ROOT, WEB_ROOT } from "../routes/next-foundation-helpers";
+import { WEB_ROOT } from "../routes/next-foundation-helpers";
 
 const PUBLIC_DIR = path.join(WEB_ROOT, "public");
 const MAX_BYTES = 500 * 1024;
@@ -245,20 +245,7 @@ describe("T-058 Cairo Print brand, art, OG & manifest contracts", () => {
     expect(existsSync(path.join(PUBLIC_DIR, "og/early-access.png"))).toBe(false);
     expect(existsSync(path.join(PUBLIC_DIR, "og/agencies.png"))).toBe(false);
     expect(existsSync(path.join(PUBLIC_DIR, "favicon.ico"))).toBe(false);
-    const legacyDiff = execFileSync("git", ["diff", "--", "apps/web/public/assets"], {
-      cwd: REPO_ROOT,
-      encoding: "utf8",
-    });
-    expect(legacyDiff.trim()).toBe("");
-    const legacyStatus = execFileSync(
-      "git",
-      ["status", "--short", "--", "apps/web/public/assets"],
-      {
-        cwd: REPO_ROOT,
-        encoding: "utf8",
-      },
-    );
-    expect(legacyStatus.trim()).toBe("");
+    expect(existsSync(path.join(PUBLIC_DIR, "assets"))).toBe(false);
   });
 
   it("enforces strict SVG security and explicit fills across brand SVGs and webmanifest", () => {
@@ -278,14 +265,12 @@ describe("T-058 Cairo Print brand, art, OG & manifest contracts", () => {
       expect(content, svgPath).not.toMatch(/<use\b[^>]*href\s*=\s*["'](?:https?:|\/\/|#)/i);
       expect(content, svgPath).not.toMatch(/\bdata:|currentColor/i);
     }
-    const manifestRaw = readFileSync(path.join(PUBLIC_DIR, "site.webmanifest"), "utf8");
-    const manifest = JSON.parse(manifestRaw) as { icons: Array<{ src: string; purpose?: string }> };
-    expect(manifest.icons.some((i) => i.src === "/brand/icon-192.png")).toBe(true);
-    expect(manifest.icons.some((i) => i.src === "/brand/icon-512.png")).toBe(true);
+    const manifest = manifestRoute();
+    const icons = manifest.icons ?? [];
+    expect(icons.some((i) => i.src === "/brand/icon-192.png")).toBe(true);
+    expect(icons.some((i) => i.src === "/brand/icon-512.png")).toBe(true);
     expect(
-      manifest.icons.some(
-        (i) => i.src === "/brand/icon-maskable-512.png" && i.purpose === "maskable",
-      ),
+      icons.some((i) => i.src === "/brand/icon-maskable-512.png" && i.purpose === "maskable"),
     ).toBe(true);
   });
 

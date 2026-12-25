@@ -57,7 +57,7 @@ describe("T-056 package, config and scope invariants", () => {
     expect(buildWorker).toContain("verify-opennext.mjs");
     expect(pkg.scripts["build:next"]).toBeUndefined();
     expect(pkg.scripts.typecheck).toContain("next typegen");
-    expect(pkg.scripts.typecheck).toContain("tsconfig.node.json");
+    expect(pkg.scripts.typecheck).not.toContain("tsconfig.node.json");
   });
 
   it("declares all required foundation files and OpenNext worker assets config", () => {

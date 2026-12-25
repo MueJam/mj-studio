@@ -34,7 +34,6 @@ const WORKER_BUILD_INPUT_FILES = [
   "package.json",
   "postcss.config.mjs",
   "tsconfig.json",
-  "tsconfig.node.json",
   ".env",
   ".env.local",
   ".env.production",

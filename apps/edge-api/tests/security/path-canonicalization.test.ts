@@ -20,10 +20,6 @@ async function buildPathTestApp() {
   app.get("/api/projects", (c) => c.json({ ownerId: getOwnerId(c) }));
   app.post("/api/projects", (c) => c.json({ ok: true, ownerId: getOwnerId(c) }));
   app.get("/api/recipes/:slug", (c) => c.json({ slug: c.get("publicRecipeSlug") }));
-  app.get("/studio/home", (c) =>
-    c.html(`<html><script nonce="${c.get("cspNonce")}"></script></html>`),
-  );
-  app.get("/auth/login", (c) => c.html("<html></html>"));
   return { app, cookie };
 }
 
@@ -80,19 +76,8 @@ describe("canonical path handling matches Hono routing", () => {
     expect(forgedOwner.status).toBe(403);
   });
 
-  it("applies dual-HTML headers and rejects malformed or separator-encoded paths", async () => {
+  it("rejects malformed or separator-encoded paths", async () => {
     const { app } = await buildPathTestApp();
-    const studio = await app.fetch(new Request(`${TEST_APP_ORIGIN}/%73tudio/home`));
-    expect(studio.status).toBe(200);
-    expect(studio.headers.get("cross-origin-opener-policy")).toBe("same-origin");
-    expect(studio.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
-    expect(studio.headers.get("cache-control")).toBe("private, no-cache");
-    expect(studio.headers.get("content-security-policy")).toMatch(/nonce-[A-Za-z0-9_-]+/);
-
-    const auth = await app.fetch(new Request(`${TEST_APP_ORIGIN}/%61uth/login`));
-    expect(auth.status).toBe(200);
-    expect(auth.headers.get("cross-origin-opener-policy")).toBe("same-origin-allow-popups");
-
     for (const path of ["/api%2fprojects", "/api%5cprojects", "/%E0%A4%A", "//api/projects"]) {
       const rejected = await app.fetch(new Request(`${TEST_APP_ORIGIN}${path}`));
       expect(rejected.status, path).toBe(400);

@@ -122,7 +122,7 @@ describe("T-060 sitemap, robots, manifest & route indexability", () => {
     expect(result.background_color).toBe("#F6F0E6");
     expect(result.theme_color).toBe("#F6F0E6");
     expect(result.display).toBe("standalone");
-    expect(result.icons).toHaveLength(2);
+    expect(result.icons).toHaveLength(5);
     for (const icon of result.icons) {
       expect(existsSync(resolve(PUBLIC_ROOT, icon.src.slice(1))), icon.src).toBe(true);
     }

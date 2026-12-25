@@ -5,7 +5,6 @@ import { containsControlCharacter } from "../auth/crypto";
 export interface EdgeContextVars {
   auth: AccessTokenClaims;
   ownerId: string;
-  cspNonce: string;
   publicRecipeSlug: string;
   validatedJsonBytes: Uint8Array;
 }

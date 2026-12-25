@@ -116,35 +116,6 @@
           }
         }
       }
-    },
-    {
-      "includes": ["packages/ui/src/styles/**"],
-      "formatter": {
-        "enabled": false
-      },
-      "linter": {
-        "rules": {
-          "complexity": {
-            "noImportantStyles": "off"
-          },
-          "style": {
-            "noDescendingSpecificity": "off"
-          },
-          "suspicious": {
-            "noEmptyBlock": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/web/src/features/site/components/interactive/demo-icons.tsx"],
-      "linter": {
-        "rules": {
-          "a11y": {
-            "noSvgWithoutTitle": "off"
-          }
-        }
-      }
     }
   ]
 }

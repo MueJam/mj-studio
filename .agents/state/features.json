@@ -2784,7 +2784,9 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "31",
-      "status": "FAIL",
+      "status": "PASS",
+      "verified_by": "fresh-context-verifier:d30900b3-f4bc-4a34-b611-b41a0d143560",
+      "evidence": "Pass 1 fresh-context-verifier PASS (0 critical/high/medium; replaced vite-env.d.ts with 4-line raw-modules.d.ts for Turbopack *?raw imports and dropped stale .gitignore webm negation). Verified: bun install (1 package removed, clean bun.lock), bun run check (1145 Biome files, 0 errors, 0 warnings; 10/10 Turbo typecheck), apps/web build (74/74 routes, 20 pages, 386 CSP hashes), legacy-removal (3/3), redirects.browser (3/3 incl. 30 single-hop 308 + 17 410 + root 307 + 404), seo/brand-assets/design-system-guards/timeline-geometry-snap (30/30), edge-api security (14/14), account-flow.browser (4/4), guard:test & tasks --validate.",
       "depends_on": [
         "T-061",
         "T-062",

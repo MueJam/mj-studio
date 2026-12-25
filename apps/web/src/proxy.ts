@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { resolveLocaleRedirect } from "./lib/locale";
+import { resolveRoutingAction } from "./lib/routing";
 import {
   buildCsp,
   buildSecurityHeaders,
@@ -10,16 +10,27 @@ import {
 } from "./lib/security";
 import cspManifest from "./lib/security/csp-hashes.generated.json";
 
-function localeRedirect(request: NextRequest): NextResponse | null {
-  const redirect = resolveLocaleRedirect({
+function routingResponse(request: NextRequest): NextResponse | null {
+  const action = resolveRoutingAction({
     pathname: request.nextUrl.pathname,
     search: request.nextUrl.search,
     cookieHeader: request.headers.get("cookie"),
     acceptLanguage: request.headers.get("accept-language"),
   });
-  if (redirect === null) return null;
-  const location = new URL(redirect.location, request.url).toString();
-  if (redirect.status === 307) {
+  if (action === null) return null;
+  if (action.kind === "gone") {
+    return new NextResponse("Gone", {
+      status: 410,
+      headers: {
+        "Cache-Control": "public, max-age=3600",
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+  const location = new URL(action.location, request.url).toString();
+  if (action.status === 307) {
     return new NextResponse(null, {
       status: 307,
       headers: {
@@ -80,8 +91,8 @@ export function proxy(request: NextRequest): NextResponse {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return methodNotAllowedResponse();
   }
-  const redirect = localeRedirect(request);
-  if (redirect !== null) return redirect;
+  const routed = routingResponse(request);
+  if (routed !== null) return routed;
   const { pathname } = request.nextUrl;
   const surface = classifySurface(pathname);
   const headers = cleanRequestHeaders(request);

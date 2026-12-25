@@ -23,7 +23,6 @@ apps/web/public/wasm/*
 *.mov
 *.mkv
 *.webm
-!apps/web/public/assets/video/*.webm
 *.wav
 *.pdf
 
