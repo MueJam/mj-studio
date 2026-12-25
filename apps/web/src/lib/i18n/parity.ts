@@ -16,10 +16,6 @@ interface MutableParityReport {
   typeMismatches: string[];
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function compareStrings(
   enValue: string,
   arValue: string,
@@ -83,21 +79,28 @@ function walkObject(
   recordExtraKeys(enKeys, arKeys, path, report.extraInAr);
 }
 
+function describeNodeKind(value: unknown): string {
+  if (value === null) return "null";
+  return Array.isArray(value) ? "array" : typeof value;
+}
+
 function walkPair(enNode: unknown, arNode: unknown, path: string, report: MutableParityReport) {
-  if (typeof enNode === "string" && typeof arNode === "string") {
-    compareStrings(enNode, arNode, path, report);
+  const enKind = describeNodeKind(enNode);
+  const arKind = describeNodeKind(arNode);
+  if (enKind !== arKind) {
+    report.typeMismatches.push(`${path} (en=${enKind} ar=${arKind})`);
     return;
   }
-  if (Array.isArray(enNode) && Array.isArray(arNode)) {
-    walkArray(enNode, arNode, path, report);
+  if (enKind === "string") {
+    compareStrings(enNode as string, arNode as string, path, report);
     return;
   }
-  if (isPlainObject(enNode) && isPlainObject(arNode)) {
-    walkObject(enNode, arNode, path, report);
+  if (enKind === "array") {
+    walkArray(enNode as readonly unknown[], arNode as readonly unknown[], path, report);
     return;
   }
-  if (typeof enNode !== typeof arNode || Array.isArray(enNode) !== Array.isArray(arNode)) {
-    report.typeMismatches.push(`${path} (en=${typeof enNode} ar=${typeof arNode})`);
+  if (enKind === "object") {
+    walkObject(enNode as Record<string, unknown>, arNode as Record<string, unknown>, path, report);
   }
 }
 

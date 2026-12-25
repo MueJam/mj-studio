@@ -28,7 +28,7 @@ export const EN_WORKSPACE: WorkspaceCopy = {
   shellNavLabel: "Workspace navigation",
   projectsTitle: "Projects",
   projectsBetaNote:
-    "Cloud project listing and creation are in Beta and require configured backend database access.",
+    "Cloud project listing and creation are in Beta and require configured PostgreSQL and Hasura access.",
   newProjectTitle: "New project",
   brandKitsTitle: "Brand Kits",
   brandKitsHint: "Upload PNG or WebP logos up to 256 KiB per Brand Kit.",

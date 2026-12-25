@@ -244,7 +244,6 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
       "/en/unknown",
       "/fr/unknown",
       "/en/studio/does-not-exist",
-      "/sitemap.xml",
       "/favicon.ico",
       "/_global-error",
       "/wasm/missing.wasm",

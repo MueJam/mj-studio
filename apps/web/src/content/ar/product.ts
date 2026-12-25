@@ -26,7 +26,7 @@ export const AR_WORKSPACE: WorkspaceCopy = {
   shellNavLabel: "التنقل في مساحة العمل",
   projectsTitle: "المشاريع",
   projectsBetaNote:
-    "عرض المشاريع السحابية وإنشاؤها في المرحلة التجريبية ويتطلب اتصال قاعدة البيانات.",
+    "عرض المشاريع السحابية وإنشاؤها في المرحلة التجريبية ويتطلب إعداد Hasura وقاعدة البيانات.",
   newProjectTitle: "مشروع جديد",
   brandKitsTitle: "الهويات البصرية",
   brandKitsHint: "ارفع شعارات PNG أو WebP بحد أقصى 256 KiB لكل هوية بصرية.",
@@ -34,7 +34,7 @@ export const AR_WORKSPACE: WorkspaceCopy = {
   billingReadOnlyNote: "اطّلع على رصيدك وسجل الباقة والحركات المالية في وضع القراءة فقط.",
   settingsProfileTitle: "إعدادات الملف الشخصي",
   settingsSecurityTitle: "إعدادات الأمان",
-  avatarBetaNote: "واجهة رفع الصورة الشخصية متاحة في المرحلة التجريبية.",
+  avatarBetaNote: "الواجهة البرمجية لرفع الصورة الشخصية متاحة في المرحلة التجريبية.",
   mfaBetaNote:
     "تفعيل التحقق الثنائي TOTP متاح في المرحلة التجريبية عند ضبط مفتاح التشفير على الخادم.",
   signOutLabel: "تسجيل الخروج",

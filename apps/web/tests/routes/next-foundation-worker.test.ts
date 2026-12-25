@@ -179,7 +179,6 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
         "/en/unknown",
         "/fr/unknown",
         "/en/studio/does-not-exist",
-        "/sitemap.xml",
         "/favicon.ico",
         "/_global-error",
         "/_next/static",

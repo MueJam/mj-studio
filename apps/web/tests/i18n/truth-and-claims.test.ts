@@ -48,22 +48,43 @@ const GATED_NAV_HREFS = [
 
 interface ParsedSku {
   amountCents: number;
+  currency: string;
   billingPeriod: string;
   creditGrant: number;
   requiresPaidSubscription: boolean;
 }
 
+function requireField(body: string, pattern: RegExp, sku: string, label: string): string {
+  const match = pattern.exec(body);
+  if (match === null || match[1] === undefined) {
+    throw new Error(`Missing ${label} in billing SKU block for ${sku}`);
+  }
+  return match[1];
+}
+
 function parseServerCatalogSkus(source: string): Map<string, ParsedSku> {
   const result = new Map<string, ParsedSku>();
-  const entryRe =
-    /(\w+):\s*\{\s*productKey:\s*"([^"]+)"[\s\S]*?amountCents:\s*([\d_]+)[\s\S]*?billingPeriod:\s*"([^"]+)"[\s\S]*?creditGrant:\s*([\d_]+)[\s\S]*?requiresPaidSubscription:\s*(true|false)/g;
-  for (const match of source.matchAll(entryRe)) {
-    const sku = match[2] ?? "";
+  for (const match of source.matchAll(/(\w+):\s*\{([^}]*)\}/g)) {
+    const body = match[2] ?? "";
+    const skuMatch = /productKey:\s*"([^"]+)"/.exec(body);
+    if (skuMatch === null || skuMatch[1] === undefined) continue;
+    const sku = skuMatch[1];
     result.set(sku, {
-      amountCents: Number((match[3] ?? "0").replace(/_/g, "")),
-      billingPeriod: match[4] ?? "",
-      creditGrant: Number((match[5] ?? "0").replace(/_/g, "")),
-      requiresPaidSubscription: match[6] === "true",
+      amountCents: Number(
+        requireField(body, /amountCents:\s*([\d_]+)/, sku, "amountCents").replace(/_/g, ""),
+      ),
+      currency: requireField(body, /currency:\s*"([^"]+)"/, sku, "currency"),
+      billingPeriod: requireField(body, /billingPeriod:\s*"([^"]+)"/, sku, "billingPeriod"),
+      creditGrant: Number(
+        requireField(body, /creditGrant:\s*([\d_]+)/, sku, "creditGrant").replace(/_/g, ""),
+      ),
+      requiresPaidSubscription:
+        requireField(
+          body,
+          /requiresPaidSubscription:\s*(true|false)/,
+          sku,
+          "requiresPaidSubscription",
+        ) === "true",
     });
   }
   return result;
@@ -73,6 +94,7 @@ function assertPlanMatchesServer(plan: CatalogPlanSpec, serverSkus: Map<string, 
   if (plan.monthlySku !== null) {
     expect(serverSkus.get(plan.monthlySku)).toEqual({
       amountCents: plan.monthlyEgp * 100,
+      currency: "EGP",
       billingPeriod: "monthly",
       creditGrant: plan.monthlyCredits,
       requiresPaidSubscription: false,
@@ -81,11 +103,30 @@ function assertPlanMatchesServer(plan: CatalogPlanSpec, serverSkus: Map<string, 
   if (plan.annualSku !== null) {
     expect(serverSkus.get(plan.annualSku)).toEqual({
       amountCents: plan.annualEgp * 100,
+      currency: "EGP",
       billingPeriod: "annual",
       creditGrant: plan.monthlyCredits,
       requiresPaidSubscription: false,
     });
     expect(plan.annualSavingsEgp).toBe(plan.monthlyEgp * 12 - plan.annualEgp);
+  }
+}
+
+function assertDictionaryMatchesCatalog(): void {
+  expect(DICTIONARIES.en.pricing.plans.map((p) => p.id)).toEqual(PLAN_CATALOG.map((p) => p.id));
+  expect(DICTIONARIES.ar.pricing.plans.map((p) => p.id)).toEqual(PLAN_CATALOG.map((p) => p.id));
+  expect(DICTIONARIES.en.recipes.items.map((r) => r.id)).toEqual(
+    DICTIONARIES.ar.recipes.items.map((r) => r.id),
+  );
+  for (const plan of PLAN_CATALOG) {
+    if (plan.monthlyCredits <= 0) continue;
+    const needle = new Intl.NumberFormat("en-EG").format(plan.monthlyCredits);
+    const enText =
+      DICTIONARIES.en.pricing.plans.find((p) => p.id === plan.id)?.features.join(" ") ?? "";
+    const arText =
+      DICTIONARIES.ar.pricing.plans.find((p) => p.id === plan.id)?.features.join(" ") ?? "";
+    expect(enText).toContain(needle);
+    expect(arText).toContain(needle);
   }
 }
 
@@ -124,11 +165,13 @@ describe("T-060 truth-matrix claim guards, server EGP catalog parity & hygiene",
     expect([...localSkus].sort()).toEqual([...serverSkus.keys()].sort());
     expect(serverSkus.get(TOPUP_CATALOG.sku)).toEqual({
       amountCents: TOPUP_CATALOG.priceEgp * 100,
+      currency: "EGP",
       billingPeriod: "monthly",
       creditGrant: TOPUP_CATALOG.credits,
       requiresPaidSubscription: TOPUP_CATALOG.requiresPaidSubscription,
     });
     for (const plan of PLAN_CATALOG) assertPlanMatchesServer(plan, serverSkus);
+    assertDictionaryMatchesCatalog();
   });
 
   it("keeps content/i18n/seo files clean (<= 400 LOC, zero any, zero legacy/ui imports, zero src tests)", () => {

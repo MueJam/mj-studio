@@ -82,7 +82,7 @@ export const EN_EDIT: EditPageCopy = {
     },
     {
       title: "Visual timeline diff review",
-      body: "Inspect proposed DeltaBundle edits side by side before applying or discarding them in a single transaction.",
+      body: "Inspect proposed timeline edits side by side before applying or discarding them in a single transaction.",
     },
     {
       title: "Frame aspect preview",

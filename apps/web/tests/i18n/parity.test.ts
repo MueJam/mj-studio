@@ -27,6 +27,9 @@ describe("T-060 bilingual AR/EN dictionary parity and i18n helpers", () => {
       typeMismatches: [],
     });
     expect(isParityClean(report)).toBe(true);
+    const nullVsObj = checkDictionaryParity({ a: null }, { a: {} });
+    expect(isParityClean(nullVsObj)).toBe(false);
+    expect(nullVsObj.typeMismatches).toHaveLength(1);
   });
 
   it("uses native Arabic script across user-facing AR strings (excluding explicit English switcher label)", () => {
