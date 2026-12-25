@@ -7,7 +7,7 @@ import { getStudioCopy } from "../../../../../modules/studio/runtime-bridge/stud
 
 export default function StudioProjectNotFound() {
   const pathname = usePathname() ?? "";
-  const locale: Locale = pathname.startsWith("/ar") ? "ar" : "en";
+  const locale: Locale = pathname === "/ar" || pathname.startsWith("/ar/") ? "ar" : "en";
   const copy = getStudioCopy(locale);
 
   return (
@@ -17,6 +17,7 @@ export default function StudioProjectNotFound() {
       data-testid="studio-route-not-found"
       className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center gap-6 px-4 py-12"
     >
+      <h1 className="sr-only">{copy.notFoundTitle}</h1>
       <EmptyState
         title={copy.notFoundTitle}
         description={copy.cloudNotFoundBody}

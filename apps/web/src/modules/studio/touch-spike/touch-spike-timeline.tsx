@@ -2,7 +2,7 @@
 
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef } from "react";
-import type { StudioCopy } from "../runtime-bridge/studio-copy";
+import { resolveClipLabel, type StudioCopy } from "../runtime-bridge/studio-copy";
 import { drawTouchSpikeCanvas, hitTestSpikeClip, spikeXToFlicks } from "./touch-spike-canvas";
 import { TouchSpikeControls, TouchSpikeHeader } from "./touch-spike-controls";
 import type { TouchSpikeState } from "./touch-spike-model";
@@ -30,12 +30,14 @@ export function TouchSpikeTimeline({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
-    drawTouchSpikeCanvas(canvas, state);
+    const render = () =>
+      drawTouchSpikeCanvas(canvas, state, (clip) => resolveClipLabel(copy, clip.id, clip.label));
+    render();
     if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => drawTouchSpikeCanvas(canvas, state));
+    const ro = new ResizeObserver(render);
     ro.observe(canvas);
     return () => ro.disconnect();
-  }, [state]);
+  }, [copy, state]);
 
   function seekFromPointer(event: ReactPointerEvent<HTMLCanvasElement>): void {
     const rect = event.currentTarget.getBoundingClientRect();

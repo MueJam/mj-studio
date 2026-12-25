@@ -2,7 +2,7 @@
 
 import { Minus, Plus, ZoomIn, ZoomOut } from "lucide-react";
 import { Button, IconButton } from "../../../components/ui";
-import type { StudioCopy } from "../runtime-bridge/studio-copy";
+import { resolveClipLabel, type StudioCopy } from "../runtime-bridge/studio-copy";
 import { formatSpikeTimecode, SPIKE_FRAME_FLICKS, type TouchSpikeState } from "./touch-spike-model";
 
 const TRIM_STEP_FLICKS = SPIKE_FRAME_FLICKS * 15;
@@ -54,6 +54,37 @@ export function TouchSpikeControls({
   readonly onSelectClip: (clipId: string) => void;
   readonly onTrimEdge: (edge: "start" | "end", deltaFlicks: number) => void;
 }) {
+  const trimActions = [
+    {
+      testId: "spike-trim-start-minus",
+      label: copy.trimStartEarlier,
+      edge: "start" as const,
+      delta: -TRIM_STEP_FLICKS,
+      icon: <Minus size={16} aria-hidden="true" />,
+    },
+    {
+      testId: "spike-trim-start-plus",
+      label: copy.trimStartLater,
+      edge: "start" as const,
+      delta: TRIM_STEP_FLICKS,
+      icon: <Plus size={16} aria-hidden="true" />,
+    },
+    {
+      testId: "spike-trim-end-minus",
+      label: copy.trimEndEarlier,
+      edge: "end" as const,
+      delta: -TRIM_STEP_FLICKS,
+      icon: <Minus size={16} aria-hidden="true" />,
+    },
+    {
+      testId: "spike-trim-end-plus",
+      label: copy.trimEndLater,
+      edge: "end" as const,
+      delta: TRIM_STEP_FLICKS,
+      icon: <Plus size={16} aria-hidden="true" />,
+    },
+  ];
+
   return (
     <>
       <div className="flex flex-wrap gap-2">
@@ -66,38 +97,25 @@ export function TouchSpikeControls({
             data-testid={`spike-clip-${clip.id}`}
             onClick={() => onSelectClip(clip.id)}
           >
-            {clip.label}
+            {resolveClipLabel(copy, clip.id, clip.label)}
           </Button>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant="secondary"
-          data-testid="spike-trim-start-minus"
-          onClick={() => onTrimEdge("start", -TRIM_STEP_FLICKS)}
-        >
-          <Minus size={16} aria-hidden="true" />
-          {copy.trimStartLabel}
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          data-testid="spike-trim-end-minus"
-          onClick={() => onTrimEdge("end", -TRIM_STEP_FLICKS)}
-        >
-          <Minus size={16} aria-hidden="true" />
-          {copy.trimEndLabel}
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          data-testid="spike-trim-end-plus"
-          onClick={() => onTrimEdge("end", TRIM_STEP_FLICKS)}
-        >
-          <Plus size={16} aria-hidden="true" />
-          {copy.trimEndLabel}
-        </Button>
+        {trimActions.map((act) => (
+          <Button
+            key={act.testId}
+            type="button"
+            variant="secondary"
+            data-testid={act.testId}
+            onClick={() => onTrimEdge(act.edge, act.delta)}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              {act.icon}
+              <span>{act.label}</span>
+            </span>
+          </Button>
+        ))}
       </div>
     </>
   );

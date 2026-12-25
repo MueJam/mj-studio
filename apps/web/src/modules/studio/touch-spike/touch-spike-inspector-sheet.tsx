@@ -2,7 +2,7 @@
 
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
 import { Badge, Button, Sheet } from "../../../components/ui";
-import type { StudioCopy } from "../runtime-bridge/studio-copy";
+import { resolveClipLabel, type StudioCopy } from "../runtime-bridge/studio-copy";
 import { formatSpikeTimecode, type SpikeClip } from "./touch-spike-model";
 
 export interface TouchSpikeInspectorSheetProps {
@@ -28,6 +28,7 @@ export function TouchSpikeInspectorSheet({
   crossOriginIsolated,
   onReset,
 }: TouchSpikeInspectorSheetProps) {
+  const clipLabel = resolveClipLabel(copy, clip.id, clip.label);
   const statusItems = [
     { name: "WebGPU", ok: webgpuAvailable },
     { name: "WebCodecs", ok: webcodecsAvailable },
@@ -41,7 +42,7 @@ export function TouchSpikeInspectorSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={copy.inspectorTitle}
-      description={clip.label}
+      description={clipLabel}
       closeLabel={copy.inspectorClose}
       trigger={<span data-testid="spike-inspector-trigger">{copy.inspectorOpen}</span>}
       footer={
@@ -54,7 +55,7 @@ export function TouchSpikeInspectorSheet({
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <div>
             <dt className="text-ink-muted">{copy.selectedClipLabel}</dt>
-            <dd className="font-semibold text-ink">{clip.label}</dd>
+            <dd className="font-semibold text-ink">{clipLabel}</dd>
           </div>
           <div>
             <dt className="text-ink-muted">{copy.clipDurationLabel}</dt>
@@ -63,18 +64,18 @@ export function TouchSpikeInspectorSheet({
             </dd>
           </div>
           <div>
-            <dt className="text-ink-muted">{copy.trimStartLabel}</dt>
+            <dt className="text-ink-muted">{copy.clipStartLabel}</dt>
             <dd className="font-mono text-ink">{formatSpikeTimecode(clip.startFlicks)}</dd>
           </div>
           <div>
-            <dt className="text-ink-muted">{copy.playheadLabel}</dt>
+            <dt className="text-ink-muted">{copy.clipEndLabel}</dt>
             <dd className="font-mono text-ink">
               {((clip.startFlicks + clip.durationFlicks) / FLICKS_PER_SECOND).toFixed(2)}s
             </dd>
           </div>
         </dl>
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          <p className="text-xs font-semibold text-ink-muted ltr:uppercase ltr:tracking-wide">
             {copy.capStatusLabel}
           </p>
           <ul className="flex flex-wrap gap-2">

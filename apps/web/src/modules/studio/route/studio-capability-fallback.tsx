@@ -1,7 +1,7 @@
 "use client";
 
 import type { CapabilityRoutingDecision } from "@muejam/media-engine/capabilities";
-import { Badge, Notice } from "../../../components/ui";
+import { Notice } from "../../../components/ui";
 import type { Locale } from "../../../lib/locale";
 import { getStudioCopy } from "../runtime-bridge/studio-copy";
 
@@ -29,11 +29,9 @@ export function StudioCapabilityFallback({
             <strong className="font-semibold">{copy.capBannerTitle}</strong>
             <p className="text-sm">{copy.capBannerBody}</p>
             {reasons.length > 0 ? (
-              <ul className="flex flex-wrap gap-2">
+              <ul className="list-disc space-y-1 ps-5 text-sm">
                 {reasons.map((reason) => (
-                  <li key={reason}>
-                    <Badge tone="warning">{reason}</Badge>
-                  </li>
+                  <li key={reason}>{copy.blockingReasons[reason]}</li>
                 ))}
               </ul>
             ) : null}
@@ -54,18 +52,15 @@ export function StudioCapabilityFallback({
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-bold text-ink">{copy.capBlockedTitle}</h1>
           <p className="text-sm text-ink-muted">{copy.capBlockedBody}</p>
-          <p className="font-mono text-xs text-ink-muted">
-            crossOriginIsolated: {String(crossOriginIsolated)}
+          <p className="text-xs text-ink-muted">
+            {crossOriginIsolated ? copy.capIsolationActive : copy.capIsolationInactive}
           </p>
         </div>
       </Notice>
       {reasons.length > 0 ? (
-        <ul className="flex flex-col gap-2 rounded-lg border border-border-subtle bg-paper-raised p-4 text-sm text-ink">
+        <ul className="list-disc space-y-2 rounded-lg border border-border-subtle bg-paper-raised p-4 ps-8 text-sm text-ink">
           {reasons.map((reason) => (
-            <li key={reason} className="flex flex-col gap-1">
-              <Badge tone="warning">{reason}</Badge>
-              <span>{copy.blockingReasons[reason]}</span>
-            </li>
+            <li key={reason}>{copy.blockingReasons[reason]}</li>
           ))}
         </ul>
       ) : null}

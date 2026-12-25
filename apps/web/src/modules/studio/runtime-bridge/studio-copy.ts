@@ -4,8 +4,9 @@ import type {
 } from "@muejam/media-engine/capabilities";
 import type { Locale } from "../../../lib/locale";
 
+export type StudioSourceKey = "seed" | "opfs" | "cloud";
+
 export interface StudioCopy {
-  readonly brand: string;
   readonly navLabel: string;
   readonly backToSite: string;
   readonly backToProjects: string;
@@ -31,30 +32,33 @@ export interface StudioCopy {
   readonly capStatusLabel: string;
   readonly capSupported: string;
   readonly capUnavailable: string;
+  readonly capIsolationActive: string;
+  readonly capIsolationInactive: string;
   readonly spikeHeading: string;
   readonly spikeLead: string;
   readonly playheadLabel: string;
   readonly clipDurationLabel: string;
+  readonly clipStartLabel: string;
+  readonly clipEndLabel: string;
   readonly selectedClipLabel: string;
-  readonly zoomLabel: string;
   readonly zoomIn: string;
   readonly zoomOut: string;
-  readonly trimStartLabel: string;
-  readonly trimEndLabel: string;
-  readonly trimEarlier: string;
-  readonly trimLater: string;
+  readonly trimStartEarlier: string;
+  readonly trimStartLater: string;
+  readonly trimEndEarlier: string;
+  readonly trimEndLater: string;
   readonly inspectorOpen: string;
   readonly inspectorTitle: string;
   readonly inspectorClose: string;
   readonly resetSpike: string;
-  readonly rendersLabel: string;
   readonly sourceLabel: string;
+  readonly sourceNames: Record<StudioSourceKey, string>;
+  readonly clipLabels: Readonly<Record<string, string>>;
   readonly blockingReasons: Record<CapabilityBlockingReason, string>;
   readonly warningCodes: Record<CapabilityWarningCode, string>;
 }
 
 const EN_COPY: StudioCopy = {
-  brand: "Muejam Studio",
   navLabel: "Studio navigation",
   backToSite: "Back to site",
   backToProjects: "Projects",
@@ -81,24 +85,36 @@ const EN_COPY: StudioCopy = {
   capStatusLabel: "Device capabilities",
   capSupported: "Available",
   capUnavailable: "Unavailable",
+  capIsolationActive: "Cross-origin isolation: Active",
+  capIsolationInactive: "Cross-origin isolation: Inactive",
   spikeHeading: "Cutting room touch check",
   spikeLead: "Select clips, scrub the playhead, trim edges, zoom, and inspect on any screen.",
   playheadLabel: "Playhead",
   clipDurationLabel: "Clip duration",
+  clipStartLabel: "Clip start",
+  clipEndLabel: "Clip end",
   selectedClipLabel: "Selected clip",
-  zoomLabel: "Zoom",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
-  trimStartLabel: "Trim start",
-  trimEndLabel: "Trim end",
-  trimEarlier: "Trim earlier",
-  trimLater: "Trim later",
+  trimStartEarlier: "Extend start earlier",
+  trimStartLater: "Trim start later",
+  trimEndEarlier: "Shorten end",
+  trimEndLater: "Extend end",
   inspectorOpen: "Inspector",
   inspectorTitle: "Clip inspector",
   inspectorClose: "Close inspector",
   resetSpike: "Reset clip",
-  rendersLabel: "Renders",
   sourceLabel: "Source",
+  sourceNames: {
+    seed: "Demo",
+    opfs: "Local device",
+    cloud: "Cloud",
+  },
+  clipLabels: {
+    "clip-a": "A-Roll Intro",
+    "clip-b": "Cutaway B",
+    "clip-c": "Outro Card",
+  },
   blockingReasons: {
     WEBGPU_UNSUPPORTED: "WebGPU graphics acceleration is unavailable in this browser.",
     OFFSCREEN_CANVAS_UNSUPPORTED: "OffscreenCanvas worker rendering is unavailable.",
@@ -118,7 +134,6 @@ const EN_COPY: StudioCopy = {
 };
 
 const AR_COPY: StudioCopy = {
-  brand: "استوديو معجم",
   navLabel: "التنقل في الاستوديو",
   backToSite: "العودة إلى الموقع",
   backToProjects: "المشاريع",
@@ -145,24 +160,36 @@ const AR_COPY: StudioCopy = {
   capStatusLabel: "قدرات الجهاز",
   capSupported: "متاح",
   capUnavailable: "غير متاح",
+  capIsolationActive: "عزل النطاق المتقاطع: مفعّل",
+  capIsolationInactive: "عزل النطاق المتقاطع: غير مفعّل",
   spikeHeading: "فحص التحكم باللمس",
   spikeLead: "اختر المقاطع وحرّك المؤشر وقصّ الحواف وكبّر الخط الزمني وافتح الفاحص على أي شاشة.",
   playheadLabel: "مؤشر التشغيل",
   clipDurationLabel: "مدة المقطع",
+  clipStartLabel: "بداية المقطع",
+  clipEndLabel: "نهاية المقطع",
   selectedClipLabel: "المقطع المحدد",
-  zoomLabel: "التكبير",
   zoomIn: "تكبير",
   zoomOut: "تصغير",
-  trimStartLabel: "قص البداية",
-  trimEndLabel: "قص النهاية",
-  trimEarlier: "تقصير للخلف",
-  trimLater: "تمديد للأمام",
+  trimStartEarlier: "تمديد البداية للخلف",
+  trimStartLater: "تقليص البداية للأمام",
+  trimEndEarlier: "تقصير النهاية",
+  trimEndLater: "تمديد النهاية",
   inspectorOpen: "الفاحص",
   inspectorTitle: "فاحص المقطع",
   inspectorClose: "إغلاق الفاحص",
   resetSpike: "إعادة ضبط المقطع",
-  rendersLabel: "عمليات الرسم",
   sourceLabel: "المصدر",
+  sourceNames: {
+    seed: "تجريبي",
+    opfs: "تخزين الجهاز",
+    cloud: "سحابي",
+  },
+  clipLabels: {
+    "clip-a": "مقدمة رئيسية",
+    "clip-b": "لقطة بديلة",
+    "clip-c": "بطاقة الختام",
+  },
   blockingReasons: {
     WEBGPU_UNSUPPORTED: "تسريع الرسومات WebGPU غير متاح في هذا المتصفح.",
     OFFSCREEN_CANVAS_UNSUPPORTED: "الرسم عبر OffscreenCanvas غير متاح.",
@@ -183,4 +210,8 @@ const AR_COPY: StudioCopy = {
 
 export function getStudioCopy(locale: Locale): StudioCopy {
   return locale === "ar" ? AR_COPY : EN_COPY;
+}
+
+export function resolveClipLabel(copy: StudioCopy, id: string, fallback: string): string {
+  return copy.clipLabels[id] ?? fallback;
 }

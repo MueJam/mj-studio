@@ -182,9 +182,12 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
 
     const ok = await openStudioPage(`/en/studio/${CLOUD_OK_UUID}`, { apiCalls: calls });
     try {
-      await ok.page.getByTestId("studio-source-badge").waitFor({ state: "visible" });
+      expect(ok.response?.status()).toBe(200);
+      assertIsolationHeaders(ok.response?.headers() ?? {}, `/en/studio/${CLOUD_OK_UUID}`);
+      const badge = ok.page.getByTestId("studio-source-badge");
+      await badge.waitFor({ state: "visible" });
       expect(await ok.page.getByText("Hasura Reel").count()).toBeGreaterThan(0);
-      expect(await ok.page.getByTestId("studio-source-badge").textContent()).toContain("cloud");
+      expect(await badge.getAttribute("data-source")).toBe("cloud");
     } finally {
       await ok.context.close();
     }
@@ -242,91 +245,102 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
       await localHit.page.goto(`${server.origin}/en/studio/local-spike-demo`, {
         waitUntil: "load",
       });
-      await localHit.page.getByTestId("studio-source-badge").waitFor({ state: "visible" });
+      const badge = localHit.page.getByTestId("studio-source-badge");
+      await badge.waitFor({ state: "visible" });
       expect(await localHit.page.getByText("Device OPFS Project").count()).toBeGreaterThan(0);
-      expect(await localHit.page.getByTestId("studio-source-badge").textContent()).toContain(
-        "opfs",
-      );
+      expect(await badge.getAttribute("data-source")).toBe("opfs");
       expect(calls.filter((u) => u.includes("local-spike-demo"))).toEqual([]);
     } finally {
       await localHit.context.close();
     }
   }, 30_000);
 
-  it("proves 390x844 touch spike in EN and AR (LTR time axis, Sheet Escape/focus, zero overflow)", async () => {
-    for (const locale of ["en", "ar"] as const) {
-      const context = await browser.newContext({
-        viewport: { width: 390, height: 844 },
-        hasTouch: true,
-      });
-      const page = await context.newPage();
-      await installViolationCollector(page);
-      const { errors } = trackPage(page);
-      await page.addInitScript(() => {
-        Object.defineProperty(navigator, "gpu", { value: undefined, configurable: true });
-      });
-      await page.goto(`${server.origin}/${locale}/studio`, { waitUntil: "load" });
-      try {
-        await page.getByTestId("spike-canvas").waitFor({ state: "visible" });
-        await page.getByTestId("capability-banner").waitFor({ state: "visible" });
+  async function dragCanvasScrub(page: Page): Promise<void> {
+    const box = await page.getByTestId("spike-canvas").boundingBox();
+    expect(box).not.toBeNull();
+    if (box === null) return;
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.5);
+    await page.mouse.up();
+  }
 
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow, `${locale} horizontal overflow`).toBeLessThanOrEqual(0);
-
-        await page.getByTestId("spike-clip-clip-b").click();
-        expect(await page.getByTestId("spike-clip-clip-b").getAttribute("aria-pressed")).toBe(
-          "true",
-        );
-
-        const canvas = page.getByTestId("spike-canvas");
-        const box = await canvas.boundingBox();
-        expect(box).not.toBeNull();
-        if (box !== null) {
-          await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
-          await page.mouse.down();
-          await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.5);
-          await page.mouse.up();
-        }
-        const tcAfterDrag = (await page.getByTestId("spike-timecode").textContent()) ?? "";
-        expect(tcAfterDrag, `${locale} LTR canvas scrub`).not.toBe("00:00:00");
-
-        const scrub = page.getByTestId("spike-scrub");
-        expect(await scrub.getAttribute("dir")).toBe("ltr");
-        await scrub.fill("10");
-        await scrub.dispatchEvent("change");
-
-        const beforeDur = (await page.getByTestId("spike-clip-duration").textContent()) ?? "";
-        await page.getByTestId("spike-trim-end-minus").click();
-        const afterDur = (await page.getByTestId("spike-clip-duration").textContent()) ?? "";
-        expect(afterDur).not.toBe(beforeDur);
-
-        await page.getByTestId("spike-zoom-in").click();
-        expect(await page.getByTestId("spike-zoom").textContent()).toBe("2x");
-        await page.getByTestId("spike-zoom-out").click();
-        expect(await page.getByTestId("spike-zoom").textContent()).toBe("1x");
-
-        const trigger = page.getByTestId("spike-inspector-trigger");
-        await trigger.click();
-        await page.getByTestId("sheet-clip-duration").waitFor({ state: "visible" });
-        await page.keyboard.press("Escape");
-        await page.getByTestId("sheet-clip-duration").waitFor({ state: "hidden" });
-        const focusReturned = await trigger.evaluate((el) => {
-          const btn = el.closest("button") ?? el;
-          return document.activeElement === btn || btn.contains(document.activeElement);
-        });
-        expect(focusReturned, `${locale} sheet focus restore`).toBe(true);
-
-        const renderCount = Number(
-          (await page.locator("[data-render-count]").first().getAttribute("data-render-count")) ??
-            "0",
-        );
-        expect(renderCount).toBeGreaterThanOrEqual(1);
-        expect(errors).toEqual([]);
-      } finally {
-        await context.close();
+  async function verifyTouchSpikeLocale(locale: "en" | "ar"): Promise<void> {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await installViolationCollector(page);
+    const { errors } = trackPage(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "gpu", { value: undefined, configurable: true });
+    });
+    await page.goto(`${server.origin}/${locale}/studio`, { waitUntil: "load" });
+    try {
+      await page.getByTestId("spike-canvas").waitFor({ state: "visible" });
+      const banner = page.getByTestId("capability-banner");
+      await banner.waitFor({ state: "visible" });
+      expect((await banner.textContent()) ?? "").not.toContain("WEBGPU_UNSUPPORTED");
+      if (locale === "ar") {
+        const bodyText = (await page.locator("body").textContent()) ?? "";
+        expect(bodyText).toContain("مقدمة رئيسية");
+        expect(bodyText).not.toContain("A-Roll Intro");
+        expect(bodyText).not.toMatch(/\b(seed|opfs|cloud)\b/);
       }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${locale} horizontal overflow`).toBeLessThanOrEqual(0);
+      const trimNames = await Promise.all(
+        [
+          "spike-trim-start-minus",
+          "spike-trim-start-plus",
+          "spike-trim-end-minus",
+          "spike-trim-end-plus",
+        ].map((id) => page.getByTestId(id).textContent()),
+      );
+      expect(new Set(trimNames).size, `${locale} unique trim button labels`).toBe(4);
+      await page.getByTestId("spike-clip-clip-b").click();
+      expect(await page.getByTestId("spike-clip-clip-b").getAttribute("aria-pressed")).toBe("true");
+      await dragCanvasScrub(page);
+      expect((await page.getByTestId("spike-timecode").textContent()) ?? "").not.toBe("00:00:00");
+      const scrub = page.getByTestId("spike-scrub");
+      expect(await scrub.getAttribute("dir")).toBe("ltr");
+      await scrub.fill("10");
+      await scrub.dispatchEvent("change");
+      const beforeDur = (await page.getByTestId("spike-clip-duration").textContent()) ?? "";
+      await page.getByTestId("spike-trim-end-minus").click();
+      expect((await page.getByTestId("spike-clip-duration").textContent()) ?? "").not.toBe(
+        beforeDur,
+      );
+      await page.getByTestId("spike-zoom-in").click();
+      expect(await page.getByTestId("spike-zoom").textContent()).toBe("2x");
+      await page.getByTestId("spike-zoom-out").click();
+      expect(await page.getByTestId("spike-zoom").textContent()).toBe("1x");
+      const trigger = page.getByTestId("spike-inspector-trigger");
+      await trigger.click();
+      await page.getByTestId("sheet-clip-duration").waitFor({ state: "visible" });
+      await page.keyboard.press("Escape");
+      await page.getByTestId("sheet-clip-duration").waitFor({ state: "hidden" });
+      const focusReturned = await trigger.evaluate((el) => {
+        const btn = el.closest("button") ?? el;
+        return document.activeElement === btn || btn.contains(document.activeElement);
+      });
+      expect(focusReturned, `${locale} sheet focus restore`).toBe(true);
+      const renderCount = Number(
+        (await page.locator("[data-render-count]").first().getAttribute("data-render-count")) ??
+          "0",
+      );
+      expect(renderCount).toBeGreaterThanOrEqual(1);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
     }
+  }
+
+  it("proves 390x844 touch spike in EN and AR (LTR time axis, Sheet Escape/focus, zero overflow)", async () => {
+    await verifyTouchSpikeLocale("en");
+    await verifyTouchSpikeLocale("ar");
   }, 30_000);
 });

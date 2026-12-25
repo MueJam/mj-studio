@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Notice } from "../../../components/ui";
+import { Badge } from "../../../components/ui";
 import type { Locale } from "../../../lib/locale";
+import { StudioCapabilityFallback } from "../route/studio-capability-fallback";
 import { useStudioBridge } from "../runtime-bridge/studio-bridge-provider";
 import { getStudioCopy } from "../runtime-bridge/studio-copy";
 import { TouchSpikeInspectorSheet } from "./touch-spike-inspector-sheet";
@@ -40,9 +41,9 @@ export function TouchSpikeShell({ locale }: TouchSpikeShellProps) {
         <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-2">
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-base font-bold text-ink">{bridge.project.title}</span>
-            <span data-testid="studio-source-badge">
+            <span data-testid="studio-source-badge" data-source={bridge.source}>
               <Badge tone="info">
-                {copy.sourceLabel}: {bridge.source}
+                {copy.sourceLabel}: {copy.sourceNames[bridge.source]}
               </Badge>
             </span>
           </div>
@@ -65,19 +66,12 @@ export function TouchSpikeShell({ locale }: TouchSpikeShellProps) {
       >
         {blocking.length > 0 ? (
           <div data-testid="capability-banner">
-            <Notice tone="warning">
-              <div className="flex flex-col gap-1">
-                <strong className="font-semibold">{copy.capBannerTitle}</strong>
-                <p className="text-sm">{copy.capBannerBody}</p>
-                <ul className="flex flex-wrap gap-1 pt-1">
-                  {blocking.map((code) => (
-                    <li key={code}>
-                      <Badge tone="warning">{code}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Notice>
+            <StudioCapabilityFallback
+              locale={locale}
+              decision={bridge.capabilityDecision}
+              crossOriginIsolated={bridge.crossOriginIsolated}
+              variant="banner"
+            />
           </div>
         ) : null}
 

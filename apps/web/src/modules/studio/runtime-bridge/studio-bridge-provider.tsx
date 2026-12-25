@@ -57,18 +57,21 @@ export function StudioBridgeProvider({ project, source, children }: StudioBridge
 
   useEffect(() => {
     let disposed = false;
-    const bridge = createLocalSabPlaybackBridge();
+    let bridge: IStudioPlaybackBridge | null = null;
     let activeKernel: TimelineKernelPort | null = null;
-    setPlaybackBridge(bridge);
 
-    void createTimelineKernelPort().then((port) => {
-      if (disposed) {
-        port.dispose();
-        return;
-      }
-      activeKernel = port;
-      setKernel(port);
-    });
+    if (isolated) {
+      bridge = createLocalSabPlaybackBridge();
+      setPlaybackBridge(bridge);
+      void createTimelineKernelPort().then((port) => {
+        if (disposed) {
+          port.dispose();
+          return;
+        }
+        activeKernel = port;
+        setKernel(port);
+      });
+    }
 
     void detectAndRouteCapabilities()
       .then((res) => {
@@ -84,10 +87,10 @@ export function StudioBridgeProvider({ project, source, children }: StudioBridge
 
     return () => {
       disposed = true;
-      bridge.dispose();
+      bridge?.dispose();
       activeKernel?.dispose();
     };
-  }, []);
+  }, [isolated]);
 
   const value: StudioBridgeContextValue = {
     project,

@@ -1,45 +1,60 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Button, EmptyState, ErrorState, OfflineState, Skeleton } from "../../../components/ui";
 import type { Locale } from "../../../lib/locale";
 import type { HydrationResult } from "../runtime-bridge/hydrate-project";
-import { getStudioCopy } from "../runtime-bridge/studio-copy";
+import { getStudioCopy, type StudioCopy } from "../runtime-bridge/studio-copy";
+
+type NonReadyHydrationState =
+  | Exclude<HydrationResult, { kind: "ready" }>
+  | { readonly kind: "loading" };
 
 export interface StudioHydrationStateProps {
   readonly locale: Locale;
   readonly projectId: string | null;
-  readonly state: Exclude<HydrationResult, { kind: "ready" }> | { readonly kind: "loading" };
+  readonly state: NonReadyHydrationState;
   readonly onRetry: () => void;
 }
 
 const LINK_CLASS =
   "inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-paper-raised px-4 text-sm font-semibold text-ink underline-offset-4 hover:bg-paper-deep focus-visible:outline-2 focus-visible:outline-focus";
 
-export function StudioHydrationState({
-  locale,
-  projectId,
-  state,
-  onRetry,
-}: StudioHydrationStateProps) {
-  const copy = getStudioCopy(locale);
-  const nextPath = projectId !== null ? `/${locale}/studio/${projectId}` : `/${locale}/studio`;
-  const signInHref = `/${locale}/sign-in?next=${encodeURIComponent(nextPath)}`;
+function resolveHeading(state: NonReadyHydrationState, copy: StudioCopy): string {
+  switch (state.kind) {
+    case "loading":
+      return copy.loadingProject;
+    case "unauthenticated":
+      return copy.signInTitle;
+    case "forbidden":
+      return copy.forbiddenTitle;
+    case "not_found":
+      return copy.notFoundTitle;
+    case "corrupt":
+      return copy.corruptTitle;
+    case "offline":
+      return copy.offlineTitle;
+  }
+}
 
-  return (
-    <main
-      data-surface="studio"
-      data-document="studio"
-      className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center gap-6 px-4 py-12"
-    >
-      {state.kind === "loading" ? (
+function renderHydrationPanel(
+  state: NonReadyHydrationState,
+  copy: StudioCopy,
+  locale: Locale,
+  signInHref: string,
+  onRetry: () => void,
+): ReactNode {
+  switch (state.kind) {
+    case "loading":
+      return (
         <div role="status" className="flex flex-col gap-3" data-testid="studio-loading">
           <p className="text-lg font-semibold text-ink">{copy.loadingProject}</p>
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-12 w-2/3" />
         </div>
-      ) : null}
-
-      {state.kind === "unauthenticated" ? (
+      );
+    case "unauthenticated":
+      return (
         <div data-testid="studio-unauthenticated">
           <EmptyState
             title={copy.signInTitle}
@@ -51,9 +66,9 @@ export function StudioHydrationState({
             }
           />
         </div>
-      ) : null}
-
-      {state.kind === "forbidden" ? (
+      );
+    case "forbidden":
+      return (
         <div data-testid="studio-forbidden">
           <ErrorState
             title={copy.forbiddenTitle}
@@ -65,9 +80,9 @@ export function StudioHydrationState({
             }
           />
         </div>
-      ) : null}
-
-      {state.kind === "not_found" ? (
+      );
+    case "not_found":
+      return (
         <div data-testid="studio-not-found" data-scope={state.scope}>
           <EmptyState
             title={copy.notFoundTitle}
@@ -79,9 +94,9 @@ export function StudioHydrationState({
             }
           />
         </div>
-      ) : null}
-
-      {state.kind === "corrupt" ? (
+      );
+    case "corrupt":
+      return (
         <div data-testid="studio-corrupt">
           <ErrorState
             title={copy.corruptTitle}
@@ -93,9 +108,9 @@ export function StudioHydrationState({
             }
           />
         </div>
-      ) : null}
-
-      {state.kind === "offline" ? (
+      );
+    case "offline":
+      return (
         <div data-testid="studio-offline">
           <OfflineState
             title={copy.offlineTitle}
@@ -107,7 +122,27 @@ export function StudioHydrationState({
             }
           />
         </div>
-      ) : null}
+      );
+  }
+}
+
+export function StudioHydrationState({
+  locale,
+  projectId,
+  state,
+  onRetry,
+}: StudioHydrationStateProps) {
+  const copy = getStudioCopy(locale);
+  const nextPath = projectId !== null ? `/${locale}/studio/${projectId}` : `/${locale}/studio`;
+  const signInHref = `/${locale}/sign-in?next=${encodeURIComponent(nextPath)}`;
+  return (
+    <main
+      data-surface="studio"
+      data-document="studio"
+      className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center gap-6 px-4 py-12"
+    >
+      <h1 className="sr-only">{resolveHeading(state, copy)}</h1>
+      {renderHydrationPanel(state, copy, locale, signInHref, onRetry)}
     </main>
   );
 }

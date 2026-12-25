@@ -53,11 +53,13 @@ function adaptCloudRow(
   row: z.infer<typeof cloudProjectRowSchema>,
   nowMs: number,
 ): CloudProjectResult {
+  // Validate legacy blocksJson syntax for corruption detection; T-069 hydrates the metadata shell
+  // while full legacy block-to-timeline decoding lands with the Studio workspace route.
   const blocks = parseBlocksJson(row.blocksJson ?? row.blocks_json);
   if (!blocks.ok) {
     return { kind: "corrupt", message: "Cloud project blocks_json is malformed." };
   }
-  const title = (row.title ?? row.name ?? "").trim() || "Untitled project";
+  const title = (row.title ?? row.name ?? "").trim() || row.id;
   const timestamp = parseTimestampMs(
     row.updatedAt ?? row.createdAt ?? row.created_at ?? row.crated_at,
     nowMs,

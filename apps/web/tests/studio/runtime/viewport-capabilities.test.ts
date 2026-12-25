@@ -69,7 +69,9 @@ describe("T-011 / T-069 localized AR/EN capability fallback and routing", () => 
       }),
     );
     expect(enHtml).toContain('data-testid="capability-fallback"');
-    expect(enHtml).toContain("WEBGPU_UNSUPPORTED");
+    expect(enHtml).toContain("WebGPU graphics acceleration is unavailable in this browser.");
+    expect(enHtml).not.toContain("WEBGPU_UNSUPPORTED");
+    expect(enHtml).toContain("Cross-origin isolation: Inactive");
     expect(enHtml).toContain('data-testid="go-site"');
 
     const arBanner = renderToStaticMarkup(
@@ -81,6 +83,7 @@ describe("T-011 / T-069 localized AR/EN capability fallback and routing", () => 
       }),
     );
     expect(arBanner).toContain("تسريع الوسائط محدود");
-    expect(arBanner).toContain("WEBGPU_UNSUPPORTED");
+    expect(arBanner).toContain("تسريع الرسومات WebGPU غير متاح في هذا المتصفح.");
+    expect(arBanner).not.toContain("WEBGPU_UNSUPPORTED");
   });
 });

@@ -6,8 +6,11 @@ interface ResolvedPalette {
   readonly track: string;
   readonly clip: string;
   readonly selected: string;
-  readonly text: string;
+  readonly clipText: string;
+  readonly rulerText: string;
   readonly playhead: string;
+  readonly sansFont: string;
+  readonly monoFont: string;
 }
 
 function resolvePalette(canvas: HTMLCanvasElement): ResolvedPalette {
@@ -17,8 +20,11 @@ function resolvePalette(canvas: HTMLCanvasElement): ResolvedPalette {
     track: style.getPropertyValue("--color-paper-raised").trim(),
     clip: style.getPropertyValue("--color-cairo-blue").trim(),
     selected: style.getPropertyValue("--color-iris").trim(),
-    text: style.getPropertyValue("--color-on-dark").trim(),
+    clipText: style.getPropertyValue("--color-on-iris").trim(),
+    rulerText: style.getPropertyValue("--color-ink").trim(),
     playhead: style.getPropertyValue("--color-focus").trim(),
+    sansFont: style.getPropertyValue("--font-sans").trim() || "sans-serif",
+    monoFont: style.getPropertyValue("--font-mono").trim() || "monospace",
   };
 }
 
@@ -63,9 +69,13 @@ function ensureCanvasSize(canvas: HTMLCanvasElement): {
 
 /**
  * Pure Canvas2D timeline renderer for the touch-feasibility spike.
- * Resolves colors strictly from Cairo Print CSS custom properties (zero hex literals, zero inline style).
+ * Resolves colors and fonts strictly from Cairo Print CSS custom properties (contrast >= 9:1 on clip fills).
  */
-export function drawTouchSpikeCanvas(canvas: HTMLCanvasElement, state: TouchSpikeState): void {
+export function drawTouchSpikeCanvas(
+  canvas: HTMLCanvasElement,
+  state: TouchSpikeState,
+  resolveLabel: (clip: SpikeClip) => string = (clip) => clip.label,
+): void {
   const { widthPx, heightPx, dpr } = ensureCanvasSize(canvas);
   const ctx = canvas.getContext("2d");
   if (ctx === null) return;
@@ -87,15 +97,15 @@ export function drawTouchSpikeCanvas(canvas: HTMLCanvasElement, state: TouchSpik
     const isSelected = clip.id === state.selectedClipId;
     ctx.fillStyle = isSelected ? pal.selected : pal.clip;
     ctx.fillRect(x, laneTop + 4, w, laneHeight - 8);
-    ctx.fillStyle = pal.text;
-    ctx.font = "600 11px sans-serif";
+    ctx.fillStyle = pal.clipText;
+    ctx.font = `600 11px ${pal.sansFont}`;
     ctx.textBaseline = "middle";
-    ctx.fillText(clip.label, x + 8, laneTop + laneHeight * 0.5, Math.max(0, w - 16));
+    ctx.fillText(resolveLabel(clip), x + 8, laneTop + laneHeight * 0.5, Math.max(0, w - 16));
   }
 
   const secsVisible = Math.ceil(visibleFlicks / FLICKS_PER_SECOND);
-  ctx.fillStyle = pal.text;
-  ctx.font = "500 10px monospace";
+  ctx.fillStyle = pal.rulerText;
+  ctx.font = `500 10px ${pal.monoFont}`;
   ctx.textBaseline = "top";
   for (let s = 0; s <= secsVisible; s += Math.max(1, Math.floor(secsVisible / 6))) {
     const tx = ((s * FLICKS_PER_SECOND) / visibleFlicks) * widthPx;
