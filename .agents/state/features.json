@@ -2531,7 +2531,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "25",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-064"
       ],
@@ -2541,6 +2541,8 @@
       "owned_paths": [
         "apps/web/src/app/(app)/[locale]/(workspace)/projects/**",
         "apps/web/src/app/(app)/[locale]/(workspace)/templates/**",
+        "apps/web/src/app/(app)/[locale]/layout.tsx",
+        "apps/web/src/lib/security/csp-hashes.generated.json",
         "apps/web/src/modules/projects/**",
         "apps/web/src/modules/creation/**",
         "apps/web/tests/projects/**"
@@ -2550,7 +2552,9 @@
         "Preserves Hasura/AI edge API contracts, bounded/abortable Creation Chat SSE streaming, storyboard/tool approvals and add-to-project handoff; opens /studio/[id] only by hard navigation after the project is ready",
         "All pages are bilingual RTL/LTR, keyboard and touch accessible; Playwright covers create project → chat → open Studio, template reuse, insufficient credits and unauthorized access"
       ],
-      "verify_cmd": "bun run test -- apps/web/tests/projects"
+      "verify_cmd": "bun run test -- apps/web/tests/projects",
+      "verified_by": "fresh-context-verifier:2ef2a961-02ea-46d2-af5d-ee8ee0c64ffb",
+      "evidence": "1d6c6e9 (ff-merged from feat/t-065-projects, base 0f7726a): unit/guard 4/4 files (10/10 passed), projects-flow.browser.test.ts 4/4 passed in 11.91s against production next start + local EDGE_API stub (EN/AR 360/768/1440px zero overflow, 0 critical/serious axe, single POST /api/templates/:id/use, 402 -> /en/pricing, SSR 404 on /projects/new/create, client not-found w/ h1 count 1 & no composer, Studio hard-nav crossOriginIsolated === true), regression suites app-shell/analytics/design-system-guards/projects-workspace 15/15 passed, build-next 2-pass verified 20 pages / 386 CSP hashes, biome check 0 errors, turbo typecheck 11/11 passed, git-guard --staged passed."
     },
     {
       "id": "T-066",
