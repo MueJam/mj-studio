@@ -55,16 +55,27 @@ function stripInlineComment(value) {
   return value.replace(/\s+#.*$/u, "").trim();
 }
 
+function isEscapedQuote(value, index) {
+  let backslashes = 0;
+  for (let cursor = index - 1; cursor >= 0 && value[cursor] === "\\"; cursor -= 1) {
+    backslashes += 1;
+  }
+  return backslashes % 2 === 1;
+}
+
+function findClosingQuote(value, quote) {
+  for (let index = 1; index < value.length; index += 1) {
+    if (value[index] === quote && !isEscapedQuote(value, index)) return index;
+  }
+  return -1;
+}
+
 function parseEnvValue(raw) {
   const trimmed = raw.trim();
   const quote = trimmed[0];
   if (quote !== '"' && quote !== "'") return stripInlineComment(trimmed);
-  let end = 1;
-  while (end < trimmed.length) {
-    if (trimmed[end] === quote && trimmed[end - 1] !== "\\") break;
-    end += 1;
-  }
-  if (end >= trimmed.length) return stripInlineComment(trimmed);
+  const end = findClosingQuote(trimmed, quote);
+  if (end < 0) return stripInlineComment(trimmed);
   const inner = trimmed.slice(1, end);
   return quote === '"' ? unescapeDoubleQuoted(inner) : inner;
 }

@@ -37,6 +37,8 @@ SINGLE_QUOTED='value # kept' # trailing
 INLINE_SECRET=inline-secret # comment
 SHORT_TOKEN=xyz
 NEXT_PUBLIC_NAME=public
+ESCAPED_BACKSLASH="abc\\\\"
+SINGLE_ESCAPED='end\\''
 `);
     expect(parsed).toEqual([
       ["DATABASE_URL", "postgres://user:pass@db.example/muejam?sslmode=require"],
@@ -45,6 +47,8 @@ NEXT_PUBLIC_NAME=public
       ["INLINE_SECRET", "inline-secret"],
       ["SHORT_TOKEN", "xyz"],
       ["NEXT_PUBLIC_NAME", "public"],
+      ["ESCAPED_BACKSLASH", "abc\\"],
+      ["SINGLE_ESCAPED", "end\\'"],
     ]);
   });
 

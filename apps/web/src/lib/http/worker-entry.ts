@@ -47,7 +47,15 @@ async function serveStaticAsset(request: Request, env: WebWorkerEnv): Promise<Re
   });
   if (asset.status === 404) {
     await asset.body?.cancel();
-    return null;
+    return new Response("Not Found", {
+      status: 404,
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        ...ISOLATED_ASSET_HEADERS,
+      },
+    });
   }
   const headers = new Headers(asset.headers);
   for (const [name, value] of Object.entries(assetHeaders(url.pathname))) {

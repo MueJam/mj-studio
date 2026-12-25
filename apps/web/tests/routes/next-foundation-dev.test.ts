@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  ensureWorkerBuild,
   type RunningServer,
   type StubEdgeServer,
   startNextDev,
@@ -12,9 +13,10 @@ let stub: StubEdgeServer;
 
 describe("T-056 Next dev rewrite and locale proxy", () => {
   beforeAll(async () => {
+    await ensureWorkerBuild();
     stub = await startStubEdgeServer();
     server = await startNextDev({ EDGE_API_ORIGIN: stub.origin });
-  }, 180_000);
+  }, 420_000);
 
   afterAll(async () => {
     await server?.close();

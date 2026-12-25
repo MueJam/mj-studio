@@ -43,7 +43,7 @@ function inlineScriptHashes(html: string): string[] {
 
 describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
   beforeAll(async () => {
-    ensureWorkerBuild();
+    await ensureWorkerBuild();
     stub = await startStubEdgeServer();
     worker = await startWorkerPreview({
       vars: { EDGE_API_ORIGIN: stub.origin },
@@ -166,6 +166,7 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
         "/en/studio/does-not-exist",
         "/sitemap.xml",
         "/favicon.ico",
+        "/_global-error",
       ]) {
         const response = await fetch(`${worker.origin}${path}`);
         expect(response.status, path).toBe(404);
@@ -197,7 +198,7 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
     } finally {
       await browser.close();
     }
-  });
+  }, 30_000);
 
   it("proxies same-origin /api/* and forwards RSC session cookies through workerd", async () => {
     stubState.requests = [];
@@ -229,5 +230,14 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
     expect(wasm.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
     expect(wasm.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
     expect(wasm.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+
+    for (const path of ["/wasm/missing.wasm", "/_next/static/missing.js"]) {
+      const missing = await fetch(`${worker.origin}${path}`);
+      expect(missing.status, path).toBe(404);
+      expect(missing.headers.get("content-type") ?? "", path).toContain("text/plain");
+      expect(missing.headers.get("cross-origin-embedder-policy"), path).toBe("require-corp");
+      expect(missing.headers.get("cross-origin-resource-policy"), path).toBe("same-origin");
+      expect(await missing.text(), path).toBe("Not Found");
+    }
   });
 });

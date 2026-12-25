@@ -194,10 +194,13 @@ export function buildSecurityHeaders(surface: Surface, csp: string): Record<stri
   }
   if (surface === "wasm") {
     return {
-      "Cache-Control": "public, max-age=0, must-revalidate",
+      "Content-Security-Policy": csp,
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
       "Cross-Origin-Embedder-Policy": "require-corp",
       "Cross-Origin-Resource-Policy": "same-origin",
       "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Cache-Control": "public, max-age=0, must-revalidate",
     };
   }
   if (surface === "studio") {

@@ -14,18 +14,18 @@ export type CheckoutMessages = ReturnType<typeof getMessages>["checkout"];
 export const EGP_PLANS = [
   {
     key: "creator_monthly",
-    labelEn: "Creator — 450 EGP / mo",
-    labelAr: "المبدع — 450 ج.م / شهر",
+    labelEn: "Creator · 450 EGP / mo",
+    labelAr: "صانع محتوى · 450 ج.م / شهر",
   },
   {
     key: "pro_monthly",
-    labelEn: "Pro Studio — 1,100 EGP / mo",
-    labelAr: "برو ستوديو — 1,100 ج.م / شهر",
+    labelEn: "Pro Studio · 1,100 EGP / mo",
+    labelAr: "برو استوديو · 1,100 ج.م / شهر",
   },
   {
     key: "credits_pack",
-    labelEn: "Top-up Credits — 250 EGP",
-    labelAr: "شحن رصيد — 250 ج.م",
+    labelEn: "Top-up Credits · 250 EGP",
+    labelAr: "باقة رصيد إضافي · 250 ج.م",
   },
 ] as const;
 

@@ -293,6 +293,8 @@ describe("T-056 CSP and surface security", () => {
     const wasm = buildSecurityHeaders("wasm", "csp");
     expect(wasm["Cache-Control"]).toBe("public, max-age=0, must-revalidate");
     expect(wasm["Cache-Control"]).not.toContain("immutable");
+    expect(wasm["Content-Security-Policy"]).toBe("csp");
+    expect(wasm["Cross-Origin-Opener-Policy"]).toBe("same-origin-allow-popups");
     expect(wasm["Cross-Origin-Embedder-Policy"]).toBe("require-corp");
     expect(wasm["Cross-Origin-Resource-Policy"]).toBe("same-origin");
   });

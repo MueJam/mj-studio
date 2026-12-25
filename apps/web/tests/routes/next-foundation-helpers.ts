@@ -1,5 +1,13 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createNetServer } from "node:net";
 import { resolve } from "node:path";
@@ -135,9 +143,54 @@ export function isWorkerBuildFresh(): boolean {
   });
 }
 
-export function ensureWorkerBuild(): void {
+const BUILD_LOCK_STALE_MS = 10 * 60 * 1000;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((done) => setTimeout(done, ms));
+}
+
+function tryAcquireLock(lockDir: string): boolean {
+  try {
+    mkdirSync(lockDir);
+    writeFileSync(resolve(lockDir, "owner"), String(process.pid), "utf8");
+    return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
+    throw error;
+  }
+}
+
+function clearStaleLock(lockDir: string): void {
+  if (!existsSync(lockDir)) return;
+  if (Date.now() - statSync(lockDir).mtimeMs > BUILD_LOCK_STALE_MS) {
+    rmSync(lockDir, { recursive: true, force: true });
+  }
+}
+
+async function acquireBuildLock(): Promise<() => void> {
+  const lockDir = resolve(WEB_ROOT, ".next-build.lock");
+  const deadline = Date.now() + 420_000;
+  for (;;) {
+    if (tryAcquireLock(lockDir)) {
+      return () => rmSync(lockDir, { recursive: true, force: true });
+    }
+    clearStaleLock(lockDir);
+    if (Date.now() > deadline) {
+      throw new Error(`Timed out waiting for ${lockDir} before building the Worker.`);
+    }
+    await sleep(250);
+  }
+}
+
+export async function ensureWorkerBuild(): Promise<void> {
   if (isWorkerBuildFresh()) return;
-  run("bun", ["run", "build:worker"]);
+  const release = await acquireBuildLock();
+  try {
+    if (isWorkerBuildFresh()) return;
+    run("bun", ["run", "build:worker"]);
+  } finally {
+    release();
+  }
 }
 
 export async function freePort(): Promise<number> {

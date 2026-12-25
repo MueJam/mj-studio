@@ -41,7 +41,7 @@ function inlineScriptAttributes(html: string): string[] {
 
 describe("T-056 production browser proof (Next start + CSP + isolation)", () => {
   beforeAll(async () => {
-    ensureWorkerBuild();
+    await ensureWorkerBuild();
     stub = await startStubEdgeServer();
     server = await startNextProduction({ EDGE_API_ORIGIN: stub.origin });
     browser = await launchBrowser();
@@ -246,6 +246,8 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
       "/en/studio/does-not-exist",
       "/sitemap.xml",
       "/favicon.ico",
+      "/_global-error",
+      "/wasm/missing.wasm",
     ];
     for (const path of notFoundPaths) {
       const response = await fetch(`${server.origin}${path}`);
@@ -275,7 +277,7 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
       expect(unexpectedErrors, path).toEqual([]);
       await opened.page.close();
     }
-  });
+  }, 30_000);
 
   it("keeps static assets, Studio chunks and wasm assets inside the COEP/CORP boundary", async () => {
     const html = await (await fetch(`${server.origin}/ar`)).text();
@@ -306,5 +308,10 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
     expect(wasm.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
     expect(wasm.headers.get("cross-origin-resource-policy")).toBe("same-origin");
     expect(wasm.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
+
+    const missingStatic = await fetch(`${server.origin}/_next/static/missing.js`);
+    expect(missingStatic.status).toBe(404);
+    expect(missingStatic.headers.get("content-type") ?? "").toContain("text/plain");
+    expect(await missingStatic.text()).not.toContain("<script");
   });
 });

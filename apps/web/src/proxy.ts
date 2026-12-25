@@ -48,8 +48,19 @@ function applySecurityHeaders(response: NextResponse, surface: Surface, csp: str
   return response;
 }
 
-function nextWithHeaders(headers: Headers, surface: Surface, csp: string): NextResponse {
-  return applySecurityHeaders(NextResponse.next({ request: { headers } }), surface, csp);
+function nextWithHeaders(
+  request: NextRequest,
+  headers: Headers,
+  surface: Surface,
+  csp: string,
+): NextResponse {
+  const response =
+    request.nextUrl.pathname === "/_global-error"
+      ? NextResponse.rewrite(new URL("/__muejam_not_found__", request.url), {
+          request: { headers },
+        })
+      : NextResponse.next({ request: { headers } });
+  return applySecurityHeaders(response, surface, csp);
 }
 
 export function proxy(request: NextRequest): NextResponse {
@@ -58,26 +69,26 @@ export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const surface = classifySurface(pathname);
   const headers = cleanRequestHeaders(request);
-  if (surface === "asset" || surface === "wasm") {
-    return nextWithHeaders(headers, surface, "");
+  if (surface === "asset") {
+    return nextWithHeaders(request, headers, surface, "");
   }
   if (process.env.NODE_ENV === "development") {
     const nonce = createNonce();
     const csp = buildCsp({ surface, mode: "development", nonce });
     headers.set("x-nonce", nonce);
     headers.set("content-security-policy", csp);
-    return nextWithHeaders(headers, surface, csp);
+    return nextWithHeaders(request, headers, surface, csp);
   }
   const hashes = surface === "site" ? staticHashesForPath(cspManifest, pathname) : null;
   if (hashes !== null) {
     const csp = buildCsp({ surface, mode: "static", scriptHashes: hashes });
-    return nextWithHeaders(headers, surface, csp);
+    return nextWithHeaders(request, headers, surface, csp);
   }
   const nonce = createNonce();
   const csp = buildCsp({ surface, mode: "dynamic", nonce });
   headers.set("x-nonce", nonce);
   headers.set("content-security-policy", csp);
-  return nextWithHeaders(headers, surface, csp);
+  return nextWithHeaders(request, headers, surface, csp);
 }
 
 export const config = {

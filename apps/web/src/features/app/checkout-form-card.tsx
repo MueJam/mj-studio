@@ -21,7 +21,7 @@ export function CheckoutFormCard({ locale, initialPlan, t }: CheckoutFormCardPro
     if (method === "manual_receipt" && receiptRef.trim().length === 0) {
       setStatusMessage(
         locale === "ar"
-          ? "أدخل رقم التحويل أو الإيصال قبل المتابعة."
+          ? "أدخل رقم مرجع التحويل أو الإيصال قبل المتابعة."
           : "Enter the transfer or receipt reference before continuing.",
       );
       return;
