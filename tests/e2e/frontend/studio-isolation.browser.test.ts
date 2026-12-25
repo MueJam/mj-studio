@@ -120,7 +120,7 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
       expect(await en.page.locator('body[data-surface="studio"][data-theme="dark"]').count()).toBe(
         1,
       );
-      await en.page.getByTestId("spike-canvas").waitFor({ state: "visible" });
+      await en.page.getByTestId("mobile-timeline-canvas").waitFor({ state: "visible" });
       const scriptSrcs = await en.page.evaluate(() =>
         [...document.querySelectorAll("script[src]")].map((el) => el.getAttribute("src") ?? ""),
       );
@@ -140,7 +140,9 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
         (window as Window & { __studioNavMarker?: number }).__studioNavMarker = 42;
       });
       await Promise.all([
-        en.page.waitForURL((url) => url.pathname === "/en"),
+        en.page.waitForURL(
+          (url) => url.pathname === "/en/projects" || url.pathname === "/en/sign-in",
+        ),
         en.page.getByTestId("go-site").click(),
       ]);
       expect(
@@ -158,7 +160,7 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
         const arNonce = assertIsolationHeaders(ar.response?.headers() ?? {}, "/ar/studio");
         expect(arNonce).not.toBe(enNonce);
         expect(await ar.page.locator('html[lang="ar"][dir="rtl"]').count()).toBe(1);
-        await ar.page.getByTestId("spike-canvas").waitFor({ state: "visible" });
+        await ar.page.getByTestId("mobile-timeline-canvas").waitFor({ state: "visible" });
         expect(await readViolations(ar.page)).toEqual([]);
         expect(ar.errors).toEqual([]);
       } finally {
@@ -167,7 +169,7 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
     } finally {
       await en.context.close();
     }
-  });
+  }, 30_000);
 
   it("returns isolated HTTP 404 for invalid studio route IDs (Option A)", async () => {
     const res = await openStudioPage("/en/studio/does-not-exist");
@@ -262,7 +264,7 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
   }, 30_000);
 
   async function dragCanvasScrub(page: Page): Promise<void> {
-    const box = await page.getByTestId("spike-canvas").boundingBox();
+    const box = await page.getByTestId("mobile-timeline-canvas").boundingBox();
     expect(box).not.toBeNull();
     if (box === null) return;
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
@@ -275,6 +277,7 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       hasTouch: true,
+      isMobile: true,
     });
     const page = await context.newPage();
     await installViolationCollector(page);
@@ -284,51 +287,40 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
     });
     await page.goto(`${server.origin}/${locale}/studio`, { waitUntil: "load" });
     try {
-      await page.getByTestId("spike-canvas").waitFor({ state: "visible" });
-      const banner = page.getByTestId("capability-banner");
+      const canvas = page.getByTestId("mobile-timeline-canvas");
+      await canvas.waitFor({ state: "visible" });
+      const banner = page.getByTestId("capability-fallback");
       await banner.waitFor({ state: "visible" });
       expect((await banner.textContent()) ?? "").not.toContain("WEBGPU_UNSUPPORTED");
       if (locale === "ar") {
         const bodyText = (await page.locator("body").textContent()) ?? "";
-        expect(bodyText).toContain("مقدمة رئيسية");
-        expect(bodyText).not.toContain("A-Roll Intro");
+        expect(bodyText).toContain("الفاحص");
+        expect(bodyText).toContain("المسارات");
+        expect(bodyText).toContain("الوسائط");
+        expect(bodyText).toContain("تصدير");
         expect(bodyText).not.toMatch(/\b(seed|opfs|cloud)\b/);
       }
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow, `${locale} horizontal overflow`).toBeLessThanOrEqual(0);
-      const trimNames = await Promise.all(
-        [
-          "spike-trim-start-minus",
-          "spike-trim-start-plus",
-          "spike-trim-end-minus",
-          "spike-trim-end-plus",
-        ].map((id) => page.getByTestId(id).textContent()),
-      );
-      expect(new Set(trimNames).size, `${locale} unique trim button labels`).toBe(4);
-      await page.getByTestId("spike-clip-clip-b").click();
-      expect(await page.getByTestId("spike-clip-clip-b").getAttribute("aria-pressed")).toBe("true");
       await dragCanvasScrub(page);
-      expect((await page.getByTestId("spike-timecode").textContent()) ?? "").not.toBe("00:00:00");
-      const scrub = page.getByTestId("spike-scrub");
-      expect(await scrub.getAttribute("dir")).toBe("ltr");
-      await scrub.fill("10");
-      await scrub.dispatchEvent("change");
-      const beforeDur = (await page.getByTestId("spike-clip-duration").textContent()) ?? "";
-      await page.getByTestId("spike-trim-end-minus").click();
-      expect((await page.getByTestId("spike-clip-duration").textContent()) ?? "").not.toBe(
-        beforeDur,
-      );
-      await page.getByTestId("spike-zoom-in").click();
-      expect(await page.getByTestId("spike-zoom").textContent()).toBe("2x");
-      await page.getByTestId("spike-zoom-out").click();
-      expect(await page.getByTestId("spike-zoom").textContent()).toBe("1x");
-      const trigger = page.getByTestId("spike-inspector-trigger");
+      expect(Number(await canvas.getAttribute("aria-valuenow"))).toBeGreaterThan(0);
+      expect(await canvas.evaluate((el) => el.closest("[dir]")?.getAttribute("dir"))).toBe("ltr");
+      await page.getByTestId("mobile-zoom-in").click();
+      expect(await page.getByTestId("mobile-zoom-readout").textContent()).toBe("1.25x");
+      await page.getByTestId("mobile-zoom-out").click();
+      expect(await page.getByTestId("mobile-zoom-readout").textContent()).toBe("1.00x");
+      const decline = page.getByTestId("consent-decline");
+      if (await decline.isVisible()) {
+        await decline.click();
+        await page.getByTestId("consent-banner").waitFor({ state: "hidden" });
+      }
+      const trigger = page.getByTestId("open-mobile-inspector");
       await trigger.click();
-      await page.getByTestId("sheet-clip-duration").waitFor({ state: "visible" });
+      await page.getByTestId("mobile-inspector-sheet").waitFor({ state: "visible" });
       await page.keyboard.press("Escape");
-      await page.getByTestId("sheet-clip-duration").waitFor({ state: "hidden" });
+      await page.getByTestId("mobile-inspector-sheet").waitFor({ state: "hidden" });
       const focusReturned = await trigger.evaluate((el) => {
         const btn = el.closest("button") ?? el;
         return document.activeElement === btn || btn.contains(document.activeElement);

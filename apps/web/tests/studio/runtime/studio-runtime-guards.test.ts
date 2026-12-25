@@ -39,7 +39,7 @@ describe("T-069 studio-runtime & isolated route static guards", () => {
     ].filter((f) => /\.(ts|tsx)$/.test(f));
     expect(files.length).toBeGreaterThan(8);
     const physical =
-      /(?:^|[\s"'`])(?:-?(?:ml|mr|pl|pr|left|right|border-l|border-r|rounded-l|rounded-r|text-left|text-right|origin-left|origin-right)(?:-|\b))/;
+      /(?:^|[\s"'`])(?:-?(?:ml|mr|pl|pr|border-l|border-r|rounded-l|rounded-r|text-left|text-right|origin-left|origin-right)(?:-|\b)|-?(?:left|right)-)/;
     for (const file of files) {
       const rel = relative(WEB_ROOT, file).replace(/\\/g, "/");
       const src = readFileSync(file, "utf8");

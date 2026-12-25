@@ -2737,7 +2737,16 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "29-30",
-      "status": "FAIL",
+      "status": "PASS",
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check: exit 0 (Biome 1544 files, 0 errors, 7 pre-existing warnings outside T-071; Turbo typecheck 11/11 packages)",
+        "bun run --cwd apps/web build: exit 0 (46/46 routes, 20 pages, 386 CSP hashes verified)",
+        "bun run test -- apps/web/tests/studio/touch apps/web/tests/studio/runtime/studio-runtime-guards.test.ts apps/web/tests/design-system/design-system-guards.test.ts: 5/5 files, 18/18 passed",
+        "bun run test -- tests/e2e/frontend/studio-mobile.browser.test.ts: 2/2 passed (390x844 EN/AR RTL + capability fallback + 768x1024 + 1280x800, 0 React renders/s, viewport-canvas handles 0/0, 44x44px header/zoom/dock/strip, touch-action: none strictly on canvas, pinch+pan+ArrowRight, Inspector trim+9:16, Tracks reorder, Media Local+Upload, Export disabled encode+LUFS+JSON download, Duplicate+Undo, Dark/Light/AR axe AA 0 critical/serious)",
+        "bun run guard:test & bun run tasks --validate: exit 0",
+        "fresh-context-verifier (6b8c331d-0fa8-47c3-a9ee-09988f30cb7f): PASS (Pass 2 after fixing T071-F1..F12; 2 low-severity polish notes T071-N1/N2 noted)"
+      ],
       "depends_on": [
         "T-070"
       ],

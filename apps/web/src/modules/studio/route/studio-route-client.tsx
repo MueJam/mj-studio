@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import type { Locale } from "../../../lib/locale";
+import { StudioMobileShell } from "../mobile/studio-mobile-shell";
 import { type HydrationResult, hydrateStudioProject } from "../runtime-bridge/hydrate-project";
 import { StudioBridgeProvider, useStudioBridge } from "../runtime-bridge/studio-bridge-provider";
-import { TouchSpikeShell } from "../touch-spike/touch-spike-shell";
 import { StudioCapabilityFallback } from "./studio-capability-fallback";
 import { StudioDesktopShell } from "./studio-desktop-shell";
 import { StudioHydrationState } from "./studio-hydration-state";
@@ -61,7 +61,7 @@ function StudioCapabilityGate({
   }
   if (isDesktop === null) return <StudioViewportSkeleton locale={locale} />;
   if (isDesktop) return <StudioDesktopShell locale={locale} onReloadCloud={onReloadCloud} />;
-  return <TouchSpikeShell locale={locale} />;
+  return <StudioMobileShell locale={locale} onReloadCloud={onReloadCloud} />;
 }
 
 export function StudioRouteClient({ locale, projectId }: StudioRouteClientProps) {
