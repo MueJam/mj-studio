@@ -2599,7 +2599,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "26",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-056"
       ],
@@ -2623,7 +2623,14 @@
         "/studio and /studio/[id] run in a dedicated root layout with strict nonce CSP, COOP/COEP/CORP, crossOriginIsolated === true, hard-navigation boundary and no site/workspace JS; project id resolves local OPFS first, then owned cloud project, else localized 404/permission state",
         "Executable phone-viewport touch spike proves select, scrub, trim, zoom, bottom-sheet inspector and WebGPU/WebCodecs/SAB capability detection with an explicit localized fallback when APIs are missing"
       ],
-      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/studio/runtime"
+      "verify_cmd": "bun run --cwd apps/web build && bun run test -- apps/web/tests/studio/runtime",
+      "verified_by": "fresh-context-verifier:91d9d8cb-7fc4-4952-ae4c-bf7d5adbf99d",
+      "evidence": [
+        "verify_cmd + guards + E2E PASS on d70dfd0/26c7b3b: bun run check (Biome 0 errors / 9 pre-existing warnings, Turbo 11/11 typecheck), bun run --cwd apps/web build (Turbopack pass 1/2 + 2/2, CSP hashes refreshed in 26c7b3b), bun run test -- apps/web/tests/studio/runtime apps/web/tests/design-system/design-system-guards.test.ts tests/e2e/frontend/studio-isolation.browser.test.ts (27 files / 119 tests), guard:test PASS, tasks --validate PASS (73 tasks, 0 cycles, 47/47 P0); WASM staged 308.8 KiB raw / 123.40 KiB gz",
+        "fresh-context-verifier PASS (91d9d8cb-7fc4-4952-ae4c-bf7d5adbf99d, 0 blockers, 0 majors) on 53a279a after Pass 1 (a54e5f0e) FAIL findings were fixed; 3 of 5 minors closed in d70dfd0 (visible h1 without duplicate sr-only h1, localized isolation badge, pruned warningCodes); 2 minors deferred (aria-hidden Minus/Plus icons on start trim, English seed title preserving ported tests)",
+        "Known Windows caveat (verify in WSL/Linux CI before landing on main): bun run --cwd apps/web build:worker fails in upstream @opennextjs/aws@4.3.1 / @opennextjs/cloudflare@1.21.1 with ENOENT copying .open-next/.build/open-next.config.edge.mjs -> .open-next/middleware/open-next.config.mjs; consequently next-foundation.browser.test.ts skipped its 5 tests in beforeAll and next-foundation-worker.test.ts was not run",
+        "Commits (ff-merged into feat/t-057-design-system): a094381, 53a279a, d70dfd0, 26c7b3b + ledger sync commit"
+      ]
     },
     {
       "id": "T-070",
