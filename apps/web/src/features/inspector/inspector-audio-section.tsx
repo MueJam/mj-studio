@@ -1,5 +1,6 @@
 import type { TimelineItemView } from "../timeline/types";
 import type { AudioDuckingConfig } from "./ducking-config";
+import { InspectorDuckingControls } from "./inspector-ducking-controls";
 
 export interface InspectorAudioSectionProps {
   readonly item: TimelineItemView;
@@ -92,56 +93,7 @@ export function InspectorAudioSection({
           />
           <span>Auto-duck music (project bus)</span>
         </label>
-        <div className="studio-insp-grid">
-          <label className="studio-insp-field">
-            <span>Threshold ({ducking.thresholdDb} dB)</span>
-            <input
-              type="number"
-              min="-60"
-              max="0"
-              step="1"
-              value={ducking.thresholdDb}
-              data-testid="insp-ducking-threshold"
-              onChange={(e) => onUpdateDucking({ thresholdDb: Number(e.target.value) })}
-            />
-          </label>
-          <label className="studio-insp-field">
-            <span>Ratio ({ducking.ratio}:1)</span>
-            <input
-              type="number"
-              min="1"
-              max="20"
-              step="0.5"
-              value={ducking.ratio}
-              data-testid="insp-ducking-ratio"
-              onChange={(e) => onUpdateDucking({ ratio: Number(e.target.value) })}
-            />
-          </label>
-          <label className="studio-insp-field">
-            <span>Attack ({ducking.attackMs} ms)</span>
-            <input
-              type="number"
-              min="1"
-              max="250"
-              step="1"
-              value={ducking.attackMs}
-              data-testid="insp-ducking-attack"
-              onChange={(e) => onUpdateDucking({ attackMs: Number(e.target.value) })}
-            />
-          </label>
-          <label className="studio-insp-field">
-            <span>Release ({ducking.releaseMs} ms)</span>
-            <input
-              type="number"
-              min="10"
-              max="2000"
-              step="10"
-              value={ducking.releaseMs}
-              data-testid="insp-ducking-release"
-              onChange={(e) => onUpdateDucking({ releaseMs: Number(e.target.value) })}
-            />
-          </label>
-        </div>
+        <InspectorDuckingControls ducking={ducking} onUpdateDucking={onUpdateDucking} />
       </div>
       <p className="studio__panel-note" data-testid="insp-audio-fades-note">
         Clip fade-in/out ramps are deferred pending T-002 kernel schema &amp; T-015 DSP envelope

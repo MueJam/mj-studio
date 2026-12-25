@@ -1,30 +1,22 @@
 import { type FormEvent, useRef, useState } from "react";
 import { authErrorMessage } from "../../../auth/auth-client";
 import type { OtpPurpose } from "../../../auth/otp-auth-client";
-import { AUTH_ERRORS, type AuthField as AuthFieldName, type AuthMode } from "../../data/auth";
+import type { AuthField as AuthFieldName, AuthMode } from "../../data/auth";
 import { firstInvalidAuthField, validateAuth } from "../../lib/auth";
 import { type AuthFormValues, submitAuthCredentials } from "../../lib/auth-submit";
 import { AuthOtpStep } from "./auth-otp-step";
 import AuthPreviewArt from "./auth-preview-art";
 import AuthPreviewCopy from "./auth-preview-copy";
 import AuthPreviewForm, { type AuthFormErrors } from "./auth-preview-form";
+import {
+  type AuthPreviewStatus,
+  collectAuthMessages,
+  EMPTY_AUTH_VALUES,
+  focusAuthField,
+} from "./auth-preview-helpers";
 
 export interface AuthPreviewProps {
   readonly mode: AuthMode;
-}
-
-type Status = "idle" | "submitting" | "success";
-
-const EMPTY_VALUES: AuthFormValues = { email: "", password: "", confirm: "" };
-
-function collectMessages(errors: AuthFormErrors): string[] {
-  const messages: string[] = [];
-  for (const code of Object.values(errors)) {
-    if (!code) continue;
-    const text = AUTH_ERRORS[code];
-    if (text && !messages.includes(text)) messages.push(text);
-  }
-  return messages;
 }
 
 export function AuthPreview({ mode }: AuthPreviewProps) {
@@ -32,10 +24,10 @@ export function AuthPreview({ mode }: AuthPreviewProps) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const alertRef = useRef<HTMLDivElement | null>(null);
   const successRef = useRef<HTMLDivElement | null>(null);
-  const [values, setValues] = useState<AuthFormValues>(EMPTY_VALUES);
+  const [values, setValues] = useState<AuthFormValues>(EMPTY_AUTH_VALUES);
   const [errors, setErrors] = useState<AuthFormErrors>({});
   const [formMessage, setFormMessage] = useState<string | null>(null);
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatus] = useState<AuthPreviewStatus>("idle");
   const [otpState, setOtpState] = useState<{
     email: string;
     purpose: OtpPurpose;
@@ -53,17 +45,11 @@ export function AuthPreview({ mode }: AuthPreviewProps) {
   };
 
   const focusField = (field: string | undefined): void => {
-    requestAnimationFrame(() => {
-      if (field === undefined) {
-        alertRef.current?.focus();
-        return;
-      }
-      formRef.current?.querySelector<HTMLInputElement>(`[name="${field}"]`)?.focus();
-    });
+    focusAuthField(field, formRef.current, alertRef.current);
   };
 
   const applyOutcome = (outcome: Awaited<ReturnType<typeof submitAuthCredentials>>): void => {
-    setValues(EMPTY_VALUES);
+    setValues(EMPTY_AUTH_VALUES);
     if (outcome.otpEmail !== undefined && outcome.otpPurpose !== undefined) {
       setOtpState({
         email: outcome.otpEmail,
@@ -109,20 +95,18 @@ export function AuthPreview({ mode }: AuthPreviewProps) {
   };
 
   const reset = (): void => {
-    setValues(EMPTY_VALUES);
+    setValues(EMPTY_AUTH_VALUES);
     setErrors({});
     setFormMessage(null);
     setStatus("idle");
-    requestAnimationFrame(() =>
-      formRef.current?.querySelector<HTMLInputElement>('[name="email"]')?.focus(),
-    );
+    focusAuthField("email", formRef.current, alertRef.current);
   };
 
   const clearOtp = (): void => {
     setOtpState(null);
     reset();
   };
-  const messages = collectMessages(errors);
+  const messages = collectAuthMessages(errors);
   if (formMessage !== null && !messages.includes(formMessage)) messages.push(formMessage);
   const success = status === "success";
   const submitting = status === "submitting";

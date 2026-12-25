@@ -1,102 +1,29 @@
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Field,
-  Notice,
-  PageHeader,
-  Select,
-  TextInput,
-} from "@muejam/ui";
+import { Button, Card, Field, Notice, PageHeader, Select } from "@muejam/ui";
 import { useCallback, useEffect, useState } from "react";
+import { getLocaleDirection, getMessages, useLocale } from "../i18n";
+import { AdminPaymentsTable } from "./admin-payments-table";
 import {
-  type AdminPaymentsMessages,
-  getLocaleDirection,
-  getMessages,
-  type Locale,
-  useLocale,
-} from "../i18n";
+  type AdminPaymentSession,
+  type AdminPaymentsPageProps,
+  buildPaymentsUrl,
+  buildReviewUrl,
+  type PaymentDecision,
+  type PaymentFilter,
+} from "./admin-payments-types";
 
-export type PaymentSessionStatus = "pending" | "manual_review" | "approved" | "rejected";
-export type PaymentFilter = "all" | PaymentSessionStatus;
-
-export interface AdminPaymentSession {
-  readonly sessionId: string;
-  readonly userEmail: string;
-  readonly provider: string;
-  readonly amountEgp: number;
-  readonly status: PaymentSessionStatus;
-  readonly receiptRef?: string | null;
-  readonly createdAt: string;
-}
-
-export interface AdminPaymentsPageProps {
-  readonly locale?: Locale;
-  readonly initialSessions?: readonly AdminPaymentSession[];
-}
-
-function buildPaymentsUrl(filter: PaymentFilter): string {
-  return filter === "all"
-    ? "/api/admin/payments"
-    : `/api/admin/payments?status=${encodeURIComponent(filter)}`;
-}
-
-interface PaymentRowProps {
-  readonly session: AdminPaymentSession;
-  readonly note: string;
-  readonly busy: boolean;
-  readonly labels: AdminPaymentsMessages;
-  readonly onNoteChange: (sessionId: string, value: string) => void;
-  readonly onReview: (sessionId: string, decision: "approve" | "reject") => void;
-}
-
-function PaymentRow({ session, note, busy, labels, onNoteChange, onReview }: PaymentRowProps) {
-  return (
-    <tr>
-      <td>{session.sessionId}</td>
-      <td>{session.userEmail}</td>
-      <td>{session.provider}</td>
-      <td>{session.amountEgp} EGP</td>
-      <td>
-        <Badge>{session.status}</Badge>
-      </td>
-      <td>
-        <TextInput
-          aria-label={`${labels.noteLabel} ${session.sessionId}`}
-          value={note}
-          onChange={(event) => onNoteChange(session.sessionId, event.target.value)}
-          placeholder={labels.noteLabel}
-        />
-      </td>
-      <td>
-        <div className="mjs-app__row">
-          <Button
-            variant="primary"
-            disabled={busy}
-            onClick={() => onReview(session.sessionId, "approve")}
-          >
-            {labels.approveLabel}
-          </Button>
-          <Button
-            variant="default"
-            disabled={busy}
-            onClick={() => onReview(session.sessionId, "reject")}
-          >
-            {labels.rejectLabel}
-          </Button>
-        </div>
-      </td>
-    </tr>
-  );
-}
+export type {
+  AdminPaymentSession,
+  AdminPaymentsPageProps,
+  PaymentDecision,
+  PaymentFilter,
+  PaymentSessionStatus,
+} from "./admin-payments-types";
 
 export function AdminPaymentsPage({ locale, initialSessions = [] }: AdminPaymentsPageProps) {
   const ctx = useLocale();
   const activeLocale = locale ?? ctx.locale;
   const dir = getLocaleDirection(activeLocale);
   const t = getMessages(activeLocale).adminPayments;
-
   const [filter, setFilter] = useState<PaymentFilter>("manual_review");
   const [sessions, setSessions] = useState<readonly AdminPaymentSession[]>(initialSessions);
   const [notes, setNotes] = useState<Readonly<Record<string, string>>>({});
@@ -132,12 +59,12 @@ export function AdminPaymentsPage({ locale, initialSessions = [] }: AdminPayment
     void loadSessions(filter);
   }, [filter, initialSessions.length, loadSessions]);
 
-  async function submitReview(sessionId: string, decision: "approve" | "reject"): Promise<void> {
+  async function submitReview(sessionId: string, decision: PaymentDecision): Promise<void> {
     setError(null);
     setNotice(null);
     setBusyId(sessionId);
     try {
-      const response = await fetch(`/api/admin/payments/${encodeURIComponent(sessionId)}/review`, {
+      const response = await fetch(buildReviewUrl(sessionId), {
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
@@ -190,41 +117,14 @@ export function AdminPaymentsPage({ locale, initialSessions = [] }: AdminPayment
             </Select>
           </Field>
         </Card>
-        <Card>
-          {sessions.length === 0 ? (
-            <EmptyState title={t.emptyTitle} body={t.emptyBody} />
-          ) : (
-            <div className="mjs-table-scroll">
-              <table>
-                <caption>{t.tableCaption}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Session</th>
-                    <th scope="col">User</th>
-                    <th scope="col">Provider</th>
-                    <th scope="col">Amount</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">{t.noteLabel}</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sessions.map((session) => (
-                    <PaymentRow
-                      key={session.sessionId}
-                      session={session}
-                      note={notes[session.sessionId] ?? ""}
-                      busy={busyId === session.sessionId}
-                      labels={t}
-                      onNoteChange={(id, value) => setNotes((prev) => ({ ...prev, [id]: value }))}
-                      onReview={(id, decision) => void submitReview(id, decision)}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
+        <AdminPaymentsTable
+          sessions={sessions}
+          notes={notes}
+          busyId={busyId}
+          labels={t}
+          onNoteChange={(id, value) => setNotes((prev) => ({ ...prev, [id]: value }))}
+          onReview={(id, decision) => void submitReview(id, decision)}
+        />
       </main>
     </div>
   );
