@@ -92,6 +92,9 @@ describe("T-057 Cairo Print token and font contract", () => {
       "translate(var(--mj-sheet-enter-x, 0rem), var(--mj-sheet-enter-y, 0rem))",
     );
     expect(foundation).not.toContain("translateX(1.25rem)");
+    expect(foundation).toContain("env(safe-area-inset-bottom)");
+    expect(foundation).toContain("env(safe-area-inset-left)");
+    expect(foundation).toContain("env(safe-area-inset-right)");
   });
 
   it("self-hosts Alexandria Arabic/Latin and JetBrains Mono via next/font/local only", () => {

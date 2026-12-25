@@ -112,7 +112,10 @@
     --mj-sheet-enter-x: 0rem;
     --mj-sheet-enter-y: 0rem;
     margin: 0;
-    padding: 0;
+    padding-block-start: env(safe-area-inset-top);
+    padding-block-end: env(safe-area-inset-bottom);
+    padding-inline-start: env(safe-area-inset-left);
+    padding-inline-end: env(safe-area-inset-right);
     border: 2px solid var(--color-border);
     background-color: var(--color-paper-raised);
     color: var(--color-ink);
@@ -148,6 +151,11 @@
 
   .mj-sheet[data-side="inline-start"]:dir(rtl) {
     --mj-sheet-enter-x: 1.25rem;
+  }
+
+  .mj-sheet:dir(rtl) {
+    padding-inline-start: env(safe-area-inset-right);
+    padding-inline-end: env(safe-area-inset-left);
   }
 
   .mj-sheet[open] {
@@ -226,13 +234,17 @@
   .mj-toast-region {
     position: fixed;
     z-index: 60;
-    inset-block-end: 1rem;
-    inset-inline-end: 1rem;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
     display: flex;
     width: min(24rem, calc(100vw - 2rem));
     flex-direction: column;
     gap: 0.5rem;
     pointer-events: none;
+  }
+
+  .mj-toast-region:dir(rtl) {
+    inset-inline-end: max(1rem, env(safe-area-inset-left));
   }
 
   .mj-toast {

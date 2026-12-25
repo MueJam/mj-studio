@@ -25,23 +25,23 @@ colors:
   caption-sage: "#79D6A4"
 typography:
   display:
-    fontFamily: "Alexandria Variable, sans-serif"
-    fontSize: "clamp(3.1rem, 7.1vw, 6.6rem)"
-    fontWeight: 400
-    lineHeight: 1.04
-    letterSpacing: "-0.022em"
+    fontFamily: "var(--font-alexandria-latin), var(--font-alexandria-arabic), sans-serif"
+    fontSize: "clamp(2.75rem, 7vw, 5.5rem)"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.025em"
   body:
-    fontFamily: "Alexandria Variable, sans-serif"
-    fontSize: "1.0625rem"
+    fontFamily: "var(--font-alexandria-latin), var(--font-alexandria-arabic), sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "0"
   label:
-    fontFamily: "JetBrains Mono, ui-monospace, Consolas, monospace"
+    fontFamily: "var(--font-jetbrains-mono), ui-monospace, monospace"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.3
-    letterSpacing: "0.08em"
+    letterSpacing: "0.04em"
   email-display:
     fontFamily: "Georgia, Times New Roman, serif"
     fontSize: "1.625rem"
@@ -77,15 +77,17 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "#FFFFFF"
-    rounded: "{rounded.pill}"
-    padding: "0.72rem 1.35rem"
+    rounded: "0"
+    padding: "0.5rem 1.25rem"
+    minHeight: "2.75rem"
   button-primary-hover:
     backgroundColor: "{colors.primary-pressed}"
   button-studio:
     backgroundColor: "{colors.primary}"
     textColor: "#FFFFFF"
-    rounded: "0.65rem"
-    padding: "0.75rem 1rem"
+    rounded: "0"
+    padding: "0.5rem 1.25rem"
+    minHeight: "2.75rem"
   panel-studio:
     backgroundColor: "{colors.paper-raised}"
     textColor: "{colors.ink}"

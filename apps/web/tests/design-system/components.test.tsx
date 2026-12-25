@@ -208,6 +208,15 @@ describe("T-057 Base UI/CSP-safe component contract", () => {
     expect(media).toContain('data-state="error"');
     expect(render(<UI.Progress label="Export" value={40} />)).toContain("<progress");
     expect(render(<UI.Skeleton />)).toContain('aria-hidden="true"');
+
+    const labelledProgress = render(
+      <UI.Progress label={<span>Exporting clip</span>} value={50} max={0} />,
+    );
+    const progressLabelId = /<span id="([^"]+)" class="font-semibold">/.exec(labelledProgress)?.[1];
+    expect(progressLabelId).toBeTruthy();
+    expect(labelledProgress).toContain(`aria-labelledby="${progressLabelId}"`);
+    expect(labelledProgress).toContain('max="100"');
+    expect(labelledProgress).not.toContain("NaN");
   });
 
   it("resolves menu focus targets from no active item and skips disabled entries", () => {

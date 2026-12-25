@@ -1,0 +1,101 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import type { Page } from "playwright-core";
+
+const require = createRequire(import.meta.url);
+const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+
+export interface AxeViolation {
+  readonly id: string;
+  readonly impact: string | null;
+  readonly nodes: number;
+}
+
+export async function axeViolations(page: Page): Promise<readonly AxeViolation[]> {
+  await page.evaluate(axeSource);
+  return await page.evaluate(async () => {
+    const scope = window as Window & {
+      axe?: {
+        run: (
+          context: Document,
+          options: unknown,
+        ) => Promise<{
+          violations: Array<{ id: string; impact: string | null; nodes: unknown[] }>;
+        }>;
+      };
+    };
+    if (!scope.axe) throw new Error("axe-core did not attach to window");
+    const result = await scope.axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+    });
+    return result.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      nodes: violation.nodes.length,
+    }));
+  });
+}
+
+function parseColor(value: string): [number, number, number] {
+  const match = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : [0, 0, 0];
+}
+
+function luminance(rgb: [number, number, number]): number {
+  const channels = rgb.map((channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (channels[0] ?? 0) + 0.7152 * (channels[1] ?? 0) + 0.0722 * (channels[2] ?? 0);
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const a = luminance(parseColor(foreground));
+  const b = luminance(parseColor(background));
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+interface ColorPair {
+  readonly text: string;
+  readonly color: string;
+  readonly background: string;
+}
+
+async function textContrastPairs(page: Page): Promise<ColorPair[]> {
+  return await page.evaluate(() => {
+    const output: Array<{ text: string; color: string; background: string }> = [];
+    const nodes = document.querySelectorAll<HTMLElement>(
+      'button, input, select, [role="status"], [role="alert"], [class*="bg-paper"], [class*="bg-iris"], [class*="bg-status-"], [data-surface="studio"]',
+    );
+    for (const element of nodes) {
+      const style = getComputedStyle(element);
+      const background = style.backgroundColor;
+      const text = (element.textContent ?? "").trim().slice(0, 40);
+      const transparent = background === "rgba(0, 0, 0, 0)" || background === "transparent";
+      if (transparent || text.length === 0 || element.matches("input, select, textarea")) continue;
+      output.push({ text: `${element.tagName}:${text}`, color: style.color, background });
+    }
+    return output;
+  });
+}
+
+async function placeholderContrastPairs(page: Page): Promise<ColorPair[]> {
+  return await page.evaluate(() => {
+    return [...document.querySelectorAll<HTMLElement>("input[placeholder]")].flatMap((element) => {
+      const style = getComputedStyle(element);
+      const placeholder = getComputedStyle(element, "::placeholder").color;
+      const background = style.backgroundColor;
+      if (placeholder === "rgba(0, 0, 0, 0)" || background === "rgba(0, 0, 0, 0)") return [];
+      return [{ text: `${element.tagName}:placeholder`, color: placeholder, background }];
+    });
+  });
+}
+
+export async function contrastFailures(
+  page: Page,
+): Promise<Array<{ text: string; ratio: number }>> {
+  const pairs = [...(await textContrastPairs(page)), ...(await placeholderContrastPairs(page))];
+  return pairs
+    .map((pair) => ({ text: pair.text, ratio: contrastRatio(pair.color, pair.background) }))
+    .filter((pair) => pair.ratio < 4.5);
+}
