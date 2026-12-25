@@ -14,7 +14,11 @@ export function HeroMediaSlot({ locale, filmSlot }: HeroMediaSlotProps) {
   return (
     <div
       data-testid="hero-media-slot"
-      className="relative aspect-[4/5] w-full overflow-hidden border-2 border-border bg-paper-deep"
+      className={
+        filmSlot
+          ? "relative w-full border-2 border-border bg-paper-deep"
+          : "relative aspect-[4/5] w-full overflow-hidden border-2 border-border bg-paper-deep"
+      }
     >
       {filmSlot ?? (
         <ArtPicture

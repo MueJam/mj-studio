@@ -143,3 +143,8 @@
   --color-status-offline-bg: #3a2428;
   --color-status-offline-border: #f3e2d6;
 }
+
+/* Arabic RTL reset: never apply positive tracking to connected Arabic script. */
+:dir(rtl) {
+  --text-label--letter-spacing: 0;
+}

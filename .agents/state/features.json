@@ -2323,7 +2323,9 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "23",
-      "status": "FAIL",
+      "status": "PASS",
+      "verified_by": "fresh-context-verifier:1042c7b4-91ae-4a2b-94b0-d6d8c9dfedd8",
+      "evidence": "Gate 0 Option B re-scope (local -> edit -> recipes -> preview; zero SPEAK-*/PUBLISH-01..03/EDIT-11..15 claims). Verified via Pass 2 fresh-context-verifier (PASS): bun run check (1151 Biome files, 0 errors/warnings; 10/10 typecheck), apps/web build (74/74, 20 pages, 386 CSP hashes), design-system-guards (6/6), hero-film.browser (2/2; <=300 KiB first frame, single initial plate-tiger img, axe AA EN/AR, RTL letterSpacing reset, Enter/Space keys, reduced-motion disabled toggle, scroll auto-pause/resume).",
       "depends_on": [
         "T-057",
         "T-058"
