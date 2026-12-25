@@ -112,5 +112,19 @@ describe("T-064 session-guard & fail-closed admin/MFA checks", () => {
         mfaVerified: true,
       }),
     ).toBe(true);
+    expect(requireAdminMfaViewer({ ...base, roles: ["payment_reviewer"], mfaEnabled: true })).toBe(
+      true,
+    );
+    expect(requireAdminMfaViewer({ ...base, roles: ["payment_reviewer"], mfaEnabled: false })).toBe(
+      false,
+    );
+    expect(
+      requireAdminMfaViewer({
+        ...base,
+        roles: ["payment_reviewer"],
+        mfaEnabled: true,
+        mfaVerified: false,
+      }),
+    ).toBe(false);
   });
 });

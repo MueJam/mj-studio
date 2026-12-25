@@ -25,12 +25,30 @@ describe("T-064 workspace nav manifest, active matching & AR/EN copy parity", ()
       "projects",
       "brand-kits",
       "youtube",
+      "billing",
       "settings",
     ]);
     expect(visibleEn[0]?.href).toBe("/en/projects");
     expect(visibleEn[1]?.href).toBe("/en/brand-kits");
     expect(visibleEn[2]?.href).toBe("/en/youtube");
-    expect(visibleEn[3]?.href).toBe("/en/settings");
+    expect(visibleEn[3]?.href).toBe("/en/billing");
+    expect(visibleEn[4]?.href).toBe("/en/settings");
+
+    const visibleAdminEn = getVisibleWorkspaceNav("en", getShellCopy("en"), { isAdminMfa: true });
+    expect(visibleAdminEn.map((item) => item.id)).toEqual([
+      "projects",
+      "brand-kits",
+      "youtube",
+      "billing",
+      "settings",
+      "admin",
+    ]);
+    expect(visibleAdminEn[5]?.href).toBe("/en/admin");
+
+    const visibleNoAdminEn = getVisibleWorkspaceNav("en", getShellCopy("en"), {
+      isAdminMfa: false,
+    });
+    expect(visibleNoAdminEn.some((item) => item.id === "admin")).toBe(false);
 
     const visibleAr = getVisibleWorkspaceNav("ar", getShellCopy("ar"));
     expect(visibleAr[0]?.href).toBe("/ar/projects");

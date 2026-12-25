@@ -34,7 +34,7 @@ const DEFAULT_TIMEOUT_MS = 3_000;
 const MALFORMED_PERCENT = /%(?![0-9a-f]{2})/iu;
 const ENCODED_FORBIDDEN = /%(?:2f|5c|00)/iu;
 const CLOUDFLARE_CONTEXT_SYMBOL = Symbol.for("__cloudflare-context__");
-const ADMIN_ROLES = new Set(["admin", "super_admin"]);
+const ADMIN_ROLES = new Set(["admin", "super_admin", "payment_reviewer"]);
 
 function hasControlChars(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
@@ -253,16 +253,21 @@ export async function requireWorkspaceViewer(
   }
 }
 
+export function hasAdminRole(viewer: WorkspaceViewer | null | undefined): boolean {
+  if (viewer === null || viewer === undefined) return false;
+  return (
+    (viewer.defaultRole !== undefined && ADMIN_ROLES.has(viewer.defaultRole)) ||
+    (viewer.roles?.some((role) => ADMIN_ROLES.has(role)) ?? false)
+  );
+}
+
 /**
  * Fail-closed admin + MFA (AAL2) guard for `/admin` layouts.
  * Rejects non-admins even when `mfaEnabled === true`, and rejects admins lacking MFA.
  */
 export function requireAdminMfaViewer(viewer: WorkspaceViewer | null | undefined): boolean {
   if (viewer === null || viewer === undefined) return false;
-  const hasAdminRole =
-    (viewer.defaultRole !== undefined && ADMIN_ROLES.has(viewer.defaultRole)) ||
-    (viewer.roles?.some((role) => ADMIN_ROLES.has(role)) ?? false);
-  if (!hasAdminRole) return false;
+  if (!hasAdminRole(viewer)) return false;
   if (viewer.mfaEnabled !== true) return false;
   if (viewer.mfaVerified !== undefined && viewer.mfaVerified !== true) return false;
   return true;

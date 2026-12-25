@@ -34,9 +34,9 @@ export const WORKSPACE_NAV_MANIFEST: readonly WorkspaceNavEntry[] = Object.freez
   { id: "tools", path: "/tools", implemented: false },
   { id: "brand-kits", path: "/brand-kits", implemented: true },
   { id: "youtube", path: "/youtube", implemented: true },
-  { id: "billing", path: "/billing", implemented: false },
+  { id: "billing", path: "/billing", implemented: true },
   { id: "settings", path: "/settings", implemented: true },
-  { id: "admin", path: "/admin", implemented: false, requiresAdminMfa: true },
+  { id: "admin", path: "/admin", implemented: true, requiresAdminMfa: true },
 ]);
 
 function labelForNavId(id: WorkspaceNavId, locale: Locale, shellCopy: ShellCopy): string {
