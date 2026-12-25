@@ -2591,7 +2591,16 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "27",
-      "status": "FAIL",
+      "status": "PASS",
+      "verified_by": "fresh-context-verifier",
+      "evidence": [
+        "bun run check: exit 0 (Biome 1606 files, 0 errors, 7 pre-existing warnings outside T-067; Turbo typecheck 11/11 packages)",
+        "bun run --cwd apps/web build: exit 0 (60/60 routes, 20 pages, 386 CSP hashes verified)",
+        "bun run test -- apps/web/tests/account/account-copy-and-guards.test.ts apps/web/tests/account/account-api-and-validation.test.ts apps/web/tests/app-shell/workspace-nav-and-copy.test.ts apps/web/tests/design-system/design-system-guards.test.ts: 4/4 files, 19/19 passed",
+        "bun run test -- apps/web/tests/account/account-flow.browser.test.ts apps/web/tests/app-shell/app-shell.browser.test.ts: 2/2 files, 6/6 passed (14.25s; binary PNG PUT via postDataBuffer, ?v= cache bust, new URL OAuth guard intercepted offline, ?error=toString sanitized, real usage.ts & youtube/ports.ts DTOs, ledger table, password clear, MFA enroll/invalid/verify, AR 360px overflow=0, unavailable 404 notices, T-064 More Sheet)",
+        "bun run guard:test & bun run tasks --validate: exit 0",
+        "fresh-context-verifier (8c7f8029-401a-4296-9e98-b6ef2fe013eb): PASS (Pass 2 after fixing T067-F1..F10; 2 low-severity notes T067-N1/N2 noted)"
+      ],
       "depends_on": [
         "T-064"
       ],

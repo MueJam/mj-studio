@@ -21,8 +21,16 @@ describe("T-064 workspace nav manifest, active matching & AR/EN copy parity", ()
     ]);
 
     const visibleEn = getVisibleWorkspaceNav("en", getShellCopy("en"));
-    expect(visibleEn.map((item) => item.id)).toEqual(["projects"]);
+    expect(visibleEn.map((item) => item.id)).toEqual([
+      "projects",
+      "brand-kits",
+      "youtube",
+      "settings",
+    ]);
     expect(visibleEn[0]?.href).toBe("/en/projects");
+    expect(visibleEn[1]?.href).toBe("/en/brand-kits");
+    expect(visibleEn[2]?.href).toBe("/en/youtube");
+    expect(visibleEn[3]?.href).toBe("/en/settings");
 
     const visibleAr = getVisibleWorkspaceNav("ar", getShellCopy("ar"));
     expect(visibleAr[0]?.href).toBe("/ar/projects");
@@ -35,6 +43,9 @@ describe("T-064 workspace nav manifest, active matching & AR/EN copy parity", ()
     expect(isNavItemActive("/en/projects?tab=1", "/en/projects")).toBe(true);
     expect(isNavItemActive("/en/projects-archive", "/en/projects")).toBe(false);
     expect(isNavItemActive("/ar/tools", "/ar/projects")).toBe(false);
+    expect(isNavItemActive("/en/settings/profile", "/en/settings")).toBe(true);
+    expect(isNavItemActive("/en/settings/security", "/en/settings")).toBe(true);
+    expect(isNavItemActive("/en/settings/billing", "/en/settings")).toBe(true);
   });
 
   it("has complete EN/AR key parity and localized breadcrumbs", () => {

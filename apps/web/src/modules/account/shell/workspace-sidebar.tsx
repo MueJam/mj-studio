@@ -1,11 +1,12 @@
 "use client";
 
-import { Clapperboard, FolderKanban } from "lucide-react";
+import { Clapperboard } from "lucide-react";
 import { BrandLockup } from "../../../components/brand";
 import { cx } from "../../../lib/cx";
 import { getDictionary, type Locale } from "../../../lib/i18n";
 import type { ShellCopy } from "./shell-copy";
 import { isNavItemActive, type ResolvedWorkspaceNavItem } from "./workspace-nav";
+import { WorkspaceNavIcon } from "./workspace-nav-icon";
 
 export interface WorkspaceSidebarProps {
   readonly locale: Locale;
@@ -43,7 +44,7 @@ export function WorkspaceSidebar({ locale, pathname, navItems, shellCopy }: Work
                   : "border-transparent text-ink hover:bg-paper-deep",
               )}
             >
-              <FolderKanban aria-hidden="true" className="size-4 shrink-0" />
+              <WorkspaceNavIcon id={item.id} />
               <span className="truncate">{item.label}</span>
             </a>
           );

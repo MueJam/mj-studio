@@ -32,10 +32,10 @@ export interface ResolvedWorkspaceNavItem {
 export const WORKSPACE_NAV_MANIFEST: readonly WorkspaceNavEntry[] = Object.freeze([
   { id: "projects", path: "/projects", implemented: true },
   { id: "tools", path: "/tools", implemented: false },
-  { id: "brand-kits", path: "/brand-kits", implemented: false },
-  { id: "youtube", path: "/youtube", implemented: false },
+  { id: "brand-kits", path: "/brand-kits", implemented: true },
+  { id: "youtube", path: "/youtube", implemented: true },
   { id: "billing", path: "/billing", implemented: false },
-  { id: "settings", path: "/settings", implemented: false },
+  { id: "settings", path: "/settings", implemented: true },
   { id: "admin", path: "/admin", implemented: false, requiresAdminMfa: true },
 ]);
 
@@ -49,7 +49,7 @@ function labelForNavId(id: WorkspaceNavId, locale: Locale, shellCopy: ShellCopy)
     case "billing":
       return dict.workspace.billingTitle;
     case "settings":
-      return dict.workspace.settingsProfileTitle;
+      return locale === "ar" ? "الإعدادات" : "Settings";
     case "tools":
       return shellCopy.navTools;
     case "youtube":

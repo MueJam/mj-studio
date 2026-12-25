@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, FolderKanban, LogOut, Menu as MenuIcon } from "lucide-react";
+import { Clapperboard, LogOut, Menu as MenuIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../components/ui/button";
 import { Sheet } from "../../../components/ui/dialog";
@@ -10,7 +10,9 @@ import { performWorkspaceLogout } from "./logout-action";
 import type { WorkspaceViewer } from "./session-guard";
 import type { ShellCopy } from "./shell-copy";
 import { WorkspaceLocaleSwitcher } from "./workspace-locale-switcher";
+import { WorkspaceMoreNav } from "./workspace-more-nav";
 import { isNavItemActive, type ResolvedWorkspaceNavItem } from "./workspace-nav";
+import { WorkspaceNavIcon } from "./workspace-nav-icon";
 
 export interface WorkspaceBottomNavProps {
   readonly locale: Locale;
@@ -60,7 +62,7 @@ export function WorkspaceBottomNav({
               isNavItemActive(pathname, primary.href) ? "bg-iris-soft text-iris" : "text-ink",
             )}
           >
-            <FolderKanban aria-hidden="true" className="size-5" />
+            <WorkspaceNavIcon id={primary.id} className="size-5" />
             <span>{primary.label}</span>
           </a>
         ) : null}
@@ -83,7 +85,6 @@ export function WorkspaceBottomNav({
           <span>{shellCopy.moreSheetLabel}</span>
         </button>
       </nav>
-
       <Sheet
         open={sheetOpen}
         side="bottom"
@@ -97,6 +98,12 @@ export function WorkspaceBottomNav({
               <p className="text-body font-semibold text-ink">{viewer.displayName}</p>
               <p className="text-small text-ink-muted">{viewer.email}</p>
             </div>
+            <WorkspaceMoreNav
+              items={navItems.slice(1)}
+              pathname={pathname}
+              ariaLabel={shellCopy.sidebarNavLabel}
+              onNavigate={() => setSheetOpen(false)}
+            />
             <WorkspaceLocaleSwitcher
               locale={locale}
               label={dict.common.switchLocaleLabel}
