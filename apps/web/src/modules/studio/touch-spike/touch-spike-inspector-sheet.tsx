@@ -33,7 +33,6 @@ export function TouchSpikeInspectorSheet({
     { name: "WebGPU", ok: webgpuAvailable },
     { name: "WebCodecs", ok: webcodecsAvailable },
     { name: "SharedArrayBuffer", ok: sabAvailable },
-    { name: "crossOriginIsolated", ok: crossOriginIsolated },
   ] as const;
 
   return (
@@ -86,6 +85,11 @@ export function TouchSpikeInspectorSheet({
                 </Badge>
               </li>
             ))}
+            <li>
+              <Badge tone={crossOriginIsolated ? "success" : "warning"}>
+                {crossOriginIsolated ? copy.capIsolationActive : copy.capIsolationInactive}
+              </Badge>
+            </li>
           </ul>
         </div>
       </div>

@@ -1,7 +1,4 @@
-import type {
-  CapabilityBlockingReason,
-  CapabilityWarningCode,
-} from "@muejam/media-engine/capabilities";
+import type { CapabilityBlockingReason } from "@muejam/media-engine/capabilities";
 import type { Locale } from "../../../lib/locale";
 
 export type StudioSourceKey = "seed" | "opfs" | "cloud";
@@ -55,7 +52,6 @@ export interface StudioCopy {
   readonly sourceNames: Record<StudioSourceKey, string>;
   readonly clipLabels: Readonly<Record<string, string>>;
   readonly blockingReasons: Record<CapabilityBlockingReason, string>;
-  readonly warningCodes: Record<CapabilityWarningCode, string>;
 }
 
 const EN_COPY: StudioCopy = {
@@ -122,15 +118,6 @@ const EN_COPY: StudioCopy = {
     H264_DECODE_UNSUPPORTED: "Hardware H.264 decoding is unavailable.",
     AUDIO_WORKLET_UNSUPPORTED: "AudioWorklet real-time audio processing is unavailable.",
   },
-  warningCodes: {
-    SOFTWARE_WEBGPU_ADAPTER: "Running on a software WebGPU adapter; preview may be slower.",
-    UNSUPPORTED_H264_FALLBACK_WEBM: "H.264 encoding is unavailable; exports will use WebM.",
-    NO_LOCAL_EXPORT_PIPELINE: "Local hardware export is unavailable in this browser.",
-    NO_LOCAL_AUDIO_DECODER: "Local WebCodecs audio decode is unavailable.",
-    NON_ISOLATED_MESSAGE_PORT: "Cross-origin isolation is inactive; audio uses fallback mode.",
-    OPFS_UNAVAILABLE: "Origin Private File System is unavailable; projects stay in memory.",
-    LOW_OPFS_QUOTA_LRU: "Local browser storage quota is low; older cached proxies may be pruned.",
-  },
 };
 
 const AR_COPY: StudioCopy = {
@@ -196,15 +183,6 @@ const AR_COPY: StudioCopy = {
     VIDEO_FRAME_UNSUPPORTED: "فك ترميز الفيديو WebCodecs VideoFrame غير متاح.",
     H264_DECODE_UNSUPPORTED: "فك ترميز H.264 غير متاح.",
     AUDIO_WORKLET_UNSUPPORTED: "معالجة الصوت الفورية AudioWorklet غير متاحة.",
-  },
-  warningCodes: {
-    SOFTWARE_WEBGPU_ADAPTER: "يعمل المتصفح بمحوّل WebGPU برمجي؛ قد تكون المعاينة أبطأ.",
-    UNSUPPORTED_H264_FALLBACK_WEBM: "ترميز H.264 غير متاح؛ سيستخدم التصدير صيغة WebM.",
-    NO_LOCAL_EXPORT_PIPELINE: "التصدير العتادي المحلي غير متاح في هذا المتصفح.",
-    NO_LOCAL_AUDIO_DECODER: "فك ترميز الصوت المحلي WebCodecs غير متاح.",
-    NON_ISOLATED_MESSAGE_PORT: "العزل الأمني غير مفعّل؛ يعمل الصوت بالوضع البديل.",
-    OPFS_UNAVAILABLE: "التخزين الخاص بالمتصفح OPFS غير متاح؛ تبقى المشاريع في الذاكرة.",
-    LOW_OPFS_QUOTA_LRU: "مساحة التخزين المحلية منخفضة؛ قد تُحذف النسخ المؤقتة الأقدم.",
   },
 };
 
