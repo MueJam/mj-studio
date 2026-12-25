@@ -6,7 +6,6 @@ import {
   CSP_MANIFEST_RELATIVE_PATH,
   extractInlineScriptHashes,
   hasInlineStyleTag,
-  htmlRelativePathToRoute,
   listFilesRecursive,
   validateCspManifestShape,
 } from "./generate-csp-hashes.mjs";
@@ -102,6 +101,20 @@ function assertWranglerConfig(webRoot) {
   }
 }
 
+function assertStaticAssetsCacheConfig(webRoot) {
+  const configPath = join(webRoot, "open-next.config.ts");
+  if (!existsSync(configPath)) throw new Error(`Missing OpenNext config at ${configPath}.`);
+  const source = readFileSync(configPath, "utf8");
+  if (
+    !source.includes("static-assets-incremental-cache") ||
+    !/incrementalCache\s*:\s*staticAssetsIncrementalCache/.test(source)
+  ) {
+    throw new Error(
+      "open-next.config.ts must use staticAssetsIncrementalCache so prerendered HTML is served with its build-time CSP hashes.",
+    );
+  }
+}
+
 function assertAssetsBuildId(assetsDir, buildId) {
   const assetBuildIdPath = join(assetsDir, "BUILD_ID");
   if (!existsSync(assetBuildIdPath)) return;
@@ -155,7 +168,6 @@ function routeCandidatesFromCacheKey(key) {
 function resolveCacheBaseDir(cacheDir, buildId) {
   const buildCacheDir = join(cacheDir, buildId);
   if (existsSync(buildCacheDir) && statSync(buildCacheDir).isDirectory()) return buildCacheDir;
-  if (existsSync(cacheDir) && statSync(cacheDir).isDirectory()) return cacheDir;
   return null;
 }
 
@@ -169,37 +181,9 @@ function collectCacheDocuments(cacheDir, buildId) {
     if (!isRecord(parsed) || typeof parsed.html !== "string" || parsed.html.length === 0) continue;
     const rel = toPosixPath(relative(baseDir, filePath)).replace(/\.cache$/, "");
     documents.push({
-      source: `.open-next/cache/${toPosixPath(relative(cacheDir, filePath))}`,
+      source: `.open-next/assets/cdn-cgi/_next_cache/${toPosixPath(relative(cacheDir, filePath))}`,
       html: parsed.html,
       routes: routeCandidatesFromCacheKey(rel),
-    });
-  }
-  return documents;
-}
-
-function htmlPathRouteCandidates(relPosix) {
-  const posix = `/${relPosix}`;
-  const appMarker = "/.next/server/app/";
-  const appIndex = posix.indexOf(appMarker);
-  if (appIndex !== -1) {
-    const route = htmlRelativePathToRoute(posix.slice(appIndex + appMarker.length));
-    return route === null ? [] : [route];
-  }
-  const pagesMarker = "/.next/server/pages/";
-  const pagesIndex = posix.indexOf(pagesMarker);
-  if (pagesIndex === -1) return [];
-  const route = htmlRelativePathToRoute(posix.slice(pagesIndex + pagesMarker.length));
-  return route === null ? [] : [route];
-}
-
-function collectHtmlDocuments(openNextDir) {
-  const documents = [];
-  for (const filePath of listFilesRecursive(openNextDir, (path) => path.endsWith(".html"))) {
-    const rel = toPosixPath(relative(openNextDir, filePath));
-    documents.push({
-      source: `.open-next/${rel}`,
-      html: readFileSync(filePath, "utf8"),
-      routes: htmlPathRouteCandidates(rel),
     });
   }
   return documents;
@@ -246,17 +230,21 @@ export function verifyOpenNext({ webRoot = WEB_ROOT } = {}) {
   const strippedEnvKeys = sanitizeCloudflareNextEnv(openNextDir);
   assertNoEmbeddedSecrets(openNextDir, webRoot);
   assertWranglerConfig(webRoot);
+  assertStaticAssetsCacheConfig(webRoot);
   const buildId = readTrimmedFile(join(webRoot, ".next", "BUILD_ID"), "Next build id");
   assertAssetsBuildId(assetsDir, buildId);
   const manifest = readCspManifest(webRoot, buildId);
-  const documents = [
-    ...collectHtmlDocuments(openNextDir),
-    ...collectCacheDocuments(join(openNextDir, "cache"), buildId),
-  ];
+  const staticCacheDir = join(assetsDir, "cdn-cgi", "_next_cache");
+  if (!existsSync(staticCacheDir) || !statSync(staticCacheDir).isDirectory()) {
+    throw new Error(
+      `Missing Workers static assets incremental cache at ${staticCacheDir}. Run build:worker instead of raw opennextjs-cloudflare build.`,
+    );
+  }
+  const documents = collectCacheDocuments(staticCacheDir, buildId);
   const result = verifyDocuments(documents, manifest);
   if (result.verifiedDocuments === 0) {
     throw new Error(
-      "No mapped production HTML pages found under .open-next; CSP verification failed.",
+      "No served prerendered HTML pages found in Workers static assets cache; CSP verification failed.",
     );
   }
   if (result.verifiedPages !== Object.keys(manifest.pages).length) {
@@ -274,7 +262,7 @@ export function verifyOpenNext({ webRoot = WEB_ROOT } = {}) {
 
 function printSummary(result) {
   console.log(
-    `[opennext] Verified OpenNext worker + assets for build ${result.buildId}; CSP manifest covers ${result.manifestPages} page(s); checked ${result.verifiedDocuments} HTML document(s) across ${result.verifiedPages} page(s) (${result.verifiedHashes} inline script hash(es)).`,
+    `[opennext] Verified OpenNext worker + assets for build ${result.buildId}; CSP manifest covers ${result.manifestPages} page(s); checked ${result.verifiedDocuments} served cache HTML document(s) across ${result.verifiedPages} page(s) (${result.verifiedHashes} inline script hash(es)).`,
   );
   if (result.skipped.length > 0) {
     const preview = result.skipped.slice(0, 5).join(", ");

@@ -12,8 +12,9 @@ coverage/
 .env.*
 !.env.example
 
-# Generated wasm seam (T-038)
-apps/web/public/wasm/
+# Generated wasm seam (T-038); only the minimal CSP/asset-header probe is tracked.
+apps/web/public/wasm/*
+!apps/web/public/wasm/csp-probe.txt
 
 # Heavy Binaries & Media (0 committed blobs > 500 KiB — SRS Section 5.2)
 *.wasm

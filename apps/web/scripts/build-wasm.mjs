@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -139,11 +139,15 @@ function main() {
     `wasm-pack: ${hasCommand("wasm-pack", ["--version"]) ? "available" : "not found (using cargo+wasm-bindgen fallback)"}`,
   );
   assertNoSerdeJson();
+  const trackedProbePath = join(OUT_DIR, "csp-probe.txt");
+  const trackedProbe = existsSync(trackedProbePath) ? readFileSync(trackedProbePath) : null;
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(OUT_DIR, { recursive: true });
+  if (trackedProbe !== null) writeFileSync(trackedProbePath, trackedProbe);
   if (!buildWithWasmPack() && !buildWithCargoWasmBindgen()) {
     throw new Error("Neither wasm-pack nor wasm-bindgen is available on PATH.");
   }
+  if (trackedProbe !== null) writeFileSync(trackedProbePath, trackedProbe);
   verifyOutput();
 }
 

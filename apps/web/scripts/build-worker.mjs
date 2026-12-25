@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = resolve(HERE, "..");
 const OPEN_NEXT_DIR = join(WEB_ROOT, ".open-next");
 const BUILD_STAMP_PATH = join(OPEN_NEXT_DIR, ".muejam-build-stamp.json");
+const STATIC_ASSET_CACHE_DIR = join(OPEN_NEXT_DIR, "assets", "cdn-cgi", "_next_cache");
 
 function resolveOpenNextCli() {
   try {
@@ -61,6 +62,17 @@ function removeEmbeddedEnvSecrets() {
   }
 }
 
+function populateStaticAssetsCache() {
+  const source = join(OPEN_NEXT_DIR, "cache");
+  rmSync(STATIC_ASSET_CACHE_DIR, { recursive: true, force: true });
+  if (!existsSync(source)) {
+    throw new Error(`Missing OpenNext cache directory at ${source}.`);
+  }
+  mkdirSync(dirname(STATIC_ASSET_CACHE_DIR), { recursive: true });
+  cpSync(source, STATIC_ASSET_CACHE_DIR, { recursive: true });
+  console.log("[build-worker] Populated Workers static assets incremental cache.");
+}
+
 function writeBuildStamp() {
   const buildIdPath = join(WEB_ROOT, ".next", "BUILD_ID");
   const buildId = existsSync(buildIdPath) ? readFileSync(buildIdPath, "utf8").trim() : "";
@@ -91,6 +103,7 @@ function main() {
     }
   }
   if (buildError !== undefined) throw buildError;
+  populateStaticAssetsCache();
   runStep("verify OpenNext output", process.execPath, [join(HERE, "verify-opennext.mjs")], env);
   writeBuildStamp();
   console.log("[build-worker] OpenNext build verified.");

@@ -1,16 +1,39 @@
+import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   ensureWorkerBuild,
+  installViolationCollector,
+  launchBrowser,
   nonceFromCsp,
   type RunningServer,
+  readViolations,
   type StubEdgeServer,
   startStubEdgeServer,
   startWorkerPreview,
   stubState,
+  trackPage,
 } from "./next-foundation-helpers";
 
 let worker: RunningServer;
 let stub: StubEdgeServer;
+
+function inlineScriptHashes(html: string): string[] {
+  const hashes = new Set<string>();
+  const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+  let match = pattern.exec(html);
+  while (match !== null) {
+    const attributes = match[1] ?? "";
+    if (!/(?:^|\s)src(?:\s*=|\s|$)/i.test(attributes)) {
+      hashes.add(
+        `sha256-${createHash("sha256")
+          .update(match[2] ?? "", "utf8")
+          .digest("base64")}`,
+      );
+    }
+    match = pattern.exec(html);
+  }
+  return [...hashes].sort();
+}
 
 describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
   beforeAll(async () => {
@@ -39,6 +62,7 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
     expect(scriptPath).not.toBe("");
     const asset = await fetch(`${worker.origin}${scriptPath}`);
     expect(asset.status).toBe(200);
+    expect(asset.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
     expect(asset.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
     expect(asset.headers.get("cross-origin-resource-policy")).toBe("same-origin");
 
@@ -68,6 +92,58 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
     expect(new URL(root.headers.get("location") ?? "/", worker.origin).pathname).toBe("/ar");
   });
 
+  it("serves prerendered /en and /ar with matching build-time hashes in a real browser", async () => {
+    const browser = await launchBrowser();
+    try {
+      for (const path of ["/en", "/ar"]) {
+        const response = await fetch(`${worker.origin}${path}`);
+        expect(response.status).toBe(200);
+        const csp = response.headers.get("content-security-policy") ?? "";
+        const hashes = inlineScriptHashes(await response.text());
+        expect(hashes.length).toBeGreaterThan(0);
+        for (const hash of hashes) expect(csp).toContain(`'${hash}'`);
+        expect(csp).not.toContain("nonce-");
+
+        const page = await browser.newPage();
+        await installViolationCollector(page);
+        const errors = trackPage(page);
+        const navigation = await page.goto(`${worker.origin}${path}`, { waitUntil: "load" });
+        expect(navigation?.status()).toBe(200);
+        expect(await readViolations(page)).toEqual([]);
+        expect(errors.errors).toEqual([]);
+        expect(await page.locator("main").count()).toBe(1);
+        await page.close();
+      }
+
+      const studioPage = await browser.newPage();
+      await installViolationCollector(studioPage);
+      const studioErrors = trackPage(studioPage);
+      const studioResponse = await studioPage.goto(`${worker.origin}/en/studio`, {
+        waitUntil: "load",
+      });
+      expect(studioResponse?.status()).toBe(200);
+      expect(await studioPage.evaluate(() => self.crossOriginIsolated)).toBe(true);
+      const wasmProbe = await studioPage.evaluate(async () => {
+        const response = await fetch("/wasm/csp-probe.txt");
+        return {
+          status: response.status,
+          cacheControl: response.headers.get("cache-control"),
+          corp: response.headers.get("cross-origin-resource-policy"),
+        };
+      });
+      expect(wasmProbe).toEqual({
+        status: 200,
+        cacheControl: "public, max-age=0, must-revalidate",
+        corp: "same-origin",
+      });
+      expect(await readViolations(studioPage)).toEqual([]);
+      expect(studioErrors.errors).toEqual([]);
+      await studioPage.close();
+    } finally {
+      await browser.close();
+    }
+  });
+
   it("proxies same-origin /api/* and forwards RSC session cookies through workerd", async () => {
     stubState.requests = [];
     const api = await fetch(`${worker.origin}/api/echo?probe=worker`, {
@@ -92,5 +168,11 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
     expect(html).toContain("RSC Viewer");
     const meHit = stubState.requests.find((req) => req.url.startsWith("/api/auth/me"));
     expect(meHit?.headers.cookie).toContain("session=test");
+
+    const wasm = await fetch(`${worker.origin}/wasm/csp-probe.txt`);
+    expect(wasm.status).toBe(200);
+    expect(wasm.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
+    expect(wasm.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(wasm.headers.get("cross-origin-resource-policy")).toBe("same-origin");
   });
 });

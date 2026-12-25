@@ -116,9 +116,9 @@ export function sanitizeCloudflareNextEnv(openNextDir) {
 export function assertNoEmbeddedSecrets(openNextDir, webRoot) {
   const secrets = collectLocalSecrets(webRoot);
   if (secrets.length === 0) return;
-  const files = listFilesRecursive(openNextDir, (filePath) =>
-    /\.(mjs|js|cjs|json|html|txt|map)$/.test(filePath),
-  );
+  const binaryExtension =
+    /\.(?:wasm|bin|png|jpe?g|webp|gif|ico|woff2?|ttf|otf|mp4|webm|mov|pdf|zip|gz|br|node)$/i;
+  const files = listFilesRecursive(openNextDir, (filePath) => !binaryExtension.test(filePath));
   const leaks = [];
   for (const filePath of files) {
     const content = readFileSync(filePath, "utf8");

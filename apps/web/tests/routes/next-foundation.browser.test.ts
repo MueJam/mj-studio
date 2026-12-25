@@ -104,6 +104,7 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
     expect(assetPath).not.toBe("");
     const asset = await fetch(`${server.origin}${assetPath}`);
     expect(asset.status).toBe(200);
+    expect(asset.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
     expect(asset.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
     expect(asset.headers.get("cross-origin-resource-policy")).toBe("same-origin");
 
@@ -130,6 +131,19 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
     expect(nonceFromCsp(studioCsp)).not.toBe("");
     expect(await page.evaluate(() => self.crossOriginIsolated)).toBe(true);
     expect(await page.evaluate(() => typeof SharedArrayBuffer)).toBe("function");
+    const wasmProbe = await page.evaluate(async () => {
+      const response = await fetch("/wasm/csp-probe.txt");
+      return {
+        status: response.status,
+        cacheControl: response.headers.get("cache-control"),
+        corp: response.headers.get("cross-origin-resource-policy"),
+      };
+    });
+    expect(wasmProbe).toEqual({
+      status: 200,
+      cacheControl: "public, max-age=0, must-revalidate",
+      corp: "same-origin",
+    });
     expect(
       await page.evaluate(
         () => typeof (window as Window & { __hardNavMarker?: number }).__hardNavMarker,
@@ -238,14 +252,15 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
     for (const path of new Set(studioScripts)) {
       const chunk = await fetch(`${server.origin}${path}`);
       expect(chunk.status).toBe(200);
+      expect(chunk.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
       expect(chunk.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
       expect(chunk.headers.get("cross-origin-resource-policy")).toBe("same-origin");
     }
 
-    const wasm = await fetch(`${server.origin}/wasm/muejam_kernel_bg.wasm`);
-    expect([200, 404]).toContain(wasm.status);
+    const wasm = await fetch(`${server.origin}/wasm/csp-probe.txt`);
+    expect(wasm.status).toBe(200);
     expect(wasm.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
     expect(wasm.headers.get("cross-origin-resource-policy")).toBe("same-origin");
-    expect(wasm.headers.get("cache-control") ?? "").not.toContain("immutable");
+    expect(wasm.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
   });
 });

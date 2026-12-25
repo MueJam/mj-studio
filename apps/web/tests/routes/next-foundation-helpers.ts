@@ -47,6 +47,21 @@ const WORKER_BUILD_INPUT_FILES = [
   "postcss.config.mjs",
   "tsconfig.json",
   "tsconfig.node.json",
+  ".env",
+  ".env.local",
+  ".env.production",
+  ".env.production.local",
+  ".env.development",
+  ".env.development.local",
+  "../../.env",
+  "../../.env.local",
+  "../../.env.production",
+  "../../.env.production.local",
+  "../../.env.development",
+  "../../.env.development.local",
+  "../../bun.lock",
+  "../../package.json",
+  "../../bunfig.toml",
 ];
 const WORKER_BUILD_INPUT_DIRS = ["src", "public", "scripts"];
 
@@ -88,6 +103,16 @@ export function isWorkerBuildFresh(): boolean {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { buildId?: string };
   const buildId = readFileSync(nextBuild, "utf8").trim();
   if (buildId.length === 0 || manifest.buildId !== buildId) return false;
+  const expectedBuildId = process.env.MUEJAM_BUILD_ID?.trim() || "muejam-static";
+  if (buildId !== expectedBuildId) return false;
+  let stampBuildId = "";
+  try {
+    const stamp = JSON.parse(readFileSync(stampPath, "utf8")) as { buildId?: unknown };
+    if (typeof stamp.buildId === "string") stampBuildId = stamp.buildId;
+  } catch {
+    return false;
+  }
+  if (stampBuildId !== buildId) return false;
   // OpenNext preserves template mtimes on worker.js; the stamp is written only after verify passes.
   return statSync(stampPath).mtimeMs >= workerBuildInputMtimeMs();
 }

@@ -69,6 +69,6 @@ Applies when delegating work to subagents (`invoke_subagent`) or when the user e
 ## 5. Debugging Playbook (Project-Specific Quick Hits)
 
 - **`VideoDecoder` stalls after ~10 frames:** A `VideoFrame` wasn't closed or `frame.close()` ran before `device.queue.submit()`. Audit `try/finally` disposal (`ADR-0004`).
-- **`SharedArrayBuffer is not defined` on `/studio`:** Check `self.crossOriginIsolated === true`, verify `studio.html` sent `COOP: same-origin` + `COEP: require-corp` + `Cache-Control: private, no-cache`, and confirm boundary navigation used `window.location.assign` (`ADR-0008`).
+- **`SharedArrayBuffer is not defined` on `/studio`:** Check `self.crossOriginIsolated === true`, verify the Next `/studio` document sent `COOP: same-origin` + `COEP: require-corp` + `CORP: same-origin` + `Cache-Control: private, no-cache`, and confirm boundary navigation uses a plain document link / `window.location.assign()` across the `(studio)` root layout (`ADR-0013`).
 - **Clippy fails on `assert!`/`unwrap()` inside unit tests:** Confirm `clippy.toml` still sets `allow-unwrap-in-tests = true` / `allow-expect-in-tests = true` and `lib.rs` uses `#![cfg_attr(not(test), deny(clippy::panic))]`.
 - **`git commit` fails on `TASKS.md` drift:** Run `bun run tasks:sync` after modifying `.agents/state/features.json` and stage `TASKS.md` alongside it.

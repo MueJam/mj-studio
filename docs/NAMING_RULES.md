@@ -47,7 +47,7 @@ Consistent, self-documenting names prevent unit bugs (`studio`'s ms/sec and `px/
 | **Postgres Tables & Columns** | `snake_case` plural tables, `_flicks`/`_json`/`_r2_key` suffixes | `project_assets`, `user_wallets`, `duration_flicks`, `caption_preset_json`, `logo_r2_key` |
 | **`PL/pgSQL` Functions** | Verb-first `snake_case` | `reserve_credits`, `settle_or_release_credits`, `settle_billing_webhook` |
 | **HTTP Routes** | Lowercase `kebab-case` nouns + `:param` | `/api/projects/:id`, `/api/recipes/:slug`, `/api/billing/webhook`, `/r/:slug` |
-| **Environment Variables** | `UPPER_SNAKE_CASE` (prefix public client vars `VITE_`) | `APP_ORIGIN`, `DATABASE_URL`, `OAUTH_ENC_KEY_V1`, `VITE_POSTHOG_KEY` |
+| **Environment Variables** | `UPPER_SNAKE_CASE` (prefix public client vars `NEXT_PUBLIC_`) | `APP_ORIGIN`, `DATABASE_URL`, `OAUTH_ENC_KEY_V1`, `NEXT_PUBLIC_POSTHOG_KEY` |
 | **Git Branches** | `<type>/t-<NNN>-<kebab-slug>` | `feat/t-001-flicks-math`, `fix/t-013-dpb-submit-order`, `docs/adr-0009-simd` |
 | **Commit Messages** | Conventional Commits (`<type>(<scope>): <imperative>`) | `feat(kernel): implement Flicks i64/int53 bounds`, `test(storage): add 409 rebase spec` |
 | **Task & Req IDs** | `T-NNN` · `REQ-<DOM>-NN` · `ADR-NNNN` | `T-006`, `REQ-TIM-04`, `ADR-0005` |

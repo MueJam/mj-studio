@@ -122,6 +122,10 @@ describe("T-056 package, config and scope invariants", () => {
     expect(readText("apps/web/src/styles/foundation.css")).toContain('@import "tailwindcss"');
     expect(existsSync(resolve(WEB_ROOT, "src/app/api"))).toBe(false);
     expect(readText("apps/web/src/proxy.ts")).toContain("api(?:/|$)");
+    const openNextConfig = readText("apps/web/open-next.config.ts");
+    expect(openNextConfig).toContain("static-assets-incremental-cache");
+    expect(openNextConfig).toContain("incrementalCache: staticAssetsIncrementalCache");
+    expect(existsRepo("apps/web/public/wasm/csp-probe.txt")).toBe(true);
   });
 
   it("keeps server-only code free of db imports and client secrets", () => {
