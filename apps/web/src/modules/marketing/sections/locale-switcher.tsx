@@ -19,6 +19,17 @@ export function LocaleSwitcher({ locale, label, shortLabel, className }: LocaleS
   const targetHref = localizePath(otherLocale, pathname);
 
   function handleSwitch(event: MouseEvent<HTMLAnchorElement>): void {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
     // biome-ignore lint/suspicious/noDocumentCookie: Locale preference cookie drives root / 307 redirect.
     document.cookie = `${LOCALE_COOKIE}=${otherLocale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;

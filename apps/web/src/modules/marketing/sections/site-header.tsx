@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandLockup } from "../../../components/brand";
 import { getDictionary, type Locale, localizePath } from "../../../lib/i18n";
+import { ActiveNavLink } from "./active-nav-link";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNavDrawer, type NavLinkItem } from "./mobile-nav-drawer";
 
@@ -39,13 +40,14 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
 
         <nav aria-label={dict.nav.primaryLabel} className="hidden items-center gap-1 lg:flex">
           {primaryLinks.map((item) => (
-            <Link
+            <ActiveNavLink
               key={item.href}
               href={item.href}
-              className="mj-focus-ring inline-flex min-h-11 items-center whitespace-nowrap px-3 text-small font-semibold text-ink transition-colors duration-150 hover:bg-paper-deep hover:text-iris motion-reduce:transition-none"
+              className="mj-focus-ring inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-small font-semibold text-ink transition-colors duration-150 hover:bg-paper-deep hover:text-iris motion-reduce:transition-none"
+              activeClassName="border-iris text-iris"
             >
               {item.label}
-            </Link>
+            </ActiveNavLink>
           ))}
         </nav>
 

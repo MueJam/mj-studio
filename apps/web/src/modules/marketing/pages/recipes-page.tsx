@@ -11,6 +11,11 @@ export interface RecipesPageViewProps {
   readonly locale: Locale;
 }
 
+const VIEW_RECIPE_LABEL: Readonly<Record<Locale, string>> = {
+  en: "View recipe",
+  ar: "اعرض الوصفة",
+};
+
 export function RecipesPageView({ locale }: RecipesPageViewProps) {
   const dict = getDictionary(locale);
 
@@ -32,11 +37,14 @@ export function RecipesPageView({ locale }: RecipesPageViewProps) {
                 <div className="lg:col-span-4">
                   <Link
                     href={localizePath(locale, `/r/${recipe.id}`)}
-                    className="mj-focus-ring block overflow-hidden border-2 border-border bg-paper-deep"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    className="block overflow-hidden border-2 border-border bg-paper-deep"
                   >
                     <ArtPicture
                       asset={artAsset}
                       locale={locale}
+                      decorative
                       sizes="(min-width: 1024px) 30vw, 100vw"
                       className="aspect-[4/5] w-full"
                       imgClassName="h-full w-full object-cover"
@@ -76,7 +84,7 @@ export function RecipesPageView({ locale }: RecipesPageViewProps) {
                       href={localizePath(locale, `/r/${recipe.id}`)}
                       className="mj-focus-ring inline-flex min-h-11 items-center border-2 border-border bg-paper px-5 text-small font-semibold text-ink hover:bg-ink hover:text-paper"
                     >
-                      {recipe.name}
+                      {VIEW_RECIPE_LABEL[locale]}: {recipe.name}
                     </Link>
                     <a
                       href={localizePath(locale, `/studio?recipe=${recipe.id}`)}

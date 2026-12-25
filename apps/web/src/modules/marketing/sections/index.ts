@@ -1,3 +1,4 @@
+export { ActiveNavLink, type ActiveNavLinkProps } from "./active-nav-link";
 export { FaqSection, type FaqSectionProps } from "./faq-section";
 export {
   HeroMediaSlot,

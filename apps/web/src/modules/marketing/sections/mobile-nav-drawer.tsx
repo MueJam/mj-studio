@@ -1,11 +1,11 @@
 "use client";
 
 import { Menu } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { IconButton } from "../../../components/ui/button";
 import { Sheet } from "../../../components/ui/dialog";
 import type { Locale } from "../../../lib/locale";
+import { ActiveNavLink } from "./active-nav-link";
 import { LocaleSwitcher } from "./locale-switcher";
 
 export interface NavLinkItem {
@@ -59,13 +59,14 @@ export function MobileNavDrawer({
           <ul className="m-0 flex list-none flex-col border-t-2 border-border-subtle p-0">
             {links.map((item) => (
               <li key={item.href} className="border-b border-border-subtle">
-                <Link
+                <ActiveNavLink
                   href={item.href}
                   onClick={() => setOpen(false)}
                   className="mj-focus-ring flex min-h-11 items-center py-2 text-base font-semibold text-ink hover:text-iris"
+                  activeClassName="text-iris underline decoration-2 underline-offset-4"
                 >
                   {item.label}
-                </Link>
+                </ActiveNavLink>
               </li>
             ))}
           </ul>

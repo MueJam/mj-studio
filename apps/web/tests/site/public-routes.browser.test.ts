@@ -216,6 +216,16 @@ describe("T-061 public site browser proof (20 routes, CSP, SEO, RTL, axe)", () =
     expect(errors).toEqual([]);
     await page.close();
 
+    // Active nav link exposes aria-current="page" in both desktop header and mobile drawer
+    const pricingNav = await openTracked("/en/pricing");
+    const desktopActive = pricingNav.page.locator('header > div > nav a[aria-current="page"]');
+    expect(await desktopActive.count()).toBe(1);
+    expect(await desktopActive.getAttribute("href")).toBe("/en/pricing");
+    const drawerActive = pricingNav.page.locator('header dialog nav a[aria-current="page"]');
+    expect(await drawerActive.count()).toBe(1);
+    expect(await drawerActive.getAttribute("href")).toBe("/en/pricing");
+    await pricingNav.page.close();
+
     // LocaleSwitcher preserves path, query, and hash across EN <-> AR
     const sw = await openTracked("/en/pricing?billing=annual#pricing-faq");
     await sw.page.getByTestId("locale-switcher").first().click();
