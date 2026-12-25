@@ -4,12 +4,12 @@ import { isLocale } from "../../../../../lib/locale";
 const COPY = {
   en: {
     heading: "Sign in to Muejam Studio",
-    lead: "Use your Muejam Studio account to return to your projects and billing.",
+    lead: "Sign-in is not available on this page yet. No credentials are collected here.",
     back: "Back to home",
   },
   ar: {
     heading: "تسجيل الدخول إلى استوديو معجم",
-    lead: "استخدم حسابك في استوديو معجم للعودة إلى مشاريعك وفواتيرك.",
+    lead: "تسجيل الدخول غير متاح في هذه الصفحة بعد. لا تُجمع أي بيانات اعتماد هنا.",
     back: "العودة إلى الرئيسية",
   },
 } as const;

@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createNetServer } from "node:net";
 import { resolve } from "node:path";
@@ -39,20 +39,61 @@ function run(command: string, args: readonly string[], env?: NodeJS.ProcessEnv):
   }
 }
 
-export function ensureWorkerBuild(): void {
+const WORKER_BUILD_INPUT_FILES = [
+  "next.config.ts",
+  "open-next.config.ts",
+  "wrangler.toml",
+  "package.json",
+  "postcss.config.mjs",
+  "tsconfig.json",
+  "tsconfig.node.json",
+];
+const WORKER_BUILD_INPUT_DIRS = ["src", "public", "scripts"];
+
+function newestMtimeMs(target: string): number {
+  if (!existsSync(target)) return 0;
+  const stats = statSync(target);
+  if (stats.isFile()) return stats.mtimeMs;
+  let newest = stats.mtimeMs;
+  for (const entry of readdirSync(target)) {
+    newest = Math.max(newest, newestMtimeMs(resolve(target, entry)));
+  }
+  return newest;
+}
+
+export function workerBuildInputMtimeMs(): number {
+  let newest = 0;
+  for (const rel of WORKER_BUILD_INPUT_FILES) {
+    newest = Math.max(newest, newestMtimeMs(resolve(WEB_ROOT, rel)));
+  }
+  for (const rel of WORKER_BUILD_INPUT_DIRS) {
+    newest = Math.max(newest, newestMtimeMs(resolve(WEB_ROOT, rel)));
+  }
+  return newest;
+}
+
+export function isWorkerBuildFresh(): boolean {
   const nextBuild = resolve(WEB_ROOT, ".next/BUILD_ID");
   const worker = resolve(WEB_ROOT, ".open-next/worker.js");
   const manifestPath = resolve(WEB_ROOT, "src/lib/security/csp-hashes.generated.json");
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { buildId?: string };
-  const buildId = existsSync(nextBuild) ? readFileSync(nextBuild, "utf8").trim() : "";
+  const stampPath = resolve(WEB_ROOT, ".open-next/.muejam-build-stamp.json");
   if (
-    existsSync(nextBuild) &&
-    existsSync(worker) &&
-    buildId.length > 0 &&
-    manifest.buildId === buildId
+    !existsSync(nextBuild) ||
+    !existsSync(worker) ||
+    !existsSync(manifestPath) ||
+    !existsSync(stampPath)
   ) {
-    return;
+    return false;
   }
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { buildId?: string };
+  const buildId = readFileSync(nextBuild, "utf8").trim();
+  if (buildId.length === 0 || manifest.buildId !== buildId) return false;
+  // OpenNext preserves template mtimes on worker.js; the stamp is written only after verify passes.
+  return statSync(stampPath).mtimeMs >= workerBuildInputMtimeMs();
+}
+
+export function ensureWorkerBuild(): void {
+  if (isWorkerBuildFresh()) return;
   run("bun", ["run", "build:worker"]);
 }
 
@@ -144,12 +185,28 @@ export function startNextDev(env: NodeJS.ProcessEnv): Promise<RunningServer> {
   return startNext(["dev"], env, "/en", 120_000);
 }
 
-export async function startWorkerPreview(): Promise<RunningServer> {
+export async function startWorkerPreview(
+  options: { readonly vars?: Readonly<Record<string, string>> } = {},
+): Promise<RunningServer> {
   const port = await freePort();
   const logs: string[] = [];
+  const varArgs = Object.entries(options.vars ?? {}).flatMap(([key, value]) => [
+    "--var",
+    `${key}:${value}`,
+  ]);
   const child = spawn(
     "bun",
-    ["x", "opennextjs-cloudflare", "preview", "--", "--port", String(port), "--ip", "127.0.0.1"],
+    [
+      "x",
+      "opennextjs-cloudflare",
+      "preview",
+      "--",
+      "--port",
+      String(port),
+      "--ip",
+      "127.0.0.1",
+      ...varArgs,
+    ],
     {
       cwd: WEB_ROOT,
       env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", WRANGLER_SEND_METRICS: "false" },

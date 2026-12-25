@@ -1,3 +1,9 @@
+import { type EdgeApiBinding, isEdgeApiBinding } from "./edge-proxy";
+import { parseHttpOrigin } from "./origin";
+
+export { type EdgeApiBinding, isApiRoute, routeApiRequest } from "./edge-proxy";
+export { parseHttpOrigin } from "./origin";
+
 export interface EdgeViewer {
   id: string;
   email: string;
@@ -7,7 +13,7 @@ export interface EdgeViewer {
 }
 
 export interface FetchEdgeViewerOptions {
-  env?: Record<string, string | undefined>;
+  env?: Record<string, unknown>;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
@@ -18,6 +24,7 @@ const FORWARDABLE_HEADERS = ["cookie", "accept-language", "user-agent"] as const
 const DEFAULT_VIEWER_TIMEOUT_MS = 3000;
 const MALFORMED_PERCENT = /%(?![0-9a-f]{2})/iu;
 const ENCODED_FORBIDDEN = /%(?:2f|5c|00)/iu;
+const CLOUDFLARE_CONTEXT_SYMBOL = Symbol.for("__cloudflare-context__");
 
 function hasControlChars(value: string): boolean {
   for (let index = 0; index < value.length; index += 1) {
@@ -27,35 +34,25 @@ function hasControlChars(value: string): boolean {
   return false;
 }
 
-function isOriginLikeUrl(url: URL): boolean {
-  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
-  if (url.username !== "" || url.password !== "") return false;
-  if (url.pathname !== "/" && url.pathname !== "") return false;
-  return url.search === "" && url.hash === "";
-}
-
-function runtimeEnv(): Record<string, string | undefined> {
+function runtimeProcessEnv(): Record<string, unknown> {
   const scope = globalThis as typeof globalThis & {
-    process?: { env?: Record<string, string | undefined> };
+    process?: { env?: Record<string, unknown> };
   };
   return scope.process?.env ?? {};
 }
 
-export function parseHttpOrigin(raw: string): string | null {
-  if (typeof raw !== "string") return null;
-  const trimmed = raw.trim();
-  if (trimmed.length === 0 || trimmed.includes("?") || trimmed.includes("#")) return null;
-  if (trimmed.includes("\\")) return null;
-  const schemeEnd = trimmed.indexOf("://");
-  const authorityAndPath = schemeEnd === -1 ? "" : trimmed.slice(schemeEnd + 3);
-  if (authorityAndPath.length === 0 || authorityAndPath.startsWith("/")) return null;
-  if (authorityAndPath.split("/").length > 2) return null;
-  try {
-    const url = new URL(trimmed);
-    return isOriginLikeUrl(url) ? url.origin : null;
-  } catch {
-    return null;
-  }
+function cloudflareContextEnv(): Record<string, unknown> {
+  const scope = globalThis as unknown as Record<symbol, unknown>;
+  const context = scope[CLOUDFLARE_CONTEXT_SYMBOL];
+  if (typeof context !== "object" || context === null) return {};
+  const env = (context as { env?: unknown }).env;
+  return typeof env === "object" && env !== null && !Array.isArray(env)
+    ? (env as Record<string, unknown>)
+    : {};
+}
+
+function runtimeEnv(): Record<string, unknown> {
+  return { ...runtimeProcessEnv(), ...cloudflareContextEnv() };
 }
 
 export function resolveDevApiOrigin(raw: string | undefined | null): string | null {
@@ -65,9 +62,7 @@ export function resolveDevApiOrigin(raw: string | undefined | null): string | nu
   return origin;
 }
 
-export function getEdgeApiBaseUrl(
-  env: Record<string, string | undefined> = runtimeEnv(),
-): string | null {
+export function getEdgeApiBaseUrl(env: Record<string, unknown> = runtimeEnv()): string | null {
   const edge = env.EDGE_API_ORIGIN;
   if (typeof edge === "string") {
     const origin = parseHttpOrigin(edge);
@@ -79,6 +74,35 @@ export function getEdgeApiBaseUrl(
     if (origin !== null) return origin;
   }
   return null;
+}
+
+type EdgeFetchTarget =
+  | { kind: "binding"; binding: EdgeApiBinding }
+  | { kind: "http"; base: string; fetch: typeof fetch };
+
+function readExplicitEdgeOrigin(env: Record<string, unknown>): string | null | undefined {
+  const raw = env.EDGE_API_ORIGIN;
+  if (typeof raw !== "string" || raw.trim().length === 0) return undefined;
+  return parseHttpOrigin(raw);
+}
+
+function httpFetchTarget(base: string | null, fetchImpl: typeof fetch): EdgeFetchTarget | null {
+  return base === null ? null : { kind: "http", base, fetch: fetchImpl };
+}
+
+function resolveEdgeFetchTarget(
+  env: Record<string, unknown>,
+  fetchImpl: typeof fetch | undefined,
+): EdgeFetchTarget | null {
+  const explicit = readExplicitEdgeOrigin(env);
+  if (explicit === null) return null;
+  if (fetchImpl !== undefined) {
+    return httpFetchTarget(explicit ?? getEdgeApiBaseUrl(env), fetchImpl);
+  }
+  // In Cloudflare Workers the service binding wins over APP_ORIGIN to avoid same-origin recursion.
+  if (explicit !== undefined) return httpFetchTarget(explicit, globalThis.fetch);
+  if (isEdgeApiBinding(env.EDGE_API)) return { kind: "binding", binding: env.EDGE_API };
+  return httpFetchTarget(getEdgeApiBaseUrl(env), globalThis.fetch);
 }
 
 function lookupRecordHeader(record: HeaderRecord, name: string): string | undefined {
@@ -159,18 +183,42 @@ function resolveTimeoutMs(timeoutMs: number | undefined): number {
   return DEFAULT_VIEWER_TIMEOUT_MS;
 }
 
+function edgeViewerRequest(
+  target: Exclude<ReturnType<typeof resolveEdgeFetchTarget>, null>,
+  headers: Headers,
+  signal: AbortSignal,
+): Promise<Response> {
+  if (target.kind === "binding") {
+    return target.binding.fetch(
+      new Request("https://edge.internal/api/auth/me", {
+        method: "GET",
+        headers,
+        redirect: "manual",
+        signal,
+      }),
+    );
+  }
+  return target.fetch(`${target.base}/api/auth/me`, {
+    method: "GET",
+    headers,
+    redirect: "manual",
+    cache: "no-store",
+    signal,
+  });
+}
+
 export async function fetchEdgeViewer(
   requestHeaders: Headers,
   options: FetchEdgeViewerOptions = {},
 ): Promise<EdgeViewer | null> {
-  const base = getEdgeApiBaseUrl(options.env ?? runtimeEnv());
-  if (base === null) return null;
+  const env = options.env ?? runtimeEnv();
+  const target = resolveEdgeFetchTarget(env, options.fetchImpl);
+  if (target === null) return null;
   const headers = forwardableEdgeHeaders(requestHeaders);
   const cookie = headers.get("cookie");
   if (cookie === null || cookie.trim().length === 0) return null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), resolveTimeoutMs(options.timeoutMs));
-  const fetchImpl = options.fetchImpl ?? fetch;
   const timeout = new Promise<never>((_, reject) => {
     controller.signal.addEventListener(
       "abort",
@@ -180,13 +228,7 @@ export async function fetchEdgeViewer(
   });
   try {
     const response = await Promise.race([
-      fetchImpl(`${base}/api/auth/me`, {
-        method: "GET",
-        headers,
-        redirect: "manual",
-        cache: "no-store",
-        signal: controller.signal,
-      }),
+      edgeViewerRequest(target, headers, controller.signal),
       timeout,
     ]);
     if (response.status !== 200) return null;

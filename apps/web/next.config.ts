@@ -1,34 +1,11 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+import { parseHttpOrigin } from "./src/lib/http/origin";
 
 const STATIC_ISOLATION_HEADERS = [
   { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
-
-function parseUrl(raw: string): URL | null {
-  try {
-    return new URL(raw);
-  } catch {
-    return null;
-  }
-}
-
-function isHttpOriginUrl(url: URL): boolean {
-  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
-  if (url.username !== "" || url.password !== "") return false;
-  if (url.pathname !== "/" && url.pathname !== "") return false;
-  return url.search === "" && url.hash === "";
-}
-
-function parseHttpOrigin(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (trimmed.length === 0) return null;
-  if (trimmed.includes("?") || trimmed.includes("#")) return null;
-  const url = parseUrl(trimmed);
-  if (url === null || !isHttpOriginUrl(url)) return null;
-  return url.origin;
-}
 
 function resolveDevApiOrigin(phase: string): string | null {
   const raw = process.env.EDGE_API_ORIGIN;

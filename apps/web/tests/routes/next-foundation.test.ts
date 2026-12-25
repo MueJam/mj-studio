@@ -2,14 +2,6 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  fetchEdgeViewer,
-  forwardableEdgeHeaders,
-  getEdgeApiBaseUrl,
-  parseHttpOrigin,
-  resolveDevApiOrigin,
-  safeNextPath,
-} from "../../src/lib/http";
-import {
   DEFAULT_LOCALE,
   detectLocale,
   getLocaleDirection,
@@ -59,8 +51,10 @@ describe("T-056 package, config and scope invariants", () => {
     expect(pkg.devDependencies["@playwright/test"]).toBeUndefined();
     expect(pkg.scripts.dev).toBe("next dev");
     expect(pkg.scripts.build).toBe("node scripts/build-next.mjs");
-    expect(pkg.scripts["build:worker"]).toContain("opennextjs-cloudflare build");
-    expect(pkg.scripts["build:worker"]).toContain("verify-opennext.mjs");
+    expect(pkg.scripts["build:worker"]).toBe("node scripts/build-worker.mjs");
+    const buildWorker = readText("apps/web/scripts/build-worker.mjs");
+    expect(buildWorker).toContain("opennextjs-cloudflare build");
+    expect(buildWorker).toContain("verify-opennext.mjs");
     expect(pkg.scripts["build:next"]).toBeUndefined();
     expect(pkg.scripts.typecheck).toContain("next typegen");
     expect(pkg.scripts.typecheck).toContain("tsconfig.node.json");
@@ -86,13 +80,20 @@ describe("T-056 package, config and scope invariants", () => {
       "apps/web/src/app/(studio)/[locale]/studio/page.tsx",
       "apps/web/src/styles/foundation.css",
       "apps/web/scripts/build-next.mjs",
+      "apps/web/scripts/build-worker.mjs",
       "apps/web/scripts/generate-csp-hashes.mjs",
+      "apps/web/scripts/opennext-env-guard.mjs",
       "apps/web/scripts/verify-opennext.mjs",
+      "apps/web/src/lib/http/worker-entry.ts",
+      "apps/web/src/lib/http/edge-proxy.ts",
+      "apps/web/src/lib/http/origin.ts",
     ];
     for (const file of required) expect(existsRepo(file), file).toBe(true);
 
     const wrangler = readText("apps/web/wrangler.toml");
-    expect(wrangler).toContain('main = ".open-next/worker.js"');
+    expect(wrangler).toContain('main = "src/lib/http/worker-entry.ts"');
+    expect(wrangler).toContain('binding = "EDGE_API"');
+    expect(wrangler).toContain('service = "muejam-edge-api"');
     expect(wrangler).toContain('directory = ".open-next/assets"');
     expect(wrangler).toContain('binding = "ASSETS"');
     expect(wrangler).toContain("run_worker_first = true");
@@ -120,6 +121,7 @@ describe("T-056 package, config and scope invariants", () => {
     expect(tsconfig.include.some((entry) => entry.includes(".next/types"))).toBe(true);
     expect(readText("apps/web/src/styles/foundation.css")).toContain('@import "tailwindcss"');
     expect(existsSync(resolve(WEB_ROOT, "src/app/api"))).toBe(false);
+    expect(readText("apps/web/src/proxy.ts")).toContain("api(?:/|$)");
   });
 
   it("keeps server-only code free of db imports and client secrets", () => {
@@ -212,6 +214,7 @@ describe("T-056 CSP and surface security", () => {
     expect(classifySurface("/en/admin/payments")).toBe("admin");
     expect(classifySurface("/en")).toBe("site");
     expect(classifySurface("/_next/static/chunks/app.js")).toBe("asset");
+    expect(classifySurface("/wasm/muejam_kernel_bg.wasm")).toBe("wasm");
   });
 
   it("builds strict static-hash, dynamic-nonce and Studio CSP policies", () => {
@@ -260,6 +263,15 @@ describe("T-056 CSP and surface security", () => {
     const site = buildSecurityHeaders("site", "csp");
     expect(site["Cross-Origin-Opener-Policy"]).toBe("same-origin-allow-popups");
     expect(site["Cache-Control"]).toBeUndefined();
+
+    const asset = buildSecurityHeaders("asset", "csp");
+    expect(asset["Cache-Control"]).toBe("public, max-age=31536000, immutable");
+    expect(asset["Cross-Origin-Embedder-Policy"]).toBe("require-corp");
+    const wasm = buildSecurityHeaders("wasm", "csp");
+    expect(wasm["Cache-Control"]).toBe("public, max-age=0, must-revalidate");
+    expect(wasm["Cache-Control"]).not.toContain("immutable");
+    expect(wasm["Cross-Origin-Embedder-Policy"]).toBe("require-corp");
+    expect(wasm["Cross-Origin-Resource-Policy"]).toBe("same-origin");
   });
 
   it("creates unique nonces and validates exact static manifest lookup", () => {
@@ -274,94 +286,5 @@ describe("T-056 CSP and surface security", () => {
     ).toBe(false);
     expect(staticHashesForPath(VALID_MANIFEST, "/en")).toEqual(["sha256-abc123"]);
     expect(staticHashesForPath(VALID_MANIFEST, "/en/missing")).toBeNull();
-  });
-});
-
-describe("T-056 edge HTTP helpers", () => {
-  it("validates origins and only rewrites dev /api when explicitly configured", () => {
-    expect(parseHttpOrigin("http://127.0.0.1:8787/")).toBe("http://127.0.0.1:8787");
-    expect(parseHttpOrigin("https://edge.example.com")).toBe("https://edge.example.com");
-    expect(parseHttpOrigin("https://user:pass@edge.example.com")).toBeNull();
-    expect(parseHttpOrigin("https://edge.example.com/path")).toBeNull();
-    expect(parseHttpOrigin("javascript:alert(1)")).toBeNull();
-    expect(parseHttpOrigin("")).toBeNull();
-    expect(resolveDevApiOrigin(undefined)).toBeNull();
-    expect(resolveDevApiOrigin("http://127.0.0.1:8787")).toBe("http://127.0.0.1:8787");
-    expect(() => resolveDevApiOrigin("ftp://bad")).toThrow();
-    expect(
-      getEdgeApiBaseUrl({
-        EDGE_API_ORIGIN: "http://127.0.0.1:8787",
-        APP_ORIGIN: "https://muejam.com",
-      }),
-    ).toBe("http://127.0.0.1:8787");
-    expect(getEdgeApiBaseUrl({ APP_ORIGIN: "https://muejam.com" })).toBe("https://muejam.com");
-    expect(getEdgeApiBaseUrl({})).toBeNull();
-  });
-
-  it("forwards only allowlisted headers and validates safe next paths", () => {
-    const picked = forwardableEdgeHeaders(
-      new Headers({
-        cookie: "session=abc",
-        "accept-language": "ar",
-        "user-agent": "vitest",
-        authorization: "Bearer secret",
-        "x-internal": "nope",
-      }),
-    );
-    expect(picked.get("cookie")).toBe("session=abc");
-    expect(picked.get("accept-language")).toBe("ar");
-    expect(picked.get("user-agent")).toBe("vitest");
-    expect(picked.has("authorization")).toBe(false);
-    expect(picked.has("x-internal")).toBe(false);
-
-    expect(safeNextPath("/ar/projects?x=1")).toBe("/ar/projects?x=1");
-    expect(safeNextPath("//evil.example")).toBe("/en/projects");
-    expect(safeNextPath("/\\evil")).toBe("/en/projects");
-    expect(safeNextPath("https://evil.example")).toBe("/en/projects");
-    expect(safeNextPath("/%2f%2fevil")).toBe("/en/projects");
-    expect(safeNextPath(null)).toBe("/en/projects");
-  });
-
-  it("fetches the viewer through the edge with cookies and fails closed", async () => {
-    const calls: Array<{ url: string; init: RequestInit; headers: Headers }> = [];
-    const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
-      const headers = new Headers(init?.headers);
-      calls.push({ url: String(url), init: init ?? {}, headers });
-      return new Response(
-        JSON.stringify({
-          user: {
-            id: "u1",
-            email: "a@b.co",
-            displayName: "Viewer",
-            avatarUrl: null,
-            mfaEnabled: false,
-          },
-        }),
-        { status: 200, headers: { "content-type": "application/json" } },
-      );
-    }) as typeof fetch;
-    const viewer = await fetchEdgeViewer(new Headers({ cookie: "session=abc", "x-secret": "no" }), {
-      env: { EDGE_API_ORIGIN: "http://edge.test" },
-      fetchImpl,
-    });
-    expect(viewer?.displayName).toBe("Viewer");
-    expect(calls[0]?.url).toBe("http://edge.test/api/auth/me");
-    expect(calls[0]?.headers.get("cookie")).toBe("session=abc");
-    expect(calls[0]?.headers.has("x-secret")).toBe(false);
-    expect(calls[0]?.init.redirect).toBe("manual");
-    expect(calls[0]?.init.cache).toBe("no-store");
-
-    let called = 0;
-    const noCookieFetch = (async () => {
-      called += 1;
-      return new Response("{}", { status: 200 });
-    }) as typeof fetch;
-    expect(
-      await fetchEdgeViewer(new Headers(), {
-        env: { EDGE_API_ORIGIN: "http://edge.test" },
-        fetchImpl: noCookieFetch,
-      }),
-    ).toBeNull();
-    expect(called).toBe(0);
   });
 });

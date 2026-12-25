@@ -1,5 +1,5 @@
 name = "muejam-web"
-main = ".open-next/worker.js"
+main = "src/lib/http/worker-entry.ts"
 compatibility_date = "2026-11-15"
 compatibility_flags = ["nodejs_compat"]
 
@@ -9,3 +9,7 @@ binding = "ASSETS"
 run_worker_first = true
 html_handling = "none"
 not_found_handling = "none"
+
+[[services]]
+binding = "EDGE_API"
+service = "muejam-edge-api"

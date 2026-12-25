@@ -1,21 +1,72 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Instrument Sans Variable";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+
+:root {
+  --color-paper: #f6f0e6;
+  --color-paper-raised: #fbf8f2;
+  --color-paper-deep: #efe7da;
+  --color-ink: #1b1714;
+  --color-iris: #4300db;
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
 @layer base {
   html {
-    background-color: #f6f0e6;
-    color: #1b1714;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
   }
 
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: #f6f0e6;
-    color: #1b1714;
-    font-family: system-ui, sans-serif;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
   }
 
   ::selection {
-    background-color: #4300db;
-    color: #f6f0e6;
+    background-color: var(--color-iris);
+    color: var(--color-paper);
   }
 }

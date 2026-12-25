@@ -10,14 +10,20 @@ import {
   listFilesRecursive,
   validateCspManifestShape,
 } from "./generate-csp-hashes.mjs";
+import { assertNoEmbeddedSecrets, sanitizeCloudflareNextEnv } from "./opennext-env-guard.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = resolve(HERE, "..");
 
 const WRANGLER_REQUIREMENTS = [
   {
-    label: 'main = ".open-next/worker.js"',
-    pattern: /^\s*main\s*=\s*"\.open-next\/worker\.js"\s*$/m,
+    label: 'main = "src/lib/http/worker-entry.ts"',
+    pattern: /^\s*main\s*=\s*"src\/lib\/http\/worker-entry\.ts"\s*$/m,
+  },
+  {
+    label: '[[services]] binding = "EDGE_API" service = "muejam-edge-api"',
+    pattern:
+      /^\s*\[\[services\]\]\s*$[\s\S]*?^\s*binding\s*=\s*"EDGE_API"\s*$[\s\S]*?^\s*service\s*=\s*"muejam-edge-api"\s*$/m,
   },
   {
     label: 'directory = ".open-next/assets"',
@@ -74,6 +80,12 @@ function assertWorkerAndAssets(openNextDir) {
   if (!existsSync(assetsDir) || !statSync(assetsDir).isDirectory()) {
     throw new Error(
       `Missing OpenNext assets directory at ${assetsDir}. Run opennextjs-cloudflare build first.`,
+    );
+  }
+  const envModulePath = join(openNextDir, "cloudflare", "next-env.mjs");
+  if (!isNonEmptyFile(envModulePath)) {
+    throw new Error(
+      `Missing OpenNext env module at ${envModulePath}. Run opennextjs-cloudflare build first.`,
     );
   }
   return assetsDir;
@@ -231,6 +243,8 @@ function verifyDocuments(documents, manifest) {
 export function verifyOpenNext({ webRoot = WEB_ROOT } = {}) {
   const openNextDir = join(webRoot, ".open-next");
   const assetsDir = assertWorkerAndAssets(openNextDir);
+  const strippedEnvKeys = sanitizeCloudflareNextEnv(openNextDir);
+  assertNoEmbeddedSecrets(openNextDir, webRoot);
   assertWranglerConfig(webRoot);
   const buildId = readTrimmedFile(join(webRoot, ".next", "BUILD_ID"), "Next build id");
   assertAssetsBuildId(assetsDir, buildId);
@@ -240,16 +254,27 @@ export function verifyOpenNext({ webRoot = WEB_ROOT } = {}) {
     ...collectCacheDocuments(join(openNextDir, "cache"), buildId),
   ];
   const result = verifyDocuments(documents, manifest);
+  if (result.verifiedDocuments === 0) {
+    throw new Error(
+      "No mapped production HTML pages found under .open-next; CSP verification failed.",
+    );
+  }
+  if (result.verifiedPages !== Object.keys(manifest.pages).length) {
+    throw new Error(
+      `OpenNext CSP verification covered ${result.verifiedPages} of ${Object.keys(manifest.pages).length} manifest page(s).`,
+    );
+  }
   return {
     buildId,
     manifestPages: Object.keys(manifest.pages).length,
+    strippedEnvKeys,
     ...result,
   };
 }
 
 function printSummary(result) {
   console.log(
-    `[opennext] Verified worker.js + assets for build ${result.buildId}; CSP manifest covers ${result.manifestPages} page(s); checked ${result.verifiedDocuments} HTML document(s) across ${result.verifiedPages} page(s) (${result.verifiedHashes} inline script hash(es)).`,
+    `[opennext] Verified OpenNext worker + assets for build ${result.buildId}; CSP manifest covers ${result.manifestPages} page(s); checked ${result.verifiedDocuments} HTML document(s) across ${result.verifiedPages} page(s) (${result.verifiedHashes} inline script hash(es)).`,
   );
   if (result.skipped.length > 0) {
     const preview = result.skipped.slice(0, 5).join(", ");
@@ -258,9 +283,9 @@ function printSummary(result) {
       `[opennext] Skipped ${result.skipped.length} non-page HTML document(s): ${preview}${suffix}`,
     );
   }
-  if (result.verifiedDocuments === 0) {
+  if (result.strippedEnvKeys > 0) {
     console.log(
-      "[opennext] No mapped production HTML pages found under .open-next; static HTML hash verification skipped.",
+      `[opennext] Removed ${result.strippedEnvKeys} non-public env key(s) from cloudflare/next-env.mjs; Worker vars/secrets must provide them.`,
     );
   }
 }

@@ -2174,11 +2174,15 @@
         "apps/web/src/lib/http/**",
         "apps/web/src/styles/foundation.css",
         "apps/web/scripts/build-next.mjs",
+        "apps/web/scripts/build-worker.mjs",
+        "apps/web/scripts/opennext-env-guard.mjs",
         "apps/web/scripts/generate-csp-hashes.mjs",
         "apps/web/scripts/verify-opennext.mjs",
         "apps/web/tests/routes/next-foundation*.ts",
         "docs/adr/0013-next-opennext-frontend.md",
-        "docs/design/FRONTEND_ROUTE_MAP.md"
+        "docs/design/FRONTEND_ROUTE_MAP.md",
+        ".env.example",
+        "apps/edge-api/README.md"
       ],
       "acceptance": [
         "Replaces Vite as the web build runtime; pins Next 16.5.3, React 19.3.1, TypeScript 7.1.2 (or documented compatible fallback in ADR-0013), Tailwind 4.3.5, Lucide 1.94.0 (quarantine-compliant per ADR addendum) and Base UI 1.9.0; OpenNext build emits deployable Cloudflare Worker output",

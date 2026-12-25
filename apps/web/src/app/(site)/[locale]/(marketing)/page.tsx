@@ -6,17 +6,17 @@ const COPY = {
     brand: "Muejam Studio",
     signIn: "Sign in",
     navLabel: "Account",
-    heading: "Cut video in your browser and keep your footage on your device",
-    lead: "Muejam Studio is a local-first video editor for Arabic and English creators. Open the Studio to start a local project.",
-    openStudio: "Open Studio",
+    heading: "Muejam Studio",
+    lead: "Sign-in, projects and editing are not available yet. This page does not collect account or project data.",
+    openStudio: "View Studio",
   },
   ar: {
     brand: "استوديو معجم",
     signIn: "تسجيل الدخول",
     navLabel: "الحساب",
-    heading: "حرّر الفيديو من متصفحك واحتفظ بلقطاتك على جهازك",
-    lead: "استوديو معجم محرر فيديو محلي لصنّاع المحتوى بالعربية والإنجليزية. افتح الاستوديو لبدء مشروع محلي.",
-    openStudio: "افتح الاستوديو",
+    heading: "استوديو معجم",
+    lead: "تسجيل الدخول والمشاريع والتحرير غير متاحة بعد. لا تجمع هذه الصفحة أي بيانات حساب أو مشاريع.",
+    openStudio: "عرض الاستوديو",
   },
 } as const;
 

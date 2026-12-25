@@ -261,3 +261,4 @@ No route in this document is implemented by T-055; implementation starts in T-05
 ## 9. Dated clarifications
 
 - **2026-12-25 — cache-control wording (T-056):** Studio responses use `Cache-Control: private, no-cache` to preserve the existing dual-HTML isolation invariant and ADR-0013 §4; auth, app/workspace and admin dynamic pages use `private, no-store`; public static/ISR pages remain cacheable. This corrects the earlier broad wording in §7 that grouped Studio under `no-store`.
+- **2026-12-25 — immutable assets (T-056):** `/_next/static/*` content-hashed assets use `public, max-age=31536000, immutable`; `/wasm/*` filenames are not content-hashed and use `public, max-age=0, must-revalidate`, both carrying COEP `require-corp` + CORP `same-origin` for Studio isolation.

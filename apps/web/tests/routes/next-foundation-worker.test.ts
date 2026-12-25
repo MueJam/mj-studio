@@ -3,19 +3,27 @@ import {
   ensureWorkerBuild,
   nonceFromCsp,
   type RunningServer,
+  type StubEdgeServer,
+  startStubEdgeServer,
   startWorkerPreview,
+  stubState,
 } from "./next-foundation-helpers";
 
 let worker: RunningServer;
+let stub: StubEdgeServer;
 
 describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
   beforeAll(async () => {
     ensureWorkerBuild();
-    worker = await startWorkerPreview();
-  }, 180_000);
+    stub = await startStubEdgeServer();
+    worker = await startWorkerPreview({
+      vars: { EDGE_API_ORIGIN: stub.origin },
+    });
+  }, 240_000);
 
   afterAll(async () => {
     await worker?.close();
+    await stub?.close();
   });
 
   it("serves static hash CSP, dynamic nonce CSP and Studio isolation through workerd", async () => {
@@ -58,5 +66,31 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
     });
     expect(root.status).toBe(307);
     expect(new URL(root.headers.get("location") ?? "/", worker.origin).pathname).toBe("/ar");
+  });
+
+  it("proxies same-origin /api/* and forwards RSC session cookies through workerd", async () => {
+    stubState.requests = [];
+    const api = await fetch(`${worker.origin}/api/echo?probe=worker`, {
+      headers: { cookie: "session=worker", "accept-language": "ar-EG" },
+    });
+    expect(api.status).toBe(200);
+    const apiBody = (await api.json()) as { ok: boolean; path: string; cookie: string | null };
+    expect(apiBody.ok).toBe(true);
+    expect(apiBody.path).toBe("/api/echo?probe=worker");
+    expect(apiBody.cookie).toContain("session=worker");
+    const apiHit = stubState.requests.find((req) => req.url.startsWith("/api/echo"));
+    expect(apiHit?.headers.cookie).toContain("session=worker");
+    expect(apiHit?.headers["accept-language"]).toBe("ar-EG");
+
+    stubState.requests = [];
+    const rsc = await fetch(`${worker.origin}/en/projects`, {
+      headers: { cookie: "session=test" },
+    });
+    expect(rsc.status).toBe(200);
+    const html = await rsc.text();
+    expect(html).toContain('data-surface="app"');
+    expect(html).toContain("RSC Viewer");
+    const meHit = stubState.requests.find((req) => req.url.startsWith("/api/auth/me"));
+    expect(meHit?.headers.cookie).toContain("session=test");
   });
 });

@@ -58,7 +58,7 @@ export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const surface = classifySurface(pathname);
   const headers = cleanRequestHeaders(request);
-  if (surface === "asset") {
+  if (surface === "asset" || surface === "wasm") {
     return nextWithHeaders(headers, surface, "");
   }
   if (process.env.NODE_ENV === "development") {
@@ -81,5 +81,5 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api(?:/|$)|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)"],
 };

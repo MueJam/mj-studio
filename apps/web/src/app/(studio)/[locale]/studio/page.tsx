@@ -7,14 +7,14 @@ const COPY = {
     navLabel: "Site navigation",
     back: "Back to site",
     heading: "Studio",
-    lead: "Start or continue a local video project in the editor.",
+    lead: "The editor is not available yet. No project is opened or saved on this page.",
   },
   ar: {
     brand: "استوديو معجم",
     navLabel: "التنقل في الموقع",
     back: "العودة إلى الموقع",
     heading: "الاستوديو",
-    lead: "ابدأ مشروع فيديو محليًا أو تابع العمل عليه في المحرر.",
+    lead: "المحرر غير متاح بعد. لا يُفتح أي مشروع أو يُحفظ في هذه الصفحة.",
   },
 } as const;
 

@@ -1,4 +1,4 @@
-export type Surface = "site" | "auth" | "app" | "admin" | "studio" | "asset";
+export type Surface = "site" | "auth" | "app" | "admin" | "studio" | "asset" | "wasm";
 export type CspMode = "static" | "dynamic" | "development";
 
 export interface CspOptions {
@@ -49,7 +49,8 @@ function trimTrailingSlash(pathname: string): string {
 }
 
 export function classifySurface(pathname: string): Surface {
-  if (pathname.startsWith("/_next/static/") || pathname.startsWith("/wasm/")) return "asset";
+  if (pathname.startsWith("/_next/static/")) return "asset";
+  if (pathname.startsWith("/wasm/")) return "wasm";
   const clean = trimTrailingSlash(stripLocalePrefix(pathname));
   if (clean === "/studio" || clean.startsWith("/studio/")) return "studio";
   const isAuth =
@@ -186,6 +187,15 @@ export function buildSecurityHeaders(surface: Surface, csp: string): Record<stri
   if (surface === "asset") {
     return {
       "Cache-Control": "public, max-age=31536000, immutable",
+      "Cross-Origin-Embedder-Policy": "require-corp",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "X-Content-Type-Options": "nosniff",
+    };
+  }
+  if (surface === "wasm") {
+    return {
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      "Cross-Origin-Embedder-Policy": "require-corp",
       "Cross-Origin-Resource-Policy": "same-origin",
       "X-Content-Type-Options": "nosniff",
     };

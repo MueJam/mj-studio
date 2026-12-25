@@ -1,10 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "../styles/foundation.css";
 
 export const metadata: Metadata = {
   title: "Page not found · Muejam Studio",
   description:
     "The page you requested does not exist. Choose Arabic or English to return to Muejam Studio.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 const FOCUS =

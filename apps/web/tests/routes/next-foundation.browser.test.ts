@@ -138,6 +138,31 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
     expect(await page.locator('main[data-surface="studio"]').count()).toBe(1);
     expect(await readViolations(page)).toEqual([]);
     expect(pageErrors(page)).toEqual([]);
+
+    // Reverse hard navigation: leaving Studio must reload the site document and drop isolation.
+    await page.evaluate(() => {
+      (window as Window & { __hardNavMarker?: number }).__hardNavMarker = 2;
+    });
+    const [siteResponse] = await Promise.all([
+      page.waitForResponse(
+        (res) => res.url() === `${server.origin}/en` && res.request().resourceType() === "document",
+      ),
+      page.getByTestId("go-site").click(),
+    ]);
+    await page.waitForURL((url) => url.pathname === "/en");
+    expect(siteResponse.status()).toBe(200);
+    expect(siteResponse.headers()["cross-origin-opener-policy"]).toBe("same-origin-allow-popups");
+    expect(siteResponse.headers()["cross-origin-embedder-policy"]).toBeUndefined();
+    expect(siteResponse.headers()["content-security-policy"]).toContain(
+      "script-src 'self' 'sha256-",
+    );
+    expect(
+      await page.evaluate(
+        () => typeof (window as Window & { __hardNavMarker?: number }).__hardNavMarker,
+      ),
+    ).toBe("undefined");
+    expect(await page.evaluate(() => self.crossOriginIsolated)).toBe(false);
+    expect(await page.locator('main[data-surface="site"]').count()).toBe(1);
     await page.close();
   });
 
@@ -194,7 +219,7 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
     expect(missing.headers.get("content-security-policy")).toContain("'nonce-");
   });
 
-  it("keeps static assets and worker chunks inside the COEP/CORP boundary", async () => {
+  it("keeps static assets, Studio chunks and wasm assets inside the COEP/CORP boundary", async () => {
     const html = await (await fetch(`${server.origin}/ar`)).text();
     expect(html).toContain('lang="ar"');
     expect(html).toContain('dir="rtl"');
@@ -204,5 +229,23 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
     expect(script.status).toBe(200);
     expect(script.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
     expect(script.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+
+    const studioHtml = await (await fetch(`${server.origin}/en/studio`)).text();
+    const studioScripts = [...studioHtml.matchAll(/\/_next\/static\/[^"'\s]+?\.js/g)].map(
+      (match) => match[0],
+    );
+    expect(studioScripts.length).toBeGreaterThan(0);
+    for (const path of new Set(studioScripts)) {
+      const chunk = await fetch(`${server.origin}${path}`);
+      expect(chunk.status).toBe(200);
+      expect(chunk.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+      expect(chunk.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    }
+
+    const wasm = await fetch(`${server.origin}/wasm/muejam_kernel_bg.wasm`);
+    expect([200, 404]).toContain(wasm.status);
+    expect(wasm.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(wasm.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    expect(wasm.headers.get("cache-control") ?? "").not.toContain("immutable");
   });
 });

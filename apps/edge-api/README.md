@@ -17,15 +17,17 @@ Cloudflare Worker + Hono backend for Muejam Studio. It composes:
 
 ## Local web dev
 
-Run the edge API wherever you deploy/host Workers, then point Vite at it:
+Run the edge API wherever you deploy/host Workers, then point Next dev at it:
 
 ```powershell
 $env:EDGE_API_ORIGIN = "http://127.0.0.1:8787"
 bun run --cwd apps/web dev
 ```
 
-Vite proxies `/api/*` to `EDGE_API_ORIGIN` when that variable is set; otherwise the static
-frontend runs without a backend and auth/workspace routes redirect to sign-in.
+Next dev rewrites `/api/*` to `EDGE_API_ORIGIN` when that variable is set. On Cloudflare, the web
+Worker proxies same-origin `/api/*` through the `EDGE_API` service binding to `muejam-edge-api`;
+`EDGE_API_ORIGIN` is only a preview/test or distinct-origin fallback. Without a backend, pages
+degrade honestly and account routes are unavailable.
 
 See `.env.example` at the repository root for required secrets and `infra/hasura/README.md` for
 Hasura metadata, JWT setup and row permissions.

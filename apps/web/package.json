@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/build-next.mjs",
-    "build:worker": "opennextjs-cloudflare build && node scripts/verify-opennext.mjs",
+    "build:worker": "node scripts/build-worker.mjs",
     "preview": "next start",
     "preview:worker": "opennextjs-cloudflare preview",
     "typecheck": "next typegen && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
