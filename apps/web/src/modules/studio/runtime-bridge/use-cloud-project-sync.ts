@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { StudioEditorStore } from "../../../features/studio/editor-store";
-import type { StudioMediaBinItem } from "../../../features/viewport/types";
+import type { StudioMediaBinItem } from "../../../studio-runtime/stage/types";
+import type { StudioEditorStore } from "../../../studio-runtime/store/editor-store";
 import { saveCloudProjectBlocks } from "./cloud-project-adapter";
 import { upgradeLocalRefsToCloud, uploadLocalAssetToCloud } from "./cloud-upload-client";
 import type { ClipMediaRef } from "./legacy-blocks-types";

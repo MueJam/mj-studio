@@ -1,14 +1,11 @@
 "use client";
 
-import "@muejam/ui/studio.css";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { StudioEditorStore } from "../../../features/studio/editor-store";
-import { SiteStudioShell } from "../../../features/studio/studio-shell";
-import type { StudioTheme } from "../../../features/viewport/types";
+import { useCallback, useEffect, useRef } from "react";
 import type { Locale } from "../../../lib/locale";
+import type { StudioEditorStore } from "../../../studio-runtime/store/editor-store";
+import { StudioChromeShell } from "../chrome/studio-chrome-shell";
 import { useStudioBridge } from "../runtime-bridge/studio-bridge-provider";
 import { useCloudProjectSync } from "../runtime-bridge/use-cloud-project-sync";
-import { StudioCloudBar } from "./studio-cloud-bar";
 
 export interface StudioDesktopShellProps {
   readonly locale: Locale;
@@ -17,8 +14,6 @@ export interface StudioDesktopShellProps {
 
 export function StudioDesktopShell({ locale, onReloadCloud }: StudioDesktopShellProps) {
   const bridge = useStudioBridge();
-  const [studioTheme, setStudioTheme] = useState<StudioTheme>("light");
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const storeRef = useRef<StudioEditorStore | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -31,21 +26,6 @@ export function StudioDesktopShell({ locale, onReloadCloud }: StudioDesktopShell
   });
   const saveNowRef = useRef(sync.saveNow);
   saveNowRef.current = sync.saveNow;
-
-  // Keep the cloud bar synced with the live Studio theme (zero black-bar-on-light clash).
-  useEffect(() => {
-    const host = rootRef.current;
-    if (host === null) return;
-    const syncTheme = () => {
-      const el = host.querySelector<HTMLElement>(".studio[data-theme]");
-      const t = el?.getAttribute("data-theme");
-      setStudioTheme(t === "dark" ? "dark" : "light");
-    };
-    syncTheme();
-    const obs = new MutationObserver(syncTheme);
-    obs.observe(host, { subtree: true, attributes: true, attributeFilter: ["data-theme"] });
-    return () => obs.disconnect();
-  }, []);
 
   const handleStoreReady = useCallback(
     (store: StudioEditorStore) => {
@@ -68,31 +48,19 @@ export function StudioDesktopShell({ locale, onReloadCloud }: StudioDesktopShell
   }, []);
 
   return (
-    <div
-      ref={rootRef}
-      data-surface="studio"
-      data-theme={studioTheme}
-      className="flex min-h-dvh flex-col bg-paper text-ink"
-      data-testid="studio-desktop-shell"
-    >
-      <StudioCloudBar
+    <div data-testid="studio-desktop-shell">
+      <StudioChromeShell
         locale={locale}
-        title={bridge.project.title}
+        initialProject={bridge.project}
         source={bridge.source}
         saveState={sync.saveState}
         revision={sync.revision}
-        onReload={onReloadCloud}
-        onSave={() => void sync.saveNow(storeRef.current)}
+        onReloadCloud={onReloadCloud}
+        onSaveCloud={(store) => void sync.saveNow(store)}
+        onStoreReady={handleStoreReady}
+        onNavigateBilling={() => window.location.assign(`/${locale}/pricing`)}
+        onUploadToCloud={(item, store) => void sync.uploadToCloud(item, store)}
       />
-      <div className="min-h-0 flex-1">
-        <SiteStudioShell
-          initialProject={bridge.project}
-          locale={locale}
-          onStoreReady={handleStoreReady}
-          onNavigateBilling={() => window.location.assign(`/${locale}/pricing`)}
-          onUploadToCloud={(item, store) => void sync.uploadToCloud(item, store)}
-        />
-      </div>
     </div>
   );
 }

@@ -109,7 +109,10 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
   });
 
   it("isolates /en/studio and /ar/studio with unique nonces, CORP assets, zero blob workers & hard nav", async () => {
-    const en = await openStudioPage("/en/studio");
+    const en = await openStudioPage("/en/studio", {
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
     try {
       expect(en.response?.status()).toBe(200);
       const enNonce = assertIsolationHeaders(en.response?.headers() ?? {}, "/en/studio");
@@ -146,7 +149,10 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
         ),
       ).toBe("undefined");
 
-      const ar = await openStudioPage("/ar/studio");
+      const ar = await openStudioPage("/ar/studio", {
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+      });
       try {
         expect(ar.response?.status()).toBe(200);
         const arNonce = assertIsolationHeaders(ar.response?.headers() ?? {}, "/ar/studio");

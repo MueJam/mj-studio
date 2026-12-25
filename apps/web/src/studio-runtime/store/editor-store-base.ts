@@ -61,7 +61,7 @@ export class StudioEditorStoreBase {
     this.legacyStorage = deps.legacyStorage !== undefined ? deps.legacyStorage : storage;
     this.activeStorage =
       deps.activeProjectStorage !== undefined ? deps.activeProjectStorage : storage;
-    const seed = createSeedProject(this.now());
+    const seed = deps.initialProject ?? createSeedProject(this.now());
     this.snapshot = {
       storageLabel: detectInitialStorageLabel(),
       projects: [summarizeProject(seed)],
@@ -91,6 +91,16 @@ export class StudioEditorStoreBase {
     if (this.disposed) return;
     this.snapshot = { ...this.snapshot, ...patch };
     for (const listener of this.subscribers) listener();
+  }
+
+  public updateBinItemLocalState(
+    itemId: string,
+    patch: Partial<StudioProjectDocument["binItems"][number]>,
+  ): void {
+    const nextBin = this.snapshot.project.binItems.map((item) =>
+      item.id === itemId ? { ...item, ...patch } : item,
+    );
+    this.setSnapshot({ project: { ...this.snapshot.project, binItems: nextBin } });
   }
 
   protected newProjectId(): string {

@@ -42,4 +42,5 @@ export interface StudioEditorStoreDeps {
   readonly legacyStorage?: Pick<Storage, "getItem" | "removeItem"> | null;
   readonly activeProjectStorage?: Pick<Storage, "getItem" | "setItem"> | null;
   readonly kernelPortFactory?: KernelPortFactory;
+  readonly initialProject?: StudioProjectDocument;
 }
