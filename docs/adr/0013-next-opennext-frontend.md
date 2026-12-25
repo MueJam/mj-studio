@@ -1,6 +1,6 @@
 # ADR-0013: Next.js App Router + OpenNext Frontend on the Existing Hono Edge API
 
-- **Status:** Proposed (Gate 0, T-055; becomes Accepted only after owner approval)
+- **Status:** Accepted (Gate 0 owner-approved 2026-12-25; T-055)
 - **Date:** 2026-12-25
 - **Traceability:** `REQ-INT-01`, `REQ-INT-03`, `REQ-PERF-01`, `REQ-SEC-04`; `T-055`–`T-073`
 - **Supplements / supersedes:** Supersedes the dual-HTML delivery portion of [ADR-0008](0008-dual-html-coop-direct-r2-and-allowlist-egress.md); preserves its COOP/COEP and hard-navigation security intent. ADR-0008's storage/billing portions remain superseded by ADR-0010/0011.

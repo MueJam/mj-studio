@@ -1,7 +1,8 @@
 # Frontend Truth Matrix — Gate 0 (T-055)
 
-- **Status:** PROPOSED — T-055 stays `FAIL` until the owner approves this matrix, the route map and ADR-0013, followed by fresh-context verification.
+- **Status:** APPROVED — owner approval recorded 2026-12-25. T-055 closes after fresh-context verification; this matrix is the sole source for public capability claims.
 - **Audit date:** 2026-12-25
+- **Owner approval:** 2026-12-25 (truth matrix, claim corrections, launch gates, route map and ADR-0013; see §6)
 - **Audited baseline:** `feat/t-055-frontend-redesign` at `3960aa9` (current Muejam production composition and current `C:\FM\studio` route set).
 - **Scope:** every user-facing capability that may appear in navigation, pricing, the hero film, screenshots, demos, onboarding, or sales copy, plus the underlying API composition that determines whether it exists.
 
@@ -148,13 +149,14 @@
 | Home JSON-LD / recipes | "Local editing with editable project file export", "Captions across 16:9..." | Project-file export real; captions generation not real; aspect preview real | Keep only verified featureList items: local editing, project-file backup, Recipes/Brand Kits (account), aspect previews. Remove automatic caption implication. |
 | `footer.tsx` | "c 2026" / "Browser video studio · Local-first editing" | Typo and partially true | Fix copyright symbol/year; keep "local-first" only with local-browser scope. |
 
-## 6. Owner decisions required to close Gate 0
+## 6. Owner approval record (2026-12-25)
 
-1. **Approve the 62 status classifications and all claim corrections in §5.** Any change is recorded here with a date before T-061 writes copy.
-2. **Choose the launch scope for the 24 unmounted handler groups and the placeholder export frame source:**
-   - **Option A (full suite):** add explicit Dev C/Dev B tasks to mount/wire the missing APIs, replace the export frame renderer, wire Studio deep links and re-audit before cutover; or
-   - **Option B (truthful cutover):** ship only Live/Beta rows, hide Not ready panels/routes from public navigation and film, and defer paid checkout until entitlements are live. Gated routes in the route map remain unlinked and return 404/410 if not ready.
-3. **Confirm paid plans and credits:** keep current prices as the catalogue, but do not enable purchase CTAs until (`ACCOUNT-09`) billing is sandbox/live-verified and paid capabilities are mounted. Top-up (`200 credits / 250 EGP`, paid plans only) is in the server catalogue but must be treated the same way.
-4. **Confirm contact and creator proof:** supply a real public support email/inbox method and remove or replace fabricated creator profiles before launch. If no real creators exist, launch with no `/creators` directory.
+The owner approved the truth matrix, claim corrections, launch gates, route map and ADR-0013 on **2026-12-25** (conversation reply: “Approved”).
 
-No public copy is approved by this document. It is a truth audit for owner sign-off.
+1. **Truth classifications and claim corrections (§3, §5): approved as written.** Any change to a status or permitted claim requires a dated amendment to this file before T-061 writes copy, plus re-audit evidence.
+2. **Launch scope: truth-first cutover (Option B) approved.** Ship only Live/Beta rows with approved copy. All 34 Not-ready rows, including the placeholder video export frame source and unmounted handler groups, are excluded from navigation, the hero film, screenshots, pricing and paid promises; gated routes stay unlinked and return 404/410 if unresolved at cutover. Adding any Not-ready capability requires a separate scoped engineering task and re-audit before its row can move.
+3. **Paid plans and credits:** the current server catalogue prices are the approved pricing source. Purchase CTAs remain disabled until `ACCOUNT-09` is verified against Paymob sandbox/live and paid capabilities are mounted and re-audited. The `topup_200` product (`200 credits / 250 EGP`, paid plans only) stays gated the same way.
+4. **Contact, creator and legal proof:** no real support inbox, opted-in creator dataset or legal review was supplied with approval. `/contact` form, `/creators` directory/profiles and legal pages remain gated or noindexed/omitted until those inputs exist; no placeholder identities or fake form success may ship.
+5. **Route map and ADR-0013 approved.** ADR-0013 moves to `Accepted`; the route names, redirects, retirements and launch gates are binding for T-056..T-073.
+
+This approval authorizes T-055 closure after fresh-context verification. It does not approve any capability, page, claim or purchase flow marked Not ready.

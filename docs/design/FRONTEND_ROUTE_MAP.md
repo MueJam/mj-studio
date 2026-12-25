@@ -1,7 +1,8 @@
 # Bilingual Route & Redirect Map — Gate 0 (T-055)
 
-- **Status:** PROPOSED — requires owner approval with the truth matrix and ADR-0013; T-055 remains `FAIL` until then.
+- **Status:** APPROVED — owner approval recorded 2026-12-25; binding for T-056..T-073. T-055 closes after fresh-context verification.
 - **Audit date:** 2026-12-25
+- **Owner approval:** 2026-12-25 (see §8)
 - **Scope:** canonical `/ar` and `/en` routes for public, auth, workspace, admin and Studio surfaces; legacy Studio and current Muejam compatibility; redirect/retire behavior; dynamic-route rules; indexability and query policy.
 - **Companion documents:** [FRONTEND_TRUTH_MATRIX.md](./FRONTEND_TRUTH_MATRIX.md), [ADR-0013](../adr/0013-next-opennext-frontend.md).
 
@@ -246,12 +247,14 @@ Old Studio used `/creators/transcript`, `/workflow`, `/tts`, `/clone`, `/ai-chat
 - **Sitemap/robots:** sitemap lists only indexable localized public routes that are actually launched; auth/workspace/admin/Studio and gated/unlaunched routes are excluded. `robots.txt` disallows no private page paths needed for security (noindex + auth guards are the control).
 - **RTL:** all components use logical properties; locale switch keeps path/query/hash; admin/account status data (numbers, timecodes) stays `dir="ltr"` where needed.
 
-## 8. Open owner approvals
+## 8. Owner approval record (2026-12-25)
 
-1. Approve the canonical slugs: `/edit`, `/speak`, `/enhance`, `/publish`, `/for-agencies`; `/creators`; `/settings/profile|security|billing`.
-2. Approve redirect decisions: `/compare` → `/pricing`; old products → `/speak`; old solutions → home/agency; five legacy creator-feature slugs → jobs; `/404`/`/405` → 410.
-3. Approve root `307` detection + old unprefixed URLs `308` → `/en/*`; canonical `/ar` and `/en` with no `/en` alias redirect.
-4. Confirm the launch gates: routes tied to Not-ready capabilities remain unlinked and return 404/410 until their truth row is upgraded, or approve new engineering tasks to wire them before cutover.
-5. Confirm real contact method/creator data/legal review inputs needed for `/contact`, `/creators`, `/legal`, `/privacy`, `/terms`.
+Approved by the owner on **2026-12-25** together with the truth matrix and ADR-0013:
 
-After owner sign-off, flip ADR-0013 to `Accepted`, record approval date here, update the ADR index and proceed with T-055 verification. No route in this document is implemented by T-055; implementation starts in T-056/T-061.
+1. **Canonical slugs approved:** `/edit`, `/speak`, `/enhance`, `/publish`, `/for-agencies`; `/creators`; `/settings/profile`, `/settings/security`, `/settings/billing`; all other routes in §3.
+2. **Redirects approved:** `/compare` → `/pricing`; old products → `/speak`; old solutions → home/agency; five legacy creator-feature slugs → `/speak` or `/edit`; `/404` and `/405` → `410`; all other 308/410 rules in §5.
+3. **Locale model approved:** root `307` detection; canonical `/ar/*` and `/en/*`; old unprefixed URLs `308` → `/en/*`; no `/en` alias redirect.
+4. **Launch gates approved (truth-first cutover):** routes tied to Not-ready capabilities stay unlinked and return 404/410 until the corresponding truth-matrix row is upgraded and re-audited. Wiring them is a separate scoped task; T-061/T-068 must not build placeholder pages.
+5. **Missing proof inputs:** no real support inbox, opted-in creator dataset or legal review was supplied; `/contact`, `/creators`, `/legal`, `/privacy` and `/terms` remain gated until they are provided.
+
+No route in this document is implemented by T-055; implementation starts in T-056 onward. Any change to an approved route, redirect, retirement or launch gate requires a dated amendment here.

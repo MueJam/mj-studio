@@ -18,7 +18,7 @@ Canonical MADR records extracted from [docs/specs/SRS.md](../specs/SRS.md) (`MJS
 | [ADR-0010](0010-wasabi-s3-storage-and-corp-proxy.md) | Wasabi S3 Storage & `CORP: cross-origin` Asset Proxy | Accepted | `REQ-DATA-02/03`, `REQ-SEC-03` |
 | [ADR-0011](0011-paymob-billing-hmac-sha512-and-atomic-ledger.md) | Paymob Billing (HMAC-SHA512) & Atomic `PL/pgSQL` Ledger | Accepted | `REQ-SEC-06/07`, `REQ-PUB-03` |
 | [ADR-0012](0012-pro-nle-keyframes-effects-and-masks.md) | Pro NLE Keyframes, Multi-Pass WGSL Effects & `JFA+1` Masks | Proposed | `REQ-MED-04/05`, `REQ-TIM-01` |
-| [ADR-0013](0013-next-opennext-frontend.md) | Next.js App Router + OpenNext Frontend on the Existing Hono Edge API | Proposed (Gate 0) | `REQ-INT-01/03`, `REQ-PERF-01`, `REQ-SEC-04`, `T-055..T-073` |
+| [ADR-0013](0013-next-opennext-frontend.md) | Next.js App Router + OpenNext Frontend on the Existing Hono Edge API | Accepted (owner-approved 2026-12-25) | `REQ-INT-01/03`, `REQ-PERF-01`, `REQ-SEC-04`, `T-055..T-073` |
 
 ---
 
