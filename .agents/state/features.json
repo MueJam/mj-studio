@@ -2465,7 +2465,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "23",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-056"
       ],
@@ -2481,7 +2481,9 @@
         "Proxies PostHog through first-party /ingest/* (EU region default, env-configurable), disables session replay by default and sends no footage, voice, form inputs or PII; CSP allows only same-origin script/connect for analytics",
         "Typed event schema and tests cover CTA, sign-up started/completed, project created, first edit approved, tool used, checkout started/completed and consent changes; Playwright proves zero requests before consent and expected events after opt-in"
       ],
-      "verify_cmd": "bun run test -- apps/web/tests/analytics"
+      "verify_cmd": "bun run test -- apps/web/tests/analytics",
+      "verified_by": "fresh-context-verifier:3b6ccc4c-7044-4368-a3d7-939aacc34690",
+      "evidence": "HEAD a5cf9bb (merged ff into main): build-next 2-pass PASS (/ingest/[...path] dynamic, 20 static pages / 386 CSP hashes verified); verify_cmd 6/6 files / 20/20 tests PASS (incl. 3/3 Playwright E2E zero-requests-before-consent, GPC default-deny/override/revoke, live POST /ingest/capture/ -> 204, /ingest/s/ -> 404, GET /ingest/capture/ -> 405, EN/AR axe/RTL/320-1440px); auth-flow/next-foundation/system-pages/design-system-guards PASS; bun run check PASS (0 Biome errors, 11/11 tsc). Deferred: wire ConsentBanner in (app) layout during T-064; verify /ingest + proxy under OpenNext in WSL/Linux CI."
     },
     {
       "id": "T-064",
