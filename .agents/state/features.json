@@ -2837,7 +2837,9 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "32-33",
-      "status": "FAIL",
+      "status": "PASS",
+      "verified_by": "fresh-context-verifier:b64e9c10-7aab-426b-ad4b-c1e8c55c6b14",
+      "evidence": "Pass 3 fresh-context-verifier (PASS): bun run check (1155 Biome files, 0 errors/warnings; 10/10 typecheck), apps/web build (74/74, 20 pages, 388 CSP hashes), release-budgets.browser (2/2: desktop+mobile EN/AR 152,675 B gz <= 153,600 B, LCP 100-508ms, CLS 0.0000, INP 0-24ms, zero pre-consent analytics/cookies, reduced motion, 503 outage, 3 Studio viewports, lazy MobileNavDrawer), public-routes.browser (5/5), analytics-consent.browser (3/3), hero-film.browser (2/2), studio-mobile (2/2), studio-desktop (1/1, 337,962 B), studio-isolation (4/4), redirects (3/3), release-readiness (4/4), legacy-removal (3/3), design-system-guards (6/6), guard:test, tasks --validate. Linux CI caveat: OpenNext build:worker + wrangler dry-run + workerd suites run on ubuntu-latest (Windows hits known @opennextjs/aws@4.3.1 cpSync EIO). Owner Sign-Off in docs/runbooks/frontend-cutover.md honestly left Pending.",
       "depends_on": [
         "T-072"
       ],

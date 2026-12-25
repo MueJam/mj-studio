@@ -5,7 +5,7 @@ import { getDictionary } from "../../../lib/i18n";
 import { getLocaleDirection, isLocale, SUPPORTED_LOCALES } from "../../../lib/locale";
 import { buildSiteLayoutMetadata } from "../../../lib/seo";
 import "../../../styles/foundation.css";
-import { ConsentBanner } from "../../../components/consent/consent-banner";
+import { ConsentBannerSlot } from "../../../components/consent/consent-banner-slot";
 import { RuntimeStyleGuard } from "../../../components/ui/runtime-style-guard";
 import { SiteFooter } from "../../../modules/marketing/sections/site-footer";
 import { SiteHeader } from "../../../modules/marketing/sections/site-header";
@@ -54,11 +54,11 @@ export default async function SiteRootLayout({
           {dict.common.skipToContent}
         </a>
         <SiteHeader locale={locale} />
-        <main id="main-content" data-surface="site" className="flex-1">
+        <main id="main-content" data-surface="site" className="min-h-dvh flex-1">
           {children}
         </main>
         <SiteFooter locale={locale} />
-        <ConsentBanner locale={locale} />
+        <ConsentBannerSlot locale={locale} />
       </body>
     </html>
   );

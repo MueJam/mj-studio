@@ -1,5 +1,4 @@
 import type { Locale } from "../../../lib/locale";
-import { ART_MANIFEST, type ArtAssetKey } from "../art";
 
 export type FilmChapterId = "local" | "edit" | "recipes" | "preview";
 
@@ -7,7 +6,6 @@ export interface FilmChapter {
   readonly id: FilmChapterId;
   readonly startSec: number;
   readonly endSec: number;
-  readonly assetKey: ArtAssetKey;
   readonly truthRef: string;
   readonly label: Readonly<Record<Locale, string>>;
   readonly caption: Readonly<Record<Locale, string>>;
@@ -28,7 +26,6 @@ export const FILM_CHAPTERS: readonly FilmChapter[] = Object.freeze([
     id: "local",
     startSec: 0,
     endSec: 6,
-    assetKey: "plateTiger",
     truthRef: "EDIT-01/02/04",
     label: { en: "Local", ar: "محلي" },
     badge: { en: "Local-first", ar: "محلي أولاً" },
@@ -41,7 +38,6 @@ export const FILM_CHAPTERS: readonly FilmChapter[] = Object.freeze([
     id: "edit",
     startSec: 6,
     endSec: 12,
-    assetKey: "illustrationEdit",
     truthRef: "EDIT-01/06/09",
     label: { en: "Edit", ar: "تحرير" },
     badge: { en: "Live", ar: "متاح" },
@@ -54,7 +50,6 @@ export const FILM_CHAPTERS: readonly FilmChapter[] = Object.freeze([
     id: "recipes",
     startSec: 12,
     endSec: 18,
-    assetKey: "plateRooftop",
     truthRef: "EDIT-07/08",
     label: { en: "Recipes", ar: "وصفات" },
     badge: { en: "Live", ar: "متاح" },
@@ -67,7 +62,6 @@ export const FILM_CHAPTERS: readonly FilmChapter[] = Object.freeze([
     id: "preview",
     startSec: 18,
     endSec: 24,
-    assetKey: "plateDancer",
     truthRef: "PUBLISH-04",
     label: { en: "Preview", ar: "معاينة" },
     badge: { en: "Aspect preview", ar: "معاينة الأبعاد" },
@@ -93,13 +87,6 @@ export function chapterAtIndex(index: number): FilmChapter {
 export function advanceFilmSec(sec: number): number {
   const next = sec + 1;
   return next >= FILM_TOTAL_SEC ? 0 : next;
-}
-
-/** Reports poster + first-frame AVIF byte weight (768px desktop derivative). */
-export function firstFrameBudgetBytes(): number {
-  const firstAsset = ART_MANIFEST[FILM_CHAPTERS[0]?.assetKey ?? "plateTiger"];
-  const desktopAvif = firstAsset.avif.find((d) => d.width === 768) ?? firstAsset.avif[0];
-  return desktopAvif?.bytes ?? 0;
 }
 
 export function getFilmCopy(locale: Locale) {

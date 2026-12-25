@@ -1,5 +1,5 @@
 /**
- * Tiny CommonJS loader enabling Vite-style `?raw` imports inside Next.js 16 Turbopack
+ * Tiny CommonJS loader enabling raw-text `?raw` imports inside Next.js 16 Turbopack
  * (used by `@muejam/sandbox` to embed `@muejam/sdk` TypeScript module sources).
  */
 module.exports = function turbopackRawLoader(source) {

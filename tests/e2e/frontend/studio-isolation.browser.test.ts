@@ -8,7 +8,9 @@ import {
   nonceFromCsp,
   type RunningServer,
   readViolations,
+  type StubEdgeServer,
   startNextProduction,
+  startStubEdgeServer,
   trackPage,
 } from "../../../apps/web/tests/routes/next-foundation-helpers";
 
@@ -37,6 +39,7 @@ const PROJECT_STUBS = new Map<string, { readonly status: number; readonly body: 
   [CLOUD_404_UUID, { status: 404, body: { error: { code: "not_found" } } }],
 ]);
 
+let stub: StubEdgeServer;
 let server: RunningServer;
 let browser: Browser;
 
@@ -63,6 +66,7 @@ async function openStudioPage(
     readonly viewport?: { width: number; height: number };
     readonly hasTouch?: boolean;
     readonly apiCalls?: string[];
+    readonly authenticated?: boolean;
   } = {},
 ): Promise<{
   context: BrowserContext;
@@ -74,6 +78,15 @@ async function openStudioPage(
     ...(options.viewport !== undefined ? { viewport: options.viewport } : {}),
     ...(options.hasTouch !== undefined ? { hasTouch: options.hasTouch } : {}),
   });
+  if (options.authenticated) {
+    await context.addCookies([
+      {
+        name: "session",
+        value: "test",
+        url: server.origin,
+      },
+    ]);
+  }
   if (options.apiCalls !== undefined) {
     await installProjectApiRoute(context, options.apiCalls);
   }
@@ -99,13 +112,15 @@ function assertIsolationHeaders(headers: Record<string, string>, label: string):
 
 describe("T-069 isolated Studio document, hydration & touch spike (Playwright)", () => {
   beforeAll(async () => {
-    server = await startNextProduction();
+    stub = await startStubEdgeServer();
+    server = await startNextProduction({ EDGE_API_ORIGIN: stub.origin });
     browser = await launchBrowser();
   }, 180_000);
 
   afterAll(async () => {
     await browser?.close();
     await server?.close();
+    await stub?.close();
   });
 
   it("isolates /en/studio and /ar/studio with unique nonces, CORP assets, zero blob workers & hard nav", async () => {
@@ -185,13 +200,26 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
     }
   });
 
-  it("hydrates cloud 200/401/403/404 and keeps local-* IDs strictly OPFS-only", async () => {
+  it("redirects unauth cloud UUIDs to /sign-in, hydrates auth 200/401/403/404, keeps local-* OPFS-only", async () => {
     const calls: string[] = [];
 
-    const ok = await openStudioPage(`/en/studio/${CLOUD_OK_UUID}`, { apiCalls: calls });
+    // Unauthenticated server-side redirect goes directly to canonical /en/sign-in (zero double-hop)
+    const anonRes = await fetch(`${server.origin}/en/studio/${CLOUD_OK_UUID}`, {
+      redirect: "manual",
+    });
+    expect(anonRes.status).toBe(307);
+    expect(anonRes.headers.get("location")).toBe(
+      `/en/sign-in?next=${encodeURIComponent(`/en/studio/${CLOUD_OK_UUID}`)}`,
+    );
+
+    const ok = await openStudioPage(`/en/studio/${CLOUD_OK_UUID}`, {
+      apiCalls: calls,
+      authenticated: true,
+    });
     try {
       expect(ok.response?.status()).toBe(200);
       assertIsolationHeaders(ok.response?.headers() ?? {}, `/en/studio/${CLOUD_OK_UUID}`);
+      expect(await ok.page.evaluate(() => self.crossOriginIsolated)).toBe(true);
       const badge = ok.page.getByTestId("studio-source-badge");
       await badge.waitFor({ state: "visible" });
       expect(await ok.page.getByText("Hasura Reel").count()).toBeGreaterThan(0);
@@ -200,7 +228,10 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
       await ok.context.close();
     }
 
-    const unauth = await openStudioPage(`/en/studio/${CLOUD_401_UUID}`, { apiCalls: calls });
+    const unauth = await openStudioPage(`/en/studio/${CLOUD_401_UUID}`, {
+      apiCalls: calls,
+      authenticated: true,
+    });
     try {
       await unauth.page.getByTestId("studio-unauthenticated").waitFor({ state: "visible" });
       const href = await unauth.page.getByTestId("studio-sign-in-link").getAttribute("href");
@@ -209,14 +240,20 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
       await unauth.context.close();
     }
 
-    const forb = await openStudioPage(`/en/studio/${CLOUD_403_UUID}`, { apiCalls: calls });
+    const forb = await openStudioPage(`/en/studio/${CLOUD_403_UUID}`, {
+      apiCalls: calls,
+      authenticated: true,
+    });
     try {
       await forb.page.getByTestId("studio-forbidden").waitFor({ state: "visible" });
     } finally {
       await forb.context.close();
     }
 
-    const nf = await openStudioPage(`/en/studio/${CLOUD_404_UUID}`, { apiCalls: calls });
+    const nf = await openStudioPage(`/en/studio/${CLOUD_404_UUID}`, {
+      apiCalls: calls,
+      authenticated: true,
+    });
     try {
       const node = nf.page.getByTestId("studio-not-found");
       await node.waitFor({ state: "visible" });

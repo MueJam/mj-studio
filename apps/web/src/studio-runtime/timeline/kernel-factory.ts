@@ -17,9 +17,7 @@ async function loadWasmGlue(moduleUrl: string): Promise<WasmGlueModule> {
   if (!moduleUrl.startsWith("/wasm/") || moduleUrl.includes("..")) {
     throw new Error(`Disallowed WASM module URL: ${moduleUrl}`);
   }
-  const glue = (await import(
-    /* webpackIgnore: true */ /* @vite-ignore */ moduleUrl
-  )) as WasmGlueModule;
+  const glue = (await import(/* webpackIgnore: true */ moduleUrl)) as WasmGlueModule;
   await glue.default();
   return glue;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type Locale, localizePath } from "../../../lib/locale";
-import { ART_MANIFEST, ArtPicture } from "../art";
+import { type ArtAssetEntry, ArtPicture } from "../art/art-picture";
 import { HeroFilmControls } from "./hero-film-controls";
 import {
   advanceFilmSec,
@@ -10,12 +10,14 @@ import {
   chapterIndexAtSec,
   FILM_CHAPTERS,
   FILM_TICK_MS,
+  type FilmChapterId,
   getFilmCopy,
 } from "./hero-film-model";
 import { HeroFilmOverlay } from "./hero-film-overlay";
 
 export interface HeroFilmPlayerProps {
   readonly locale: Locale;
+  readonly assets: Readonly<Record<FilmChapterId, ArtAssetEntry>>;
 }
 
 /**
@@ -23,7 +25,7 @@ export interface HeroFilmPlayerProps {
  * Frame 1 (`plateTiger`) renders eagerly in SSR (`fetchPriority="high"`, 0 CLS);
  * frames 2-4 load lazily only after playback advances or a chapter is selected.
  */
-export function HeroFilmPlayer({ locale }: HeroFilmPlayerProps) {
+export function HeroFilmPlayer({ locale, assets }: HeroFilmPlayerProps) {
   const copy = getFilmCopy(locale);
   const rootRef = useRef<HTMLElement>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -69,7 +71,7 @@ export function HeroFilmPlayer({ locale }: HeroFilmPlayerProps) {
 
   const activeIndex = chapterIndexAtSec(elapsedSec);
   const activeChapter = chapterAtIndex(activeIndex);
-  const activeAsset = ART_MANIFEST[activeChapter.assetKey];
+  const activeAsset = assets[activeChapter.id];
 
   return (
     <section

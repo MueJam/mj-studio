@@ -18,7 +18,7 @@ export default async function StudioProjectPage({
   if (classifyProjectId(id) === "cloud") {
     const viewer = await fetchEdgeViewer(new Headers(await headers()));
     if (viewer === null) {
-      redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/studio/${id}`)}`);
+      redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/studio/${id}`)}`);
     }
   }
   return <StudioRouteClient locale={locale} projectId={id} />;

@@ -6,9 +6,9 @@ PNGs exceed the 500 KiB tracked-blob cap).
 
 ## Locked decisions
 
-- React stack (superseded 2026-12-25 by `ADR-0013` / `T-056`): `apps/web` now builds on Next.js 16 App Router + React 19 + Tailwind 4 + OpenNext Cloudflare; legacy Vite 7 MPA config and dual-HTML files remain only until `T-072` removes them. Historical references below describe the Phase 0 porting baseline, not the current runtime.
+- React stack (superseded 2026-12-25 by `ADR-0013` / `T-056`): `apps/web` runs on Next.js 16 App Router + React 19 + Tailwind 4 + OpenNext Cloudflare; legacy Vite 7 MPA config and dual-HTML files were retired in `T-072`. Historical references below describe the Phase 0 porting baseline, not the current runtime.
 - Design system: MJw Neo-Cairo Paper/Iris is canonical for public pages and `/studio`; video stage keeps dark `--stage: #111113`. Darkroom remains only optional under `[data-theme="dark"]`.
-- Security profiles: current Next route-group layouts, `apps/web/src/proxy.ts` CSP/COOP/COEP rules and `docs/design/FRONTEND_ROUTE_MAP.md` are canonical per `ADR-0013`; the Phase 0 `dual-html-policy.ts`/`html-security-headers.ts` files are legacy and removed in `T-072`.
+- Security profiles: current Next route-group layouts, `apps/web/src/proxy.ts` CSP/COOP/COEP rules and `docs/design/FRONTEND_ROUTE_MAP.md` are canonical per `ADR-0013`; the Phase 0 `dual-html-policy.ts`/`html-security-headers.ts` files were retired in `T-072`.
 - Media: `.webm` clips + `.webp` posters only; no committed `.mp4` / `.mov` / `.mkv`.
 - Dynamic geometry: canvas only (timeline clips, playhead, drag ghosts, snap lines, viewport gizmo); static CSS classes / `data-*` for discrete states. No `style={{...}}` or `style.setProperty` inline style mutations under strict nonce CSP.
 - Assets/dependencies: copy static OG PNGs directly; no `sharp`/`satori`/`@resvg/resvg-js` build deps.

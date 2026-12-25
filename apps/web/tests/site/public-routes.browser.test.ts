@@ -223,11 +223,14 @@ describe("T-061 public site browser proof (20 routes, CSP, SEO, RTL, axe)", () =
     expect(errors).toEqual([]);
     await page.close();
 
-    // Active nav link exposes aria-current="page" in both desktop header and mobile drawer
+    // Active nav link exposes aria-current="page" in both desktop header and lazy mobile drawer
     const pricingNav = await openTracked("/en/pricing");
     const desktopActive = pricingNav.page.locator('header > div > nav a[aria-current="page"]');
     expect(await desktopActive.count()).toBe(1);
     expect(await desktopActive.getAttribute("href")).toBe("/en/pricing");
+    await pricingNav.page.setViewportSize({ width: 390, height: 844 });
+    await pricingNav.page.getByRole("button", { name: "Open menu" }).click();
+    await pricingNav.page.locator("header dialog[open]").waitFor({ state: "visible" });
     const drawerActive = pricingNav.page.locator('header dialog nav a[aria-current="page"]');
     expect(await drawerActive.count()).toBe(1);
     expect(await drawerActive.getAttribute("href")).toBe("/en/pricing");
@@ -251,7 +254,7 @@ describe("T-061 public site browser proof (20 routes, CSP, SEO, RTL, axe)", () =
     const mobile = await context.newPage();
     await mobile.goto(`${server.origin}/en`, { waitUntil: "load" });
     await mobile.getByRole("button", { name: "Open menu" }).click();
-    expect(await mobile.locator("dialog[open]").isVisible()).toBe(true);
+    await mobile.locator("dialog[open]").waitFor({ state: "visible" });
     await mobile.keyboard.press("Escape");
     expect(await mobile.locator("dialog[open]").count()).toBe(0);
 
@@ -261,11 +264,11 @@ describe("T-061 public site browser proof (20 routes, CSP, SEO, RTL, axe)", () =
     const activeId = await mobile.evaluate(() => document.activeElement?.id ?? "");
     expect(activeId).toContain("home-faq-item-1");
 
-    // Hard nav to Studio via data-testid="go-studio"
+    // Hard nav to Studio demo via explicit data-testid="try-demo"
     await mobile.evaluate(() => {
       (window as Window & { __hardNavCheck?: number }).__hardNavCheck = 42;
     });
-    await Promise.all([mobile.waitForURL("**/en/studio"), mobile.getByTestId("go-studio").click()]);
+    await Promise.all([mobile.waitForURL("**/en/studio"), mobile.getByTestId("try-demo").click()]);
     expect(
       await mobile.evaluate(
         () => typeof (window as Window & { __hardNavCheck?: number }).__hardNavCheck,

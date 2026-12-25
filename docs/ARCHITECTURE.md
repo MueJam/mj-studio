@@ -58,7 +58,7 @@ flowchart LR
 | Zone | Packages / Crates | Paradigm | Structural Rules |
 | :--- | :--- | :--- | :--- |
 | **Tier 1: Hot Core** | `crates/muejam-kernel`, `crates/muejam-text`, `packages/media-engine` (frame/audio loops) | **Data-Oriented Design (DOD)** | Structure of Arrays (SoA), contiguous prefix-max interval slices, pre-allocated SAB rings & uniform/staging buffers, index handles instead of pointer graphs, zero JSON crossing on hot frames. |
-| **Tier 2: Periphery** | `packages/sdk`, `packages/sandbox`, `packages/storage`, `packages/ai`, `packages/db`, `packages/ui`, `apps/web`, `apps/edge-api` | **SOLID / OOP Modularity** | Single Responsibility slices (`<= 400` LOC), Dependency Inversion (`ILLMProvider`, `ITTSProvider`, `IGenMediaProvider`, `IBlobStore`), Interface Segregation, Command/Transaction pattern (`DeltaBundle` + `GenerateIntent`), Zod runtime trust boundaries. |
+| **Tier 2: Periphery** | `packages/sdk`, `packages/sandbox`, `packages/storage`, `packages/ai`, `packages/db`, `apps/web` (`src/components/ui`), `apps/edge-api` | **SOLID / OOP Modularity** | Single Responsibility slices (`<= 400` LOC), Dependency Inversion (`ILLMProvider`, `ITTSProvider`, `IGenMediaProvider`, `IBlobStore`), Interface Segregation, Command/Transaction pattern (`DeltaBundle` + `GenerateIntent`), Zod runtime trust boundaries. |
 
 ### Acyclic Dependency Boundaries (Biome CI-Enforced)
 - `packages/*` and `crates/*` **never** import from `apps/*`.

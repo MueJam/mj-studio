@@ -1,8 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Button } from "../../../../components/ui/button";
-import { ErrorState } from "../../../../components/ui/state-messages";
 import type { Locale } from "../../../../lib/locale";
 
 const ERROR_COPY: Readonly<
@@ -32,15 +30,22 @@ export default function MarketingError({
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col px-4 py-16 sm:px-6 lg:px-8">
-      <ErrorState
-        title={copy.title}
-        description={copy.body}
-        action={
-          <Button type="button" variant="secondary" onClick={reset}>
-            {copy.retry}
-          </Button>
-        }
-      />
+      <section
+        role="alert"
+        className="flex w-full flex-col items-start gap-4 border-2 border-status-error-border bg-status-error-bg p-6 text-start text-status-error-fg"
+      >
+        <div className="flex flex-col gap-1.5">
+          <h1 className="m-0 text-h2 font-bold">{copy.title}</h1>
+          <p className="m-0 max-w-prose text-body">{copy.body}</p>
+        </div>
+        <button
+          type="button"
+          onClick={reset}
+          className="mj-focus-ring inline-flex min-h-11 items-center border-2 border-border bg-paper-raised px-5 text-base font-semibold text-ink hover:bg-paper-deep"
+        >
+          {copy.retry}
+        </button>
+      </section>
     </section>
   );
 }

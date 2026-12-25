@@ -1,3 +1,4 @@
+export { FILM_ASSETS, firstFrameBudgetBytes } from "./hero-film-assets";
 export { HeroFilmControls, type HeroFilmControlsProps } from "./hero-film-controls";
 export {
   advanceFilmSec,
@@ -8,7 +9,6 @@ export {
   FILM_TOTAL_SEC,
   type FilmChapter,
   type FilmChapterId,
-  firstFrameBudgetBytes,
   getFilmCopy,
 } from "./hero-film-model";
 export { HeroFilmOverlay, type HeroFilmOverlayProps } from "./hero-film-overlay";

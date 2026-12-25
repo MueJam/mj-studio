@@ -7,7 +7,7 @@ Organized single-source index for engineers, AI agents, designers, and investors
 | Role | Start Here (Exact Order) |
 | :--- | :--- |
 | **New Human Developer (Dev A/B/C)** | [Guidebook](GUIDEBOOK.md) → [Roadmap](ROADMAP.md) → [TASKS.md](../TASKS.md) → [Architecture](ARCHITECTURE.md) → [Naming Rules](NAMING_RULES.md) |
-| **UI / Graphics Engineer (`packages/ui`, `crates/muejam-text`)** | [Visual & OKLCH Style Guide](STYLE_GUIDE.md) → [Naming Rules](NAMING_RULES.md) → [SRS §4.2](specs/SRS.md#42-timeline-core--media-engine-req-tim-req-med) |
+| **UI / Graphics Engineer (`apps/web/src/components/ui`, `crates/muejam-text`)** | [Visual & OKLCH Style Guide](STYLE_GUIDE.md) → [Naming Rules](NAMING_RULES.md) → [SRS §4.2](specs/SRS.md#42-timeline-core--media-engine-req-tim-req-med) |
 | **AI Coding Agent (Shift-Change Boot)** | [Root AGENTS.md](../AGENTS.md) → [MEMORY.md](../MEMORY.md) → [Progress Log](PROGRESS.md) → `bun run tasks --ready` |
 | **Founders / Investors / GTM** | [Commercial Brief & Unit Economics](specs/GTM_AND_ECONOMICS.md) ([Interactive HTML](specs/GTM_AND_ECONOMICS.html)) → [Roadmap](ROADMAP.md) |
 

@@ -5,6 +5,7 @@ dist/
 pkg/
 .turbo/
 .wrangler/
+.wrangler-dry-run/
 coverage/
 
 # Environment & Secrets (keep .env.example committable)

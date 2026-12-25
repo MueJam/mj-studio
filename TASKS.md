@@ -1,14 +1,14 @@
 # Muejam Studio — Per-Developer Task Board (`TASKS.md`)
 
 > **AUTO-GENERATED — DO NOT EDIT MANUALLY.** Source of truth is `.agents/state/features.json`. Regenerate via `bun run tasks:sync`.
-> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **72/73 PASS**
+> Baselines: `MJS-SRS-001 v1.2.2` · `MJS-GTM-001 v1.0.1` · Progress: **73/73 PASS**
 
 | Developer Track | Scope & Handoff Rule | Total | Ready Now | Passed |
 | :--- | :--- | :-: | :-: | :-: |
 | **`core-rust`** | `core-rust` | 11 | **0** | 11 |
 | **`media-gpu`** | `media-gpu` | 10 | **0** | 10 |
 | **`app-edge`** | Core UI/API; Dev A/B assist on `T-031`/`T-032` | 33 | **0** | 33 |
-| **`frontend-next`** | Next.js/Tailwind redesign; owns `apps/web` UI after legacy retirement | 19 | **1** | 18 |
+| **`frontend-next`** | Next.js/Tailwind redesign; owns `apps/web` UI after legacy retirement | 19 | **0** | 19 |
 
 ---
 
@@ -109,4 +109,4 @@
 | [x] `T-070` | `PASS` | Wk 28 | Studio desktop chrome, panels, modals & timeline controls rebuilt in the dark cutting-room system | T-069, T-057, T-058 | `REQ-INT-01` `REQ-PERF-01` | `apps/web/src/modules/studio/chrome/**`<br>`apps/web/src/modules/studio/panels/**`<br>`apps/web/src/modules/studio/modals/**`<br>`apps/web/src/modules/studio/timeline/**`<br>`apps/web/src/styles/studio/**`<br>`apps/web/tests/studio/chrome/**`<br>`tests/e2e/frontend/studio-desktop.browser.test.ts` |
 | [x] `T-071` | `PASS` | Wk 29-30 | Studio full editing on phones & tablets: touch gesture model, bottom sheets, responsive timeline & mobile performance | T-070 | `REQ-PERF-01` `REQ-INT-03` | `apps/web/src/modules/studio/touch/**`<br>`apps/web/src/modules/studio/mobile/**`<br>`apps/web/tests/studio/touch/**`<br>`tests/e2e/frontend/studio-mobile.browser.test.ts` |
 | [x] `T-072` | `PASS` | Wk 31 | Legacy frontend retirement, approved 308/410 redirect surface, edge HTML-middleware removal & dependency cleanup | T-061, T-062, T-064, T-065, T-066, T-067, T-068, T-069, T-070, T-071 | `REQ-SEC-04` | `apps/web/vite.config.ts`<br>`apps/web/app.html`<br>`apps/web/studio.html`<br>`apps/web/tsconfig.node.json`<br>`apps/web/src/features/**`<br>`apps/web/src/routes/**`<br>`apps/web/scripts/prerender-site.tsx`<br>`apps/web/public/assets/**`<br>`apps/web/src/lib/routing/**`<br>`packages/ui/**`<br>`package.json`<br>`bun.lock`<br>`biome.json`<br>`apps/edge-api/src/app.ts`<br>`apps/edge-api/src/middleware/html-security-headers.ts`<br>`apps/edge-api/tests/security/html-security-headers.test.ts`<br>`apps/web/tests/contracts/legacy-removal.test.ts`<br>`tests/e2e/frontend/redirects.browser.test.ts` |
-| [ ] `T-073` | **READY** | Wk 32-33 | Release proof: full AR/EN E2E, visual/a11y/perf/security budgets, analytics consent, cutover runbook & rollback | T-072 | `REQ-PERF-04` `REQ-SEC-04` | `tests/e2e/frontend/**`<br>`apps/web/tests/contracts/release*.test.ts`<br>`apps/web/playwright.config.ts`<br>`docs/runbooks/frontend-cutover.md`<br>`.github/workflows/ci.yml` |
+| [x] `T-073` | `PASS` | Wk 32-33 | Release proof: full AR/EN E2E, visual/a11y/perf/security budgets, analytics consent, cutover runbook & rollback | T-072 | `REQ-PERF-04` `REQ-SEC-04` | `tests/e2e/frontend/**`<br>`apps/web/tests/contracts/release*.test.ts`<br>`apps/web/playwright.config.ts`<br>`docs/runbooks/frontend-cutover.md`<br>`.github/workflows/ci.yml` |

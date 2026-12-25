@@ -24,7 +24,9 @@ export async function loadStagedWasm(): Promise<StagedWasmModule> {
       "Staged kernel WASM is missing. Run `bun run --cwd apps/web build:wasm` before running T-038 tests.",
     );
   }
-  const glue = (await import(/* @vite-ignore */ pathToFileURL(GLUE_PATH).href)) as StagedWasmModule;
+  const glue = (await import(
+    /* webpackIgnore: true */ pathToFileURL(GLUE_PATH).href
+  )) as StagedWasmModule;
   glue.initSync({ module: readFileSync(WASM_PATH) });
   return glue;
 }

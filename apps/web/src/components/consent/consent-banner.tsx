@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { getAnalyticsClient } from "../../lib/analytics";
+import { cx } from "../../lib/cx";
 import type { Locale } from "../../lib/locale";
-import { Button } from "../ui/button";
+import { BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS } from "../ui/styles";
 import { getConsentCopy } from "./consent-copy";
-import { ConsentPreferencesDialog } from "./consent-preferences-dialog";
 import { useAnalyticsConsent } from "./use-analytics-consent";
+
+const ConsentPreferencesDialog = lazy(() =>
+  import("./consent-preferences-dialog").then((m) => ({ default: m.ConsentPreferencesDialog })),
+);
 
 export interface ConsentBannerProps {
   readonly locale: Locale;
@@ -39,36 +43,38 @@ export function ConsentBanner({ locale, placement = "bottom" }: ConsentBannerPro
               <p className="m-0 text-small text-ink-muted">{copy.bannerBody}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-              <Button
+              <button
                 type="button"
-                variant="secondary"
                 data-testid="consent-decline"
+                className={cx(BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS.secondary)}
                 onClick={() => getAnalyticsClient().setConsent("denied", "banner", locale)}
               >
                 {copy.declineLabel}
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
-                variant="secondary"
                 data-testid="consent-accept"
+                className={cx(BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS.secondary)}
                 onClick={() => getAnalyticsClient().setConsent("granted", "banner", locale)}
               >
                 {copy.acceptLabel}
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
-                variant="ghost"
                 data-testid="consent-open-prefs"
+                className={cx(BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS.ghost)}
                 onClick={() => setPrefsOpen(true)}
               >
                 {copy.preferencesLabel}
-              </Button>
+              </button>
             </div>
           </div>
         </aside>
       ) : null}
       {prefsOpen ? (
-        <ConsentPreferencesDialog locale={locale} open={prefsOpen} onOpenChange={setPrefsOpen} />
+        <Suspense fallback={null}>
+          <ConsentPreferencesDialog locale={locale} open={prefsOpen} onOpenChange={setPrefsOpen} />
+        </Suspense>
       ) : null}
     </>
   );

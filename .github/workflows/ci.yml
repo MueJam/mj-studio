@@ -63,7 +63,12 @@ jobs:
           bun-version: "1.3.3"
       - run: bun install --frozen-lockfile
       - run: bun run check
-      - run: bun run test
+      - run: |
+          bunx vitest run --passWithNoTests \
+            --exclude '**/*.browser.test.ts' \
+            --exclude 'apps/web/tests/routes/next-foundation-worker.test.ts' \
+            --exclude 'apps/web/tests/routes/next-foundation-dev.test.ts' \
+            --exclude 'apps/web/tests/design-system/brand-assets.test.ts'
 
   e2e-and-security:
     name: Playwright E2E, Diff & Security Proof
@@ -84,7 +89,33 @@ jobs:
           bun run --cwd apps/web build:wasm
       - name: Build production web app
         run: bun run --cwd apps/web build
+      - name: Build OpenNext Worker
+        run: bun run --cwd apps/web build:worker
+      - name: Dry-run Cloudflare Worker deploy (zero secrets)
+        working-directory: apps/web
+        run: |
+          bunx wrangler deploy --dry-run --outdir .wrangler-dry-run
+          rm -rf .wrangler-dry-run
+      - name: Run release-readiness & legacy-removal contracts
+        run: bun run test -- apps/web/tests/contracts/release-readiness.test.ts apps/web/tests/contracts/legacy-removal.test.ts
       - name: Install Playwright Chromium
         run: ./apps/web/node_modules/.bin/playwright-core install --with-deps chromium
+      - name: Run OpenNext worker & app template browser suites (Linux CI)
+        run: |
+          bunx vitest run --maxWorkers=1 \
+            apps/web/tests/routes/next-foundation-worker.test.ts \
+            apps/web/tests/routes/next-foundation-dev.test.ts \
+            apps/web/tests/routes/next-foundation.browser.test.ts \
+            apps/web/tests/design-system/design-system.browser.test.ts \
+            apps/web/tests/site/public-routes.browser.test.ts \
+            apps/web/tests/auth/auth-flow.browser.test.ts \
+            apps/web/tests/app-shell/app-shell.browser.test.ts \
+            apps/web/tests/projects/projects-flow.browser.test.ts \
+            apps/web/tests/account/account-flow.browser.test.ts \
+            apps/web/tests/billing/billing-flow.browser.test.ts \
+            apps/web/tests/admin/admin-payments.browser.test.ts \
+            apps/web/tests/tools/tools-flow.browser.test.ts \
+            apps/web/tests/marketing/hero-film.browser.test.ts \
+            apps/web/tests/analytics/analytics-consent.browser.test.ts
       - name: Run root E2E, Security & Perf proof suite
         run: bunx vitest run --maxWorkers=1 tests/e2e

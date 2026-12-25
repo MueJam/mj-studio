@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { Locale } from "../../../lib/locale";
-import { StudioMobileShell } from "../mobile/studio-mobile-shell";
 import { type HydrationResult, hydrateStudioProject } from "../runtime-bridge/hydrate-project";
 import { StudioBridgeProvider, useStudioBridge } from "../runtime-bridge/studio-bridge-provider";
 import { StudioCapabilityFallback } from "./studio-capability-fallback";
-import { StudioDesktopShell } from "./studio-desktop-shell";
 import { StudioHydrationState } from "./studio-hydration-state";
+
+const StudioDesktopShell = lazy(() =>
+  import("./studio-desktop-shell").then((m) => ({ default: m.StudioDesktopShell })),
+);
+const StudioMobileShell = lazy(() =>
+  import("../mobile/studio-mobile-shell").then((m) => ({ default: m.StudioMobileShell })),
+);
 
 export interface StudioRouteClientProps {
   readonly locale: Locale;
@@ -60,8 +65,15 @@ function StudioCapabilityGate({
     );
   }
   if (isDesktop === null) return <StudioViewportSkeleton locale={locale} />;
-  if (isDesktop) return <StudioDesktopShell locale={locale} onReloadCloud={onReloadCloud} />;
-  return <StudioMobileShell locale={locale} onReloadCloud={onReloadCloud} />;
+  return (
+    <Suspense fallback={<StudioViewportSkeleton locale={locale} />}>
+      {isDesktop ? (
+        <StudioDesktopShell locale={locale} onReloadCloud={onReloadCloud} />
+      ) : (
+        <StudioMobileShell locale={locale} onReloadCloud={onReloadCloud} />
+      )}
+    </Suspense>
+  );
 }
 
 export function StudioRouteClient({ locale, projectId }: StudioRouteClientProps) {
