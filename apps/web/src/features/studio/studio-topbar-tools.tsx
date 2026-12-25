@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useStudioCopy } from "./studio-copy";
 import { Bookmark, Layers, MousePointer2, Type } from "./studio-icons";
 
 export interface StudioTopbarToolsProps {
@@ -33,6 +34,7 @@ function QuickTool(p: {
 }
 
 export function StudioTopbarTools(p: StudioTopbarToolsProps) {
+  const copy = useStudioCopy();
   return (
     <div className="studio-topbar__tools" role="toolbar" aria-label="Quick tools">
       <QuickTool
@@ -60,7 +62,7 @@ export function StudioTopbarTools(p: StudioTopbarToolsProps) {
           aria-label="Open Visual Timeline Diff"
           onClick={p.onOpenDiff}
         >
-          Diff
+          {copy.diff}
         </button>
       ) : null}
     </div>

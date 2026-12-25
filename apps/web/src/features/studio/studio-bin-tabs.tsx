@@ -1,12 +1,6 @@
 import { type KeyboardEvent, useRef } from "react";
 import type { StudioBinTab } from "../viewport/types";
-
-const BIN_TABS: readonly { readonly id: StudioBinTab; readonly label: string }[] = [
-  { id: "media", label: "Media" },
-  { id: "transcript", label: "Transcript" },
-  { id: "recipes", label: "Recipes" },
-  { id: "code", label: "Code" },
-];
+import { useStudioCopy } from "./studio-copy";
 
 function nextTabIndex(key: string, current: number, count: number): number | null {
   if (key === "ArrowRight") return (current + 1) % count;
@@ -22,11 +16,18 @@ export interface StudioBinTabsProps {
 }
 
 export default function StudioBinTabs({ activeTab, onTabChange }: StudioBinTabsProps) {
+  const copy = useStudioCopy();
   const tabListRef = useRef<HTMLDivElement | null>(null);
+  const binTabs: readonly { readonly id: StudioBinTab; readonly label: string }[] = [
+    { id: "media", label: copy.media },
+    { id: "transcript", label: copy.transcript },
+    { id: "recipes", label: copy.recipes },
+    { id: "code", label: copy.code },
+  ];
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const idx = BIN_TABS.findIndex((tab) => tab.id === activeTab);
-    const nextIdx = nextTabIndex(event.key, idx, BIN_TABS.length);
-    const nextTab = nextIdx === null ? undefined : BIN_TABS[nextIdx];
+    const idx = binTabs.findIndex((tab) => tab.id === activeTab);
+    const nextIdx = nextTabIndex(event.key, idx, binTabs.length);
+    const nextTab = nextIdx === null ? undefined : binTabs[nextIdx];
     if (nextTab === undefined) return;
     event.preventDefault();
     onTabChange(nextTab.id);
@@ -40,7 +41,7 @@ export default function StudioBinTabs({ activeTab, onTabChange }: StudioBinTabsP
       className="studio-bin-tabs"
       onKeyDown={handleTabKeyDown}
     >
-      {BIN_TABS.map((tab) => (
+      {binTabs.map((tab) => (
         <button
           key={tab.id}
           id={`bin-tab-${tab.id}`}

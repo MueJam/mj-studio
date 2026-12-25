@@ -1,6 +1,19 @@
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
 
-export type ExportPresetId = "1080p30" | "1080p60" | "4k30" | "vertical-9x16" | "square-1x1";
+export type ExportPresetId =
+  | "720p30"
+  | "1080p30"
+  | "1080p60"
+  | "4k30"
+  | "vertical-9x16"
+  | "portrait-4x5"
+  | "square-1x1"
+  | "social-16x9";
+
+export interface ExportAudioNormalization {
+  readonly enabled: boolean;
+  readonly targetLufs: number;
+}
 
 export type ExportContainer = "mp4" | "webm";
 
@@ -39,6 +52,7 @@ export interface ExportSettings {
   readonly videoBitrateBps: number;
   readonly audioBitrateBps: number;
   readonly range: ExportRangeConfig;
+  readonly audioNormalization?: ExportAudioNormalization;
 }
 
 export type ExportConfigValidationResult =
@@ -63,6 +77,18 @@ export const MAX_EXPORT_VIDEO_BITRATE_BPS = 150_000_000;
 export const DEFAULT_TIMELINE_DURATION_FLICKS = 10 * FLICKS_PER_SECOND;
 
 export const EXPORT_PRESETS: readonly ExportPreset[] = [
+  {
+    id: "720p30",
+    label: "720p 30",
+    description: "1280x720 · 30 fps · Fast draft MP4",
+    widthPx: 1280,
+    heightPx: 720,
+    fps: 30,
+    container: "mp4",
+    codec: "avc",
+    videoBitrateBps: 5_000_000,
+    audioBitrateBps: 192_000,
+  },
   {
     id: "1080p30",
     label: "1080p 30",
@@ -109,6 +135,30 @@ export const EXPORT_PRESETS: readonly ExportPreset[] = [
     container: "mp4",
     codec: "avc",
     videoBitrateBps: 8_000_000,
+    audioBitrateBps: 192_000,
+  },
+  {
+    id: "portrait-4x5",
+    label: "Portrait 4:5",
+    description: "1080x1350 · 30 fps · Instagram feed",
+    widthPx: 1080,
+    heightPx: 1350,
+    fps: 30,
+    container: "mp4",
+    codec: "avc",
+    videoBitrateBps: 7_000_000,
+    audioBitrateBps: 192_000,
+  },
+  {
+    id: "social-16x9",
+    label: "Social 16:9",
+    description: "1200x676 · 30 fps · X / LinkedIn",
+    widthPx: 1200,
+    heightPx: 676,
+    fps: 30,
+    container: "mp4",
+    codec: "avc",
+    videoBitrateBps: 5_000_000,
     audioBitrateBps: 192_000,
   },
   {

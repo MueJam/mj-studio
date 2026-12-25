@@ -1,8 +1,10 @@
 import { createDb, createDrizzleLedgerExecutor, sql } from "@muejam/db";
+import type { Hono } from "hono";
 import { createMuejamEdgeApp, type MuejamEdgeAppDeps } from "./app";
 import { createBetterAuthRuntime } from "./auth/better-auth";
 import { loadEdgeSecurityConfig } from "./auth/config";
 import { createOtpEmailAdapter, createUnifiedEmailSender } from "./auth/email-sender";
+import { createHasuraProdRuntime, type PasswordHasher } from "./hasura-prod";
 import { createDrizzleAuthExtrasStore } from "./repositories/auth-extras";
 import { createDrizzleMfaRepository } from "./repositories/mfa";
 import { createDrizzleProfileRepository } from "./repositories/profile";
@@ -18,10 +20,33 @@ import { createDrizzleBrandKitRepository } from "./routes/brand-kits/repository"
 import { AUTHENTICATED_GRAPHQL_OPERATIONS, type GraphqlProxyConfig } from "./routes/graphql";
 import type { InternalCronDeps } from "./routes/internal-cron";
 import { createDrizzleMediaRepository } from "./routes/media/repository";
-import { createWasabiStorageAdapter, loadWasabiConfig } from "./routes/media/wasabi-adapter";
+import {
+  createWasabiStorageAdapter,
+  type IObjectStorageAdapter,
+  loadWasabiConfig,
+} from "./routes/media/wasabi-adapter";
+
+export type EdgeBackendMode = "drizzle" | "hasura-prod";
 
 export interface EdgeRuntime {
-  readonly app: ReturnType<typeof createMuejamEdgeApp>;
+  readonly mode: EdgeBackendMode;
+  readonly app: ReturnType<typeof createMuejamEdgeApp> | Hono;
+}
+
+export interface EdgeRuntimeOptions {
+  readonly hasuraPasswordHasher?: PasswordHasher;
+  readonly hasuraFetchImpl?: typeof fetch;
+  readonly hasuraStorage?: IObjectStorageAdapter | null;
+}
+
+/**
+ * Selects the backend runtime explicitly via `MUEJAM_BACKEND_MODE`.
+ * Defaults to `"drizzle"` so existing PostgreSQL/Better Auth deployments are unchanged.
+ */
+export function resolveBackendMode(env: Record<string, string | undefined>): EdgeBackendMode {
+  return env.MUEJAM_BACKEND_MODE?.trim().toLowerCase() === "hasura-prod"
+    ? "hasura-prod"
+    : "drizzle";
 }
 
 function hasAll(env: Record<string, string | undefined>, names: readonly string[]): boolean {
@@ -30,13 +55,22 @@ function hasAll(env: Record<string, string | undefined>, names: readonly string[
 
 /**
  * Production composition root for the Muejam edge API.
- * - PostgreSQL (`DATABASE_URL`) is the database of record shared with Hasura.
- * - Better Auth owns email/password sessions and verification/reset email.
- * - Hasura handles allowlisted app-data GraphQL reads when configured.
- * - Wasabi handles media and brand-kit logos; Paymob checkout is enabled only when configured.
+ * - When `MUEJAM_BACKEND_MODE=hasura-prod`, mounts the shared Production Hasura runtime
+ *   (`auth.users`, `Voice_Studio.*`, read-only `libaray.*`, CAS `blocks_json`, key-safe Wasabi proxy).
+ * - Otherwise runs PostgreSQL (`DATABASE_URL`) + Better Auth + Drizzle repositories.
  */
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: composition root wires all optional subsystems explicitly
-export function createEdgeRuntime(env: Record<string, string | undefined>): EdgeRuntime {
+export function createEdgeRuntime(
+  env: Record<string, string | undefined>,
+  options: EdgeRuntimeOptions = {},
+): EdgeRuntime {
+  if (resolveBackendMode(env) === "hasura-prod") {
+    const prod = createHasuraProdRuntime(env, options.hasuraPasswordHasher, {
+      ...(options.hasuraFetchImpl !== undefined ? { fetchImpl: options.hasuraFetchImpl } : {}),
+      ...(options.hasuraStorage !== undefined ? { storage: options.hasuraStorage } : {}),
+    });
+    return { mode: "hasura-prod", app: prod.app };
+  }
   const securityConfig = loadEdgeSecurityConfig(env);
   const databaseUrl = env.DATABASE_URL?.trim() ?? "";
   const db = createDb(databaseUrl);
@@ -165,5 +199,5 @@ export function createEdgeRuntime(env: Record<string, string | undefined>): Edge
     ...(cron !== undefined ? { cron } : {}),
   };
 
-  return { app: createMuejamEdgeApp(deps) };
+  return { mode: "drizzle", app: createMuejamEdgeApp(deps) };
 }

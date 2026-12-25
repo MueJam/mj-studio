@@ -69,6 +69,54 @@ mutation UpdateProject($id: uuid!, $name: String, $description: String) {
 }
 `;
 
+export const UPDATE_PROJECT_BLOCKS_CAS_MUTATION = `
+mutation UpdateProjectBlocksCas($id: uuid!, $userId: uuid!, $expectedRevision: Int!, $blocksJson: jsonb!) {
+  update_Voice_Studio_projects(
+    where: {
+      id: { _eq: $id }
+      user_id: { _eq: $userId }
+      blocks_json: { _contains: { revision: $expectedRevision } }
+    }
+    _set: { blocks_json: $blocksJson }
+  ) {
+    affected_rows
+    returning { id name description crated_at blocks_json book_URL user_id }
+  }
+}
+`;
+
+export const UPDATE_PROJECT_BLOCKS_INITIAL_CAS_MUTATION = `
+mutation UpdateProjectBlocksInitialCas($id: uuid!, $userId: uuid!, $blocksJson: jsonb!) {
+  update_Voice_Studio_projects(
+    where: {
+      id: { _eq: $id }
+      user_id: { _eq: $userId }
+      _or: [
+        { blocks_json: { _is_null: true } }
+        { blocks_json: { _contains: { revision: 0 } } }
+        { _not: { blocks_json: { _has_key: "revision" } } }
+      ]
+    }
+    _set: { blocks_json: $blocksJson }
+  ) {
+    affected_rows
+    returning { id name description crated_at blocks_json book_URL user_id }
+  }
+}
+`;
+
+export const GET_PROJECT_ASSETS_QUERY = `
+query GetProjectAssets($projectId: uuid!) {
+  Voice_Studio_Asset(where: { project_id: { _eq: $projectId } }) {
+    id
+    project_id
+    image_url
+    video_url
+    voice_url
+  }
+}
+`;
+
 // Server-side admin secret ONLY (after ownership check) — delete_Voice_Studio_projects_by_pk
 // is NOT exposed to the `user` role in Hasura Production.
 export const DELETE_PROJECT_AND_RELATIONS_MUTATION = `

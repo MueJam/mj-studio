@@ -166,14 +166,15 @@ function parseEdgeViewer(payload: unknown): EdgeViewer | null {
   if (!isRecord(payload) || !isRecord(payload.user)) return null;
   const user = payload.user;
   if (!isNonEmptyString(user.id) || !isNonEmptyString(user.email)) return null;
-  if (typeof user.displayName !== "string" || typeof user.mfaEnabled !== "boolean") return null;
+  if (typeof user.displayName !== "string") return null;
+  if (user.mfaEnabled !== undefined && typeof user.mfaEnabled !== "boolean") return null;
   if (!isValidAvatarUrl(user.avatarUrl)) return null;
   return {
     id: user.id,
     email: user.email,
     displayName: user.displayName,
     avatarUrl: typeof user.avatarUrl === "string" ? user.avatarUrl : null,
-    mfaEnabled: user.mfaEnabled,
+    mfaEnabled: user.mfaEnabled === true,
   };
 }
 

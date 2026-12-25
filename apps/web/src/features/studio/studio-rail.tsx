@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import type { StudioBinTab, StudioTheme } from "../viewport/types";
+import { useStudioCopy } from "./studio-copy";
 import {
   BookOpen,
   FileText,
@@ -29,6 +30,7 @@ export interface StudioRailProps {
 type RailPopover = "settings" | "help" | null;
 
 export function StudioRail(p: StudioRailProps) {
+  const copy = useStudioCopy();
   const [popover, setPopover] = useState<RailPopover>(null);
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const close = useCallback(() => setPopover(null), []);
@@ -45,8 +47,8 @@ export function StudioRail(p: StudioRailProps) {
       </a>
 
       <nav className="studio-rail__nav" aria-label="Studio sections">
-        <a className="studio-rail__item" href="/" aria-label="Home">
-          <RailItemContent label="Home">
+        <a className="studio-rail__item" href={`/${copy.locale}`} aria-label={copy.home}>
+          <RailItemContent label={copy.home}>
             <Home />
           </RailItemContent>
         </a>
@@ -59,13 +61,13 @@ export function StudioRail(p: StudioRailProps) {
           data-testid="rail-projects"
           onClick={p.onOpenProjects}
         >
-          <RailItemContent label="Projects">
+          <RailItemContent label={copy.projects}>
             <Folder />
           </RailItemContent>
         </button>
         <RailNavButton
           tab="media"
-          label="Media"
+          label={copy.media}
           activeTab={p.activeTab}
           onSelectTab={p.onSelectTab}
         >
@@ -73,7 +75,7 @@ export function StudioRail(p: StudioRailProps) {
         </RailNavButton>
         <RailNavButton
           tab="transcript"
-          label="Transcript"
+          label={copy.transcript}
           activeTab={p.activeTab}
           testId="rail-transcript"
           onSelectTab={p.onSelectTab}
@@ -82,7 +84,7 @@ export function StudioRail(p: StudioRailProps) {
         </RailNavButton>
         <RailNavButton
           tab="recipes"
-          label="Recipes"
+          label={copy.recipes}
           activeTab={p.activeTab}
           onSelectTab={p.onSelectTab}
         >
@@ -90,7 +92,7 @@ export function StudioRail(p: StudioRailProps) {
         </RailNavButton>
         <RailNavButton
           tab="code"
-          label="AI"
+          label={copy.ai}
           activeTab={p.activeTab}
           testId="rail-ai"
           onSelectTab={p.onSelectTab}
@@ -109,7 +111,7 @@ export function StudioRail(p: StudioRailProps) {
           data-testid="rail-settings"
           onClick={() => togglePopover("settings")}
         >
-          <RailItemContent label="Settings">
+          <RailItemContent label={copy.settings}>
             <Settings />
           </RailItemContent>
         </button>
@@ -122,7 +124,7 @@ export function StudioRail(p: StudioRailProps) {
           data-testid="rail-help"
           onClick={() => togglePopover("help")}
         >
-          <RailItemContent label="Help">
+          <RailItemContent label={copy.help}>
             <HelpCircle />
           </RailItemContent>
         </button>

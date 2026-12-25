@@ -2,6 +2,7 @@
 
 .studio-library__tabs-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem;
@@ -16,17 +17,25 @@
 }
 
 .studio-bin-tabs {
-  display: grid;
-  flex: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
   min-inline-size: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.studio-bin-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .studio-bin-tab {
-  padding-inline: 0.3rem;
-  font-size: 0.68rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 0 0 auto;
+  padding-inline: 0.52rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .studio-transcript,

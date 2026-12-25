@@ -12,6 +12,8 @@ export interface StudioMediaColumnProps {
   readonly selectedMediaId: string | null;
   readonly activeTab: StudioBinTab;
   readonly theme: string;
+  readonly locale?: "en" | "ar";
+  readonly onUploadToCloud?: (itemId: string) => void;
   readonly onTabChange: (tab: StudioBinTab) => void;
   readonly onSelectMedia: (mediaId: string) => void;
   readonly onImportFiles: (files: readonly File[]) => void;
@@ -55,6 +57,8 @@ export default function StudioMediaColumn(p: StudioMediaColumnProps) {
         sortKey={p.editor.sortKey}
         imports={p.editor.imports.filter((task) => task.projectId === p.editor.project.id)}
         theme={p.theme}
+        {...(p.locale !== undefined ? { locale: p.locale } : {})}
+        {...(p.onUploadToCloud !== undefined ? { onUploadToCloud: p.onUploadToCloud } : {})}
         onTabChange={p.onTabChange}
         onSelectClip={p.onSelectMedia}
         onFilterText={p.store.setFilterText}

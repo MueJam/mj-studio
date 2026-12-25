@@ -91,6 +91,24 @@
   --default-transition-timing-function: var(--ease-standard);
 }
 
+[data-surface="studio"][data-theme="light"] {
+  --color-paper: #f6f0e6;
+  --color-paper-raised: #fbf8f2;
+  --color-paper-deep: #efe7da;
+  --color-ink: #1b1714;
+  --color-ink-muted: #6b625b;
+  --color-iris: #4300db;
+  --color-iris-pressed: #3500b3;
+  --color-iris-soft: #eee9ff;
+  --color-on-iris: #ffffff;
+  --color-cairo-blue: #1f408a;
+  --color-cairo-blue-deep: #16306a;
+  --color-cairo-blue-soft: #e4ebf6;
+  --color-border: #1b1714;
+  --color-border-subtle: #d8cec0;
+  --color-focus: #4300db;
+}
+
 [data-surface="studio"][data-theme="dark"] {
   --color-paper: #111113;
   --color-paper-raised: #1c1d22;

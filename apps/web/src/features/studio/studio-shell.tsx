@@ -1,7 +1,8 @@
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { StudioProjectDocument } from "../projects/project-migrations";
 import { createLocalSabPlaybackBridge, DEFAULT_BIN_ITEMS } from "../viewport/default-bridge";
-import type { StudioBinTab } from "../viewport/types";
+import type { StudioBinTab, StudioMediaBinItem } from "../viewport/types";
 import { type CapabilityProbeFn, useCapabilities } from "../viewport/use-capabilities";
 import { useStudioShell } from "../viewport/use-studio-shell";
 import { useStudioShortcuts } from "../viewport/use-studio-shortcuts";
@@ -16,13 +17,30 @@ import { useMediaDrop } from "./use-media-drop";
 import { useProjectFileActions } from "./use-project-file-actions";
 
 export interface SiteStudioShellProps {
+  readonly initialProject?: StudioProjectDocument;
+  readonly locale?: "en" | "ar";
   readonly onNavigateBilling?: () => void;
+  readonly onUploadToCloud?: (item: StudioMediaBinItem, store: StudioEditorStore) => void;
+  readonly onStoreReady?: (store: StudioEditorStore) => void;
   readonly capabilityProbe?: CapabilityProbeFn;
 }
 
 const billingOption = (fn?: () => void) => (fn !== undefined ? { onNavigateBilling: fn } : {});
-export function SiteStudioShell({ onNavigateBilling, capabilityProbe }: SiteStudioShellProps) {
-  const store = useMemo(() => new StudioEditorStore(), []);
+export function SiteStudioShell({
+  initialProject,
+  locale,
+  onNavigateBilling,
+  onUploadToCloud,
+  onStoreReady,
+  capabilityProbe,
+}: SiteStudioShellProps) {
+  const store = useMemo(
+    () => new StudioEditorStore(initialProject !== undefined ? { initialProject } : {}),
+    [initialProject],
+  );
+  useEffect(() => {
+    onStoreReady?.(store);
+  }, [onStoreReady, store]);
   const editor = useEditorStore(store);
   const timeline = editor.project.timeline;
   const duration = Math.max(FLICKS_PER_SECOND, timeline.durationFlicks);
@@ -138,6 +156,15 @@ export function SiteStudioShell({ onNavigateBilling, capabilityProbe }: SiteStud
       projectMenuOpen={projectMenuOpen}
       warnings={dismissed ? [] : (caps.decision?.warnings ?? [])}
       billing={billing}
+      {...(locale !== undefined ? { locale } : {})}
+      {...(onUploadToCloud !== undefined
+        ? {
+            onUploadToCloud: (itemId: string) => {
+              const found = store.getSnapshot().project.binItems.find((b) => b.id === itemId);
+              if (found !== undefined) onUploadToCloud(found, store);
+            },
+          }
+        : {})}
       onProjectMenuOpenChange={setProjectMenuOpen}
       onRailTab={handleRailTab}
       onImportFiles={(files) => void handleImportFiles(files)}

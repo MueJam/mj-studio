@@ -11,10 +11,14 @@ import { createLocalSabPlaybackBridge } from "../../../studio-runtime/stage/defa
 import type { IStudioPlaybackBridge } from "../../../studio-runtime/stage/types";
 import { createTimelineKernelPort } from "../../../studio-runtime/timeline/kernel-factory";
 import type { TimelineKernelPort } from "../../../studio-runtime/timeline/kernel-types";
+import type { ClipMediaRef } from "./legacy-blocks-types";
 
 export interface StudioBridgeContextValue {
   readonly project: StudioProjectDocument;
   readonly source: "seed" | "opfs" | "cloud";
+  readonly cloudRevision: number;
+  readonly rawBlocksJson: Readonly<Record<string, unknown>>;
+  readonly clipMediaRefs: Readonly<Record<string, ClipMediaRef>>;
   readonly kernel: TimelineKernelPort | null;
   readonly playbackBridge: IStudioPlaybackBridge | null;
   readonly capabilityReport: BrowserCapabilityReport | null;
@@ -35,6 +39,9 @@ export function useStudioBridge(): StudioBridgeContextValue {
 export interface StudioBridgeProviderProps {
   readonly project: StudioProjectDocument;
   readonly source: "seed" | "opfs" | "cloud";
+  readonly cloudRevision?: number;
+  readonly rawBlocksJson?: Readonly<Record<string, unknown>>;
+  readonly clipMediaRefs?: Readonly<Record<string, ClipMediaRef>>;
   readonly children: ReactNode;
 }
 
@@ -42,7 +49,14 @@ export interface StudioBridgeProviderProps {
  * React 19 StrictMode-safe runtime bridge owner: creates fresh kernel + playback
  * bridge handles per effect mount and disposes them cleanly on unmount/remount.
  */
-export function StudioBridgeProvider({ project, source, children }: StudioBridgeProviderProps) {
+export function StudioBridgeProvider({
+  project,
+  source,
+  cloudRevision = 0,
+  rawBlocksJson = {},
+  clipMediaRefs = {},
+  children,
+}: StudioBridgeProviderProps) {
   const renderCountRef = useRef(0);
   renderCountRef.current += 1;
 
@@ -95,6 +109,9 @@ export function StudioBridgeProvider({ project, source, children }: StudioBridge
   const value: StudioBridgeContextValue = {
     project,
     source,
+    cloudRevision,
+    rawBlocksJson,
+    clipMediaRefs,
     kernel,
     playbackBridge,
     capabilityReport: capReport,

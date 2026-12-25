@@ -1,3 +1,4 @@
+import { useStudioCopy } from "../studio/studio-copy";
 import {
   createIdentityTransform,
   type TimelineFitMode,
@@ -22,6 +23,7 @@ export function InspectorTransformSection({
   onCommitTransform,
   onCommitSpeed,
 }: InspectorTransformSectionProps) {
+  const copy = useStudioCopy();
   if (item.mediaKind === "audio") return null;
   const t = item.transform ?? createIdentityTransform("contain");
   const speedMultiplier = item.speedMultiplier ?? 1;
@@ -31,8 +33,8 @@ export function InspectorTransformSection({
     onCommitTransform(item.id, clampTransform({ ...t, ...patch }));
   };
   return (
-    <section className="studio-insp-section" aria-label="Transform and timing">
-      <h3 className="studio__group-title">Transform &amp; Timing</h3>
+    <section className="studio-insp-section" aria-label={copy.transformAndSpeed}>
+      <h3 className="studio__group-title">{copy.transformAndSpeed}</h3>
       <div className="studio-insp-grid">
         <NumField
           label="Pos X (norm)"

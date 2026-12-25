@@ -1,7 +1,9 @@
 import type { Context, Hono } from "hono";
 import { z } from "zod";
 import { jsonError, jsonResponse } from "../middleware/http-errors";
+import type { IObjectStorageAdapter } from "../routes/media/wasabi-adapter";
 import { resolveProdIdentity } from "./auth-routes";
+import { handleSaveProjectBlocksCas } from "./blocks-cas";
 import type { HasuraClient } from "./client";
 import type { HasuraProdConfig } from "./config";
 import { buildClearTokenCookieHeader } from "./jwt";
@@ -9,6 +11,7 @@ import {
   DELETE_ASSET_MUTATION,
   DELETE_PROJECT_AND_RELATIONS_MUTATION,
   GET_ASSET_PROJECT_QUERY,
+  GET_PROJECT_ASSETS_QUERY,
   GET_PROJECT_QUERY,
   GET_SHARED_WALLET_QUERY,
   GET_USER_USAGE_QUERY,
@@ -17,6 +20,7 @@ import {
   LIST_PROJECTS_QUERY,
   UPDATE_PROJECT_MUTATION,
 } from "./queries";
+import { registerLegacyWasabiKeyProxy } from "./wasabi-key-proxy";
 
 const INTROSPECTION_REGEX = /\b__(?:schema|type)\b/;
 
@@ -273,10 +277,30 @@ async function handleGraphqlProxy(
   return new Response(bodyText, { status: upstream.status, headers });
 }
 
+async function handleListProjectAssets(
+  c: Context,
+  config: HasuraProdConfig,
+  hasura: HasuraClient,
+): Promise<Response> {
+  const id = await resolveProdIdentity(c, config);
+  if (id === null) return jsonError(401, "unauthorized", "Authentication required.");
+  const projectId = c.req.param("projectId") ?? "";
+  if ((await verifyProjectOwner(hasura, id.token, projectId, id.userId)) === null) {
+    return jsonError(404, "not_found", "Project not found.");
+  }
+  const data = await hasura.userGraphql<{ Voice_Studio_Asset: readonly unknown[] }>(
+    id.token,
+    GET_PROJECT_ASSETS_QUERY,
+    { projectId },
+  );
+  return jsonResponse(200, { assets: data.Voice_Studio_Asset });
+}
+
 export function registerHasuraProdDataRoutes(
   app: Hono,
   config: HasuraProdConfig,
   hasura: HasuraClient,
+  storage: IObjectStorageAdapter | null = null,
 ): void {
   app.get("/api/health", async (_c) => {
     const ok = await hasura.ping();
@@ -315,12 +339,17 @@ export function registerHasuraProdDataRoutes(
   });
   app.post("/api/projects", (c) => handleCreateProject(c, config, hasura));
   app.patch("/api/projects/:projectId", (c) => handleUpdateProject(c, config, hasura));
+  app.patch("/api/projects/:projectId/blocks", (c) =>
+    handleSaveProjectBlocksCas(c, config, hasura, c.req.param("projectId")),
+  );
+  app.post("/api/project/save-timeline", (c) => handleSaveProjectBlocksCas(c, config, hasura));
   app.delete("/api/projects", (c) =>
     handleDeleteProject(c, config, hasura, c.req.query("projectId") ?? ""),
   );
   app.delete("/api/projects/:projectId", (c) =>
     handleDeleteProject(c, config, hasura, c.req.param("projectId")),
   );
+  app.get("/api/projects/:projectId/assets", (c) => handleListProjectAssets(c, config, hasura));
   app.post("/api/projects/:projectId/assets", (c) => handleInsertAsset(c, config, hasura));
   app.delete("/api/projects/:projectId/assets/:assetId", (c) =>
     handleDeleteAsset(c, config, hasura),
@@ -328,4 +357,5 @@ export function registerHasuraProdDataRoutes(
   app.get("/api/user/shared-wallet", (c) => handleSharedWallet(c, config, hasura));
   app.get("/api/user/payments", (c) => handleSharedWallet(c, config, hasura));
   app.post("/api/graphql", (c) => handleGraphqlProxy(c, config, hasura));
+  registerLegacyWasabiKeyProxy(app, config, hasura, storage);
 }

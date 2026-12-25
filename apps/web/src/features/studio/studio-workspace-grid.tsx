@@ -49,6 +49,8 @@ export function StudioWorkspaceGrid(p: StudioWorkspaceGridProps) {
           selectedMediaId={p.selectedMediaId}
           activeTab={p.activeBinTab}
           theme={p.theme}
+          {...(p.locale !== undefined ? { locale: p.locale } : {})}
+          {...(p.onUploadToCloud !== undefined ? { onUploadToCloud: p.onUploadToCloud } : {})}
           onTabChange={p.onTabChange}
           onSelectMedia={p.onSelectMedia}
           onImportFiles={p.onImportFiles}

@@ -24,6 +24,11 @@ export interface StudioMediaBinItem {
   readonly hasAudio?: boolean;
   readonly waveform?: readonly number[];
   readonly proxyStatus?: "none" | "written" | "skipped";
+  /** Local-first storage state (`local` stays in OPFS until user clicks "Upload to Cloud"). */
+  readonly storageMode?: "local" | "cloud";
+  readonly uploadStatus?: "local" | "uploading" | "done" | "error";
+  readonly uploadProgressPct?: number;
+  readonly localMediaId?: string;
   /** Runtime-only preview URL (never persisted). */
   readonly thumbnailUrl?: string;
   /** Runtime-only media URL (never persisted). */

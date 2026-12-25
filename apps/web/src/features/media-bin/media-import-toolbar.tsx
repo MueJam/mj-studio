@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import type { BinSortKey } from "../projects/project-model";
 import type { ImportTaskStatus } from "../studio/editor-store";
+import { useStudioCopy } from "../studio/studio-copy";
 import { ArrowUpDown, Upload } from "../studio/studio-icons";
 
 export interface MediaImportToolbarProps {
@@ -16,6 +17,7 @@ export default function MediaImportToolbar({
   onSortKey,
   onImportFiles,
 }: MediaImportToolbarProps) {
+  const copy = useStudioCopy();
   const inputRef = useRef<HTMLInputElement | null>(null);
   return (
     <div className="studio-media-tools">
@@ -27,7 +29,7 @@ export default function MediaImportToolbar({
           onClick={() => inputRef.current?.click()}
         >
           <Upload />
-          <span>Import media</span>
+          <span>{copy.importMedia}</span>
         </button>
         <input
           ref={inputRef}
@@ -52,9 +54,9 @@ export default function MediaImportToolbar({
             value={sortKey}
             onChange={(event) => onSortKey(event.target.value as BinSortKey)}
           >
-            <option value="recent">Recent</option>
-            <option value="name">Name</option>
-            <option value="duration">Duration</option>
+            <option value="recent">{copy.sortRecent}</option>
+            <option value="name">{copy.sortName}</option>
+            <option value="duration">{copy.sortDuration}</option>
           </select>
         </label>
       </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BrandLockup } from "../../../components/brand";
 import { getDictionary, type Locale, localizePath } from "../../../lib/i18n";
 import { ActiveNavLink } from "./active-nav-link";
+import { AuthAwareHeaderAction } from "./auth-aware-cta";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNavDrawer, type NavLinkItem } from "./mobile-nav-drawer";
 
@@ -23,8 +24,12 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
   ];
 
   const accountLinks: readonly NavLinkItem[] = [
-    { href: localizePath(locale, "/studio"), label: dict.common.openStudio, externalGroup: true },
-    { href: localizePath(locale, "/sign-in"), label: dict.nav.signIn, externalGroup: true },
+    {
+      href: `/${locale}/login?next=/${locale}/projects`,
+      label: dict.common.openStudio,
+      externalGroup: true,
+    },
+    { href: localizePath(locale, "/login"), label: dict.nav.signIn, externalGroup: true },
   ];
 
   return (
@@ -58,12 +63,7 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
               label={dict.common.switchLocaleLabel}
               shortLabel={dict.common.switchLocaleShort}
             />
-            <a
-              href={localizePath(locale, "/sign-in")}
-              className="mj-focus-ring inline-flex min-h-11 items-center whitespace-nowrap border-2 border-border bg-paper px-4 text-small font-semibold text-ink transition-colors duration-150 hover:bg-ink hover:text-paper motion-reduce:transition-none"
-            >
-              {dict.nav.signIn}
-            </a>
+            <AuthAwareHeaderAction locale={locale} signInLabel={dict.nav.signIn} />
           </div>
           <MobileNavDrawer
             locale={locale}

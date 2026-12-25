@@ -1,3 +1,4 @@
+import { useStudioCopy } from "../studio/studio-copy";
 import type { TimelineItemView } from "../timeline/types";
 import type { AudioDuckingConfig } from "./ducking-config";
 import { InspectorDuckingControls } from "./inspector-ducking-controls";
@@ -28,14 +29,15 @@ export function InspectorAudioSection({
   onExportWav,
   onUpdateDucking,
 }: InspectorAudioSectionProps) {
+  const copy = useStudioCopy();
   const isAudioBearing = item.mediaKind === "audio" || item.mediaKind === "video";
   if (!isAudioBearing) return null;
   const gain = item.gainLinear ?? 1;
   const muted = item.audioMuted === true;
 
   return (
-    <section className="studio-insp-section" aria-label="Audio and ducking">
-      <h3 className="studio__group-title">Audio &amp; Ducking</h3>
+    <section className="studio-insp-section" aria-label={copy.audioAndDucking}>
+      <h3 className="studio__group-title">{copy.audioAndDucking}</h3>
       <label className="studio-insp-field">
         <span>Gain ({gainToDbLabel(gain)})</span>
         <input
@@ -57,7 +59,7 @@ export function InspectorAudioSection({
           data-testid="insp-audio-muted"
           onChange={(e) => onCommitGain(item.id, gain, e.target.checked)}
         />
-        <span>Mute clip audio</span>
+        <span>{copy.muteClipAudio}</span>
       </label>
       {item.mediaKind === "video" ? (
         <div className="studio-insp-actions">

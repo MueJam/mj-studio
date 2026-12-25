@@ -1,5 +1,6 @@
 import { FLICKS_PER_SECOND } from "@muejam/sdk";
 import { useMemo, useRef, useState } from "react";
+import { ExportAudioNormSection } from "./export-audio-norm-section";
 import {
   ExportController,
   type ExportControllerOptions,
@@ -38,12 +39,42 @@ export interface ExportDialogProps {
   readonly onClose: () => void;
 }
 
+const DEFAULT_AUDIO_NORM = { enabled: true, targetLufs: -14 } as const;
+
+function buildNextPresetSettings(
+  presetId: ExportSettings["presetId"],
+  prev: ExportSettings,
+): ExportSettings {
+  return {
+    ...createExportSettingsFromPreset(presetId),
+    range: prev.range,
+    audioNormalization: prev.audioNormalization ?? DEFAULT_AUDIO_NORM,
+  };
+}
+
+function ExportDialogAlerts(p: {
+  readonly alertMessage: string | null;
+  readonly state: ExportControllerState;
+}) {
+  return (
+    <>
+      {p.alertMessage !== null ? (
+        <p className="studio-export-dialog__alert" role="alert" data-testid="export-error">
+          {p.alertMessage}
+        </p>
+      ) : null}
+      {p.state.phase !== "idle" ? <ExportProgressPanel state={p.state} /> : null}
+    </>
+  );
+}
+
 export default function ExportDialog(p: ExportDialogProps) {
   const durationFlicks = p.timelineDurationFlicks ?? DEFAULT_TIMELINE_DURATION_FLICKS;
   const title = p.projectTitle ?? "muejam-project";
-  const [settings, setSettings] = useState<ExportSettings>(() =>
-    createExportSettingsFromPreset("1080p30"),
-  );
+  const [settings, setSettings] = useState<ExportSettings>(() => ({
+    ...createExportSettingsFromPreset("1080p30"),
+    audioNormalization: DEFAULT_AUDIO_NORM,
+  }));
   const [rangeStartSec, setRangeStartSec] = useState("0");
   const [rangeEndSec, setRangeEndSec] = useState(() =>
     (durationFlicks / FLICKS_PER_SECOND).toFixed(2),
@@ -71,6 +102,8 @@ export default function ExportDialog(p: ExportDialogProps) {
   const running = isActivePhase(state.phase);
   const alertMessage = state.errorMessage ?? (!validation.ok ? validation.error : null);
 
+  const onSelectPreset = (id: ExportSettings["presetId"]) =>
+    setSettings((prev) => buildNextPresetSettings(id, prev));
   const onRangeMode = (mode: "full" | "range") =>
     setSettings((s) => ({
       ...s,
@@ -101,9 +134,7 @@ export default function ExportDialog(p: ExportDialogProps) {
           <ExportPresetGrid
             selectedPresetId={settings.presetId}
             disabled={running}
-            onSelectPreset={(id) =>
-              setSettings({ ...createExportSettingsFromPreset(id), range: settings.range })
-            }
+            onSelectPreset={onSelectPreset}
           />
           <ExportEncodingFields
             settings={settings}
@@ -124,12 +155,12 @@ export default function ExportDialog(p: ExportDialogProps) {
             onStartSecChange={setRangeStartSec}
             onEndSecChange={setRangeEndSec}
           />
-          {alertMessage !== null ? (
-            <p className="studio-export-dialog__alert" role="alert" data-testid="export-error">
-              {alertMessage}
-            </p>
-          ) : null}
-          {state.phase !== "idle" ? <ExportProgressPanel state={state} /> : null}
+          <ExportAudioNormSection
+            value={settings.audioNormalization ?? DEFAULT_AUDIO_NORM}
+            disabled={running}
+            onChange={(audioNormalization) => setSettings((s) => ({ ...s, audioNormalization }))}
+          />
+          <ExportDialogAlerts alertMessage={alertMessage} state={state} />
         </div>
         <ExportDialogFooter
           running={running}

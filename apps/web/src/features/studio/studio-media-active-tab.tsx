@@ -1,10 +1,9 @@
-import type { BrandKit, EditingRecipe } from "@muejam/sdk";
 import MediaImportToolbar from "../media-bin/media-import-toolbar";
 import MediaItemList from "../media-bin/media-item-list";
 import { RecipesPanel } from "../recipes/recipes-panel";
-import type { TimelineItemView } from "../timeline/types";
 import { TranscriptPanel } from "../transcript/transcript-panel";
 import type { StudioMediaBinItem } from "../viewport/types";
+import { useStudioCopy } from "./studio-copy";
 import { StudioMediaCodeTab } from "./studio-media-code-tab";
 import type { SiteStudioMediaPanelProps } from "./studio-media-panel";
 
@@ -23,7 +22,43 @@ function renderRecipesTab(p: SiteStudioMediaPanelProps) {
   );
 }
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: tab dispatcher
+function MediaBinContent({
+  panel: p,
+  visibleItems,
+}: {
+  readonly panel: SiteStudioMediaPanelProps;
+  readonly visibleItems: readonly StudioMediaBinItem[];
+}) {
+  const copy = useStudioCopy();
+  return (
+    <>
+      <MediaImportToolbar
+        sortKey={p.sortKey}
+        imports={p.imports}
+        onSortKey={p.onSortKey}
+        onImportFiles={p.onImportFiles}
+      />
+      {visibleItems.length === 0 ? (
+        <p className="studio-bin-empty">{p.items.length === 0 ? copy.binEmpty : copy.binNoMatch}</p>
+      ) : (
+        <MediaItemList
+          items={visibleItems}
+          selectedClipId={p.selectedClipId}
+          fpsNum={p.fpsNum}
+          fpsDen={p.fpsDen}
+          theme={p.theme}
+          locale={copy.locale}
+          onSelectClip={p.onSelectClip}
+          onAddToTimeline={p.onAddToTimeline}
+          onRemoveItem={p.onRemoveItem}
+          {...(p.onUploadToCloud !== undefined ? { onUploadToCloud: p.onUploadToCloud } : {})}
+        />
+      )}
+      <p className="studio-library__hint">{copy.mediaHint}</p>
+    </>
+  );
+}
+
 export function renderActiveTab(
   p: SiteStudioMediaPanelProps,
   visibleItems: readonly StudioMediaBinItem[],
@@ -49,33 +84,5 @@ export function renderActiveTab(
       />
     );
   }
-  return (
-    <>
-      <MediaImportToolbar
-        sortKey={p.sortKey}
-        imports={p.imports}
-        onSortKey={p.onSortKey}
-        onImportFiles={p.onImportFiles}
-      />
-      {visibleItems.length === 0 ? (
-        <p className="studio-bin-empty">
-          {p.items.length === 0
-            ? "No media yet. Import a video, audio clip or image, or drop files anywhere in the window."
-            : "No clips match that search. Try another title or clear the field."}
-        </p>
-      ) : (
-        <MediaItemList
-          items={visibleItems}
-          selectedClipId={p.selectedClipId}
-          fpsNum={p.fpsNum}
-          fpsDen={p.fpsDen}
-          theme={p.theme}
-          onSelectClip={p.onSelectClip}
-          onAddToTimeline={p.onAddToTimeline}
-          onRemoveItem={p.onRemoveItem}
-        />
-      )}
-      <p className="studio-library__hint">Drag a card onto the timeline, or use + to append it.</p>
-    </>
-  );
+  return <MediaBinContent panel={p} visibleItems={visibleItems} />;
 }

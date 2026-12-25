@@ -3,6 +3,7 @@ import type { StudioProjectDocument } from "../../../studio-runtime/projects/pro
 import { createSeedProject } from "../../../studio-runtime/projects/project-model";
 import { OpfsProjectRepository } from "../../../studio-runtime/projects/project-storage";
 import { fetchCloudProject } from "./cloud-project-adapter";
+import type { ClipMediaRef } from "./legacy-blocks-types";
 import { classifyProjectId } from "./project-id";
 
 export type HydrationResult =
@@ -10,6 +11,9 @@ export type HydrationResult =
       readonly kind: "ready";
       readonly source: "seed" | "opfs" | "cloud";
       readonly doc: StudioProjectDocument;
+      readonly cloudRevision?: number;
+      readonly rawBlocksJson?: Readonly<Record<string, unknown>>;
+      readonly clipMediaRefs?: Readonly<Record<string, ClipMediaRef>>;
     }
   | { readonly kind: "unauthenticated" }
   | { readonly kind: "forbidden" }
@@ -69,7 +73,14 @@ export async function hydrateStudioProject(
     nowMs,
   });
   if (cloud.kind === "ok") {
-    return { kind: "ready", source: "cloud", doc: cloud.doc };
+    return {
+      kind: "ready",
+      source: "cloud",
+      doc: cloud.doc,
+      cloudRevision: cloud.revision,
+      rawBlocksJson: cloud.rawBlocksJson,
+      clipMediaRefs: cloud.clipMediaRefs,
+    };
   }
   if (cloud.kind === "not_found") {
     return { kind: "not_found", scope: "cloud" };

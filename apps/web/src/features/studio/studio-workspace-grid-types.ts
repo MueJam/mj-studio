@@ -50,6 +50,8 @@ export interface StudioWorkspaceGridProps {
   readonly zoomPxPerSec: ZoomPresetPxPerSec;
   readonly shortcutsOn: boolean;
   readonly theme: "dark" | "light";
+  readonly locale?: "en" | "ar";
+  readonly onUploadToCloud?: (itemId: string) => void;
   readonly canExtractAudio: boolean;
   readonly onSelectClip: (clipId: string | null) => void;
   readonly onSelectMedia: (mediaId: string) => void;

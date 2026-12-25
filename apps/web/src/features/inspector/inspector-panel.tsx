@@ -1,3 +1,4 @@
+import { useStudioCopy } from "../studio/studio-copy";
 import { formatSmpteTimecode } from "../timeline/time-format";
 import type { TimelineItemView, TimelineTrackView, TimelineTransformView } from "../timeline/types";
 import type { AudioDuckingConfig } from "./ducking-config";
@@ -45,11 +46,12 @@ function QuickExtractAction(p: {
   readonly canExtractAudio: boolean;
   readonly onExtractAudio: (clipId: string) => void;
 }) {
+  const copy = useStudioCopy();
   return (
     <div className="studio-insp-quick">
       {p.soundRemoved ? (
         <p className="studio__panel-note" data-testid="insp-sound-removed">
-          Sound removed from video.
+          {copy.soundRemoved}
         </p>
       ) : (
         <button
@@ -59,7 +61,7 @@ function QuickExtractAction(p: {
           disabled={p.disabled || !p.canExtractAudio}
           onClick={() => p.onExtractAudio(p.itemId)}
         >
-          Extract Audio
+          {copy.extractAudio}
         </button>
       )}
     </div>
@@ -67,9 +69,10 @@ function QuickExtractAction(p: {
 }
 
 export function InspectorPanel(props: InspectorPanelProps) {
+  const copy = useStudioCopy();
   const { item, track, fpsNum, fpsDen } = props;
   if (item === null || item.kind !== "clip") {
-    return <p className="studio__panel-text">Select a clip on the timeline to edit it.</p>;
+    return <p className="studio__panel-text">{copy.selectClipPrompt}</p>;
   }
   const disabled = track?.locked === true;
   const kind = resolveKind(track, item);
@@ -81,15 +84,15 @@ export function InspectorPanel(props: InspectorPanelProps) {
     <div className="studio-insp" data-testid="inspector-panel" data-clip-id={item.id}>
       <dl className="studio__facts">
         <div>
-          <dt>Clip</dt>
+          <dt>{copy.clip}</dt>
           <dd>{item.label}</dd>
         </div>
         <div>
-          <dt>Track</dt>
+          <dt>{copy.track}</dt>
           <dd>{formatTrackLabel(track, props.trackDisplayName)}</dd>
         </div>
         <div>
-          <dt>Duration</dt>
+          <dt>{copy.duration}</dt>
           <dd>{formatSmpteTimecode(item.durationFlicks, fpsNum, fpsDen)}</dd>
         </div>
       </dl>
@@ -109,7 +112,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
       ) : null}
       {kind !== "audio" ? (
         <details className="studio-insp-details">
-          <summary>Transform &amp; Speed</summary>
+          <summary>{copy.transformAndSpeed}</summary>
           <InspectorTransformSection
             item={typedItem}
             disabled={disabled}
@@ -120,7 +123,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
       ) : null}
       {hasAudio ? (
         <details className="studio-insp-details">
-          <summary>Audio &amp; Ducking</summary>
+          <summary>{copy.audioAndDucking}</summary>
           <InspectorAudioSection
             item={typedItem}
             disabled={disabled}

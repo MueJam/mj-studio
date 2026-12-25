@@ -1,7 +1,12 @@
-import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { fetchEdgeViewer } from "../../../../../lib/http";
 import { isLocale } from "../../../../../lib/locale";
 import { StudioRouteClient } from "../../../../../modules/studio/route/studio-route-client";
-import { isValidStudioRouteId } from "../../../../../modules/studio/runtime-bridge/project-id";
+import {
+  classifyProjectId,
+  isValidStudioRouteId,
+} from "../../../../../modules/studio/runtime-bridge/project-id";
 
 export default async function StudioProjectPage({
   params,
@@ -10,5 +15,11 @@ export default async function StudioProjectPage({
 }) {
   const { locale, id } = await params;
   if (!isLocale(locale) || !isValidStudioRouteId(id)) notFound();
+  if (classifyProjectId(id) === "cloud") {
+    const viewer = await fetchEdgeViewer(new Headers(await headers()));
+    if (viewer === null) {
+      redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/studio/${id}`)}`);
+    }
+  }
   return <StudioRouteClient locale={locale} projectId={id} />;
 }

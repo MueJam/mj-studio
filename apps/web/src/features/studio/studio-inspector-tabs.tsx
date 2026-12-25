@@ -1,11 +1,7 @@
 import { type KeyboardEvent, useRef } from "react";
 import type { StudioInspectorTab } from "../viewport/use-studio-shell";
+import { useStudioCopy } from "./studio-copy";
 import { Check } from "./studio-icons";
-
-const TABS: readonly { readonly id: StudioInspectorTab; readonly label: string }[] = [
-  { id: "clip", label: "Clip" },
-  { id: "canvas", label: "Canvas" },
-];
 
 function nextTabIndex(key: string, current: number, count: number): number | null {
   if (key === "ArrowRight") return (current + 1) % count;
@@ -19,11 +15,16 @@ export function InspectorTabs(p: {
   readonly activeTab: StudioInspectorTab;
   readonly onTabChange: (tab: StudioInspectorTab) => void;
 }) {
+  const copy = useStudioCopy();
+  const tabs: readonly { readonly id: StudioInspectorTab; readonly label: string }[] = [
+    { id: "clip", label: copy.clip },
+    { id: "canvas", label: copy.canvas },
+  ];
   const listRef = useRef<HTMLDivElement | null>(null);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const index = TABS.findIndex((tab) => tab.id === p.activeTab);
-    const nextIndex = nextTabIndex(event.key, index, TABS.length);
-    const next = nextIndex === null ? undefined : TABS[nextIndex];
+    const index = tabs.findIndex((tab) => tab.id === p.activeTab);
+    const nextIndex = nextTabIndex(event.key, index, tabs.length);
+    const next = nextIndex === null ? undefined : tabs[nextIndex];
     if (next === undefined) return;
     event.preventDefault();
     p.onTabChange(next.id);
@@ -37,7 +38,7 @@ export function InspectorTabs(p: {
       aria-label="Inspector sections"
       onKeyDown={handleKeyDown}
     >
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const selected = p.activeTab === tab.id;
         return (
           <button

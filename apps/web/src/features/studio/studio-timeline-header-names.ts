@@ -29,7 +29,19 @@ function nameForTrack(track: TimelineTrackView, counters: NameCounters): string 
 /** Stable numbered layer names: Video 1..N, Audio 1..N, Captions 1..N (custom labels kept). */
 export function computeTrackDisplayNames(
   tracks: readonly TimelineTrackView[],
+  labels?: { readonly video: string; readonly audio: string; readonly captions: string },
 ): Map<string, string> {
   const counters: NameCounters = { overlay: 2, audio: 1, caption: 1 };
-  return new Map(tracks.map((track) => [track.trackId, nameForTrack(track, counters)]));
+  const map = new Map<string, string>();
+  for (const track of tracks) {
+    let name = nameForTrack(track, counters);
+    if (labels !== undefined) {
+      name = name
+        .replace(/^Video (\d+)$/, `${labels.video} $1`)
+        .replace(/^Audio (\d+)$/, `${labels.audio} $1`)
+        .replace(/^Captions (\d+)$/, `${labels.captions} $1`);
+    }
+    map.set(track.trackId, name);
+  }
+  return map;
 }

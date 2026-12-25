@@ -31,6 +31,15 @@ export default function nextConfig(phase: string): NextConfig {
       ignoreBuildErrors: false,
     },
     generateBuildId: () => process.env.MUEJAM_BUILD_ID || "muejam-static",
+    turbopack: {
+      rules: {
+        "*.ts": {
+          condition: { query: /^\?raw$/ },
+          loaders: ["./scripts/turbopack-raw-loader.cjs"],
+          as: "*.js",
+        },
+      },
+    },
     headers: () => [
       { source: "/_next/static/:path*", headers: STATIC_ISOLATION_HEADERS },
       { source: "/wasm/:path*", headers: STATIC_ISOLATION_HEADERS },

@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import type { StudioTheme } from "../viewport/types";
 import type { StudioDrawer } from "../viewport/use-studio-shell";
+import { useStudioCopy } from "./studio-copy";
 import { StudioExportMenu } from "./studio-export-menu";
 import { Download, Moon, PanelLeft, Share2, SlidersHorizontal, Sun } from "./studio-icons";
 
@@ -40,6 +41,7 @@ function PanelToggle(p: {
 }
 
 export function StudioTopbarRight(p: StudioTopbarRightProps) {
+  const copy = useStudioCopy();
   const themeLabel = p.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
   return (
     <div className="studio-topbar__right">
@@ -91,7 +93,7 @@ export function StudioTopbarRight(p: StudioTopbarRightProps) {
           onClick={p.onToggleExport}
         >
           <Download />
-          <span>Export</span>
+          <span>{copy.exportCta}</span>
         </button>
         {p.exportOpen ? (
           <StudioExportMenu

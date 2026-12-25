@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import ProjectsToolbar from "../projects/projects-toolbar";
 import type { EditorSnapshot, StudioEditorStore } from "./editor-store";
+import { type StudioUiCopy, useStudioCopy } from "./studio-copy";
 import { ArrowLeft, ChevronDown } from "./studio-icons";
 
 export interface StudioTopbarLeftProps {
@@ -12,16 +13,21 @@ export interface StudioTopbarLeftProps {
   readonly onToggleProjectMenu: () => void;
 }
 
-function saveLabel(editor: EditorSnapshot): string {
-  if (editor.saveState === "saving") return "Saving";
-  if (editor.saveState === "error") return "Save failed";
-  return editor.storageLabel === "opfs" ? "Saved locally" : "In memory";
+function saveLabel(editor: EditorSnapshot, copy: StudioUiCopy): string {
+  if (editor.saveState === "saving") return copy.saving;
+  if (editor.saveState === "error") return copy.saveFailed;
+  return editor.storageLabel === "opfs" ? copy.savedLocally : copy.inMemory;
 }
 
 export function StudioTopbarLeft(p: StudioTopbarLeftProps) {
+  const copy = useStudioCopy();
   return (
     <div className="studio-topbar__left">
-      <a className="studio-icon-btn studio-topbar__back" href="/" aria-label="Back to the site">
+      <a
+        className="studio-icon-btn studio-topbar__back"
+        href={`/${copy.locale}/projects`}
+        aria-label={copy.projects}
+      >
         <ArrowLeft />
       </a>
       <div className="studio-project">
@@ -31,7 +37,7 @@ export function StudioTopbarLeft(p: StudioTopbarLeftProps) {
           </h1>
           <span className="studio-save-state" data-save-state={p.editor.saveState}>
             <span aria-hidden="true" />
-            {saveLabel(p.editor)}
+            {saveLabel(p.editor, copy)}
           </span>
         </div>
         <button

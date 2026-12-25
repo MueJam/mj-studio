@@ -1,5 +1,6 @@
 import { type DragEvent, useState } from "react";
 import type { TimelineTrackView } from "../timeline/types";
+import { useStudioCopy } from "./studio-copy";
 import { computeTrackDisplayNames } from "./studio-timeline-header-names";
 import { TrackHeaderRow } from "./studio-timeline-header-row";
 
@@ -16,9 +17,14 @@ export interface SiteStudioTimelineHeadersProps {
 }
 
 export function SiteStudioTimelineHeaders(p: SiteStudioTimelineHeadersProps) {
+  const copy = useStudioCopy();
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
-  const displayNames = computeTrackDisplayNames(p.tracks);
+  const displayNames = computeTrackDisplayNames(p.tracks, {
+    video: copy.videoTrack,
+    audio: copy.audioTrack,
+    captions: copy.captionsTrack,
+  });
 
   const resetDrag = (): void => {
     setDraggingId(null);

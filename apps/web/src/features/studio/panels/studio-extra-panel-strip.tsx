@@ -1,4 +1,5 @@
 import { Suspense, useState } from "react";
+import { useStudioCopy } from "../studio-copy";
 import { findExtraPanel, STUDIO_EXTRA_PANELS, type StudioExtraPanelId } from "./panel-registry";
 
 export interface StudioExtraPanelStripProps {
@@ -7,6 +8,7 @@ export interface StudioExtraPanelStripProps {
 }
 
 export function StudioExtraPanelStrip(p: StudioExtraPanelStripProps) {
+  const copy = useStudioCopy();
   const [activeId, setActiveId] = useState<StudioExtraPanelId | null>(null);
   const activeEntry = activeId !== null ? findExtraPanel(activeId) : undefined;
   const ActivePanel = activeEntry?.component;
@@ -23,7 +25,7 @@ export function StudioExtraPanelStrip(p: StudioExtraPanelStripProps) {
             data-testid={`open-panel-${entry.id}`}
             onClick={() => setActiveId((prev) => (prev === entry.id ? null : entry.id))}
           >
-            {entry.label}
+            {copy.panels[entry.id]}
           </button>
         ))}
       </div>

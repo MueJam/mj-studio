@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { StudioProjectDocument } from "../../../studio-runtime/projects/project-migrations";
-import { createEmptyProject } from "../../../studio-runtime/projects/project-model";
+import { decodeLegacyBlocksJson, encodeLegacyBlocksJson } from "./legacy-blocks-codec";
+import type { ClipMediaRef } from "./legacy-blocks-types";
 
 const cloudProjectRowSchema = z.object({
   id: z.string().min(1),
@@ -21,12 +22,34 @@ const cloudResponseSchema = z.object({
 });
 
 export type CloudProjectResult =
-  | { readonly kind: "ok"; readonly doc: StudioProjectDocument }
+  | {
+      readonly kind: "ok";
+      readonly doc: StudioProjectDocument;
+      readonly revision: number;
+      readonly rawBlocksJson: Readonly<Record<string, unknown>>;
+      readonly clipMediaRefs: Readonly<Record<string, ClipMediaRef>>;
+    }
   | { readonly kind: "unauthenticated" }
   | { readonly kind: "forbidden" }
   | { readonly kind: "not_found" }
   | { readonly kind: "corrupt"; readonly message: string }
   | { readonly kind: "offline"; readonly message: string };
+
+export type SaveCloudBlocksResult =
+  | {
+      readonly kind: "ok";
+      readonly revision: number;
+      readonly blocksJson: Readonly<Record<string, unknown>>;
+    }
+  | {
+      readonly kind: "conflict";
+      readonly serverRevision: number;
+      readonly serverBlocksJson: unknown;
+    }
+  | { readonly kind: "unauthenticated" }
+  | { readonly kind: "forbidden" }
+  | { readonly kind: "not_found" }
+  | { readonly kind: "error"; readonly message: string };
 
 function parseTimestampMs(raw: string | undefined, fallbackMs: number): number {
   if (raw === undefined || raw.length === 0) return fallbackMs;
@@ -53,8 +76,6 @@ function adaptCloudRow(
   row: z.infer<typeof cloudProjectRowSchema>,
   nowMs: number,
 ): CloudProjectResult {
-  // Validate legacy blocksJson syntax for corruption detection; T-069 hydrates the metadata shell
-  // while full legacy block-to-timeline decoding lands with the Studio workspace route.
   const blocks = parseBlocksJson(row.blocksJson ?? row.blocks_json);
   if (!blocks.ok) {
     return { kind: "corrupt", message: "Cloud project blocks_json is malformed." };
@@ -64,8 +85,18 @@ function adaptCloudRow(
     row.updatedAt ?? row.createdAt ?? row.created_at ?? row.crated_at,
     nowMs,
   );
-  const doc = createEmptyProject(row.id, title, timestamp, row.fpsNum ?? 30, row.fpsDen ?? 1);
-  return { kind: "ok", doc };
+  const decoded = decodeLegacyBlocksJson(blocks.value, {
+    id: row.id,
+    title,
+    timestampMs: timestamp,
+  });
+  return {
+    kind: "ok",
+    doc: decoded.doc,
+    revision: decoded.revision,
+    rawBlocksJson: decoded.rawBlocksJson,
+    clipMediaRefs: decoded.clipMediaRefs,
+  };
 }
 
 function mapHttpError(status: number): CloudProjectResult {
@@ -75,9 +106,50 @@ function mapHttpError(status: number): CloudProjectResult {
   return { kind: "offline", message: `API returned HTTP ${status}.` };
 }
 
+function mapSaveStatus(status: number): SaveCloudBlocksResult | null {
+  if (status === 401) return { kind: "unauthenticated" };
+  if (status === 403) return { kind: "forbidden" };
+  if (status === 404) return { kind: "not_found" };
+  return null;
+}
+
+async function parseSaveResponse(
+  response: Response,
+  expectedRevision: number,
+  fallbackBlocks: Record<string, unknown>,
+): Promise<SaveCloudBlocksResult> {
+  const authOrMiss = mapSaveStatus(response.status);
+  if (authOrMiss !== null) return authOrMiss;
+  if (response.status === 409) {
+    const body = (await response.json().catch(() => ({}))) as {
+      serverRevision?: unknown;
+      serverBlocksJson?: unknown;
+    };
+    return {
+      kind: "conflict",
+      serverRevision: typeof body.serverRevision === "number" ? body.serverRevision : 0,
+      serverBlocksJson: body.serverBlocksJson ?? null,
+    };
+  }
+  if (!response.ok) return { kind: "error", message: `Save failed (HTTP ${response.status}).` };
+  const okBody = (await response.json().catch(() => ({}))) as {
+    revision?: unknown;
+    blocksJson?: unknown;
+  };
+  const blocksJson =
+    okBody.blocksJson !== null && typeof okBody.blocksJson === "object"
+      ? (okBody.blocksJson as Record<string, unknown>)
+      : fallbackBlocks;
+  return {
+    kind: "ok",
+    revision: typeof okBody.revision === "number" ? okBody.revision : expectedRevision + 1,
+    blocksJson,
+  };
+}
+
 /**
  * Fetches an owned cloud project through same-origin `/api/projects/:id`.
- * Accepts both greenfield edge-api and legacy Hasura-prod (`name`, `crated_at`, `blocksJson`) shapes.
+ * Decodes both greenfield edge-api and legacy Hasura-prod `blocks_json` payloads.
  */
 export async function fetchCloudProject(
   projectId: string,
@@ -114,3 +186,36 @@ export async function fetchCloudProject(
   }
   return adaptCloudRow(parsed.data.project, options.nowMs ?? Date.now());
 }
+
+/**
+ * Persists a `StudioProjectDocument` back to `Voice_Studio.projects.blocks_json`
+ * via optimistic concurrency (`expectedRevision`), surfacing `409` conflicts explicitly.
+ */
+export async function saveCloudProjectBlocks(
+  projectId: string,
+  doc: StudioProjectDocument,
+  options: {
+    readonly expectedRevision: number;
+    readonly prevBlocksJson?: Readonly<Record<string, unknown>>;
+    readonly clipMediaRefs?: Readonly<Record<string, ClipMediaRef>>;
+    readonly fetchImpl?: typeof fetch;
+  },
+): Promise<SaveCloudBlocksResult> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const blocksJson = encodeLegacyBlocksJson(doc, options.prevBlocksJson, options.clipMediaRefs);
+  let response: Response;
+  try {
+    response = await fetchImpl(`/api/projects/${encodeURIComponent(projectId)}/blocks`, {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ expectedRevision: options.expectedRevision, blocksJson }),
+    });
+  } catch (error) {
+    return { kind: "error", message: error instanceof Error ? error.message : "Network error." };
+  }
+  return parseSaveResponse(response, options.expectedRevision, blocksJson);
+}
+
+export { decodeLegacyBlocksJson, encodeLegacyBlocksJson } from "./legacy-blocks-codec";
+export type { ClipMediaRef, LegacyTimelineItem, LegacyTimelineLayer } from "./legacy-blocks-types";

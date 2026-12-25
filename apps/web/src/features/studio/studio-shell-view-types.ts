@@ -22,6 +22,8 @@ export interface StudioShellViewProps {
   readonly projectMenuOpen: boolean;
   readonly warnings: readonly CapabilityWarningCode[];
   readonly billing: { readonly onNavigateBilling?: () => void };
+  readonly locale?: "en" | "ar";
+  readonly onUploadToCloud?: (itemId: string) => void;
   readonly onProjectMenuOpenChange: (open: boolean) => void;
   readonly onRailTab: (tab: StudioBinTab) => void;
   readonly onImportFiles: (files: readonly File[]) => void;

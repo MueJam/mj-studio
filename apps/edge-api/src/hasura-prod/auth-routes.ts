@@ -90,7 +90,7 @@ const registerSchema = z.object({
   phoneNumber: z.string().trim().max(40).optional(),
 });
 
-function toPublicUser(row: HasuraAuthUserRow) {
+function toPublicUser(row: HasuraAuthUserRow, mfaEnabled = false) {
   const roles = Array.from(
     new Set([
       ...(row.user_roles?.map((r) => r.role) ?? []),
@@ -105,6 +105,7 @@ function toPublicUser(row: HasuraAuthUserRow) {
     image: row.avatar_url ?? null,
     avatarUrl: row.avatar_url ?? null,
     emailVerified: Boolean(row.email_verified),
+    mfaEnabled,
     roles,
   };
 }
@@ -312,6 +313,8 @@ export function registerHasuraProdAuthRoutes(
       { id: identity.userId },
     );
     if (data.auth_users_by_pk === null) return jsonError(404, "not_found", "User not found.");
-    return jsonResponse(200, { user: toPublicUser(data.auth_users_by_pk) });
+    return jsonResponse(200, {
+      user: toPublicUser(data.auth_users_by_pk, identity.mfaVerified),
+    });
   });
 }
