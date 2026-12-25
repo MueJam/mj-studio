@@ -35,7 +35,11 @@ export default async function StudioRootLayout({
 
   return (
     <html lang={locale} dir={getLocaleDirection(locale)} className={fontVariables}>
-      <body className="min-h-dvh bg-paper text-ink antialiased">
+      <body
+        data-surface="studio"
+        data-theme="dark"
+        className="min-h-dvh bg-paper text-ink antialiased"
+      >
         <RuntimeStyleGuard />
         {children}
       </body>
