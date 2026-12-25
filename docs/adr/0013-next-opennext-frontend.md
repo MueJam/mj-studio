@@ -1,0 +1,108 @@
+# ADR-0013: Next.js App Router + OpenNext Frontend on the Existing Hono Edge API
+
+- **Status:** Proposed (Gate 0, T-055; becomes Accepted only after owner approval)
+- **Date:** 2026-12-25
+- **Traceability:** `REQ-INT-01`, `REQ-INT-03`, `REQ-PERF-01`, `REQ-SEC-04`; `T-055`–`T-073`
+- **Supplements / supersedes:** Supersedes the dual-HTML delivery portion of [ADR-0008](0008-dual-html-coop-direct-r2-and-allowlist-egress.md); preserves its COOP/COEP and hard-navigation security intent. ADR-0008's storage/billing portions remain superseded by ADR-0010/0011.
+
+## Context
+
+The current public/workspace/Studio frontend is a Vite 7.3.8 + React 19.3.1 application with a hand-written router (`apps/web/src/routes/**`), two static HTML entrypoints (`app.html`, `studio.html`), prerendered marketing pages and extensive global CSS in `@muejam/ui`. The legacy Studio in `C:\FM\studio` is a Next 15 / React 18 / Tailwind 3 codebase with legacy API routes, mixed CSS systems and no shared design contract. The owner approved a ground-up full-frontend redesign with one production cutover across public site, auth, workspace, admin and Studio, fully bilingual `/ar` + `/en`, a Cairo Print identity, a web-native hero film, consent-gated product analytics and full Studio editing on supported phones/tablets.
+
+The backend already has a Cloudflare Worker Hono application (`apps/edge-api/src/worker.ts`) with authentication, PostgreSQL/Hasura, Wasabi storage, Paymob ledger and hardened edge middleware. The Studio editor engine (Rust/WASM kernel, media workers, WebGPU/WebCodecs playback, SAB audio, OPFS storage, export pipeline) is tested and must not be rewritten for a visual redesign.
+
+The T-055 audit established two facts that constrain this ADR:
+
+- `createEdgeRuntime()` currently mounts 40 baseline route paths plus optional billing, Hasura GraphQL, MFA, AI Code Mode and cron groups. Twenty-four handler groups exist and are unit-tested but are not composed into the runtime; the truth matrix classifies them **Not ready**, not Live.
+- Some Studio flows are local-only and working (editing, local OPFS persistence, transcript-JSON rough cut, starter Recipes, local diff review, WAV export), while video export's default frame source and several AI panels are placeholder/not wired.
+
+This ADR chooses the frontend runtime, deployment topology, isolation model, rendering/security contract and Studio integration boundary. It does not claim any Not-ready capability; the truth matrix governs public copy until each row is upgraded by evidence.
+
+## Decision
+
+### 1. Runtime and dependency baseline
+
+Replace the `apps/web` Vite application with **Next.js 16.5.3 App Router** using exact pinned versions verified on 2026-12-25:
+
+| Package | Version | Role |
+| :--- | :--- | :--- |
+| `next` | `16.5.3` | App Router, RSC, metadata, route groups, `proxy.ts` |
+| `react` / `react-dom` | `19.3.1` | UI runtime (already the repo baseline) |
+| `typescript` | `7.1.2` | Strict type checking, subject to the compatibility gate below |
+| `tailwindcss` / `@tailwindcss/postcss` | `4.3.5` | CSS-first design tokens and utilities |
+| `lucide-react` | `1.96.0` | Sole icon library |
+| `@base-ui/react` | `1.10.0` | Accessible unstyled primitives for dialogs, menus, tabs, popovers, tooltips |
+| `@opennextjs/cloudflare` | `1.21.2` | Next.js deployment adapter to Cloudflare Workers; peer range for Next 16.5.3 |
+| `@playwright/test` | `1.66.1` | Release proof browser suite |
+
+- **TypeScript 7 compatibility gate:** Before T-056 merges, `next build`/typegen, `tsc --noEmit`, Biome, Vitest and the OpenNext build must all pass on `typescript@7.1.2`. If any tool fails, record the newest mutually supported TypeScript line as an addendum to this ADR before merging; no silent version drift. The gate is a task acceptance condition, not an open-ended exception.
+- Node requirement is `>=20.9.0` (Next 16 engine); local package manager remains Bun `1.3.3`.
+- No second UI framework or component kit (no shadcn copy-in kit, no Radix + Base UI mix, no CSS-in-JS runtime). Tailwind 4 tokens live in CSS; CSS Modules are allowed only for complex Studio canvas/timeline visuals.
+
+### 2. Deployment topology: one origin, two Cloudflare Workers
+
+- **Same origin** (`https://muejam.com` or the approved production origin): Cloudflare routes `/api/*` to the existing Hono edge worker and every other request to the **OpenNext Next worker**.
+- **Next Worker** serves documents, RSC payloads, static assets and `/_next/static/*`. It does not own business APIs. No Hono route moves into Next Route Handlers.
+- **Local development:** Next `rewrites` proxy `/api/*` to the local Hono edge worker (`EDGE_API_ORIGIN`). Without it, pages must degrade honestly (local Studio still works; account routes redirect to sign-in).
+- **Server Components that need private data** call the edge API through a server-only HTTP client using the internal edge URL/service binding and forward the user's cookies. `apps/web` never imports `@muejam/db`, Drizzle, database URLs or server secrets (Biome restricted import + architecture tests).
+- **Cookies:** Better Auth `httpOnly` cookies remain issued by the same origin; no cross-domain cookie or CORS expansion. Hosted payment redirects keep exact same-origin return URLs.
+- **Email links:** unprefixed legacy `/auth/reset-password` and `/auth/verify-email` links redirect to canonical `/en/auth/*` preserving `token`/`callbackURL`; email templates are updated to localized URLs in T-062/T-072.
+- **Analytics proxy:** PostHog EU (configurable) is reached only through a first-party `/ingest/*` route handler/proxy after consent; no third-party script origin is added to CSP.
+
+### 3. Routing, locales and document boundaries
+
+- Canonical locales are `/ar/*` and `/en/*`; `/` is a `307` locale detector (saved preference → `Accept-Language` → `en`, `Vary: Accept-Language, Cookie`, private no-store). Old unprefixed English URLs `308` to `/en/*`; localized legacy URLs redirect within their locale. Full rules live in [FRONTEND_ROUTE_MAP.md](../design/FRONTEND_ROUTE_MAP.md).
+- **Route groups with separate root layouts:** `(site)`, `(auth)`, `(app)`, `(admin)`, `(studio)`. Each group defines its own `<html>/<body>` root layout and surface chrome. Next performs a hard document load when navigating between groups with different root layouts.
+- **Studio boundary:** every link into or out of `(studio)` is a plain `<a>` / `window.location.assign()`; no Next client-side navigation across the isolation boundary. `/studio` and `/studio/[id]` are noindex, dynamic and isolated.
+- **Server Components by default** for public content; `"use client"` only at interactive leaves (forms, dialogs, Studio, timeline, menus). Public marketing pages are static/ISR; auth, workspace, admin and Studio are dynamic.
+- **SEO:** localized metadata, canonical + `hreflang` (`ar`, `en`, `x-default` → `/`), JSON-LD, sitemap/robots generated only from launched indexable routes. Gated/Not-ready routes are excluded from sitemap and navigation.
+
+### 4. Security, CSP and cross-origin isolation
+
+- **CSP:** strict, no `unsafe-inline`/`unsafe-eval`.
+  - Static/ISR public pages use **build-time script hashes** generated from the Next build output so they remain cacheable without a per-request nonce.
+  - Dynamic private and Studio routes use **per-request nonces** generated in `proxy.ts` and propagated through Next's nonce header.
+  - Studio adds `'wasm-unsafe-eval'` only where required by the Studio document; all other pages forbid it.
+  - `worker-src 'self'`; no third-party scripts; analytics connects only to same-origin `/ingest/*`; fonts self-hosted.
+- **Isolation headers on `/studio/*`:** `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`, `Cross-Origin-Resource-Policy: same-origin`, fresh CSP nonce, `Cache-Control: private, no-cache`. Other app/auth surfaces keep `COOP: same-origin-allow-popups` for OAuth/payment flows. Studio module-worker chunks and WASM assets must also carry the required COEP/CORP headers (proven in T-056 spike).
+- **No inline style attributes:** styles come from Tailwind/CSS Modules/CSS custom properties set through refs/CSSOM; hard-rule audit rejects `style={{...}}` except where an approved, CSP-safe dynamic value requires it.
+- **Edge HTML middleware retirement:** `apps/edge-api/src/middleware/html-security-headers.ts` and dual-HTML fallback logic are removed from the edge API in T-072 once Next owns all documents and headers. The Hono worker remains API-only with its existing API security middleware (default-deny auth, CSRF/origin, 256 KiB body cap, rate limits, owner guards).
+- **Old Studio HTML page:** `adr 0008` dual-HTML hard-navigation is replaced structurally by separate root layouts; its security outcomes (`crossOriginIsolated === true`, hard nav, no CSP regressions) remain mandatory verification gates.
+
+### 5. Studio integration
+
+- Move the tested Studio engine (editor stores, timeline kernel bridge, controller, viewport/stage engines, media-bin workers, OPFS persistence, project schema/migrations, code-mode runner, export pipeline) into `apps/web/src/studio-runtime/**` with behavior and test assertions intact. Only imports/paths adapt.
+- The Next Studio route group owns only route hydration, project resolution and the UI shell; no site/workspace providers or bundles are imported into `(studio)`.
+- **Project loading (T-069):** `/studio` opens the local active OPFS project; `/studio/[id]` resolves local OPFS first, then an owned cloud project through the edge API, else localized `404`/permission state. Workspace cards link only after the target is resolvable.
+- **Video export (truth gate):** the default browser frame renderer must compose real timeline/stage frames (media frames, captions, transforms) before MP4/WebM export is marketed. The test-pattern renderer currently in `export-runtime.ts` is not a product capability.
+- **Mobile/tablet editing (T-071):** full touch timeline model (select, scrub, trim handles, pinch zoom, track reorder, bottom-sheet inspector, safe areas, capped DPR), preserving 0 React renders/s during SAB playback and no leaked `VideoFrame`/`AudioData` handles. Unsupported devices receive a localized capability fallback, never a broken editor.
+- **Budgets:** Studio entry JS budget recorded from the new build and enforced no-regression; marketing entry JS ≤150 KiB gzip; film poster + first frame ≤300 KiB; 0 React renders/s during playback; no committed file >500 KiB or banned binary extension.
+
+### 6. Analytics and consent
+
+- PostHog product analytics is enabled **only after explicit opt-in** via a compact consent/preferences control; no script, cookie or network request before consent. Global Privacy Control is honored.
+- Traffic goes through first-party `/ingest/*`; session replay is off by default; no footage, voice, raw inputs, tokens or PII in event properties.
+- Typed event schema covers CTA clicks, sign-up started/completed, project created, first edit approved, tool used, checkout started/completed and consent changes. CSP `connect-src` stays `'self'` for analytics.
+
+### 7. Legacy retirement
+
+- T-072 deletes Vite configs/entrypoints, hand-written router, dual-HTML policy, legacy site/app/Studio markup and CSS, `packages/ui`, stale scripts/assets/tests, and edge HTML fallback middleware. `T-073` proves no stale imports remain and all redirects/404/410 rules behave.
+- The new product is built in `apps/web` on the approved branch/worktree; no parallel second frontend is shipped.
+
+## Alternatives rejected
+
+- **Keep Vite and restyle incrementally:** fails the ground-up mandate, keeps dual HTML/custom router and the old CSS system, and cannot deliver the required Next App Router/Server Component/content/SEO model cleanly.
+- **Static export (`output: "export"`) Next app:** cannot provide per-request nonce CSP, cookie-authenticated RSC data, or dynamic auth/workspace routing without adding a separate server.
+- **Vercel-hosted Next with Cloudflare edge API:** adds cross-provider routing, cookie/domain and latency complexity for no product benefit; Cloudflare already hosts the API and assets.
+- **Move Hono business APIs into Next Route Handlers:** duplicates hardened default-deny/CSRF/ownership/body-cap/rate-limit logic, splits deployments and breaks the existing tested edge API.
+- **Pages Router / Tailwind 3 / React 18 or a generic copy-in component kit:** returns to the legacy stack or imports an opinionated visual layer that conflicts with the Cairo Print design system and hard rules.
+
+## Consequences and verification
+
+- **Benefit:** one modern App Router stack, strict RSC/Client boundaries, first-class locales and metadata, isolated Studio bundles, reusable Tailwind 4 design system and a single Cloudflare origin for auth, payments and assets.
+- **Tradeoff / risk 1 — static pages vs CSP nonces:** nonces force dynamic rendering. Mitigation: build-time hash CSP for static public pages, nonce for private/Studio; T-056 proves both with real browser CSP-violation listeners and build output.
+- **Tradeoff / risk 2 — OpenNext + WASM/workers:** Turbopack/OpenNext bundling of Studio workers/WASM and COEP headers on chunks must be proven before pages are built. T-056 runs a Studio boot spike; if Turbopack worker bundling fails, use an explicit worker build step within the same Next app rather than changing the API topology.
+- **Tradeoff / risk 3 — TypeScript 7 toolchain:** gated by T-056 acceptance and committed ADR addendum on fallback.
+- **Tradeoff / risk 4 — mobile Studio performance:** touch editing and export frame source are gated; T-069/T-071/T-073 require browser proof on 390×844, 768×1024 and 1280×800 plus real-device smoke before cutover.
+- **Tradeoff / risk 5 — truth debt:** 34 of 62 audited capability rows are Not ready. The frontend cannot market them; either wire them in new Dev C/B tasks or keep them out of navigation/film/pricing as recorded in the truth matrix.
+- **Verification gates:** T-056 (`bun run --cwd apps/web build`, foundation route/header tests, browser isolation/CSP checks); T-057/58/59/60/61 (design system, media budgets, i18n/SEO); T-062–068 (auth, analytics consent, workspace, billing); T-069–071 (runtime extraction, desktop Studio, mobile touch); T-072 (legacy removal/redirect tests); T-073 (`bun run check`, full unit suite, `bun run --cwd apps/web build`, Playwright `tests/e2e/frontend/**`, axe/Lighthouse/budgets, Cloudflare dry-run cutover + rollback).
