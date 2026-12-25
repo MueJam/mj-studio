@@ -2336,7 +2336,7 @@
       "track": "frontend-next",
       "tier": "P2",
       "week": "22",
-      "status": "FAIL",
+      "status": "PASS",
       "depends_on": [
         "T-055",
         "T-056"
@@ -2359,7 +2359,15 @@
         "Per-locale metadata, canonical URLs, hreflang (ar, en, x-default), Open Graph, JSON-LD, sitemap and robots are generated for all canonically indexable routes; private/auth/workspace/Studio routes are never indexable",
         "Public copy references only Live/Beta rows from the approved truth matrix, pricing matches the current live EGP catalogue, and zero invented testimonials, logos, counts or metrics appear; parity and placeholder tests pass"
       ],
-      "verify_cmd": "bun run check && bun run test -- apps/web/tests/i18n apps/web/tests/seo"
+      "verify_cmd": "bun run check && bun run test -- apps/web/tests/i18n apps/web/tests/seo",
+      "verified_by": "fresh-context-verifier:048491d1-6f28-499f-af4e-10dbb570a379",
+      "evidence": [
+        "verify_cmd + guards + build PASS on 9e88b57: bun run check (Biome 0 errors / 9 pre-existing warnings, Turbo 11/11 typecheck incl. tsconfig.node.json), bun run test -- apps/web/tests/i18n apps/web/tests/seo apps/web/tests/design-system/design-system-guards.test.ts (5 files / 27 tests), bun run --cwd apps/web build (Turbopack pass 1/2 + 2/2, zero csp-hashes drift, /manifest.webmanifest, /robots.txt, /sitemap.xml built), guard:test PASS, tasks --validate PASS (73 tasks, 0 cycles, 47/47 P0)",
+        "Live next start HTTP 200 probe (no locale redirect): /robots.txt 200 text/plain (Sitemap: https://muejam.com/sitemap.xml), /sitemap.xml 200 application/xml (/ar + /en + xhtml:link alternates), /manifest.webmanifest 200 application/manifest+json",
+        "fresh-context-verifier PASS (048491d1-6f28-499f-af4e-10dbb570a379, 0 blockers, 0 majors) on 9e88b57 after Pass 1 (113487fb) FAIL findings were fixed; 3 minor notes left non-blocking",
+        "Minimal out-of-owned_paths changes: deleted conflicting apps/web/public/robots.txt (Option A), refreshed apps/web/src/lib/security/csp-hashes.generated.json (57044c0), removed stale '/sitemap.xml' line from notFoundPaths in apps/web/tests/routes/next-foundation.browser.test.ts and next-foundation-worker.test.ts (9e88b57; verify both in WSL/Linux CI), and updated docs/design/FRONTEND_ROUTE_MAP.md §1/§7/§9 for per-page x-default",
+        "Commits (ff-merged into main): 9962665, 57044c0, 9e88b57 + ledger sync commit"
+      ]
     },
     {
       "id": "T-061",
