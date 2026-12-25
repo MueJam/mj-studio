@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getLocaleDirection, isLocale, SUPPORTED_LOCALES } from "../../../lib/locale";
 import "../../../styles/foundation.css";
+import { ConsentBanner } from "../../../components/consent/consent-banner";
 import { RuntimeStyleGuard } from "../../../components/ui/runtime-style-guard";
 import { fontVariables } from "../../../styles/fonts";
 
@@ -42,6 +43,7 @@ export default async function StudioRootLayout({
       >
         <RuntimeStyleGuard />
         {children}
+        <ConsentBanner locale={locale} placement="top-corner" />
       </body>
     </html>
   );

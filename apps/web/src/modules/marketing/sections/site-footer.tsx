@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandWordmark } from "../../../components/brand";
+import { ConsentPreferencesButton } from "../../../components/consent/consent-preferences-button";
 import { formatCopyright, getDictionary, type Locale, localizePath } from "../../../lib/i18n";
 
 export interface SiteFooterProps {
@@ -60,8 +61,9 @@ export function SiteFooter({ locale }: SiteFooterProps) {
           </nav>
         </div>
 
-        <div className="border-t-2 border-border pt-6 text-small font-medium text-ink">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-border pt-6 text-small font-medium text-ink">
           <p className="m-0">{formatCopyright(dict.common.copyrightTemplate)}</p>
+          <ConsentPreferencesButton locale={locale} />
         </div>
       </div>
     </footer>

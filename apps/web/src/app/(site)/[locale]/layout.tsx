@@ -5,6 +5,7 @@ import { getDictionary } from "../../../lib/i18n";
 import { getLocaleDirection, isLocale, SUPPORTED_LOCALES } from "../../../lib/locale";
 import { buildSiteLayoutMetadata } from "../../../lib/seo";
 import "../../../styles/foundation.css";
+import { ConsentBanner } from "../../../components/consent/consent-banner";
 import { RuntimeStyleGuard } from "../../../components/ui/runtime-style-guard";
 import { SiteFooter } from "../../../modules/marketing/sections/site-footer";
 import { SiteHeader } from "../../../modules/marketing/sections/site-header";
@@ -57,6 +58,7 @@ export default async function SiteRootLayout({
           {children}
         </main>
         <SiteFooter locale={locale} />
+        <ConsentBanner locale={locale} />
       </body>
     </html>
   );

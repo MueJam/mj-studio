@@ -108,5 +108,5 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/((?!api(?:/|$)|_next/static/|robots\\.txt$).*)"],
+  matcher: ["/((?!api(?:/|$)|ingest(?:/|$)|_next/static/|robots\\.txt$).*)"],
 };
