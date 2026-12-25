@@ -11,6 +11,29 @@ const ENV_FILE_NAMES = [
   ".env.development",
   ".env.development.local",
 ];
+const SENSITIVE_KEY_PATTERN =
+  /(?:SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|PRIVATE_KEY|HMAC|CREDENTIAL|ENCRYPTION|SIGNING|DATABASE_URL|DSN)/i;
+const COMMON_PLACEHOLDER_VALUES = new Set([
+  "secret",
+  "password",
+  "passwd",
+  "changeme",
+  "example",
+  "dummy",
+  "placeholder",
+  "default",
+  "local",
+  "test",
+  "none",
+  "null",
+  "undefined",
+  "admin",
+  "root",
+  "user",
+  "true",
+  "false",
+]);
+const DOUBLE_QUOTE_ESCAPES = { n: "\n", r: "\r", t: "\t", '"': '"', "\\": "\\", $: "$" };
 
 function toPosixPath(value) {
   return value.split(sep).join("/");
@@ -20,24 +43,44 @@ function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isQuotedValue(value) {
-  const doubleQuoted = value.startsWith('"') && value.endsWith('"');
-  const singleQuoted = value.startsWith("'") && value.endsWith("'");
-  return doubleQuoted || singleQuoted;
+function isSensitiveKey(key) {
+  return SENSITIVE_KEY_PATTERN.test(key);
+}
+
+function unescapeDoubleQuoted(value) {
+  return value.replace(/\\([nrt"\\$])/g, (_, char) => DOUBLE_QUOTE_ESCAPES[char] ?? char);
+}
+
+function stripInlineComment(value) {
+  return value.replace(/\s+#.*$/u, "").trim();
+}
+
+function parseEnvValue(raw) {
+  const trimmed = raw.trim();
+  const quote = trimmed[0];
+  if (quote !== '"' && quote !== "'") return stripInlineComment(trimmed);
+  let end = 1;
+  while (end < trimmed.length) {
+    if (trimmed[end] === quote && trimmed[end - 1] !== "\\") break;
+    end += 1;
+  }
+  if (end >= trimmed.length) return stripInlineComment(trimmed);
+  const inner = trimmed.slice(1, end);
+  return quote === '"' ? unescapeDoubleQuoted(inner) : inner;
 }
 
 function parseEnvLine(rawLine) {
-  const line = rawLine.trim();
+  let line = rawLine.trim();
   if (line.length === 0 || line.startsWith("#")) return null;
+  if (/^export\s+/i.test(line)) line = line.replace(/^export\s+/i, "");
   const match = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
   const key = match?.[1];
   if (key === undefined) return null;
-  const rawValue = (match?.[2] ?? "").trim();
-  const value = isQuotedValue(rawValue) ? rawValue.slice(1, -1) : rawValue;
+  const value = parseEnvValue(match?.[2] ?? "");
   return value.length > 0 ? [key, value] : null;
 }
 
-function parseEnvEntries(source) {
+export function parseEnvEntries(source) {
   return source
     .split(/\r?\n/)
     .map(parseEnvLine)
@@ -60,17 +103,40 @@ function collectLocalEnvEntries(webRoot) {
   return entries;
 }
 
-function collectLocalSecrets(webRoot) {
-  const entries = collectLocalEnvEntries(webRoot);
-  const publicValues = new Set(
-    entries.filter(([key]) => key.startsWith(PUBLIC_ENV_PREFIX)).map(([, value]) => value),
-  );
+function collectPublicValues(localEntries) {
+  const values = new Set();
+  for (const [key, value] of localEntries) {
+    if (key.startsWith(PUBLIC_ENV_PREFIX)) values.add(value);
+  }
+  for (const [key, value] of Object.entries(process.env)) {
+    if (typeof value === "string" && key.startsWith(PUBLIC_ENV_PREFIX)) values.add(value);
+  }
+  return values;
+}
+
+function collectProcessSecrets() {
+  const entries = [];
+  for (const [key, value] of Object.entries(process.env)) {
+    if (typeof value !== "string" || value.length === 0) continue;
+    if (key.startsWith(PUBLIC_ENV_PREFIX) || !isSensitiveKey(key)) continue;
+    entries.push([key, value]);
+  }
+  return entries;
+}
+
+function isSecretCandidate(key, value, publicValues) {
+  if (key.startsWith(PUBLIC_ENV_PREFIX) || publicValues.has(value)) return false;
+  const minimumLength = isSensitiveKey(key) ? 3 : 8;
+  if (value.length < minimumLength) return false;
+  return !(value.length < 8 && COMMON_PLACEHOLDER_VALUES.has(value.toLowerCase()));
+}
+
+export function collectLocalSecrets(webRoot) {
+  const localEntries = collectLocalEnvEntries(webRoot);
+  const publicValues = collectPublicValues(localEntries);
   const secrets = new Map();
-  for (const [key, value] of entries) {
-    if (key.startsWith(PUBLIC_ENV_PREFIX) || value.length < 8) continue;
-    // A non-public key may legitimately reuse a NEXT_PUBLIC_* value (e.g. HASURA_GRAPHQL_URL).
-    if (publicValues.has(value)) continue;
-    secrets.set(key, value);
+  for (const [key, value] of [...localEntries, ...collectProcessSecrets()]) {
+    if (isSecretCandidate(key, value, publicValues)) secrets.set(key, value);
   }
   return [...secrets.entries()];
 }

@@ -17,6 +17,12 @@ import {
 let worker: RunningServer;
 let stub: StubEdgeServer;
 
+function inlineScriptAttributes(html: string): string[] {
+  return [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi)]
+    .filter((match) => !/\bsrc\s*=/i.test(match[1] ?? ""))
+    .map((match) => match[1] ?? "");
+}
+
 function inlineScriptHashes(html: string): string[] {
   const hashes = new Set<string>();
   const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
@@ -114,7 +120,14 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
         expect(await page.locator("main").count()).toBe(1);
         await page.close();
       }
+    } finally {
+      await browser.close();
+    }
+  });
 
+  it("renders isolated Studio and the /wasm probe cleanly through workerd", async () => {
+    const browser = await launchBrowser();
+    try {
       const studioPage = await browser.newPage();
       await installViolationCollector(studioPage);
       const studioErrors = trackPage(studioPage);
@@ -139,6 +152,48 @@ describe("T-056 OpenNext Cloudflare worker runtime proof", () => {
       expect(await readViolations(studioPage)).toEqual([]);
       expect(studioErrors.errors).toEqual([]);
       await studioPage.close();
+    } finally {
+      await browser.close();
+    }
+  });
+
+  it("serves nonce-CSP 404/reserved HTML in workerd with zero browser violations", async () => {
+    const browser = await launchBrowser();
+    try {
+      for (const path of [
+        "/en/unknown",
+        "/fr/unknown",
+        "/en/studio/does-not-exist",
+        "/sitemap.xml",
+        "/favicon.ico",
+      ]) {
+        const response = await fetch(`${worker.origin}${path}`);
+        expect(response.status, path).toBe(404);
+        const csp = response.headers.get("content-security-policy") ?? "";
+        const nonce = nonceFromCsp(csp);
+        expect(nonce, path).not.toBe("");
+        expect(response.headers.get("cross-origin-opener-policy"), path).toBe(
+          path.startsWith("/en/studio") ? "same-origin" : "same-origin-allow-popups",
+        );
+        const html = await response.text();
+        expect(html, path).not.toMatch(/<style\b/i);
+        const inlineScripts = inlineScriptAttributes(html);
+        expect(inlineScripts.length, path).toBeGreaterThan(0);
+        for (const attributes of inlineScripts) expect(attributes, path).toContain(nonce);
+
+        const page = await browser.newPage();
+        await installViolationCollector(page);
+        const errors = trackPage(page);
+        const navigation = await page.goto(`${worker.origin}${path}`, { waitUntil: "load" });
+        expect(navigation?.status(), path).toBe(404);
+        expect(await page.locator("main").count(), path).toBe(1);
+        expect(await readViolations(page), path).toEqual([]);
+        const unexpectedErrors = errors.errors.filter(
+          (message) => !message.includes("status of 404"),
+        );
+        expect(unexpectedErrors, path).toEqual([]);
+        await page.close();
+      }
     } finally {
       await browser.close();
     }

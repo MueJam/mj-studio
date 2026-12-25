@@ -158,6 +158,24 @@ function stripTrailingSlashes(path: string): string {
   return stripped.length > 0 ? stripped : "/";
 }
 
+const UNPREFIXED_ENGLISH_PREFIXES = new Set([
+  "studio",
+  "projects",
+  "sign-in",
+  "sign-up",
+  "forgot-password",
+  "auth",
+  "billing",
+  "brand-kits",
+  "templates",
+  "tools",
+  "youtube",
+  "checkout",
+  "subscription",
+  "settings",
+  "admin",
+]);
+
 export function resolveLocaleRedirect(input: LocaleRedirectInput): LocaleRedirect | null {
   const { pathname } = input;
   const search = normalizeSearch(input.search);
@@ -172,7 +190,13 @@ export function resolveLocaleRedirect(input: LocaleRedirectInput): LocaleRedirec
   const first = pathname.slice(1).split("/")[0] ?? "";
   if (first.length === 0) return null;
   const lower = first.toLowerCase();
-  if (!isLocale(lower)) return null;
+  if (!isLocale(lower)) {
+    if (!UNPREFIXED_ENGLISH_PREFIXES.has(lower)) return null;
+    return {
+      status: 308,
+      location: `/en${stripTrailingSlashes(pathname)}${search}`,
+    };
+  }
   const remainder = pathname.slice(first.length + 1);
   if (first !== lower) {
     return {

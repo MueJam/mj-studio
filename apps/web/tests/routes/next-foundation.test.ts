@@ -203,6 +203,25 @@ describe("T-056 locale policy", () => {
     expect(resolveLocaleRedirect({ pathname: "/en" })).toBeNull();
     expect(resolveLocaleRedirect({ pathname: "/fr/foo" })).toBeNull();
     expect(resolveLocaleRedirect({ pathname: "/studioevil" })).toBeNull();
+    expect(resolveLocaleRedirect({ pathname: "/studio" })).toEqual({
+      status: 308,
+      location: "/en/studio",
+    });
+    expect(resolveLocaleRedirect({ pathname: "/projects/new", search: "?tab=1" })).toEqual({
+      status: 308,
+      location: "/en/projects/new?tab=1",
+    });
+    expect(
+      resolveLocaleRedirect({ pathname: "/auth/reset-password", search: "?token=abc" }),
+    ).toEqual({ status: 308, location: "/en/auth/reset-password?token=abc" });
+    expect(resolveLocaleRedirect({ pathname: "/auth/verify-email" })).toEqual({
+      status: 308,
+      location: "/en/auth/verify-email",
+    });
+    expect(resolveLocaleRedirect({ pathname: "/studio/" })).toEqual({
+      status: 308,
+      location: "/en/studio",
+    });
   });
 });
 

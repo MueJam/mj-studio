@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "../styles/foundation.css";
 
 export const metadata: Metadata = {
@@ -12,11 +13,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+export const dynamic = "force-dynamic";
+
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4300db]";
 const HOME_LINK = `inline-flex min-h-11 items-center justify-center border-2 border-[#1b1714] px-5 text-base font-semibold text-[#1b1714] hover:bg-[#1b1714] hover:text-[#f6f0e6] ${FOCUS}`;
 
-export default function GlobalNotFound() {
+export default async function GlobalNotFound() {
+  await headers();
   return (
     <html lang="en" dir="ltr">
       <body className="min-h-dvh bg-[#f6f0e6] text-[#1b1714] antialiased">

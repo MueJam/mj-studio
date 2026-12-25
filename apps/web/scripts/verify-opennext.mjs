@@ -247,6 +247,11 @@ export function verifyOpenNext({ webRoot = WEB_ROOT } = {}) {
       "No served prerendered HTML pages found in Workers static assets cache; CSP verification failed.",
     );
   }
+  if (result.skipped.length > 0) {
+    throw new Error(
+      `Served cache HTML document(s) are not covered by the CSP manifest: ${result.skipped.join(", ")}.`,
+    );
+  }
   if (result.verifiedPages !== Object.keys(manifest.pages).length) {
     throw new Error(
       `OpenNext CSP verification covered ${result.verifiedPages} of ${Object.keys(manifest.pages).length} manifest page(s).`,

@@ -1,6 +1,6 @@
 # Thin Deployable App Rules (`apps/`)
 
-Applies strictly to `apps/web` (React 19 + Vite SPA) and `apps/edge-api` (Cloudflare Workers + Hono).
+Applies strictly to `apps/web` (Next.js 16 App Router + React 19 + Tailwind 4 + OpenNext Cloudflare per `ADR-0013`) and `apps/edge-api` (Cloudflare Workers + Hono).
 
 ## Core Separation
 1. **Zero Core Math in `apps/`:** Keep `apps/web` and `apps/edge-api` thin wiring layers. All timeline math belongs in `crates/muejam-kernel`; all media pipelines belong in `packages/media-engine`; all DB/ledger queries belong in `packages/db`.
@@ -8,9 +8,9 @@ Applies strictly to `apps/web` (React 19 + Vite SPA) and `apps/edge-api` (Cloudf
 3. **Dedicated Test Directory:** Place app unit/route tests under `apps/<app>/tests/**` (never inside `src/`) and cross-package E2E/security suites under root `tests/e2e/**`; keep `"include": ["src", "tests"]` in every `tsconfig.json`.
 
 ## `apps/web` (Studio Frontend) Rules
-- **Visual System (`docs/STYLE_GUIDE.md`):** Use the canonical OKLCH darkroom tokens, `tabular-nums` monospace SMPTE timecodes, WCAG 2.1 AA contrast + focus rings, and Sage/Clay Visual Diff ghost blocks.
+- **Visual System (`docs/design/DESIGN.md`):** Use the Cairo Print / Neo-Cairo palette, seeded Instrument Sans/Serif + JetBrains Mono, `tabular-nums` timecodes, WCAG 2.1 AA contrast + focus rings, and the active design-system tokens (`T-057`).
 - **0 React Root Re-Renders/s Playback:** Read playhead time directly from the shared `Atomics` buffer inside Canvas/WebGPU loops; never push `currentTime` into React `useState` or Zustand during playback.
-- **Dual-HTML COOP/COEP Isolation:** `/studio/*` (`studio.html`) emits `COOP: same-origin` + `COEP: require-corp` + `Cache-Control: private, no-cache`; `/auth/*` and `/billing/*` (`app.html`) emit `COOP: same-origin-allow-popups` + `no-cache`. Crossing the boundary must trigger hard document navigation (`window.location.assign`), never SPA `pushState`.
+- **Route-Group COOP/COEP Isolation (`ADR-0013`):** Separate `(site)`, `(auth)`, `(app)` and `(studio)` root layouts plus `apps/web/src/proxy.ts` emit `COOP: same-origin` + `COEP: require-corp` + `CORP: same-origin` + `Cache-Control: private, no-cache` + nonce CSP (`'wasm-unsafe-eval'` only) for `/studio/*`; auth/app/admin use `COOP: same-origin-allow-popups` + `private, no-store`. Crossing into or out of Studio must use plain document links / `window.location.assign()`, never client-side router `pushState`/`<Link>` across root layouts. Legacy Vite `studio.html`/`app.html`/dual-HTML files are retained only until `T-072` removes them.
 - **Component Size:** Logic hooks & handlers `<= 60` LOC; declarative JSX layout components `<= 150` LOC; soft file cap `<= 400` LOC (`450` hard block — extract cohesive helper modules/sub-components rather than stripping important logic).
 
 ## `apps/edge-api` (Cloudflare Workers + Hono) Rules

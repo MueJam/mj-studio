@@ -87,6 +87,23 @@ export function workerBuildInputMtimeMs(): number {
   return newest;
 }
 
+export interface WorkerFreshnessInput {
+  readonly manifestBuildId: string;
+  readonly nextBuildId: string;
+  readonly expectedBuildId: string;
+  readonly stampBuildId: string;
+  readonly stampMtimeMs: number;
+  readonly inputMtimeMs: number;
+}
+
+export function evaluateWorkerFreshness(input: WorkerFreshnessInput): boolean {
+  if (input.nextBuildId.length === 0 || input.manifestBuildId !== input.nextBuildId) return false;
+  if (input.nextBuildId !== input.expectedBuildId) return false;
+  if (input.stampBuildId !== input.nextBuildId) return false;
+  // OpenNext preserves template mtimes on worker.js; the stamp is written only after verify passes.
+  return input.stampMtimeMs >= input.inputMtimeMs;
+}
+
 export function isWorkerBuildFresh(): boolean {
   const nextBuild = resolve(WEB_ROOT, ".next/BUILD_ID");
   const worker = resolve(WEB_ROOT, ".open-next/worker.js");
@@ -101,10 +118,6 @@ export function isWorkerBuildFresh(): boolean {
     return false;
   }
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { buildId?: string };
-  const buildId = readFileSync(nextBuild, "utf8").trim();
-  if (buildId.length === 0 || manifest.buildId !== buildId) return false;
-  const expectedBuildId = process.env.MUEJAM_BUILD_ID?.trim() || "muejam-static";
-  if (buildId !== expectedBuildId) return false;
   let stampBuildId = "";
   try {
     const stamp = JSON.parse(readFileSync(stampPath, "utf8")) as { buildId?: unknown };
@@ -112,9 +125,14 @@ export function isWorkerBuildFresh(): boolean {
   } catch {
     return false;
   }
-  if (stampBuildId !== buildId) return false;
-  // OpenNext preserves template mtimes on worker.js; the stamp is written only after verify passes.
-  return statSync(stampPath).mtimeMs >= workerBuildInputMtimeMs();
+  return evaluateWorkerFreshness({
+    manifestBuildId: manifest.buildId ?? "",
+    nextBuildId: readFileSync(nextBuild, "utf8").trim(),
+    expectedBuildId: process.env.MUEJAM_BUILD_ID?.trim() || "muejam-static",
+    stampBuildId,
+    stampMtimeMs: statSync(stampPath).mtimeMs,
+    inputMtimeMs: workerBuildInputMtimeMs(),
+  });
 }
 
 export function ensureWorkerBuild(): void {

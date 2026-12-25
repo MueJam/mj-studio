@@ -33,6 +33,12 @@ function pageErrors(page: Page): string[] {
   return (page as Page & { __errors?: string[] }).__errors ?? [];
 }
 
+function inlineScriptAttributes(html: string): string[] {
+  return [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi)]
+    .filter((match) => !/\bsrc\s*=/i.test(match[1] ?? ""))
+    .map((match) => match[1] ?? "");
+}
+
 describe("T-056 production browser proof (Next start + CSP + isolation)", () => {
   beforeAll(async () => {
     ensureWorkerBuild();
@@ -231,6 +237,44 @@ describe("T-056 production browser proof (Next start + CSP + isolation)", () => 
     const missing = await fetch(`${server.origin}/fr/unknown`);
     expect(missing.status).toBe(404);
     expect(missing.headers.get("content-security-policy")).toContain("'nonce-");
+  });
+
+  it("serves strict nonce CSP on 404 and reserved-path HTML with zero violations", async () => {
+    const notFoundPaths = [
+      "/en/unknown",
+      "/fr/unknown",
+      "/en/studio/does-not-exist",
+      "/sitemap.xml",
+      "/favicon.ico",
+    ];
+    for (const path of notFoundPaths) {
+      const response = await fetch(`${server.origin}${path}`);
+      expect(response.status, path).toBe(404);
+      expect(response.headers.get("content-type") ?? "").toContain("text/html");
+      const csp = response.headers.get("content-security-policy") ?? "";
+      const nonce = nonceFromCsp(csp);
+      expect(nonce, path).not.toBe("");
+      expect(response.headers.get("cross-origin-opener-policy"), path).toBe(
+        path.startsWith("/en/studio") ? "same-origin" : "same-origin-allow-popups",
+      );
+      const html = await response.text();
+      expect(html, path).not.toMatch(/<style\b/i);
+      const inlineScripts = inlineScriptAttributes(html);
+      expect(inlineScripts.length, path).toBeGreaterThan(0);
+      for (const attributes of inlineScripts) {
+        expect(attributes, path).toContain(nonce);
+      }
+
+      const opened = await openPage(path);
+      expect(opened.response?.status(), path).toBe(404);
+      expect(await opened.page.locator("main").count(), path).toBe(1);
+      expect(await readViolations(opened.page), path).toEqual([]);
+      const unexpectedErrors = pageErrors(opened.page).filter(
+        (message) => !message.includes("status of 404"),
+      );
+      expect(unexpectedErrors, path).toEqual([]);
+      await opened.page.close();
+    }
   });
 
   it("keeps static assets, Studio chunks and wasm assets inside the COEP/CORP boundary", async () => {

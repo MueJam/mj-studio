@@ -1,6 +1,14 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,6 +70,24 @@ function removeEmbeddedEnvSecrets() {
   }
 }
 
+function findFilesNamed(directory, fileName) {
+  const found = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const fullPath = join(directory, entry.name);
+    if (entry.isDirectory()) found.push(...findFilesNamed(fullPath, fileName));
+    else if (entry.name === fileName) found.push(fullPath);
+  }
+  return found;
+}
+
+function removeUnservedGlobalErrorCacheEntry() {
+  const cacheDir = join(OPEN_NEXT_DIR, "cache");
+  if (!existsSync(cacheDir)) return 0;
+  const entries = findFilesNamed(cacheDir, "_global-error.cache");
+  for (const entry of entries) rmSync(entry, { force: true });
+  return entries.length;
+}
+
 function populateStaticAssetsCache() {
   const source = join(OPEN_NEXT_DIR, "cache");
   rmSync(STATIC_ASSET_CACHE_DIR, { recursive: true, force: true });
@@ -103,6 +129,12 @@ function main() {
     }
   }
   if (buildError !== undefined) throw buildError;
+  const removedErrorEntries = removeUnservedGlobalErrorCacheEntry();
+  if (removedErrorEntries > 0) {
+    console.log(
+      "[build-worker] Removed Next's static _global-error cache entry; runtime errors render dynamic global-error.tsx with a nonce.",
+    );
+  }
   populateStaticAssetsCache();
   runStep("verify OpenNext output", process.execPath, [join(HERE, "verify-opennext.mjs")], env);
   writeBuildStamp();
