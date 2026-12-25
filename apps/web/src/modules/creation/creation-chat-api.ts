@@ -272,7 +272,7 @@ async function readSseStream(
       framesRead = emitSseBlocks(parts, framesRead, onEvent);
     }
     const tail = (buffer + decoder.decode()).trim();
-    if (tail.length > 0) emitSseBlocks([tail], framesRead, onEvent);
+    if (!signal.aborted && tail.length > 0) emitSseBlocks([tail], framesRead, onEvent);
     return { kind: "ok" };
   } finally {
     await reader.cancel().catch(() => undefined);

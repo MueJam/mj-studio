@@ -1,9 +1,35 @@
 "use client";
 
-import { Button, Field, Input, Select } from "../../components/ui";
+import { Button, Field, Input, Notice, Select } from "../../components/ui";
+import type { Locale } from "../../lib/locale";
 import type { ProjectColorSpace, ProjectSampleRate } from "./projects-api";
 import type { ProjectsCopy } from "./projects-copy";
 import type { TemplateProjectSeed } from "./templates-api";
+
+export function ProjectLimitNotice({
+  locale,
+  copy,
+}: {
+  readonly locale: Locale;
+  readonly copy: ProjectsCopy;
+}) {
+  return (
+    <Notice
+      tone="warning"
+      title={copy.limitTitle}
+      action={
+        <a
+          href={`/${locale}/pricing`}
+          className="mj-focus-ring inline-flex min-h-11 items-center border-2 border-border bg-paper-raised px-4 text-small font-semibold text-ink no-underline hover:bg-paper-deep"
+        >
+          {copy.upgradeAction}
+        </a>
+      }
+    >
+      {copy.limitBody}
+    </Notice>
+  );
+}
 
 export const ASPECT_PRESETS = [
   { value: "1920x1080", width: 1920, height: 1080, label: "16:9 — 1920×1080" },

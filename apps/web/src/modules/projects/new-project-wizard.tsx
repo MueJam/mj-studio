@@ -9,6 +9,7 @@ import { getAnalyticsClient } from "../../lib/analytics";
 import type { Locale } from "../../lib/locale";
 import {
   ASPECT_PRESETS,
+  ProjectLimitNotice,
   ProjectWizardForm,
   resolvePresetDims,
   resolveSeedFps,
@@ -31,6 +32,7 @@ export function NewProjectWizard({
   const copy = getProjectsCopy(locale);
   const router = useRouter();
   const appliedRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
   const [title, setTitle] = useState("");
   const [aspect, setAspect] = useState("1920x1080");
   const [fpsNum, setFpsNum] = useState(30);
@@ -44,7 +46,10 @@ export function NewProjectWizard({
   const [limitReached, setLimitReached] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  function applyTemplateResult(res: Awaited<ReturnType<typeof useTemplate>>) {
+  const applyTemplateRef = useRef((res: Awaited<ReturnType<typeof useTemplate>>) => {
+    void res;
+  });
+  applyTemplateRef.current = (res) => {
     if (res.kind === "unauthenticated") return window.location.assign(`/${locale}/sign-in`);
     if (res.kind !== "ok") {
       setTemplateNotice({ tone: "warning", text: copy.templateUnavailableNotice });
@@ -56,19 +61,20 @@ export function NewProjectWizard({
     const fps = resolveSeedFps(res.projectPayload);
     if (fps) setFpsNum(fps);
     setTemplateNotice({ tone: "info", text: copy.templateSeedNotice(res.template.name) });
-  }
+  };
 
   useEffect(() => {
-    if (!templateId || appliedRef.current === templateId) return;
-    appliedRef.current = templateId;
-    let active = true;
-    void useTemplate(templateId).then((res) => {
-      if (active) applyTemplateResult(res);
-    });
+    mountedRef.current = true;
+    if (templateId && appliedRef.current !== templateId) {
+      appliedRef.current = templateId;
+      void useTemplate(templateId).then((res) => {
+        if (mountedRef.current) applyTemplateRef.current(res);
+      });
+    }
     return () => {
-      active = false;
+      mountedRef.current = false;
     };
-  });
+  }, [templateId]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -106,22 +112,7 @@ export function NewProjectWizard({
         {copy.backToProjects}
       </Link>
       {templateNotice ? <Notice tone={templateNotice.tone}>{templateNotice.text}</Notice> : null}
-      {limitReached ? (
-        <Notice
-          tone="warning"
-          title={copy.limitTitle}
-          action={
-            <a
-              href={`/${locale}/pricing`}
-              className="mj-focus-ring inline-flex min-h-11 items-center border-2 border-border bg-paper-raised px-4 text-small font-semibold text-ink no-underline hover:bg-paper-deep"
-            >
-              {copy.upgradeAction}
-            </a>
-          }
-        >
-          {copy.limitBody}
-        </Notice>
-      ) : null}
+      {limitReached ? <ProjectLimitNotice locale={locale} copy={copy} /> : null}
       <ProjectWizardForm
         copy={copy}
         title={title}

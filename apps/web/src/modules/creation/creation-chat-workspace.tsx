@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Notice, Skeleton } from "../../components/ui";
+import { Button, ErrorState, Notice, Skeleton } from "../../components/ui";
 import type { Locale } from "../../lib/locale";
 import { SystemStateView } from "../auth/system-state-view";
 import { buildStudioHardHref } from "../projects/project-id";
@@ -37,6 +37,19 @@ export function CreationChatWorkspace({
   if (chat.phase === "missing") {
     return <SystemStateView locale={locale} kind="not-found" testId="creation-project-not-found" />;
   }
+  if (chat.phase === "error") {
+    return (
+      <ErrorState
+        title={copy.errorNotice}
+        description={copy.lead}
+        action={
+          <Button type="button" variant="secondary" onClick={chat.reloadProject}>
+            {copy.retry}
+          </Button>
+        }
+      />
+    );
+  }
 
   const scenes = chat.activeJob ? extractStoryboardScenes(chat.activeJob) : [];
   async function handleSubmit(event: React.FormEvent) {
@@ -49,6 +62,10 @@ export function CreationChatWorkspace({
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="m-0 text-h1 font-bold text-ink">{copy.heading}</h1>
+        <p className="m-0 max-w-2xl text-lead text-ink-muted">{copy.lead}</p>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/${locale}/projects/${encodeURIComponent(projectId)}`}
@@ -115,7 +132,13 @@ export function CreationChatWorkspace({
               onRetry={() => void chat.retryJob()}
             />
           ) : null}
-          <StoryboardView locale={locale} projectId={projectId} scenes={scenes} copy={copy} />
+          <StoryboardView
+            key={chat.activeJob?.id ?? "none"}
+            locale={locale}
+            projectId={projectId}
+            scenes={scenes}
+            copy={copy}
+          />
         </div>
         <AssetTray assets={chat.assets} copy={copy} />
       </div>

@@ -60,14 +60,16 @@ export function ProjectFormDialog({
             }}
           />
         </Field>
-        <Field label={copy.descriptionLabel}>
-          <Input
-            value={description}
-            maxLength={2000}
-            placeholder={copy.descriptionPlaceholder}
-            onChange={(event) => setDescription(event.target.value)}
-          />
-        </Field>
+        {mode === "create" ? (
+          <Field label={copy.descriptionLabel}>
+            <Input
+              value={description}
+              maxLength={2000}
+              placeholder={copy.descriptionPlaceholder}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </Field>
+        ) : null}
         <div className="flex flex-wrap justify-end gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
             {copy.cancel}

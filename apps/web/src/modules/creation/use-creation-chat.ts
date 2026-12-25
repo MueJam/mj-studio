@@ -53,6 +53,7 @@ async function loadInitialChatState(projectId: string) {
   const proj = await getWorkspaceProject(projectId);
   if (proj.kind === "unauthenticated") return { kind: "unauthenticated" as const };
   if (proj.kind === "not_found") return { kind: "missing" as const };
+  if (proj.kind === "error") return { kind: "error" as const };
   const [jobsRes, assetsRes] = await Promise.all([
     listChatJobs(projectId),
     listProjectAssets(projectId),
@@ -66,7 +67,7 @@ async function loadInitialChatState(projectId: string) {
 }
 
 export function useCreationChat(locale: Locale, projectId: string, copy: CreationCopy) {
-  const [phase, setPhase] = useState<"loading" | "missing" | "ready">("loading");
+  const [phase, setPhase] = useState<"loading" | "missing" | "error" | "ready">("loading");
   const [unavailable, setUnavailable] = useState(false);
   const [notice, setNotice] = useState<CreationNoticeState | null>(null);
   const [activeJob, setActiveJob] = useState<CreationChatJob | null>(null);
@@ -108,6 +109,7 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
     (res: Awaited<ReturnType<typeof loadInitialChatState>>) => {
       if (res.kind === "unauthenticated") return redirectSignIn(locale);
       if (res.kind === "missing") return setPhase("missing");
+      if (res.kind === "error") return setPhase("error");
       if (res.unavailable) setUnavailable(true);
       if (res.job) setActiveJob(res.job);
       setAssets(res.assets);
@@ -115,6 +117,11 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
     },
     [locale],
   );
+
+  const reloadProject = useCallback(() => {
+    setPhase("loading");
+    void loadInitialChatState(projectId).then(applyInitial);
+  }, [applyInitial, projectId]);
 
   useEffect(() => {
     let active = true;
@@ -152,14 +159,20 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
 
   const cancelJob = async () => {
     if (!activeJob) return;
+    setBusy(true);
     const res = await cancelChatJob(activeJob.id);
-    if (res.kind === "ok") setActiveJob(res.job);
-    else handleFailure(res.kind);
+    setBusy(false);
+    if (res.kind === "ok") {
+      streamAbortRef.current?.abort();
+      setActiveJob(res.job);
+    } else handleFailure(res.kind);
   };
 
   const retryJob = async () => {
     if (!activeJob) return;
+    setBusy(true);
     const res = await retryChatJob(activeJob.id);
+    setBusy(false);
     if (res.kind === "ok") {
       setActiveJob(res.job);
       startStream(res.job.id);
@@ -174,6 +187,7 @@ export function useCreationChat(locale: Locale, projectId: string, copy: Creatio
     events,
     assets,
     busy,
+    reloadProject,
     submitPrompt,
     controlJob,
     cancelJob,

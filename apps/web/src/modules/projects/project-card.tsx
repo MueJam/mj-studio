@@ -27,7 +27,7 @@ export function ProjectCard({ project, locale, copy, onRename, onDelete }: Proje
           <h2 className="m-0 line-clamp-2 text-h3 font-semibold text-ink">
             <Link
               href={detailHref}
-              className="mj-focus-ring inline-block text-ink no-underline hover:text-iris"
+              className="mj-focus-ring inline-flex min-h-11 items-center text-ink no-underline hover:text-iris"
             >
               {project.title || copy.untitled}
             </Link>

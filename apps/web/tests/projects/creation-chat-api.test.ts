@@ -94,6 +94,31 @@ describe("T-065 Creation Chat SSE streaming, UTF-8 splits, retention cap, and er
       (async () => new Response(null, { status: 404 })) as typeof fetch,
     );
     expect(unmountedRes.kind).toBe("unavailable");
+
+    const aborted = new AbortController();
+    const emittedOnAbort: unknown[] = [];
+    const partialStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const msg = JSON.stringify({
+          id: "ev-abort",
+          seq: 1,
+          eventType: "progress",
+          payload: { message: "late" },
+          createdAtMs: 1,
+        });
+        controller.enqueue(new TextEncoder().encode(`data: ${msg}`));
+        aborted.abort();
+        controller.close();
+      },
+    });
+    await subscribeJobEvents(
+      "job-abort",
+      (ev) => emittedOnAbort.push(ev),
+      aborted.signal,
+      null,
+      (async () => new Response(partialStream, { status: 200 })) as typeof fetch,
+    );
+    expect(emittedOnAbort).toHaveLength(0);
   });
 
   it("maps 402 insufficient_credits, 409 conflict, 404/503 unavailable, and job controls", async () => {

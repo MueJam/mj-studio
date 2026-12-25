@@ -171,6 +171,7 @@ describe("T-065 projects, templates, detail, and Creation Chat E2E", () => {
       waitUntil: "load",
     });
     await page.getByTestId("creation-project-not-found").waitFor();
+    expect(await page.locator("h1").count()).toBe(1);
     expect(await page.getByLabel(/describe your edit/i).count()).toBe(0);
     await ctx.close();
   }, 60_000);
