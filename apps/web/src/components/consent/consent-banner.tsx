@@ -22,7 +22,7 @@ export function ConsentBanner({ locale, placement = "bottom" }: ConsentBannerPro
 
   const positionCls =
     placement === "top-corner"
-      ? "fixed start-4 top-14 z-40 w-[min(26rem,calc(100vw-2rem))]"
+      ? "fixed start-4 top-14 z-40 w-[min(26rem,calc(100vw-2rem))] border-2 border-border"
       : "fixed inset-x-0 bottom-0 z-40 border-t-2 border-border";
 
   return (

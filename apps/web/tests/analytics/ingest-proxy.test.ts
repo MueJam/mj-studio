@@ -191,6 +191,49 @@ describe("T-063 hardened first-party /ingest/* proxy", () => {
     expect(forwardedBody.api_key).toBe("phc_real_key");
     expect(forwardedRedirect).toBe("manual");
 
+    const primitive = await handleIngestRequest(
+      new Request("https://muejam.test/ingest/capture/", {
+        method: "POST",
+        headers: { origin: "https://muejam.test", "content-type": "application/json" },
+        body: "42",
+      }),
+      ["capture"],
+      { env: { POSTHOG_KEY: "phc_real_key" } },
+    );
+    expect(primitive.status).toBe(400);
+
+    let forwardedBatch: Record<string, unknown> = {};
+    const batchRes = await handleIngestRequest(
+      new Request("https://muejam.test/ingest/batch/", {
+        method: "POST",
+        headers: { origin: "https://muejam.test", "content-type": "application/json" },
+        body: JSON.stringify({
+          batch: [
+            {
+              event: "cta_clicked",
+              api_key: "smuggled",
+              token: "smuggled-tok",
+              properties: { locale: "en", token: "nested-tok" },
+            },
+          ],
+        }),
+      }),
+      ["batch"],
+      {
+        env: { POSTHOG_KEY: "phc_real_key" },
+        fetchImpl: (async (_url, init) => {
+          forwardedBatch = JSON.parse(String(init?.body)) as Record<string, unknown>;
+          return new Response("ok", { status: 200 });
+        }) as typeof fetch,
+      },
+    );
+    expect(batchRes.status).toBe(204);
+    expect(forwardedBatch.api_key).toBe("phc_real_key");
+    const firstItem = (forwardedBatch.batch as Array<Record<string, unknown>>)[0];
+    expect("api_key" in (firstItem ?? {})).toBe(false);
+    expect("token" in (firstItem ?? {})).toBe(false);
+    expect("token" in ((firstItem?.properties as Record<string, unknown>) ?? {})).toBe(false);
+
     const redirectRes = await handleIngestRequest(
       new Request("https://muejam.test/ingest/capture/", {
         method: "POST",

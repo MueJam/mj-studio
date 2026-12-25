@@ -8,11 +8,10 @@ import {
 } from "../../lib/analytics";
 
 const client = getAnalyticsClient();
+const subscribe = (listener: () => void) => client.subscribe(listener);
+const getClientSnapshot = () => client.getSnapshot();
+const getServerSnapshot = () => SERVER_CONSENT_SNAPSHOT;
 
 export function useAnalyticsConsent(): ConsentSnapshot {
-  return useSyncExternalStore(
-    (listener) => client.subscribe(listener),
-    () => client.getSnapshot(),
-    () => SERVER_CONSENT_SNAPSHOT,
-  );
+  return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
 }

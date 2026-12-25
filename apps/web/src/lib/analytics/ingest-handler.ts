@@ -68,7 +68,9 @@ async function readBoundedBytes(request: Request, maxBytes: number): Promise<Uin
 
 function parseJsonPayload(bytes: Uint8Array): { ok: true; value: unknown } | { ok: false } {
   try {
-    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) as unknown };
+    const value = JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+    const isContainer = Array.isArray(value) || (typeof value === "object" && value !== null);
+    return isContainer ? { ok: true, value } : { ok: false };
   } catch {
     return { ok: false };
   }
@@ -123,7 +125,12 @@ export async function handleIngestRequest(
 ): Promise<Response> {
   const pathOrErr = validateIngestEnvelope(request, segments);
   if (pathOrErr instanceof Response) return pathOrErr;
-  const bytes = await readBoundedBytes(request, INGEST_MAX_BODY_BYTES);
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await readBoundedBytes(request, INGEST_MAX_BODY_BYTES);
+  } catch {
+    return emptyIngestResponse(400);
+  }
   if (bytes === null) return emptyIngestResponse(413);
   const parsed = parseJsonPayload(bytes);
   if (!parsed.ok || containsBlockedReplayEvent(parsed.value)) return emptyIngestResponse(400);

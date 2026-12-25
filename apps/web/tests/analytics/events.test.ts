@@ -107,6 +107,7 @@ describe("T-063 typed analytics event schema and PII scrubbing", () => {
         locale: "en",
       }).ok,
     ).toBe(false);
+    expect(validateAnalyticsEvent("sign_up_completed", { locale: 42 }).ok).toBe(false);
     expect(sanitizeEventPath("/en/auth/reset-password?token=secret#frag")).toBe(
       "/en/auth/reset-password",
     );

@@ -94,11 +94,26 @@ export function containsBlockedReplayEvent(payload: unknown): boolean {
   return false;
 }
 
-/** Injects server-side `api_key` into object, batch, or array payloads to prevent open-relay abuse. */
+function stripClientKeys(obj: Record<string, unknown>): Record<string, unknown> {
+  const copy: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (key === "api_key" || key === "token") continue;
+    copy[key] = key === "properties" && isRecord(value) ? stripClientKeys(value) : value;
+  }
+  return copy;
+}
+
+/** Strips client `api_key`/`token` recursively (incl. `batch[]` & `properties`) and injects server `api_key`. */
 export function injectServerApiKey(payload: unknown, apiKey: string): unknown {
   if (Array.isArray(payload)) {
-    return payload.map((item) => (isRecord(item) ? { ...item, api_key: apiKey } : item));
+    return payload.map((item) =>
+      isRecord(item) ? { ...stripClientKeys(item), api_key: apiKey } : item,
+    );
   }
   if (!isRecord(payload)) return { api_key: apiKey };
-  return { ...payload, api_key: apiKey };
+  const cleaned = stripClientKeys(payload);
+  if (Array.isArray(cleaned.batch)) {
+    cleaned.batch = cleaned.batch.map((item) => (isRecord(item) ? stripClientKeys(item) : item));
+  }
+  return { ...cleaned, api_key: apiKey };
 }

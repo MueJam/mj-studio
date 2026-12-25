@@ -125,17 +125,14 @@ function validateSpecificEnum(event: AnalyticsEventName, key: string, value: str
   return checkEnumValue(key, value);
 }
 
-function sanitizePropValue(
-  event: AnalyticsEventName,
-  key: string,
-  raw: unknown,
-): string | number | boolean | null {
-  if (typeof raw === "boolean") return raw;
-  if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
+function sanitizePropValue(event: AnalyticsEventName, key: string, raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
   if (trimmed.length === 0) return null;
-  if (key === "destination") return sanitizeEventPath(trimmed);
+  if (key === "destination") {
+    const cleanPath = sanitizeEventPath(trimmed);
+    return isUnsafeString(cleanPath) ? null : cleanPath;
+  }
   if (isUnsafeString(trimmed) || !validateSpecificEnum(event, key, trimmed)) return null;
   return trimmed;
 }
