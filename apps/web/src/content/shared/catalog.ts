@@ -83,8 +83,8 @@ export const STARTER_RECIPES_META: readonly StarterRecipeMeta[] = [
 
 export const OG_ASSETS = {
   home: "/og/home.png",
-  edit: "/og/home.png",
-  agencies: "/og/agencies.png",
+  edit: "/og/edit.png",
+  agencies: "/og/home.png",
   pricing: "/og/pricing.png",
   recipes: "/og/recipes.png",
   docs: "/og/home.png",
