@@ -212,4 +212,103 @@ describe("T-062 auth browser flows, a11y, CSP, RTL, and system pages", () => {
     const notFoundRes = await fetch(`${server.origin}/en/does-not-exist-t062`);
     expect(notFoundRes.status).toBe(404);
   }, 60_000);
+
+  it("proves sign-up duplicate/success, forgot-password, OTP verify, protected redirect round-trip, and HttpOnly cookie integrity", async () => {
+    // 1) Sign-up validation, duplicate email 422, then success -> verify-sent card
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    let signUpCalls = 0;
+    await page.route("**/api/auth/sign-up/email", async (route) => {
+      signUpCalls += 1;
+      if (signUpCalls === 1) {
+        await route.fulfill({
+          status: 422,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: "USER_ALREADY_EXISTS", message: "Exists" }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ user: { id: "u2", email: "new@example.com" } }),
+      });
+    });
+    await page.goto(`${server.origin}/en/sign-up`, { waitUntil: "load" });
+    await page.getByTestId("auth-email").fill("new@example.com");
+    await page.getByTestId("auth-password").fill("StrongPass123");
+    await page.getByTestId("auth-confirm-password").fill("StrongPass123");
+    await page.getByTestId("auth-submit").click();
+    await page.getByTestId("auth-error").waitFor({ state: "visible" });
+    await page.getByTestId("auth-submit").click();
+    await page.getByTestId("auth-success").waitFor({ state: "visible" });
+
+    // 2) Forgot-password submit (anti-enumeration) + verify-email OTP submit
+    await page.route("**/api/auth/request-password-reset", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status: true }),
+      });
+    });
+    await page.goto(`${server.origin}/en/forgot-password`, { waitUntil: "load" });
+    await page.getByTestId("forgot-email").fill("new@example.com");
+    await page.getByTestId("forgot-submit").click();
+    await page.getByTestId("forgot-notice").waitFor({ state: "visible" });
+
+    await page.route("**/api/auth/verify-otp", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ verified: true }),
+      });
+    });
+    await page.goto(`${server.origin}/en/auth/verify-email`, { waitUntil: "load" });
+    await page.getByTestId("verify-email").fill("new@example.com");
+    await page.getByTestId("verify-code").fill("123456");
+    await page.getByTestId("verify-submit").click();
+    await page.getByTestId("verify-success").waitFor({ state: "visible" });
+
+    // 3) Unauthenticated protected route redirect round-trip (/en/projects -> /en/login -> /en/sign-in)
+    const unauthLoginRes = await fetch(`${server.origin}/en/login?next=%2Fen%2Fprojects`, {
+      redirect: "manual",
+    });
+    expect(unauthLoginRes.headers.get("cache-control")).toBe("private, no-store");
+    expect([302, 307, 308]).toContain(unauthLoginRes.status);
+    expect(unauthLoginRes.headers.get("location")).toContain("/en/sign-in?next=%2Fen%2Fprojects");
+
+    await page.route("**/api/auth/sign-in/email", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: {
+          "content-type": "application/json",
+          "set-cookie": "muejam.session_token=http-only-probe; Path=/; HttpOnly; SameSite=Lax",
+        },
+        body: JSON.stringify({ user: { id: "u2", email: "new@example.com" } }),
+      });
+    });
+    await page.goto(`${server.origin}/en/projects`, { waitUntil: "load" });
+    await page.waitForURL(`${server.origin}/en/sign-in?next=%2Fen%2Fprojects`);
+    const postAuthRequests: string[] = [];
+    page.on("request", (req) => {
+      if (req.isNavigationRequest()) postAuthRequests.push(new URL(req.url()).pathname);
+    });
+    await page.getByTestId("auth-email").fill("new@example.com");
+    await page.getByTestId("auth-password").fill("StrongPass123");
+    await page.getByTestId("auth-submit").click();
+    await page.waitForFunction(() => document.readyState === "complete");
+    await page.waitForTimeout(300);
+    expect(postAuthRequests).toContain("/en/projects");
+
+    // 4) HttpOnly cookie stays hidden from document.cookie and survives cross-surface navigation
+    expect(await page.evaluate(() => document.cookie)).not.toContain("muejam.session_token");
+    await page.goto(`${server.origin}/en`, { waitUntil: "load" });
+    await page.goto(`${server.origin}/en/studio`, { waitUntil: "load" });
+    expect(await page.evaluate(() => self.crossOriginIsolated)).toBe(true);
+    const jar = await context.cookies(server.origin);
+    const sessionCookie = jar.find((c) => c.name === "muejam.session_token");
+    expect(sessionCookie?.httpOnly).toBe(true);
+    expect(sessionCookie?.value).toBe("http-only-probe");
+    await context.close();
+  }, 60_000);
 });

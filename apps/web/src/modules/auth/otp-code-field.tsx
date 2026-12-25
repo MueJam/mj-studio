@@ -8,11 +8,9 @@ export const OTP_RESEND_COOLDOWN_SEC = 60;
 
 export function useResendCooldown(initialSeconds = 0): {
   readonly remainingSec: number;
-  readonly statusAnnouncement: string;
-  readonly start: (seconds?: number, message?: string) => void;
+  readonly start: (seconds?: number) => void;
 } {
   const [remainingSec, setRemainingSec] = useState(initialSeconds);
-  const [statusAnnouncement, setStatusAnnouncement] = useState("");
 
   useEffect(() => {
     if (remainingSec <= 0) return;
@@ -22,13 +20,11 @@ export function useResendCooldown(initialSeconds = 0): {
     return () => window.clearTimeout(timer);
   }, [remainingSec]);
 
-  function start(seconds = OTP_RESEND_COOLDOWN_SEC, message = ""): void {
-    const safeSec = Math.max(0, Math.floor(seconds));
-    setRemainingSec(safeSec);
-    if (message.length > 0) setStatusAnnouncement(message);
+  function start(seconds = OTP_RESEND_COOLDOWN_SEC): void {
+    setRemainingSec(Math.max(0, Math.floor(seconds)));
   }
 
-  return { remainingSec, statusAnnouncement, start };
+  return { remainingSec, start };
 }
 
 export interface OtpCodeFieldProps {

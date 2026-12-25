@@ -55,6 +55,7 @@ export function classifySurface(pathname: string): Surface {
   if (clean === "/studio" || clean.startsWith("/studio/")) return "studio";
   const isAuth =
     clean === "/sign-in" ||
+    clean === "/login" ||
     clean === "/sign-up" ||
     clean === "/forgot-password" ||
     clean === "/auth" ||

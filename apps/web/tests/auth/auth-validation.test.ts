@@ -37,6 +37,8 @@ describe("T-062 auth validation and safe redirect guards", () => {
       "/en/forgot-password",
       "/en/auth",
       "/en/auth/verify-email",
+      "/en//sign-in",
+      "/ar//login",
       "/ar/auth/reset-password?token=abc",
       "/sign-in",
       "/login",

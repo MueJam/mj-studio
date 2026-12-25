@@ -75,7 +75,7 @@ const STATUS_FAILURE_MAP: Readonly<Record<number, AuthApiFailureKind>> = {
   401: "invalid_credentials",
   403: "email_not_verified",
   409: "email_exists",
-  422: "email_exists",
+  422: "invalid_request",
   400: "invalid_request",
 };
 

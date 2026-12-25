@@ -47,7 +47,7 @@ export function VerifyEmailView({ locale, errorParam }: VerifyEmailViewProps) {
       return;
     }
     setCodeSent(true);
-    cooldown.start(undefined, copy.codeSentNotice);
+    cooldown.start();
   }
 
   async function handleVerify(event: React.FormEvent) {
@@ -82,9 +82,7 @@ export function VerifyEmailView({ locale, errorParam }: VerifyEmailViewProps) {
         <h1 className="m-0 text-h2 font-bold text-ink">
           {errorParam ? copy.verifyExpiredTitle : copy.verifyTitle}
         </h1>
-        <p className="m-0 text-small text-ink-muted">
-          {errorParam ? copy.verifyExpiredBody : copy.verifyLead}
-        </p>
+        {errorParam ? null : <p className="m-0 text-small text-ink-muted">{copy.verifyLead}</p>}
       </div>
       {errorParam && error === null ? (
         <AuthNotice tone="error" message={copy.verifyExpiredBody} testId="verify-link-error" />

@@ -43,7 +43,7 @@ function isAuthGroupPath(path: string): boolean {
   }
   const base = decoded.split(/[?#]/, 1)[0] ?? "";
   const normalized = base.replace(/\/+$/, "") || "/";
-  const parts = normalized.slice(1).split("/");
+  const parts = normalized.split("/").filter(Boolean);
   const first = (parts[0] ?? "").toLowerCase();
   const candidate = first === "ar" || first === "en" ? (parts[1] ?? "").toLowerCase() : first;
   return AUTH_FIRST_SEGMENTS.has(candidate);

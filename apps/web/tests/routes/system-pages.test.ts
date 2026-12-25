@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
+import { classifySurface } from "../../src/lib/security";
 import { proxy } from "../../src/proxy";
 import { WEB_ROOT } from "./next-foundation-helpers";
 
@@ -12,14 +13,17 @@ describe("T-062 system pages, multi-root-layout safety, and HTTP 405 proxy guard
     expect(existsSync(resolve(WEB_ROOT, "src/app/error.tsx"))).toBe(false);
     expect(existsSync(resolve(WEB_ROOT, "src/app/global-not-found.tsx"))).toBe(true);
     expect(existsSync(resolve(WEB_ROOT, "src/app/global-error.tsx"))).toBe(true);
-    for (const groupNotFound of [
+    for (const groupBoundary of [
       "src/app/(site)/[locale]/not-found.tsx",
+      "src/app/(site)/[locale]/(marketing)/error.tsx",
       "src/app/(auth)/[locale]/not-found.tsx",
-      "src/app/(app)/[locale]/not-found.tsx",
-      "src/app/(studio)/[locale]/not-found.tsx",
       "src/app/(auth)/[locale]/(auth)/error.tsx",
+      "src/app/(app)/[locale]/not-found.tsx",
+      "src/app/(app)/[locale]/error.tsx",
+      "src/app/(studio)/[locale]/not-found.tsx",
+      "src/app/(studio)/[locale]/error.tsx",
     ]) {
-      expect(existsSync(resolve(WEB_ROOT, groupNotFound)), groupNotFound).toBe(true);
+      expect(existsSync(resolve(WEB_ROOT, groupBoundary)), groupBoundary).toBe(true);
     }
   });
 
@@ -45,6 +49,12 @@ describe("T-062 system pages, multi-root-layout safety, and HTTP 405 proxy guard
     const headRes = proxy(new NextRequest("https://muejam.test/ar/sign-in", { method: "HEAD" }));
     expect(headRes.status).not.toBe(405);
     expect(headRes.headers.get("cache-control")).toBe("private, no-store");
+
+    for (const loginPath of ["/en/login", "/ar/login"]) {
+      expect(classifySurface(loginPath), loginPath).toBe("auth");
+      const loginRes = proxy(new NextRequest(`https://muejam.test${loginPath}`, { method: "GET" }));
+      expect(loginRes.headers.get("cache-control"), loginPath).toBe("private, no-store");
+    }
 
     const proxySource = readFileSync(resolve(WEB_ROOT, "src/proxy.ts"), "utf8");
     expect(proxySource).toContain("api(?:/|$)");
