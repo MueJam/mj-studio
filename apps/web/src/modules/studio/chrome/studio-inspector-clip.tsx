@@ -44,6 +44,7 @@ export function StudioInspectorClip(p: StudioInspectorClipProps) {
         <Button
           type="button"
           variant="secondary"
+          className="min-h-9 rounded-full border border-border-subtle px-3 text-small"
           disabled={!p.canExtractAudio}
           onClick={p.onExtractAudio}
         >
@@ -67,6 +68,7 @@ export function StudioInspectorClip(p: StudioInspectorClipProps) {
                 <Button
                   type="button"
                   variant="secondary"
+                  className="min-h-9 rounded-full border border-border-subtle px-3 text-small"
                   aria-pressed={isTrackMuted}
                   onClick={p.onToggleTrackMute}
                 >

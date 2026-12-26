@@ -58,6 +58,7 @@ export function StudioTimelineContextMenu({
         align="end"
         label={copy.timeline.clipActions}
         items={items}
+        triggerClassName="min-h-9 rounded-full border border-border-subtle bg-paper px-3 text-label font-semibold text-ink hover:bg-paper-deep"
         trigger={
           <span className="inline-flex items-center gap-1.5">
             <MoreHorizontal aria-hidden="true" className="size-4" />

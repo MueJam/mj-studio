@@ -60,7 +60,7 @@ export function StudioRail(p: StudioRailProps) {
                 aria-pressed={active}
                 data-testid={`rail-tab-${id}`}
                 onClick={() => p.onSelectTab(id)}
-                className="mj-focus-ring inline-flex size-11 items-center justify-center rounded-xs border border-transparent text-ink-muted hover:bg-paper-deep hover:text-ink aria-pressed:border-iris aria-pressed:bg-iris-soft aria-pressed:text-iris"
+                className="mj-focus-ring inline-flex size-10 items-center justify-center rounded-xl border border-transparent text-ink-muted hover:bg-paper-deep hover:text-ink aria-pressed:border-iris aria-pressed:bg-iris-soft aria-pressed:text-iris"
               >
                 <Icon aria-hidden="true" className="size-5" />
               </button>

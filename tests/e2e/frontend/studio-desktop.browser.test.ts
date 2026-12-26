@@ -75,7 +75,7 @@ describe("T-070 Studio desktop cutting-room proof (Playwright)", () => {
       const res = await page.goto(`${server.origin}/en/studio`, { waitUntil: "networkidle" });
       expect(res?.status()).toBe(200);
       expect(await page.evaluate(() => self.crossOriginIsolated)).toBe(true);
-      expect(await page.locator('body[data-surface="studio"][data-theme="dark"]').count()).toBe(1);
+      expect(await page.locator('body[data-surface="studio"][data-theme="light"]').count()).toBe(1);
 
       const workspace = page.getByTestId("studio-workspace");
       await workspace.waitFor({ state: "visible" });
@@ -126,21 +126,21 @@ describe("T-070 Studio desktop cutting-room proof (Playwright)", () => {
       expect(await viewportCanvas.getAttribute("data-open-video-frames")).toBe("0");
       expect(await viewportCanvas.getAttribute("data-open-audio-data")).toBe("0");
 
-      // Dual-theme axe-core AA (Dark + Light synced to <body>)
-      const darkViolations = await axeViolations(page);
-      expect(
-        darkViolations.filter((v) => v.impact === "critical" || v.impact === "serious"),
-      ).toEqual([]);
-      await page.getByTestId("studio-theme-toggle").click();
-      expect(await page.evaluate(() => document.body.dataset.theme)).toBe("light");
-      await page.waitForTimeout(250);
+      // Dual-theme axe-core AA (Light default + Dark synced to <body>)
       const lightViolations = await axeViolations(page);
       expect(
         lightViolations.filter((v) => v.impact === "critical" || v.impact === "serious"),
       ).toEqual([]);
       await page.getByTestId("studio-theme-toggle").click();
-      await page.waitForTimeout(250);
       expect(await page.evaluate(() => document.body.dataset.theme)).toBe("dark");
+      await page.waitForTimeout(250);
+      const darkViolations = await axeViolations(page);
+      expect(
+        darkViolations.filter((v) => v.impact === "critical" || v.impact === "serious"),
+      ).toEqual([]);
+      await page.getByTestId("studio-theme-toggle").click();
+      await page.waitForTimeout(250);
+      expect(await page.evaluate(() => document.body.dataset.theme)).toBe("light");
 
       // Dismiss T-063 analytics consent banner before exercising Studio media tabs
       await dismissConsentBannerIfVisible(page);

@@ -14,9 +14,17 @@ export interface MenuProps {
   readonly label?: string;
   readonly align?: "start" | "end";
   readonly className?: string;
+  readonly triggerClassName?: string;
 }
 
-export function Menu({ trigger, items, label, align = "start", className }: MenuProps) {
+export function Menu({
+  trigger,
+  items,
+  label,
+  align = "start",
+  className,
+  triggerClassName,
+}: MenuProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -97,7 +105,7 @@ export function Menu({ trigger, items, label, align = "start", className }: Menu
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        className={cx(BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS.secondary)}
+        className={cx(BUTTON_BASE, BUTTON_PADDING, BUTTON_VARIANTS.secondary, triggerClassName)}
         onClick={() => {
           if (open) setOpen(false);
           else openWithFocus("first");

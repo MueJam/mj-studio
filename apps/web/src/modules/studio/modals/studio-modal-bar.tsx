@@ -39,12 +39,16 @@ export function StudioModalBar({
     queueMicrotask(() => openerRef.current?.focus());
   };
 
+  const softBtn =
+    "min-h-9 rounded-full border-transparent bg-transparent px-3 text-small font-semibold text-ink-muted hover:border-border-subtle hover:bg-paper-deep hover:text-ink";
+
   return (
     <>
-      <div className="flex shrink-0 items-center gap-1.5" data-testid="studio-modal-actions">
+      <div className="flex shrink-0 items-center gap-1" data-testid="studio-modal-actions">
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
+          className={softBtn}
           data-testid="open-template-modal"
           onClick={() => open("template")}
         >
@@ -52,7 +56,8 @@ export function StudioModalBar({
         </Button>
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
+          className={softBtn}
           data-testid="open-youtube-modal"
           onClick={() => open("youtube")}
         >
@@ -60,7 +65,8 @@ export function StudioModalBar({
         </Button>
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
+          className={softBtn}
           data-testid="open-credits-modal"
           onClick={() => open("credits")}
         >

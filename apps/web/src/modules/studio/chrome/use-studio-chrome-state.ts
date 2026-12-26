@@ -24,7 +24,7 @@ export function useStudioChromeState(initialMediaId: string | null) {
   const [selectedMediaId, setSelectedMediaId] = useState<string | null>(initialMediaId);
   const [aspectId, setAspectId] = useState<StudioAspectId>("16:9");
   const [previewQuality, setPreviewQuality] = useState<StudioPreviewQuality>("half");
-  const [theme, setTheme] = useState<StudioTheme>("dark");
+  const [theme, setTheme] = useState<StudioTheme>("light");
   const [zoomPxPerSec, setZoomPxPerSec] = useState(80);
   const [timelineSize, setTimelineSize] = useState<StudioTimelineSize>("comfort");
   const [snapEnabled, setSnapEnabled] = useState(true);

@@ -32,7 +32,7 @@ export function useStudioShellSession(
   useEffect(() => {
     document.body.dataset.theme = state.theme;
     return () => {
-      document.body.dataset.theme = "dark";
+      document.body.dataset.theme = "light";
     };
   }, [state.theme]);
   useEffect(() => () => bridge.dispose(), [bridge]);

@@ -132,7 +132,7 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
       expect(en.response?.status()).toBe(200);
       const enNonce = assertIsolationHeaders(en.response?.headers() ?? {}, "/en/studio");
       expect(await en.page.evaluate(() => self.crossOriginIsolated)).toBe(true);
-      expect(await en.page.locator('body[data-surface="studio"][data-theme="dark"]').count()).toBe(
+      expect(await en.page.locator('body[data-surface="studio"][data-theme="light"]').count()).toBe(
         1,
       );
       await en.page.getByTestId("mobile-timeline-canvas").waitFor({ state: "visible" });
@@ -191,9 +191,9 @@ describe("T-069 isolated Studio document, hydration & touch spike (Playwright)",
     try {
       expect(res.response?.status()).toBe(404);
       assertIsolationHeaders(res.response?.headers() ?? {}, "/en/studio/does-not-exist");
-      expect(await res.page.locator('body[data-surface="studio"][data-theme="dark"]').count()).toBe(
-        1,
-      );
+      expect(
+        await res.page.locator('body[data-surface="studio"][data-theme="light"]').count(),
+      ).toBe(1);
       await res.page.getByTestId("studio-route-not-found").waitFor({ state: "visible" });
     } finally {
       await res.context.close();

@@ -52,6 +52,7 @@ export function StudioInspectorPanel(p: StudioInspectorPanelProps) {
             <Field label={copy.inspector.aspectLabel}>
               <Select
                 value={p.aspectId}
+                className="min-h-9 rounded-full border border-border-subtle bg-paper px-3 text-small"
                 onChange={(event) => p.onAspectChange(event.target.value as StudioAspectId)}
               >
                 {STUDIO_ASPECT_IDS.map((ratio) => (
@@ -64,6 +65,7 @@ export function StudioInspectorPanel(p: StudioInspectorPanelProps) {
             <Field label={copy.inspector.qualityLabel}>
               <Select
                 value={p.previewQuality}
+                className="min-h-9 rounded-full border border-border-subtle bg-paper px-3 text-small"
                 onChange={(event) =>
                   p.onPreviewQualityChange(event.target.value as StudioPreviewQuality)
                 }

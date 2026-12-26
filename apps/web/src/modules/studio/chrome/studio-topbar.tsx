@@ -9,6 +9,7 @@ import styles from "../../../styles/studio/studio-layout.module.css";
 import { StudioModalBar } from "../modals/studio-modal-bar";
 import type { CloudSaveState } from "../runtime-bridge/use-cloud-project-sync";
 import { useStudioCopy } from "./copy";
+import * as tb from "./studio-topbar-status";
 
 export interface StudioTopbarProps {
   readonly locale: Locale;
@@ -30,24 +31,9 @@ export interface StudioTopbarProps {
   readonly onAnnounce: (message: string) => void;
 }
 
-function formatStatus(
-  source: "seed" | "opfs" | "cloud",
-  saveState: CloudSaveState,
-  revision: number,
-  copy: ReturnType<typeof useStudioCopy>,
-): { readonly label: string; readonly tone: "info" | "success" | "warning" | "error" } {
-  if (source !== "cloud") return { label: copy.cloud.localBadge, tone: "info" };
-  if (saveState === "saving") return { label: copy.cloud.saving, tone: "info" };
-  if (saveState === "saved")
-    return { label: `${copy.cloud.savedPrefix} v${revision}`, tone: "success" };
-  if (saveState === "conflict") return { label: copy.cloud.conflict, tone: "warning" };
-  if (saveState === "error") return { label: copy.cloud.error, tone: "error" };
-  return { label: `${copy.cloud.cloudBadge} v${revision}`, tone: "info" };
-}
-
 export function StudioTopbar(p: StudioTopbarProps) {
   const copy = useStudioCopy();
-  const status = formatStatus(p.source, p.saveState, p.revision, copy);
+  const status = tb.formatTopbarStatus(p.source, p.saveState, p.revision, copy);
   const projectMenu: readonly MenuItem[] = [
     { id: "copy", label: copy.topbar.copyJson, onSelect: p.onCopyJson },
     { id: "download", label: copy.topbar.downloadJson, onSelect: p.onDownloadJson },
@@ -56,21 +42,27 @@ export function StudioTopbar(p: StudioTopbarProps) {
   return (
     <header className={styles.topbar} data-testid="studio-topbar">
       <div className={styles.topbarGroup}>
-        <a
-          href={`/${p.locale}/projects`}
-          className="mj-focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-xs border border-border-subtle bg-paper px-3 text-small font-semibold text-ink hover:bg-paper-deep"
-        >
+        <a href={`/${p.locale}/projects`} className={tb.TOPBAR_BACK_LINK}>
           <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
           <span>{copy.topbar.projects}</span>
         </a>
         <h1 className={styles.topbarTitle}>{p.title}</h1>
         <span data-testid="studio-source-badge" data-source={p.source}>
-          <Badge tone={status.tone} data-testid="cloud-save-status">
+          <Badge
+            tone={status.tone}
+            data-testid="cloud-save-status"
+            className="rounded-full border px-2.5 py-0.5 text-label"
+          >
             {status.label}
           </Badge>
         </span>
         {p.source === "cloud" && p.saveState === "conflict" ? (
-          <Button type="button" variant="danger" onClick={p.onReloadCloud}>
+          <Button
+            type="button"
+            variant="danger"
+            className="min-h-9 rounded-full px-3 text-small"
+            onClick={p.onReloadCloud}
+          >
             {copy.cloud.reload}
           </Button>
         ) : null}
@@ -78,6 +70,7 @@ export function StudioTopbar(p: StudioTopbarProps) {
           <Button
             type="button"
             variant="secondary"
+            className="min-h-9 rounded-full border border-border-subtle px-3 text-small"
             disabled={p.saveState === "saving"}
             onClick={p.onSaveCloud}
           >
@@ -87,18 +80,34 @@ export function StudioTopbar(p: StudioTopbarProps) {
       </div>
 
       <div className={styles.topbarGroup}>
-        <Button type="button" variant="secondary" onClick={p.onAddOverlay}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={tb.SOFT_TOPBAR_ACTION}
+          onClick={p.onAddOverlay}
+        >
           {copy.topbar.addOverlay}
         </Button>
-        <Button type="button" variant="secondary" onClick={p.onAddCaption}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={tb.SOFT_TOPBAR_ACTION}
+          onClick={p.onAddCaption}
+        >
           {copy.topbar.addCaption}
         </Button>
-        <Button type="button" variant="secondary" onClick={p.onAddBookmark}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={tb.SOFT_TOPBAR_ACTION}
+          onClick={p.onAddBookmark}
+        >
           {copy.topbar.addBookmark}
         </Button>
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
+          className={tb.SOFT_TOPBAR_ACTION}
           data-testid="open-diff-modal"
           onClick={p.onOpenDiff}
         >
@@ -117,16 +126,13 @@ export function StudioTopbar(p: StudioTopbarProps) {
           align="end"
           label={copy.topbar.projectMenuLabel}
           items={projectMenu}
-          trigger={
-            <span className="inline-flex items-center">
-              <MoreVertical aria-hidden="true" className="size-4" />
-              <span className="sr-only">{copy.topbar.projectMenuLabel}</span>
-            </span>
-          }
+          triggerClassName={tb.TOPBAR_MENU_TRIGGER}
+          trigger={<MoreVertical aria-label={copy.topbar.projectMenuLabel} className="size-4" />}
         />
         <Button
           type="button"
           variant="primary"
+          className="min-h-10 rounded-full border border-iris px-4 text-small"
           data-testid="open-export-modal"
           onClick={p.onOpenExport}
         >

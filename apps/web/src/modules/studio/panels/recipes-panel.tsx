@@ -1,8 +1,5 @@
 "use client";
 
-import { Badge } from "../../../components/ui/badge";
-import { Button } from "../../../components/ui/button";
-import { Notice } from "../../../components/ui/notice";
 import styles from "../../../styles/studio/studio-panels.module.css";
 import { useStudioCopy } from "../chrome/copy";
 
@@ -26,16 +23,16 @@ export default function RecipesPanel(_props: RecipesPanelProps) {
     >
       <div className={styles.fieldRow}>
         <strong className="text-small font-semibold text-ink">{copy.panels.recipesTitle}</strong>
-        <Badge tone="info">{copy.cloud.localBadge}</Badge>
+        <span className={`${styles.mediaPill} ${styles.mediaPillInfo}`}>
+          {copy.cloud.localBadge}
+        </span>
       </div>
-      <Notice tone="info">{copy.panels.recipesHint}</Notice>
+      <p className={styles.panelNote}>{copy.panels.recipesHint}</p>
       <div className="flex flex-col gap-2">
         {recipes.map((recipe) => (
-          <div key={recipe.id} className={styles.fieldRow}>
-            <span className="text-label font-semibold text-ink">{recipe.label}</span>
-            <Button type="button" variant="secondary" disabled>
-              {copy.panels.recipesApply}
-            </Button>
+          <div key={recipe.id} className={styles.recipeItem}>
+            <span className="text-small font-semibold text-ink">{recipe.label}</span>
+            <span className={styles.mediaPill}>{copy.panels.recipesApply}</span>
           </div>
         ))}
       </div>
